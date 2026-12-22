@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 72" fill="none">
+  <rect x="42" y="22" width="36" height="28" rx="5" fill="#ffffff" stroke="#c0392b" stroke-width="1.6"/>
+  <circle cx="51" cy="31" r="4" fill="#c0392b"/>
+  <rect x="58" y="28" width="15" height="4" rx="2" fill="#bfd0ff"/>
+  <rect x="47" y="38" width="26" height="3.5" rx="1.75" fill="#dfe4ec"/>
+  <rect x="47" y="44" width="19" height="3.5" rx="1.75" fill="#dfe4ec"/>
+  <rect x="4" y="10" width="27" height="14" rx="4" fill="#ffffff" stroke="#2f6bff" stroke-width="1.2"/>
+  <rect x="4" y="29" width="27" height="14" rx="4" fill="#ffffff" stroke="#13a8a8" stroke-width="1.2"/>
+  <rect x="4" y="48" width="27" height="14" rx="4" fill="#ffffff" stroke="#f59e0b" stroke-width="1.2"/>
+  <rect x="89" y="10" width="27" height="14" rx="4" fill="#ffffff" stroke="#8b5cf6" stroke-width="1.2"/>
+  <rect x="89" y="29" width="27" height="14" rx="4" fill="#ffffff" stroke="#ef4444" stroke-width="1.2"/>
+  <rect x="89" y="48" width="27" height="14" rx="4" fill="#ffffff" stroke="#64748b" stroke-width="1.2"/>
+  <path d="M31 18 L42 27" stroke="#6f9bd1" stroke-width="1.4" marker-end="url(#arrow)"/>
+  <path d="M31 36 L42 36" stroke="#6f9bd1" stroke-width="1.4" marker-end="url(#arrow)"/>
+  <path d="M31 54 L42 45" stroke="#6f9bd1" stroke-width="1.4" marker-end="url(#arrow)"/>
+  <path d="M89 18 L78 27" stroke="#6f9bd1" stroke-width="1.4" marker-end="url(#arrow)"/>
+  <path d="M89 36 L78 36" stroke="#6f9bd1" stroke-width="1.4" marker-end="url(#arrow)"/>
+  <path d="M89 54 L78 45" stroke="#6f9bd1" stroke-width="1.4" marker-end="url(#arrow)"/>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#6f9bd1"/>
+    </marker>
+  </defs>
+</svg>

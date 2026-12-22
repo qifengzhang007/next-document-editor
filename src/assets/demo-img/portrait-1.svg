@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b82f6"/><stop offset="1" stop-color="#1d4ed8"/></linearGradient></defs>
+  <rect width="240" height="240" rx="120" fill="url(#g)"/>
+  <circle cx="120" cy="92" r="40" fill="#dbeafe"/>
+  <path d="M48 224c10-46 38-70 72-70s62 24 72 70" fill="#bfdbfe"/>
+  <text x="120" y="229" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#1e3a8a">本地头像 A</text>
+</svg>

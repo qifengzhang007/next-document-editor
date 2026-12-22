@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 100" width="160" height="100">
+  <rect width="160" height="100" rx="8" fill="#fbf6ea"/>
+  <g fill="none" stroke="#cbbfa8" stroke-width="0.6" opacity="0.7">
+    <path d="M0 18 H160 M0 40 H160 M0 62 H160 M0 84 H160"/>
+    <path d="M22 0 V100 M54 0 V100 M86 0 V100 M118 0 V100 M150 0 V100"/>
+  </g>
+  <g fill="none" stroke="#6b5b4b" stroke-width="1.6" stroke-linecap="round">
+    <path d="M80 49 C68 40 62 34 50 30"/>
+    <path d="M80 49 C94 40 102 34 112 30"/>
+    <path d="M50 38 C46 48 42 56 36 64"/>
+    <path d="M50 38 C56 48 58 56 60 66"/>
+    <path d="M112 38 C120 47 126 56 132 64"/>
+    <path d="M112 38 C106 48 104 56 102 66"/>
+  </g>
+  <g font-family="'Microsoft YaHei', sans-serif" font-size="6.5" fill="#3a3128" text-anchor="middle">
+    <rect x="22" y="19" width="24" height="16" rx="5" fill="#fffdf7" stroke="#2f6bff" stroke-width="1.4" transform="rotate(-1.5 34 27)"/>
+    <text x="34" y="29.5" font-weight="bold">年度目标</text>
+    <rect x="11" y="34" width="22" height="14" rx="5" fill="#fffdf7" stroke="#0f9d8f" stroke-width="1.4" transform="rotate(1.5 22 41)"/>
+    <text x="22" y="43.5">产品研发</text>
+    <rect x="49" y="34" width="22" height="14" rx="5" fill="#fffdf7" stroke="#e07b39" stroke-width="1.4" transform="rotate(-1 60 41)"/>
+    <text x="60" y="43.5">市场增长</text>
+    <rect x="1" y="63" width="22" height="14" rx="5" fill="#fffdf7" stroke="#7c5cdb" stroke-width="1.4" transform="rotate(1.5 12 70)"/>
+    <text x="12" y="72.5">前端体验</text>
+    <rect x="31" y="65" width="22" height="14" rx="5" fill="#fffdf7" stroke="#3b82c4" stroke-width="1.4" transform="rotate(-1.5 42 72)"/>
+    <text x="42" y="74.5">后端服务</text>
+    <rect x="105" y="63" width="22" height="14" rx="5" fill="#fffdf7" stroke="#cf5a4e" stroke-width="1.4" transform="rotate(-1 116 70)"/>
+    <text x="116" y="72.5">品牌推广</text>
+    <rect x="135" y="65" width="22" height="14" rx="5" fill="#fffdf7" stroke="#3f9160" stroke-width="1.4" transform="rotate(1.5 146 72)"/>
+    <text x="146" y="74.5">渠道拓展</text>
+  </g>
+  <g font-family="'Microsoft YaHei', sans-serif" font-size="5.5" fill="#7a6a56" text-anchor="middle">
+    <rect x="59" y="34" width="14" height="8" rx="3" fill="#fffdf6" stroke="#7c6f5c" stroke-width="0.7" stroke-dasharray="2 1.5"/>
+    <text x="66" y="40">拆解</text>
+    <rect x="113" y="34" width="14" height="8" rx="3" fill="#fffdf6" stroke="#7c6f5c" stroke-width="0.7" stroke-dasharray="2 1.5"/>
+    <text x="120" y="40">曝光</text>
+  </g>
+</svg>

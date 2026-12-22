@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 100" width="160" height="100">
+  <rect width="160" height="100" rx="8" fill="#f4f7ff"/>
+  <g stroke="#9aa7c7" stroke-width="1.3" fill="none" stroke-linejoin="round">
+    <path d="M62 50 V26 H78"/>
+    <path d="M62 50 V50 H78" opacity="0.55"/>
+    <path d="M62 50 V74 H78"/>
+    <path d="M108 26 V16 H126"/>
+    <path d="M108 26 V36 H126"/>
+    <path d="M108 74 V64 H126"/>
+    <path d="M108 74 V84 H126"/>
+  </g>
+  <g font-family="Arial, 'Microsoft YaHei', sans-serif" font-size="6.5" fill="#303133">
+    <rect x="10" y="42" width="52" height="16" rx="4" fill="#eef1f6"/>
+    <path d="M17 47 h6 l2 2 h6 v6 h-14 z" fill="#f0a020"/>
+    <text x="33" y="53">企业知识库</text>
+
+    <rect x="78" y="18" width="34" height="16" rx="4" fill="#eef1f6"/>
+    <text x="86" y="29">规章制度</text>
+
+    <rect x="78" y="42" width="34" height="16" rx="4" fill="#eef1f6"/>
+    <text x="86" y="53">项目文档</text>
+
+    <rect x="78" y="66" width="34" height="16" rx="4" fill="#eef1f6"/>
+    <text x="86" y="77">培训资料</text>
+
+    <g fill="#606266">
+      <circle cx="127" cy="16" r="2.5" fill="#9aa7c7"/>
+      <text x="132" y="18.5">人事制度</text>
+      <circle cx="127" cy="36" r="2.5" fill="#9aa7c7"/>
+      <text x="132" y="38.5">财务制度</text>
+      <circle cx="127" cy="64" r="2.5" fill="#9aa7c7"/>
+      <text x="132" y="66.5">需求文档</text>
+      <circle cx="127" cy="84" r="2.5" fill="#9aa7c7"/>
+      <text x="132" y="86.5">新人指南</text>
+    </g>
+  </g>
+</svg>

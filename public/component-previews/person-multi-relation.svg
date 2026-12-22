@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 100" width="160" height="100">
+  <rect width="160" height="100" rx="8" fill="#f4f7ff"/>
+  <g stroke="#8fa3d6" stroke-width="1.2" fill="none">
+    <path d="M80 28 L45 64"/>
+    <path d="M80 30 L45 67"/>
+    <path d="M80 32 L45 70"/>
+    <path d="M80 28 L115 64"/>
+    <path d="M80 31 L115 67"/>
+    <path d="M45 64 L115 64" opacity="0.35" stroke-dasharray="2 2"/>
+  </g>
+  <g font-family="Arial, 'Microsoft YaHei', sans-serif" font-size="7" fill="#606266" text-anchor="middle">
+    <circle cx="80" cy="28" r="11" fill="#2f6bff"/>
+    <text x="80" y="30.5" fill="#fff" font-size="8.5" font-weight="bold">陈</text>
+    <text x="80" y="16" fill="#303133">陈明</text>
+    <circle cx="45" cy="64" r="10" fill="#13c2c2"/>
+    <text x="45" y="66.5" fill="#fff" font-size="8" font-weight="bold">林</text>
+    <text x="45" y="84" fill="#303133">林雪</text>
+    <circle cx="115" cy="64" r="10" fill="#f59e0b"/>
+    <text x="115" y="66.5" fill="#fff" font-size="8" font-weight="bold">王</text>
+    <text x="115" y="84" fill="#303133">王强</text>
+    <g font-size="6" fill="#7b8aa6">
+      <text x="55" y="43">同事</text>
+      <text x="55" y="53">合伙人</text>
+      <text x="104" y="43">同学</text>
+      <text x="104" y="53">合伙人</text>
+    </g>
+  </g>
+</svg>

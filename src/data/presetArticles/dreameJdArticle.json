@@ -1,0 +1,2304 @@
+{
+  "id": "dreame-jd-20261222",
+  "title": "追觅科技获得京东集团20亿投资，缓解企业危机!",
+  "creator": "热点核验编排",
+  "createdAt": "2026-12-22T15:17:24.056Z",
+  "updatedAt": "2026-12-22T15:18:55.585Z",
+  "containerConfig": {
+    "id": "container_8806fb1e-8995-4148-95f6-8f6a1ecc1747",
+    "type": "container",
+    "name": "页面容器",
+    "x": 0,
+    "y": 0,
+    "width": 1180,
+    "height": 10717,
+    "zIndex": 1,
+    "margin": {
+      "top": 0,
+      "right": 0,
+      "bottom": 0,
+      "left": 0
+    },
+    "padding": {
+      "top": 0,
+      "right": 0,
+      "bottom": 0,
+      "left": 0
+    },
+    "borderColor": "#E2E8F0",
+    "borderWidth": 0,
+    "borderStyle": "solid",
+    "backgroundColor": "#F4F6FA",
+    "content": "",
+    "terminal": "pc",
+    "pcRatio": "custom",
+    "minWidth": 1180,
+    "minHeight": 1200,
+    "autoHeight": 10717,
+    "boxBorderRadius": 0
+  },
+  "components": [
+    {
+      "id": "container_8806fb1e-8995-4148-95f6-8f6a1ecc1747",
+      "type": "container",
+      "name": "页面容器",
+      "x": 0,
+      "y": 0,
+      "width": 1180,
+      "height": 10717,
+      "zIndex": 1,
+      "margin": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "borderColor": "#E2E8F0",
+      "borderWidth": 0,
+      "borderStyle": "solid",
+      "backgroundColor": "#F4F6FA",
+      "content": "",
+      "terminal": "pc",
+      "pcRatio": "custom",
+      "minWidth": 1180,
+      "minHeight": 1200,
+      "autoHeight": 10717,
+      "boxBorderRadius": 0
+    },
+    {
+      "id": "text_b7f1d846-0b60-4e86-ad0a-58a9b125a6e4",
+      "type": "text",
+      "name": "文本",
+      "x": 60,
+      "y": 56,
+      "width": 1060,
+      "height": 0,
+      "zIndex": 2,
+      "margin": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "borderColor": "#E2E8F0",
+      "borderWidth": 0,
+      "borderStyle": "solid",
+      "backgroundColor": "transparent",
+      "content": "热点深读  ·  权威信源交叉核验  ·  2026年12月22日",
+      "fontFamily": "Microsoft YaHei",
+      "fontSize": 14,
+      "color": "#E1251B",
+      "bold": true,
+      "fontWeight": 800,
+      "lineHeight": 1.55,
+      "textAlign": "left",
+      "letterSpacing": 2
+    },
+    {
+      "id": "text_b59c1825-05f8-4350-98b3-c59c32cb2cf8",
+      "type": "text",
+      "name": "文本",
+      "x": 60,
+      "y": 88,
+      "width": 1060,
+      "height": 0,
+      "zIndex": 2,
+      "margin": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "borderColor": "#E2E8F0",
+      "borderWidth": 0,
+      "borderStyle": "solid",
+      "backgroundColor": "transparent",
+      "content": "追觅科技获得京东集团20亿投资，缓解企业危机!",
+      "fontFamily": "Microsoft YaHei",
+      "fontSize": 38,
+      "color": "#0F1F38",
+      "bold": true,
+      "fontWeight": 800,
+      "lineHeight": 1.28,
+      "textAlign": "left",
+      "letterSpacing": 0
+    },
+    {
+      "id": "text_21f5370b-3af6-4031-9c76-a815712ac62f",
+      "type": "text",
+      "name": "文本",
+      "x": 60,
+      "y": 149,
+      "width": 1060,
+      "height": 0,
+      "zIndex": 2,
+      "margin": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "padding": {
+        "top": 13,
+        "right": 18,
+        "bottom": 13,
+        "left": 18
+      },
+      "borderColor": "#E2E8F0",
+      "borderWidth": 0,
+      "borderStyle": "solid",
+      "backgroundColor": "#FFF1F0",
+      "content": "核验提示：京东已官宣注资纾困；“约20亿元”来自媒体援引知情人士。金额、股权/借款性质、持股比例与最终交割安排，截至本文截稿均未获双方正式披露。",
+      "fontFamily": "Microsoft YaHei",
+      "fontSize": 16,
+      "color": "#B42318",
+      "bold": false,
+      "fontWeight": 400,
+      "lineHeight": 1.6,
+      "textAlign": "left",
+      "letterSpacing": 0,
+      "boxBorderRadius": 10
+    },
+    {
+      "id": "richText_471c26aa-84ab-4da1-aeb0-0f0e99f23dc5",
+      "type": "richText",
+      "name": "富文本",
+      "x": 60,
+      "y": 247,
+      "width": 1060,
+      "height": 321,
+      "zIndex": 2,
+      "margin": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "borderColor": "#E2E8F0",
+      "borderWidth": 1,
+      "borderStyle": "solid",
+      "backgroundColor": "#FFFFFF",
+      "content": "<div style=\"font-size:16px;line-height:1.8;color:#243B53;padding:4px;\">\n    <p style=\"margin:0 0 14px;font-size:18px;line-height:1.75;color:#102A43;\"><strong>核心判断：</strong>这不是一笔已经被官方确认“20亿元到账”的普通融资，而是一场有明确经营纾困目标的产业资本介入。京东给追觅带来的不只是潜在现金，还有渠道去库存、海外履约和供应链协同；但资金能否真正落到生产与偿债闭环，仍需后续正式披露验证。</p>\n    <table style=\"width:100%;border-collapse:separate;border-spacing:10px 0;margin:0 -10px;\"><tr>\n      <td style=\"width:33.3%;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:14px;vertical-align:top;\"><div style=\"font-size:12px;color:#64748B;\">官方已确认</div><div style=\"font-size:22px;font-weight:800;color:#1D4ED8;margin:4px 0;\">决定注资</div><div style=\"font-size:13px;color:#475569;\">目标：帮助追觅恢复经营连续性</div></td>\n      <td style=\"width:33.3%;background:#FFF7ED;border:1px solid #FED7AA;border-radius:10px;padding:14px;vertical-align:top;\"><div style=\"font-size:12px;color:#9A3412;\">媒体信源口径</div><div style=\"font-size:22px;font-weight:800;color:#C2410C;margin:4px 0;\">约 20 亿元</div><div style=\"font-size:13px;color:#7C2D12;\">蓝鲸：约半月前敲定、对接刘强东</div></td>\n      <td style=\"width:33.3%;background:#F0FDFA;border:1px solid #99F6E4;border-radius:10px;padding:14px;vertical-align:top;\"><div style=\"font-size:12px;color:#115E59;\">真实任务清单</div><div style=\"font-size:22px;font-weight:800;color:#0F766E;margin:4px 0;\">恢复生产</div><div style=\"font-size:13px;color:#115E59;\">稳住团队、供应链与历史款项安排</div></td>\n    </tr></table>\n  </div>",
+      "embeds": [],
+      "autoHeight": 321,
+      "boxBorderRadius": 14,
+      "boxShadow": "0 6px 20px rgba(15, 35, 65, 0.06)"
+    },
+    {
+      "id": "text_bed0a653-b3bd-4cb6-b209-56f01646b1d9",
+      "type": "text",
+      "name": "文本",
+      "x": 60,
+      "y": 600,
+      "width": 1060,
+      "height": 0,
+      "zIndex": 2,
+      "margin": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "padding": {
+        "top": 13,
+        "right": 22,
+        "bottom": 13,
+        "left": 22
+      },
+      "borderColor": "#E2E8F0",
+      "borderWidth": 0,
+      "borderStyle": "solid",
+      "backgroundColor": "#102A43",
+      "content": "01｜热搜拆解：官宣“注资”，20亿元仍需落锤",
+      "fontFamily": "Microsoft YaHei",
+      "fontSize": 22,
+      "color": "#FFFFFF",
+      "bold": true,
+      "fontWeight": 800,
+      "lineHeight": 1.35,
+      "letterSpacing": 0.5,
+      "boxBorderRadius": 12
+    },
+    {
+      "id": "comparisonBoard_66c75732-6aa9-4a1b-81d3-c88748a932f4",
+      "type": "comparisonBoard",
+      "name": "对照板",
+      "x": 60,
+      "y": 674,
+      "width": 1060,
+      "height": 723,
+      "zIndex": 2,
+      "margin": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "borderColor": "#E2E8F0",
+      "borderWidth": 1,
+      "borderStyle": "solid",
+      "backgroundColor": "#FFFFFF",
+      "content": "",
+      "title": "先把“确定”与“待确认”分开",
+      "subtitle": "同一热搜里混着三种信息：京东官方声明、当事人公开回应、知情人士爆料。可信度不能混读。",
+      "leftTitle": "已由官方 / 多方证实",
+      "rightTitle": "媒体口径 / 尚待正式披露",
+      "leftDate": "声明、回应与页面实测",
+      "rightDate": "金额与结构待确认",
+      "leftColor": "#E3ECFF",
+      "rightColor": "#FFEBD6",
+      "leftBgColor": "#F6F9FF",
+      "rightBgColor": "#FFFBF5",
+      "leftTextColor": "#17325E",
+      "rightTextColor": "#7A2E0E",
+      "sections": [
+        {
+          "id": "section_0ada160a-420a-4bcb-a904-7e76b16c8266",
+          "title": "资金动作与金额",
+          "rows": [
+            {
+              "id": "row_114bf275-7dac-484a-917a-9feb5dc35440",
+              "leftTitle": "京东决定向追觅注资",
+              "leftSubtitle": "官方声明原文用词为“注资”，目标是帮助追觅走出困境、恢复经营连续性。",
+              "leftLogos": [
+                "京东集团声明"
+              ],
+              "rightTitle": "“约20亿元”来自知情人士",
+              "rightSubtitle": "蓝鲸新闻独家援引知情人士；记者分别向京东和追觅求证金额，截至发稿未获回应。",
+              "rightLogos": [
+                "蓝鲸新闻"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "section_85e8904e-7a98-4aff-a41e-b615b9dca7cc",
+          "title": "交易结构与交割",
+          "rows": [
+            {
+              "id": "row_9811f359-59dd-4a3f-9c8f-1348b14a3233",
+              "leftTitle": "纾困方向明确，主体为京东集团",
+              "leftSubtitle": "声明以“京东集团”名义发出，强调充分调研与全球供应链协同。",
+              "leftLogos": [
+                "财经网全文转载"
+              ],
+              "rightTitle": "股权还是借款？股比多少？未公开",
+              "rightSubtitle": "签约主体、持股比例、分期条件、资金是否已到账均未披露，不能直接写成“20亿股权融资已交割”。",
+              "rightLogos": [
+                "南方+",
+                "上观新闻"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "section_9f64401b-2b76-4673-b2d5-92df744943a7",
+          "title": "推进过程与牵线人",
+          "rows": [
+            {
+              "id": "row_e1137985-3fec-4dd9-9a3d-baae657e5224",
+              "leftTitle": "当晚已有配套经营动作",
+              "leftSubtitle": "俞浩发朋友圈致谢刘强东；京东App实测上线“追觅年终清仓”页面。",
+              "leftLogos": [
+                "每经",
+                "界面实测"
+              ],
+              "rightTitle": "“中间人牵线、约半月前敲定”",
+              "rightSubtitle": "蓝鲸称并非追觅直接对接京东，而是经中间人对接刘强东本人；中间人身份未披露。",
+              "rightLogos": [
+                "蓝鲸新闻"
+              ]
+            }
+          ]
+        }
+      ],
+      "footerName": "信源：京东集团声明、蓝鲸新闻、每日经济新闻、澎湃新闻、上观新闻、界面新闻",
+      "footerNote": "阅读说明：文章标题按要求保留“20亿投资”，正文与表格均按信源等级标注，避免把爆料口径误读为官方确认。",
+      "autoHeight": 723,
+      "columnHeaderPlacement": "top",
+      "titleColor": "#102A43",
+      "rowBorderRadius": 12,
+      "boxBorderRadius": 14,
+      "boxShadow": "0 6px 20px rgba(15, 35, 65, 0.06)"
+    },
+    {
+      "id": "socialPostCard_c88ecad9-0060-445f-836e-d05226ae4139",
+      "type": "socialPostCard",
+      "name": "社媒帖子卡片",
+      "x": 60,
+      "y": 1419,
+      "width": 516,
+      "height": 289,
+      "zIndex": 2,
+      "margin": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "borderColor": "#E2E8F0",
+      "borderWidth": 1,
+      "borderStyle": "solid",
+      "backgroundColor": "#FFFFFF",
+      "content": "“京东集团决定向追觅科技注资，帮助这家企业尽可能走出眼下的困境，恢复经营的连续性。”\n\n“我们不愿看到一家本可有所作为的中国品牌，走到危难的地步。”\n\n“相比‘墙倒众人推’，雪中送炭往往需要更大的勇气。我们愿意以一捧微火，尽力帮追觅走过这个冬天。”",
+      "platformLabel": "官方声明",
+      "theme": "light",
+      "accentColor": "#E1251B",
+      "authorName": "京东集团",
+      "authorHandle": "关于助力追觅科技纾困发展的声明",
+      "authorAvatar": "",
+      "verified": true,
+      "publishedAt": "2026-12-22 傍晚",
+      "sourceLabel": "官方全文转载",
+      "images": [],
+      "videoCover": "",
+      "metrics": {
+        "reposts": 0,
+        "comments": 0,
+        "likes": 0,
+        "views": 0
+      },
+      "showMetrics": false,
+      "footerNote": "来源：京东集团2026年12月22日声明（财经网17:16全文转载）",
+      "autoHeight": 289,
+      "boxBorderRadius": 14,
+      "boxShadow": "0 6px 20px rgba(15, 35, 65, 0.06)"
+    },
+    {
+      "id": "socialPostCard_a89e44e2-bb13-42e6-b403-04e3dce19405",
+      "type": "socialPostCard",
+      "name": "社媒帖子卡片",
+      "x": 604,
+      "y": 1419,
+      "width": 516,
+      "height": 289,
+      "zIndex": 2,
+      "margin": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "borderColor": "#E2E8F0",
+      "borderWidth": 1,
+      "borderStyle": "solid",
+      "backgroundColor": "#FFFFFF",
+      "content": "“感谢东哥和京东在追觅最困难的时候给予的信任和支持，也感谢这段时间依然坚守的追觅同事、供应商及所有合作伙伴。过去一段时间，我对自己的经营决策和管理方式进行了深刻反思。接下来，追觅将坚定聚焦主业，完善公司治理，踏踏实实做好技术、产品和经营。当前最重要的事情是恢复生产、稳住团队、逐步解决历史问题，不辜负每一份信任。”",
+      "platformLabel": "朋友圈回应 · 媒体转引",
+      "theme": "light",
+      "accentColor": "#2563EB",
+      "authorName": "俞浩",
+      "authorHandle": "追觅科技创始人兼CEO",
+      "authorAvatar": "",
+      "verified": false,
+      "publishedAt": "2026-12-22",
+      "sourceLabel": "据每经报道",
+      "images": [],
+      "videoCover": "",
+      "metrics": {
+        "reposts": 0,
+        "comments": 0,
+        "likes": 0,
+        "views": 0
+      },
+      "showMetrics": false,
+      "footerNote": "来源：每日经济新闻2026-12-22 21:10报道原文转引",
+      "autoHeight": 289,
+      "boxBorderRadius": 14,
+      "boxShadow": "0 6px 20px rgba(15, 35, 65, 0.06)"
+    },
+    {
+      "id": "text_97780e0b-34c0-43a1-9042-5e7c6dc1326b",
+      "type": "text",
+      "name": "文本",
+      "x": 60,
+      "y": 1738,
+      "width": 1060,
+      "height": 0,
+      "zIndex": 2,
+      "margin": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "padding": {
+        "top": 13,
+        "right": 22,
+        "bottom": 13,
+        "left": 22
+      },
+      "borderColor": "#E2E8F0",
+      "borderWidth": 0,
+      "borderStyle": "solid",
+      "backgroundColor": "#102A43",
+      "content": "02｜危机何来：200多个BU扩张后的现金流急刹车",
+      "fontFamily": "Microsoft YaHei",
+      "fontSize": 22,
+      "color": "#FFFFFF",
+      "bold": true,
+      "fontWeight": 800,
+      "lineHeight": 1.35,
+      "letterSpacing": 0.5,
+      "boxBorderRadius": 12
+    },
+    {
+      "id": "eventStream_d4776968-d1f7-4a6e-91c1-c5d01bf0f62b",
+      "type": "eventStream",
+      "name": "事件流",
+      "x": 60,
+      "y": 1812,
+      "width": 1060,
+      "height": 1505,
+      "zIndex": 2,
+      "margin": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "borderColor": "#E2E8F0",
+      "borderWidth": 1,
+      "borderStyle": "solid",
+      "backgroundColor": "#FFFFFF",
+      "content": "",
+      "items": [
+        {
+          "id": "item_40b4da2e-9d57-4c3f-99f5-236dd17e866f",
+          "time": "2026-02",
+          "sortTime": 202602010000,
+          "title": "春晚、万人年会与“百万亿美元生态”叙事，扩张声势达到高点",
+          "description": "1—4月品牌营销与跨界发布密集推进：万人演唱会年会、央视春晚合作、AWE包馆及概念超跑发布。高调投入与多线研发同时消耗资金。",
+          "categoryId": "category_4408ca88-2dfc-46a8-bf26-119d2593f8ae",
+          "badge": "扩张高点",
+          "badgeColor": "#D97706",
+          "imageUrl": "",
+          "timeColor": "#64748B",
+          "titleColor": "#102A43",
+          "descriptionColor": "#475569",
+          "sourceName": "界面新闻",
+          "sourceAvatar": "",
+          "sourceText": "界面回顾：从高调年会、春晚舞台到旧金山概念超跑发布，距离12月资金困境爆发仅约十个月。"
+        },
+        {
+          "id": "item_9bae7fd2-2898-41d2-8a4a-0ac14bea2f36",
+          "time": "2026-04—05",
+          "sortTime": 202605010000,
+          "title": "付款权限收紧，内部员工估算账面资金从5月开始捉襟见肘",
+          "description": "受访员工称1月起部分地方国资审批与出资放缓、3月集团向BU借款减少、4月部分付款权限上收；员工规模从高峰快速缩减。",
+          "categoryId": "category_27248e46-f3a4-4469-9ad6-2ac584c63ed9",
+          "badge": "资金转紧",
+          "badgeColor": "#EA580C",
+          "imageUrl": "",
+          "timeColor": "#64748B",
+          "titleColor": "#102A43",
+          "descriptionColor": "#475569",
+          "sourceName": "界面新闻 · 受访者口径",
+          "sourceAvatar": "",
+          "sourceText": "界面采访估算：内部全员大群（不含工厂一线）5月10日前后约2.3万人，12月中旬降至约6600人，员工数约6000上下。该数字非公司正式公告。"
+        },
+        {
+          "id": "item_99b98827-b31e-49db-82a5-7f1c0b756400",
+          "time": "2026-06—08",
+          "sortTime": 202606200000,
+          "title": "200多个BU收拢至四大方向，汽车整车量产停止",
+          "description": "6月中下旬宣布将业务整合为智能家庭、户外庭院、智能出行、具身智能四大板块；8月进一步战略聚焦，汽车整车量产停止，技术研发转入产业研究院。",
+          "categoryId": "category_4408ca88-2dfc-46a8-bf26-119d2593f8ae",
+          "badge": "战略收拢",
+          "badgeColor": "#2563EB",
+          "imageUrl": "",
+          "timeColor": "#64748B",
+          "titleColor": "#102A43",
+          "descriptionColor": "#475569",
+          "sourceName": "每日经济新闻 / 上观新闻",
+          "sourceAvatar": "",
+          "sourceText": "追觅方面12月21日回应：早期项目资金投入与收入回报难以短期匹配；外部融资节奏放缓后，多业务并行对资金调配要求提高。"
+        },
+        {
+          "id": "item_794940c5-02da-4b06-9c97-905f2971fa9d",
+          "time": "2026-04—09",
+          "sortTime": 202604020000,
+          "title": "供应商付款变慢走向集中催款，部分产线停工与断供担忧出现",
+          "description": "供应商受访称4、5月起陆续催款、8、9月集中爆发；部分新业务自1月起停止结算。逾期与供货延迟传导至生产和渠道回款。",
+          "categoryId": "category_c07411b9-65c8-4d16-8e24-b0996b333115",
+          "badge": "供应链欠款",
+          "badgeColor": "#DC2626",
+          "imageUrl": "",
+          "timeColor": "#64748B",
+          "titleColor": "#102A43",
+          "descriptionColor": "#475569",
+          "sourceName": "每日经济新闻 / 界面新闻",
+          "sourceAvatar": "",
+          "sourceText": "媒体披露的偿付方案：历史逾期货款分24期偿还，资金源于融资与未来销售回款；复产所需新物料现结现付。部分供应商不接受相关协议条款并起诉。"
+        },
+        {
+          "id": "item_98d7c6ef-5de3-4e60-8cd0-27ec3f1a6e55",
+          "time": "2026-11-25",
+          "sortTime": 202611250000,
+          "title": "春光科技公告：就累计1651.9万元货款纠纷起诉追觅方面",
+          "description": "欠款分两部分：已发货未结清1211.26万元、滞留仓库定制货物428.59万元。供应商称后续合作取决于款项结清与复产进展。",
+          "categoryId": "category_c07411b9-65c8-4d16-8e24-b0996b333115",
+          "badge": "货款诉讼",
+          "badgeColor": "#B91C1C",
+          "imageUrl": "",
+          "timeColor": "#64748B",
+          "titleColor": "#102A43",
+          "descriptionColor": "#475569",
+          "sourceName": "每日经济新闻（据春光科技公告）",
+          "sourceAvatar": "",
+          "sourceText": "春光科技工作人员：“之前和追觅合作一直正常……自从没有收到货款后，我们才开始走诉讼程序。”"
+        },
+        {
+          "id": "item_dc956288-e5ca-4d7a-aea4-101fe7cc3afb",
+          "time": "2026-12-15",
+          "sortTime": 202612150000,
+          "title": "飞书“将停用”消息发酵，但截至16日员工仍称正常使用",
+          "description": "第一财经援引知情人士称拖欠超百万合作款；飞书人士称多次追款仍无法追回才会考虑停服。界面采访则显示员工当时仍在正常使用飞书。",
+          "categoryId": "category_27248e46-f3a4-4469-9ad6-2ac584c63ed9",
+          "badge": "传闻核验",
+          "badgeColor": "#7C3AED",
+          "imageUrl": "",
+          "timeColor": "#64748B",
+          "titleColor": "#102A43",
+          "descriptionColor": "#475569",
+          "sourceName": "第一财经 / 界面新闻",
+          "sourceAvatar": "",
+          "sourceText": "准确表述应为“存在因欠费停服的报道与风险”，不宜写成“飞书已全面停用追觅账号”。"
+        },
+        {
+          "id": "item_a0083633-335b-43c0-84e7-41b8b3099e29",
+          "time": "2026-12-16—21",
+          "sortTime": 202612160000,
+          "title": "股权冻结、薪资迟发讨论升温；追觅否认“欠款200亿”",
+          "description": "工商公示及企查查口径显示一级子公司股权冻结增加（名义冻结额不等于实际债务）。追觅承认部分团队工作安排及薪酬发放节奏调整，承诺依法履行支付义务。",
+          "categoryId": "category_27248e46-f3a4-4469-9ad6-2ac584c63ed9",
+          "badge": "公司回应",
+          "badgeColor": "#0F766E",
+          "imageUrl": "",
+          "timeColor": "#64748B",
+          "titleColor": "#102A43",
+          "descriptionColor": "#475569",
+          "sourceName": "追觅回应（界面 / 每经 / 澎湃）",
+          "sourceAvatar": "",
+          "sourceText": "追觅：“供应商累计欠款达200亿”消息不实，具体金额以双方实际对账及结算为准；优先推动小微供应商、个体经营者及涉及农民工工资等款项解决。"
+        },
+        {
+          "id": "item_0b563276-8c80-47ba-9b2e-5805b0360135",
+          "time": "2026-12-19",
+          "sortTime": 202612190000,
+          "title": "追觅确认退出2027年CES，优先保障研发、交付、售后与供应链",
+          "description": "追觅向记者确认因“临时协调困难”退出本届展会，称2027年其他全球展会仍在积极规划，海外市场仍是重要战略市场。",
+          "categoryId": "category_d1b48526-a9d4-4f8d-89b5-77f401703b13",
+          "badge": "资源聚焦",
+          "badgeColor": "#0369A1",
+          "imageUrl": "",
+          "timeColor": "#64748B",
+          "titleColor": "#102A43",
+          "descriptionColor": "#475569",
+          "sourceName": "澎湃新闻（极目新闻转载）",
+          "sourceAvatar": "",
+          "sourceText": "追觅表示：“调整的是市场投入方式，而非国际化发展方向。”希望将有限资源投入产品研发、消费者售后、供应链稳定及生产交付。"
+        },
+        {
+          "id": "item_5d344322-e358-41de-90dc-4448b84b2e4e",
+          "time": "2026-12-22 17:00",
+          "sortTime": 202612221700,
+          "title": "京东发布纾困声明：决定向追觅注资，强调“雪中送炭”",
+          "description": "声明承认追觅有失误并付出代价，同时认可其马达、算法、仿生机械结构专利与海外市场能力，提出依托京东“超级供应链”帮助恢复经营。",
+          "categoryId": "category_d1b48526-a9d4-4f8d-89b5-77f401703b13",
+          "badge": "京东官宣",
+          "badgeColor": "#E1251B",
+          "imageUrl": "",
+          "timeColor": "#64748B",
+          "titleColor": "#102A43",
+          "descriptionColor": "#475569",
+          "sourceName": "京东集团声明",
+          "sourceAvatar": "",
+          "sourceText": "“尽力不让阶段性的资金压力演变成最坏的结局。”声明将员工就业、数千家供应商应收账款与地方国资托付列为出手原因。"
+        },
+        {
+          "id": "item_27e2a2c0-24d4-46bc-b42a-d6e15962e9fe",
+          "time": "2026-12-22 晚间",
+          "sortTime": 202612222200,
+          "title": "京东App上线“追觅年终清仓”；俞浩表态聚焦主业、恢复生产",
+          "description": "界面实测清仓覆盖扫地机、洗地机、吸尘器及个护厨电。例如轻灵吸尘器Air标价1499元、补贴后799元；追觅京东自营店称活动产品均有售后质保。",
+          "categoryId": "category_d1b48526-a9d4-4f8d-89b5-77f401703b13",
+          "badge": "最新进展",
+          "badgeColor": "#E1251B",
+          "imageUrl": "",
+          "timeColor": "#64748B",
+          "titleColor": "#102A43",
+          "descriptionColor": "#475569",
+          "sourceName": "界面新闻（12月22日晚实测）",
+          "sourceAvatar": "",
+          "sourceText": "促销价格具有时点性。员工受访认为，京东一方面通过渠道促销帮助消化库存加快回款，另一方面看重追觅海外品牌渠道与京东海外零售互补。"
+        }
+      ],
+      "categories": [
+        {
+          "id": "category_4408ca88-2dfc-46a8-bf26-119d2593f8ae",
+          "name": "扩张与收缩"
+        },
+        {
+          "id": "category_c07411b9-65c8-4d16-8e24-b0996b333115",
+          "name": "供应商与款项"
+        },
+        {
+          "id": "category_27248e46-f3a4-4469-9ad6-2ac584c63ed9",
+          "name": "人员与治理"
+        },
+        {
+          "id": "category_d1b48526-a9d4-4f8d-89b5-77f401703b13",
+          "name": "主业与应对"
+        }
+      ],
+      "activeCategoryId": "",
+      "sortOrder": "asc",
+      "showCategories": true,
+      "showTimelineLine": true,
+      "showSortHint": true,
+      "nodeColor": "#2F6BFF",
+      "lineColor": "#CBD5E1",
+      "timeColor": "#64748B",
+      "titleColor": "#102A43",
+      "descriptionColor": "#475569",
+      "cardBackgroundColor": "#F8FAFC",
+      "autoHeight": 1505,
+      "badgeVariant": "solid",
+      "badgeTextColor": "#FFFFFF",
+      "tabVariant": "card",
+      "lineDashed": false,
+      "boxBorderRadius": 14,
+      "boxShadow": "0 6px 20px rgba(15, 35, 65, 0.06)"
+    },
+    {
+      "id": "comparisonBoard_527604a4-d7eb-45e4-b9f5-2e70a41488de",
+      "type": "comparisonBoard",
+      "name": "对照板",
+      "x": 60,
+      "y": 3339,
+      "width": 1060,
+      "height": 741,
+      "zIndex": 2,
+      "margin": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "borderColor": "#E2E8F0",
+      "borderWidth": 1,
+      "borderStyle": "solid",
+      "backgroundColor": "#FFFFFF",
+      "content": "",
+      "title": "冰火两面：主业仍有全球竞争力，现金流却高度紧绷",
+      "subtitle": "避免两种误读：有全球份额不等于没有资金危机；陷入资金危机也不等于主业与技术归零。",
+      "leftTitle": "主业与全球化的底牌",
+      "rightTitle": "流动性与经营压力",
+      "leftDate": "订单与渠道基础仍在",
+      "rightDate": "供应链与回款循环受阻",
+      "leftColor": "#0F3D5E",
+      "rightColor": "#8C2D19",
+      "leftBgColor": "#0F3D5E",
+      "rightBgColor": "#8C2D19",
+      "leftTextColor": "#FFFFFF",
+      "rightTextColor": "#FFFFFF",
+      "sections": [
+        {
+          "id": "section_5511083b-d90a-4e5a-af9b-9d0f75b704c1",
+          "title": "出货规模与季度波动",
+          "color": "#334155",
+          "rows": [
+            {
+              "id": "row_447c26fb-558c-4e3a-aeaf-02de6ecd5da5",
+              "leftTitle": "420万台 · 全球份额19.4%",
+              "leftSubtitle": "IDC：2026前三季度追觅扫地机器人全球出货，同比增长82.8%，位居全球第二。",
+              "leftLogos": [
+                "IDC"
+              ],
+              "rightTitle": "Q3出货环比下降约41.8%",
+              "rightSubtitle": "澎湃援引IDC：Q3约97.3万台，较Q2约167.2万台明显回落。",
+              "rightLogos": [
+                "澎湃新闻",
+                "IDC"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "section_fe0d9e10-6b71-4c2d-828d-25a405c38f59",
+          "title": "海外优势与国内承压",
+          "color": "#334155",
+          "rows": [
+            {
+              "id": "row_6c7b3c0c-9a39-4c59-948e-8476a8204dfa",
+              "leftTitle": "欧洲出货34.1% · 销额35.8%",
+              "leftSubtitle": "蓝鲸援引IDC：2026前三季度欧洲市场均居第一；京东声明称海外营收占比近八成。",
+              "leftLogos": [
+                "蓝鲸新闻",
+                "京东声明"
+              ],
+              "rightTitle": "部分国内直营门店撤离",
+              "rightSubtitle": "每经杭州实地走访发现部分直营门店已撤离；加盟商称扫地机、洗地机仍是主力销售品类。",
+              "rightLogos": [
+                "每经走访"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "section_6640787f-3d8a-4a03-a0d8-166a540a5b63",
+          "title": "技术资产与债务口径",
+          "color": "#334155",
+          "rows": [
+            {
+              "id": "row_752df199-c19b-4487-b922-a76c4f97a494",
+              "leftTitle": "专利申请15000+ · 授权5000+",
+              "leftSubtitle": "追觅官网截至2026-07-31自披露数据，体现长期技术积累。",
+              "leftLogos": [
+                "追觅官网"
+              ],
+              "rightTitle": "名义冻结额49.51亿元 ≠ 债务",
+              "rightSubtitle": "澎湃援引企查查：一级子公司追觅创新累计57条股权冻结、涉及18家标的企业；冻结是保全/执行措施，不等同亏损或实际负债总额。",
+              "rightLogos": [
+                "企查查口径"
+              ]
+            }
+          ]
+        }
+      ],
+      "footerName": "口径提醒：追觅非上市公司，营收利润多为公司或媒体口径；IDC出货监测与工商冻结统计不可直接混算。",
+      "footerNote": "海外网络口径差异：官网称产品覆盖190+国家和地区、全球线下店近1.3万家；京东声明援引第三方称业务覆盖120多个国家、海外线下网点超1万家，统计范围与时点不同。",
+      "autoHeight": 741,
+      "columnHeaderPlacement": "top",
+      "titleColor": "#102A43",
+      "rowBorderRadius": 12,
+      "boxBorderRadius": 14,
+      "boxShadow": "0 6px 20px rgba(15, 35, 65, 0.06)"
+    },
+    {
+      "id": "text_e050d169-4599-4ec8-b8c7-9e8681f215a7",
+      "type": "text",
+      "name": "文本",
+      "x": 60,
+      "y": 4110,
+      "width": 1060,
+      "height": 0,
+      "zIndex": 2,
+      "margin": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "padding": {
+        "top": 13,
+        "right": 22,
+        "bottom": 13,
+        "left": 22
+      },
+      "borderColor": "#E2E8F0",
+      "borderWidth": 0,
+      "borderStyle": "solid",
+      "backgroundColor": "#102A43",
+      "content": "03｜历年融资复盘：从1400万首笔资金到京东纾困",
+      "fontFamily": "Microsoft YaHei",
+      "fontSize": 22,
+      "color": "#FFFFFF",
+      "bold": true,
+      "fontWeight": 800,
+      "lineHeight": 1.35,
+      "letterSpacing": 0.5,
+      "boxBorderRadius": 12
+    },
+    {
+      "id": "timeline_3eb81d4e-b715-4649-9665-5996da73aaeb",
+      "type": "timeline",
+      "name": "时间线",
+      "x": 60,
+      "y": 4182,
+      "width": 1060,
+      "height": 1644,
+      "zIndex": 2,
+      "margin": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "borderColor": "#E2E8F0",
+      "borderWidth": 1,
+      "borderStyle": "solid",
+      "backgroundColor": "#FFFFFF",
+      "content": "",
+      "nodes": [
+        {
+          "id": "node_cbb10fa0-d6aa-4a6c-9770-5018120d92b5",
+          "time": "2017年底—2018.04",
+          "sortTime": 201712180000,
+          "title": "小米生态链起步：首笔约1400万元口径",
+          "description": "核心为小米集团、顺为资本。俞浩称公司及个人首笔投资来自小米和顺为、约1400万元；顺为官方确认2018年4月参与天使轮。投资界数据库将2018-04-11标作A轮（金额未披露），另列逐鹿、领中、米筹、汉仁、素士等，早期轮次命名与名单口径存在差异。",
+          "imageUrl": "",
+          "imageWidth": 24,
+          "imageHeight": 24,
+          "imageBorderRadius": 4,
+          "position": "right",
+          "contentAlign": "left",
+          "badge": "约1400万*",
+          "badgeColor": "#2563EB",
+          "titleColor": "",
+          "descriptionColor": "",
+          "cardBackgroundColor": "",
+          "cardBorderColor": "",
+          "cardBorderRadius": 12,
+          "cardBorderWidth": 1,
+          "nodeColor": ""
+        },
+        {
+          "id": "node_e1faef04-9040-4428-9fdb-0077fbd11afe",
+          "time": "2019年3月",
+          "sortTime": 201903040000,
+          "title": "B轮：昆仑万维公告出资5000万元",
+          "description": "昆仑万维公告：全资子公司昆诺天勤以自有资金5000万元投资追觅科技，取得11.1607%股权并在董事会占一个席位。这是上市公司公告可直接核验的单笔金额。",
+          "imageUrl": "",
+          "imageWidth": 24,
+          "imageHeight": 24,
+          "imageBorderRadius": 4,
+          "position": "right",
+          "contentAlign": "left",
+          "badge": "5000万元",
+          "badgeColor": "#2563EB",
+          "titleColor": "",
+          "descriptionColor": "",
+          "cardBackgroundColor": "",
+          "cardBorderColor": "",
+          "cardBorderRadius": 12,
+          "cardBorderWidth": 1,
+          "nodeColor": ""
+        },
+        {
+          "id": "node_6ce8bce0-e6d1-48b2-bc21-42f36d981289",
+          "time": "2020年8月",
+          "sortTime": 202008310000,
+          "title": "B+轮：IDG领投，小米、顺为持续加注",
+          "description": "IDG资本领投，峰谷资本、青锐创投跟投，老股东小米、顺为追加投资（顺为官方口径）。注：部分投资数据库另记4800万元，本文采用融资新闻稿“近亿元”表述，不做精确累计。",
+          "imageUrl": "",
+          "imageWidth": 24,
+          "imageHeight": 24,
+          "imageBorderRadius": 4,
+          "position": "right",
+          "contentAlign": "left",
+          "badge": "近亿元",
+          "badgeColor": "#2563EB",
+          "titleColor": "",
+          "descriptionColor": "",
+          "cardBackgroundColor": "",
+          "cardBorderColor": "",
+          "cardBorderRadius": 12,
+          "cardBorderWidth": 1,
+          "nodeColor": ""
+        },
+        {
+          "id": "node_173ff2f9-6e8a-417c-913f-99ed0a6b5550",
+          "time": "2021年9月",
+          "sortTime": 202109230000,
+          "title": "B++轮：多家机构入场，金额未披露",
+          "description": "澎湃新闻确认2021年9月完成B++轮；投资界数据库列示投资方包括小米集团、泰康资产、达晨财智、CPE源峰、华兴新经济基金、元亿投资。",
+          "imageUrl": "",
+          "imageWidth": 24,
+          "imageHeight": 24,
+          "imageBorderRadius": 4,
+          "position": "right",
+          "contentAlign": "left",
+          "badge": "未披露",
+          "badgeColor": "#64748B",
+          "titleColor": "",
+          "descriptionColor": "",
+          "cardBackgroundColor": "",
+          "cardBorderColor": "",
+          "cardBorderRadius": 12,
+          "cardBorderWidth": 1,
+          "nodeColor": ""
+        },
+        {
+          "id": "node_eddfb39f-f7d3-415b-83b5-d6fa713e0438",
+          "time": "2021年10月20日",
+          "sortTime": 202110200000,
+          "title": "C轮：36亿元，创当时智能清洁行业单笔纪录",
+          "description": "领投：华兴新经济基金、CPE源峰；战略投资：碧桂园创投；跟投：云锋基金、磐泽资产、北京泰康投资、天行者资本、嘉实投资、达晨财智等；老股东小米集团、顺为资本、IDG资本追加投资。资金主要投向尖端研发人才引进与技术团队建设。",
+          "imageUrl": "",
+          "imageWidth": 24,
+          "imageHeight": 24,
+          "imageBorderRadius": 4,
+          "position": "right",
+          "contentAlign": "left",
+          "badge": "36亿元",
+          "badgeColor": "#1D4ED8",
+          "titleColor": "#1D4ED8",
+          "descriptionColor": "",
+          "cardBackgroundColor": "",
+          "cardBorderColor": "",
+          "cardBorderRadius": 12,
+          "cardBorderWidth": 1,
+          "nodeColor": ""
+        },
+        {
+          "id": "node_728b7846-dcfc-4121-a96e-4b8f1d7cafd9",
+          "time": "2022年4月",
+          "sortTime": 202204110000,
+          "title": "D轮：允泰资本等参与，金额未公开",
+          "description": "财新列示投资方包括允泰资本、昆仑万维、度量衡资本；2022年新浪财经援引公开信息称允泰资本独家投资。投资界数据库简表主要列允泰资本，完整名单存在媒体口径差异。",
+          "imageUrl": "",
+          "imageWidth": 24,
+          "imageHeight": 24,
+          "imageBorderRadius": 4,
+          "position": "right",
+          "contentAlign": "left",
+          "badge": "未披露",
+          "badgeColor": "#64748B",
+          "titleColor": "",
+          "descriptionColor": "",
+          "cardBackgroundColor": "",
+          "cardBorderColor": "",
+          "cardBorderRadius": 12,
+          "cardBorderWidth": 1,
+          "nodeColor": ""
+        },
+        {
+          "id": "node_04f67158-e166-484b-857b-e4f035b9a67e",
+          "time": "2023年5月",
+          "sortTime": 202305300000,
+          "title": "C+ / D+轮：此后多年无公开新股权融资披露",
+          "description": "轮次名存在分歧：投资界数据库与澎湃新闻记为C+轮（红禾资本），财新记为D+轮（明韵资本），北京商报并列明韵、红禾资本。金额未披露。",
+          "imageUrl": "",
+          "imageWidth": 24,
+          "imageHeight": 24,
+          "imageBorderRadius": 4,
+          "position": "right",
+          "contentAlign": "left",
+          "badge": "未披露",
+          "badgeColor": "#64748B",
+          "titleColor": "",
+          "descriptionColor": "",
+          "cardBackgroundColor": "",
+          "cardBorderColor": "",
+          "cardBorderRadius": 12,
+          "cardBorderWidth": 1,
+          "nodeColor": ""
+        },
+        {
+          "id": "node_3040807e-cc46-4d4e-bf92-8d811de16715",
+          "time": "2025年8月 / 年内",
+          "sortTime": 202508070000,
+          "title": "股权转让与老股回购：不等于公司新增经营融资",
+          "description": "投资界记录2025-08-07一笔股权转让，华兴丰晔参与、金额未披露。澎湃另援引媒体称俞浩曾动用约50亿元回购公司老股，属于股东间份额调整，不能当作公司到账融资；财新2026年4月口径称俞浩直接与间接合计持股约62.31%。",
+          "imageUrl": "",
+          "imageWidth": 24,
+          "imageHeight": 24,
+          "imageBorderRadius": 4,
+          "position": "right",
+          "contentAlign": "left",
+          "badge": "股东层面变动",
+          "badgeColor": "#D97706",
+          "titleColor": "",
+          "descriptionColor": "",
+          "cardBackgroundColor": "#FFFBEB",
+          "cardBorderColor": "#FDE68A",
+          "cardBorderRadius": 12,
+          "cardBorderWidth": 1,
+          "nodeColor": ""
+        },
+        {
+          "id": "node_53e91fa2-dfbb-4f54-8d3a-39ec18c84b85",
+          "time": "2026年6月",
+          "sortTime": 202606010000,
+          "title": "Pre-IPO开放融资窗口：计划35–70亿元，未见完成披露",
+          "description": "蓝鲸新闻：拟释放5%–10%份额、投前估值基准约700亿元，测算对应35–70亿元，单笔门槛3.5亿元；交易包含俞浩老股转让与公司新股增发，原计划6月底谈判、7月初前关闭。本次检索未见权威完成交割披露。",
+          "imageUrl": "",
+          "imageWidth": 24,
+          "imageHeight": 24,
+          "imageBorderRadius": 4,
+          "position": "right",
+          "contentAlign": "left",
+          "badge": "拟募非已募",
+          "badgeColor": "#D97706",
+          "titleColor": "",
+          "descriptionColor": "",
+          "cardBackgroundColor": "#FFFBEB",
+          "cardBorderColor": "#FDE68A",
+          "cardBorderRadius": 12,
+          "cardBorderWidth": 1,
+          "nodeColor": ""
+        },
+        {
+          "id": "node_baa48f8a-3389-4573-87f5-0d83eff6c8ff",
+          "time": "2026年12月22日",
+          "sortTime": 202612220000,
+          "title": "京东宣布纾困注资：媒体称约20亿元，官方未确认金额",
+          "description": "官方只确认“决定注资”；蓝鲸称金额约20亿元、经中间人牵线直接对接刘强东、约半个月前敲定。股权还是借款、持股比例、是否分期及资金到账进度均未公开，不可按已到账融资直接累加。",
+          "imageUrl": "",
+          "imageWidth": 24,
+          "imageHeight": 24,
+          "imageBorderRadius": 4,
+          "position": "right",
+          "contentAlign": "left",
+          "badge": "约20亿（媒体）",
+          "badgeColor": "#E1251B",
+          "titleColor": "#B42318",
+          "descriptionColor": "",
+          "cardBackgroundColor": "#FFF5F5",
+          "cardBorderColor": "#FECACA",
+          "cardBorderRadius": 12,
+          "cardBorderWidth": 1,
+          "nodeColor": "#E1251B"
+        }
+      ],
+      "nodeShape": "circle",
+      "nodeColor": "#2563EB",
+      "nodeSize": 16,
+      "nodeGap": 32,
+      "lineColor": "#93C5FD",
+      "lineWidth": 3,
+      "sortOrder": "asc",
+      "orientation": "vertical",
+      "alternate": false,
+      "cardMode": "card",
+      "cardBackgroundColor": "#FFFFFF",
+      "cardBorderColor": "#DCE5F2",
+      "cardBorderRadius": 12,
+      "cardPadding": 16,
+      "autoHeight": 1644,
+      "timePosition": "content-top",
+      "cardBorderWidth": 1,
+      "cardTextColor": "#102A43",
+      "cardVariant": "card",
+      "titleFontSize": 17,
+      "titleFontWeight": 700,
+      "descFontSize": 14,
+      "lineStyle": "solid",
+      "continuousLine": true,
+      "showConnectorTick": true,
+      "connectorTickLength": 12,
+      "headerTitle": "融资与重要资本节点时间轴",
+      "headerSubtitle": "蓝点：公开融资轮次｜橙点：股东层面变动或未完成计划｜红点：本次纾困注资（金额待官方确认）｜可点击右上方切换正倒序",
+      "showSortToggle": true,
+      "boxBorderRadius": 14,
+      "boxShadow": "0 6px 20px rgba(15, 35, 65, 0.06)"
+    },
+    {
+      "id": "text_c14dfef9-9867-4875-af66-38fea55fbe5e",
+      "type": "text",
+      "name": "文本",
+      "x": 60,
+      "y": 5848,
+      "width": 1060,
+      "height": 0,
+      "zIndex": 2,
+      "margin": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "padding": {
+        "top": 4,
+        "right": 2,
+        "bottom": 4,
+        "left": 2
+      },
+      "borderColor": "#E2E8F0",
+      "borderWidth": 0,
+      "borderStyle": "solid",
+      "backgroundColor": "transparent",
+      "content": "融资明细速查表：时间点 × 金额口径 × 投资方",
+      "fontFamily": "Microsoft YaHei",
+      "fontSize": 19,
+      "color": "#102A43",
+      "bold": true,
+      "fontWeight": 800,
+      "lineHeight": 1.55,
+      "textAlign": "left",
+      "letterSpacing": 0
+    },
+    {
+      "id": "table_7c477d2b-4db5-40eb-a866-778267b97fc4",
+      "type": "table",
+      "name": "表格",
+      "x": 60,
+      "y": 5896,
+      "width": 1060,
+      "height": 791,
+      "zIndex": 2,
+      "margin": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "borderColor": "#E2E8F0",
+      "borderWidth": 1,
+      "borderStyle": "solid",
+      "backgroundColor": "#FFFFFF",
+      "content": "",
+      "columns": [
+        {
+          "id": "column_9c1ccd2f-d500-4fa2-b248-6c9932cffbbd",
+          "title": "时间点 / 轮次"
+        },
+        {
+          "id": "column_064e5714-3a1b-45e4-b738-3b3a84b47564",
+          "title": "投资金额（口径）"
+        },
+        {
+          "id": "column_34e6b9c8-4ed9-4a47-a7bb-4e36a03b1019",
+          "title": "主要投资方与交易说明"
+        }
+      ],
+      "rows": [
+        {
+          "id": "row_d0408129-0d71-4da9-ae8a-590e6d648bcb",
+          "cells": [
+            {
+              "id": "cell_6285ec8f-57a1-482c-b7be-5abaf2f80a44",
+              "title": "2017底—2018.04\n早期轮次",
+              "subtitle": "早期投资口径不一，不按两笔重复相加",
+              "iconUrl": "",
+              "titleColor": "#102A43",
+              "subtitleColor": "#64748B"
+            },
+            {
+              "id": "cell_7078e67c-0058-43cb-8894-cfd4bedfccd0",
+              "title": "首笔约1400万元",
+              "subtitle": "",
+              "iconUrl": "",
+              "titleColor": "#1D4ED8",
+              "subtitleColor": ""
+            },
+            {
+              "id": "cell_43650a53-6aef-49b2-a33e-800355e96745",
+              "title": "小米、顺为核心；2018.04顺为参与天使；数据库A轮另列逐鹿、领中、米筹、汉仁、素士等",
+              "subtitle": "",
+              "iconUrl": "",
+              "titleColor": "#334155",
+              "subtitleColor": "#475569"
+            }
+          ]
+        },
+        {
+          "id": "row_976b86c9-cfe9-4f50-8837-0ae8e3d9be9b",
+          "cells": [
+            {
+              "id": "cell_1fb2a288-17a9-4bb5-81dc-56fea716919f",
+              "title": "2019.03\nB轮",
+              "subtitle": "上市公司公告确认",
+              "iconUrl": "",
+              "titleColor": "#102A43",
+              "subtitleColor": "#64748B"
+            },
+            {
+              "id": "cell_dfdb8300-0ccb-43c6-a9b6-3158580b500e",
+              "title": "5000万元",
+              "subtitle": "",
+              "iconUrl": "",
+              "titleColor": "#1D4ED8",
+              "subtitleColor": ""
+            },
+            {
+              "id": "cell_7a31ba5b-7d1e-4e20-bc8f-6b1c1d642eb4",
+              "title": "昆仑万维全资子公司昆诺天勤；取得11.1607%股权",
+              "subtitle": "",
+              "iconUrl": "",
+              "titleColor": "#334155",
+              "subtitleColor": "#475569"
+            }
+          ]
+        },
+        {
+          "id": "row_b2b69992-5ff0-45e8-b8a6-c38291813af6",
+          "cells": [
+            {
+              "id": "cell_bf724b1a-364a-4b09-8c20-d734e7198a2b",
+              "title": "2020.08\nB+轮",
+              "subtitle": "官宣口径（数据库另有4800万记录）",
+              "iconUrl": "",
+              "titleColor": "#102A43",
+              "subtitleColor": "#64748B"
+            },
+            {
+              "id": "cell_6d56776f-ae2f-4581-b66a-807703f14b21",
+              "title": "近亿元",
+              "subtitle": "",
+              "iconUrl": "",
+              "titleColor": "#1D4ED8",
+              "subtitleColor": ""
+            },
+            {
+              "id": "cell_de126171-868b-424f-8690-d0754c430ccd",
+              "title": "IDG领投；峰谷、青锐跟投；小米、顺为追加",
+              "subtitle": "",
+              "iconUrl": "",
+              "titleColor": "#334155",
+              "subtitleColor": "#475569"
+            }
+          ]
+        },
+        {
+          "id": "row_fdaa9809-aae9-4719-b0f6-46390f04c8d3",
+          "cells": [
+            {
+              "id": "cell_82b31cd7-d203-4448-b101-b6add703e4ef",
+              "title": "2021.09\nB++轮",
+              "subtitle": "澎湃确认轮次；名单据投资界数据库",
+              "iconUrl": "",
+              "titleColor": "#102A43",
+              "subtitleColor": "#64748B"
+            },
+            {
+              "id": "cell_5e1d7421-d55e-42aa-a658-6f46c6866e6f",
+              "title": "未披露",
+              "subtitle": "",
+              "iconUrl": "",
+              "titleColor": "#334155",
+              "subtitleColor": ""
+            },
+            {
+              "id": "cell_60db240b-0eae-4ab7-81ef-4fe9efd5ebbf",
+              "title": "小米、泰康资产、达晨财智、CPE源峰、华兴新经济基金、元亿投资等",
+              "subtitle": "",
+              "iconUrl": "",
+              "titleColor": "#334155",
+              "subtitleColor": "#475569"
+            }
+          ]
+        },
+        {
+          "id": "row_821142f3-27b8-4061-a327-0855f293884d",
+          "cells": [
+            {
+              "id": "cell_26fd1d0b-2a48-449e-8d2c-b33c92914b04",
+              "title": "2021.10.20\nC轮",
+              "subtitle": "公开融资单笔峰值",
+              "iconUrl": "",
+              "titleColor": "#102A43",
+              "subtitleColor": "#64748B"
+            },
+            {
+              "id": "cell_7e6d4e83-8ab1-481b-8b4c-21f4e543c756",
+              "title": "36亿元",
+              "subtitle": "",
+              "iconUrl": "",
+              "titleColor": "#1D4ED8",
+              "subtitleColor": ""
+            },
+            {
+              "id": "cell_8b59ce27-5a7b-4ea5-b104-0ba52ecc83e2",
+              "title": "华兴新经济基金、CPE源峰领投；碧桂园创投战投；云锋、磐泽、北京泰康投资、天行者、嘉实、达晨等跟投；小米、顺为、IDG追加",
+              "subtitle": "",
+              "iconUrl": "",
+              "titleColor": "#334155",
+              "subtitleColor": "#475569"
+            }
+          ]
+        },
+        {
+          "id": "row_c524dc7d-1545-43f1-8b31-139af3c7b378",
+          "cells": [
+            {
+              "id": "cell_1f052e13-5eb8-40e5-bc82-0ab7eb8a937f",
+              "title": "2022.04\nD轮",
+              "subtitle": "完整名单媒体口径有差异",
+              "iconUrl": "",
+              "titleColor": "#102A43",
+              "subtitleColor": "#64748B"
+            },
+            {
+              "id": "cell_e61b6e5f-c042-485c-ac14-97a6f5a9cdc7",
+              "title": "未披露",
+              "subtitle": "",
+              "iconUrl": "",
+              "titleColor": "#334155",
+              "subtitleColor": ""
+            },
+            {
+              "id": "cell_03e2fb8a-6613-4865-8a69-bc73b9223001",
+              "title": "允泰资本；财新另列昆仑万维、度量衡资本",
+              "subtitle": "",
+              "iconUrl": "",
+              "titleColor": "#334155",
+              "subtitleColor": "#475569"
+            }
+          ]
+        },
+        {
+          "id": "row_f57c74e2-3be8-4d5d-99de-1908ffdeb30a",
+          "cells": [
+            {
+              "id": "cell_0b94edc7-0d17-4863-a226-6cdd34179f9b",
+              "title": "2023.05\nC+ / D+",
+              "subtitle": "C+与D+命名分歧",
+              "iconUrl": "",
+              "titleColor": "#102A43",
+              "subtitleColor": "#64748B"
+            },
+            {
+              "id": "cell_492d29f5-f0a2-4bfc-9a40-3abba5a16c96",
+              "title": "未披露",
+              "subtitle": "",
+              "iconUrl": "",
+              "titleColor": "#334155",
+              "subtitleColor": ""
+            },
+            {
+              "id": "cell_d8a1908b-2f18-4166-ac6c-a1d8de1b3665",
+              "title": "红禾资本（投资界/澎湃C+口径）、明韵资本（财新D+口径）",
+              "subtitle": "",
+              "iconUrl": "",
+              "titleColor": "#334155",
+              "subtitleColor": "#475569"
+            }
+          ]
+        },
+        {
+          "id": "row_da3f49e7-ab78-4d54-84f3-391546ad3baa",
+          "cells": [
+            {
+              "id": "cell_2be72307-f0af-41a1-b964-b197a469c4c1",
+              "title": "2025.08\n股权转让",
+              "subtitle": "非公司增资",
+              "iconUrl": "",
+              "titleColor": "#102A43",
+              "subtitleColor": "#64748B"
+            },
+            {
+              "id": "cell_9fd683eb-0070-414b-b253-c67550dffc8b",
+              "title": "未披露",
+              "subtitle": "",
+              "iconUrl": "",
+              "titleColor": "#B45309",
+              "subtitleColor": ""
+            },
+            {
+              "id": "cell_90ff8221-57d1-4852-908d-85c61ef07bee",
+              "title": "华兴丰晔参与；另有媒体称约50亿元老股回购，均不等于公司新增经营资金",
+              "subtitle": "",
+              "iconUrl": "",
+              "titleColor": "#334155",
+              "subtitleColor": "#475569"
+            }
+          ]
+        },
+        {
+          "id": "row_56b91634-783c-4311-9e19-e3cdc0b66087",
+          "cells": [
+            {
+              "id": "cell_6cfb9281-9da2-458f-903c-e3990827ecc8",
+              "title": "2026.06\nPre-IPO窗口",
+              "subtitle": "拟释放5%–10%，未见完成交割披露",
+              "iconUrl": "",
+              "titleColor": "#102A43",
+              "subtitleColor": "#64748B"
+            },
+            {
+              "id": "cell_cace993d-827e-4069-b3f6-c2e023b43067",
+              "title": "测算35–70亿元",
+              "subtitle": "",
+              "iconUrl": "",
+              "titleColor": "#B45309",
+              "subtitleColor": ""
+            },
+            {
+              "id": "cell_a6006c2a-b361-49f0-b874-d79a895aae91",
+              "title": "老股转让+新股增发；投前估值约700亿元、单笔门槛3.5亿元，为当时计划口径",
+              "subtitle": "",
+              "iconUrl": "",
+              "titleColor": "#334155",
+              "subtitleColor": "#475569"
+            }
+          ]
+        },
+        {
+          "id": "row_7de5df11-85b7-49fb-819d-e1894b411035",
+          "cells": [
+            {
+              "id": "cell_f5ac3ad5-e2e5-480c-b26e-da518de6b218",
+              "title": "2026.12.22\n京东纾困注资",
+              "subtitle": "已宣布注资决定，结构/交割未披露",
+              "iconUrl": "",
+              "titleColor": "#102A43",
+              "subtitleColor": "#64748B"
+            },
+            {
+              "id": "cell_5ffbe60b-8892-4df2-b9bd-07bc399ec806",
+              "title": "官方未披露\n媒体称约20亿元",
+              "subtitle": "",
+              "iconUrl": "",
+              "titleColor": "#E1251B",
+              "subtitleColor": ""
+            },
+            {
+              "id": "cell_e26bdbc1-4dac-48ff-842e-9a04e1d4d76d",
+              "title": "京东集团；蓝鲸称经中间人对接刘强东。股比、股权或借款属性未公开",
+              "subtitle": "",
+              "iconUrl": "",
+              "titleColor": "#334155",
+              "subtitleColor": "#475569"
+            }
+          ]
+        }
+      ],
+      "headerHeight": 48,
+      "bodyRowHeight": 72,
+      "headerBgColor": "#102A43",
+      "headerTextColor": "#FFFFFF",
+      "textColor": "#102A43",
+      "subtitleColor": "#64748B",
+      "autoHeight": 791,
+      "boxBorderRadius": 14,
+      "boxShadow": "0 6px 20px rgba(15, 35, 65, 0.06)"
+    },
+    {
+      "id": "text_aad7b855-3b46-4036-a886-6b94053a24f7",
+      "type": "text",
+      "name": "文本",
+      "x": 60,
+      "y": 6719,
+      "width": 1060,
+      "height": 0,
+      "zIndex": 2,
+      "margin": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "padding": {
+        "top": 13,
+        "right": 22,
+        "bottom": 13,
+        "left": 22
+      },
+      "borderColor": "#E2E8F0",
+      "borderWidth": 0,
+      "borderStyle": "solid",
+      "backgroundColor": "#102A43",
+      "content": "04｜基本信息与掌舵人：追觅是谁，京东谁在拍板？",
+      "fontFamily": "Microsoft YaHei",
+      "fontSize": 22,
+      "color": "#FFFFFF",
+      "bold": true,
+      "fontWeight": 800,
+      "lineHeight": 1.35,
+      "letterSpacing": 0.5,
+      "boxBorderRadius": 12
+    },
+    {
+      "id": "richText_c6bb5595-dd42-4955-a06a-b8b8fa529b0e",
+      "type": "richText",
+      "name": "富文本",
+      "x": 60,
+      "y": 6793,
+      "width": 516,
+      "height": 713,
+      "zIndex": 2,
+      "margin": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "borderColor": "#E2E8F0",
+      "borderWidth": 1,
+      "borderStyle": "solid",
+      "backgroundColor": "#FFFFFF",
+      "content": "<div style=\"font-size:15px;line-height:1.72;color:#334155;padding:4px 4px;\">\n    <p style=\"margin:0 0 6px;font-size:12px;font-weight:800;color:#1D4ED8;letter-spacing:2px;\">被投资方 · 公司基本面</p>\n    <p style=\"margin:0 0 4px;font-size:26px;font-weight:800;color:#102A43;line-height:1.3;\">追觅科技（Dreame）</p>\n    <p style=\"margin:0 0 12px;font-size:13px;color:#64748B;\">从高速数字马达起家的全球智能清洁与高端科技品牌</p>\n    <div style=\"width:56px;height:4px;background:#1D4ED8;border-radius:2px;margin:0 0 16px;\"></div>\n    <div style=\"margin:0 0 11px;padding:10px 13px;background:#F8FAFC;border-left:3px solid #1D4ED8;border-radius:6px;\"><strong style=\"color:#102A43;\">成立与主体</strong><div style=\"margin-top:3px;\">2017年成立（工商注册日2017-12-18），核心公司追觅科技（苏州）有限公司位于苏州吴中，法定代表人俞浩，注册资本约240.79万元。技术团队源自清华“天空工场”，2017年底加入小米生态链。</div></div><div style=\"margin:0 0 11px;padding:10px 13px;background:#F8FAFC;border-left:3px solid #1D4ED8;border-radius:6px;\"><strong style=\"color:#102A43;\">核心技术与主业</strong><div style=\"margin-top:3px;\">以高速数字马达、智能算法、仿生机械臂/结构为核心。基本盘是扫地机器人、洗地机、无线吸尘器、高速吹风机等智能清洁与个护产品；当前战略收拢至智能家庭、户外庭院、智能出行、具身智能四大方向。</div></div><div style=\"margin:0 0 11px;padding:10px 13px;background:#F8FAFC;border-left:3px solid #1D4ED8;border-radius:6px;\"><strong style=\"color:#102A43;\">规模与全球化</strong><div style=\"margin-top:3px;\">财新/蓝鲸口径：2025年营收突破400亿元（非上市审计财报口径）；京东声明援引第三方称海外营收占比近八成。官网自披露截至2026-07-31专利申请超1.5万件、授权超5000件。</div></div>\n    <p style=\"margin:12px 0 0;font-size:12px;color:#64748B;line-height:1.65;\">口径说明：官网称产品覆盖190+国家和地区；京东声明援引第三方称业务覆盖120多个国家。两者统计范围与时点不同，本文并列保留。</p>\n  </div>",
+      "embeds": [],
+      "autoHeight": 713,
+      "boxBorderRadius": 14,
+      "boxShadow": "0 6px 20px rgba(15, 35, 65, 0.06)"
+    },
+    {
+      "id": "richText_50c82cc4-a0f9-48a6-a8f2-cc4cae02a095",
+      "type": "richText",
+      "name": "富文本",
+      "x": 604,
+      "y": 6793,
+      "width": 516,
+      "height": 713,
+      "zIndex": 2,
+      "margin": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "borderColor": "#E2E8F0",
+      "borderWidth": 1,
+      "borderStyle": "solid",
+      "backgroundColor": "#FFFFFF",
+      "content": "<div style=\"font-size:15px;line-height:1.72;color:#334155;padding:4px 4px;\">\n    <p style=\"margin:0 0 6px;font-size:12px;font-weight:800;color:#0F766E;letter-spacing:2px;\">追觅掌舵人</p>\n    <p style=\"margin:0 0 4px;font-size:26px;font-weight:800;color:#102A43;line-height:1.3;\">俞浩（Yu Hao）</p>\n    <p style=\"margin:0 0 12px;font-size:13px;color:#64748B;\">创始人兼CEO · 法定代表人 · 第一大股东与实际控制人</p>\n    <div style=\"width:56px;height:4px;background:#0F766E;border-radius:2px;margin:0 0 16px;\"></div>\n    <div style=\"margin:0 0 11px;padding:10px 13px;background:#F8FAFC;border-left:3px solid #0F766E;border-radius:6px;\"><strong style=\"color:#102A43;\">个人背景</strong><div style=\"margin-top:3px;\">1987年生，毕业于清华大学航空航天相关专业；在校期间创办科技平台“天空工场”，早期从事四旋翼/三旋翼飞行器研发。官方与财新均称其为清华技术背景创业者。</div></div><div style=\"margin:0 0 11px;padding:10px 13px;background:#F8FAFC;border-left:3px solid #0F766E;border-radius:6px;\"><strong style=\"color:#102A43;\">控制权与角色</strong><div style=\"margin-top:3px;\">财新2026年4月工商资料口径：直接持股31.45%，通过多个合伙企业直接与间接合计持有约62.31%，为第一大股东、实际控制人；同时担任公司法定代表人、CEO，直接主导战略与经营。</div></div><div style=\"margin:0 0 11px;padding:10px 13px;background:#F8FAFC;border-left:3px solid #0F766E;border-radius:6px;\"><strong style=\"color:#102A43;\">从“狂飙”到反思</strong><div style=\"margin-top:3px;\">曾提出百万亿美元生态、批量IPO及高调造车等目标；本次朋友圈公开承认对经营决策和管理方式进行深刻反思，提出“聚焦主业、完善公司治理、恢复生产、稳住团队”。</div></div>\n    <p style=\"margin:12px 0 0;font-size:12px;color:#64748B;line-height:1.65;\">本次媒体称注资经中间人“直接对接刘强东本人”，反映的是双方最高决策层直接沟通；但具体法律签约和交割主体仍以正式文件为准。</p>\n  </div>",
+      "embeds": [],
+      "autoHeight": 713,
+      "boxBorderRadius": 14,
+      "boxShadow": "0 6px 20px rgba(15, 35, 65, 0.06)"
+    },
+    {
+      "id": "richText_47e32380-29da-41ae-a00e-322d0b22f0f6",
+      "type": "richText",
+      "name": "富文本",
+      "x": 60,
+      "y": 7530,
+      "width": 516,
+      "height": 661,
+      "zIndex": 2,
+      "margin": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "borderColor": "#E2E8F0",
+      "borderWidth": 1,
+      "borderStyle": "solid",
+      "backgroundColor": "#FFFFFF",
+      "content": "<div style=\"font-size:15px;line-height:1.72;color:#334155;padding:4px 4px;\">\n    <p style=\"margin:0 0 6px;font-size:12px;font-weight:800;color:#E1251B;letter-spacing:2px;\">京东集团 · 战略掌舵核心</p>\n    <p style=\"margin:0 0 4px;font-size:26px;font-weight:800;color:#102A43;line-height:1.3;\">刘强东（Richard Liu）</p>\n    <p style=\"margin:0 0 12px;font-size:13px;color:#64748B;\">创始人 · 董事局主席（曾任CEO至2022年4月）</p>\n    <div style=\"width:56px;height:4px;background:#E1251B;border-radius:2px;margin:0 0 16px;\"></div>\n    <div style=\"margin:0 0 11px;padding:10px 13px;background:#F8FAFC;border-left:3px solid #E1251B;border-radius:6px;\"><strong style=\"color:#102A43;\">官方职务</strong><div style=\"margin-top:3px;\">京东投资者关系官网列示：Founder and Chairman of JD.com（创始人、董事局主席）。自公司创立以来担任董事长，2004年创立京东并长期主导战略发展。</div></div><div style=\"margin:0 0 11px;padding:10px 13px;background:#F8FAFC;border-left:3px solid #E1251B;border-radius:6px;\"><strong style=\"color:#102A43;\">与本次交易的关系</strong><div style=\"margin-top:3px;\">京东声明以集团名义发布；蓝鲸新闻援引知情人士称本次注资“经中间人牵线，直接对接刘强东本人”。俞浩朋友圈亦明确称“感谢东哥和京东”。</div></div><div style=\"margin:0 0 11px;padding:10px 13px;background:#F8FAFC;border-left:3px solid #E1251B;border-radius:6px;\"><strong style=\"color:#102A43;\">为什么他是关键人物</strong><div style=\"margin-top:3px;\">作为创始人和董事局主席，刘强东代表京东战略与资本决策的最高核心；但声明并未披露其个人出资，法律投资方应表述为京东集团（具体主体待正式文件）。</div></div>\n    <p style=\"margin:12px 0 0;font-size:12px;color:#64748B;line-height:1.65;\">资料来源：京东IR管理层页（ir.jd.com/management）、京东集团声明、蓝鲸新闻。</p>\n  </div>",
+      "embeds": [],
+      "autoHeight": 661,
+      "boxBorderRadius": 14,
+      "boxShadow": "0 6px 20px rgba(15, 35, 65, 0.06)"
+    },
+    {
+      "id": "richText_8975217e-81a2-466d-adc3-e9b15c9ba786",
+      "type": "richText",
+      "name": "富文本",
+      "x": 604,
+      "y": 7530,
+      "width": 516,
+      "height": 661,
+      "zIndex": 2,
+      "margin": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "borderColor": "#E2E8F0",
+      "borderWidth": 1,
+      "borderStyle": "solid",
+      "backgroundColor": "#FFFFFF",
+      "content": "<div style=\"font-size:15px;line-height:1.72;color:#334155;padding:4px 4px;\">\n    <p style=\"margin:0 0 6px;font-size:12px;font-weight:800;color:#B45309;letter-spacing:2px;\">京东集团 · 经营管理负责人</p>\n    <p style=\"margin:0 0 4px;font-size:26px;font-weight:800;color:#102A43;line-height:1.3;\">许冉（Sandy Ran Xu）</p>\n    <p style=\"margin:0 0 12px;font-size:13px;color:#64748B;\">首席执行官（CEO）兼执行董事 · 2023年5月起任职</p>\n    <div style=\"width:56px;height:4px;background:#B45309;border-radius:2px;margin:0 0 16px;\"></div>\n    <div style=\"margin:0 0 11px;padding:10px 13px;background:#F8FAFC;border-left:3px solid #B45309;border-radius:6px;\"><strong style=\"color:#102A43;\">职业履历</strong><div style=\"margin-top:3px;\">北京大学信息科学与经济学双学士；2018年加入京东前，在普华永道中天及普华永道美国任职近20年并担任审计合伙人；中国与美国注册会计师背景。</div></div><div style=\"margin:0 0 11px;padding:10px 13px;background:#F8FAFC;border-left:3px solid #B45309;border-radius:6px;\"><strong style=\"color:#102A43;\">京东任职路径</strong><div style=\"margin-top:3px;\">2018年加入京东，2020年6月至2023年5月任京东集团CFO，2023年5月起出任集团CEO兼执行董事；亦任百度独立董事（京东IR披露）。</div></div><div style=\"margin:0 0 11px;padding:10px 13px;background:#F8FAFC;border-left:3px solid #B45309;border-radius:6px;\"><strong style=\"color:#102A43;\">治理口径</strong><div style=\"margin-top:3px;\">许冉是集团现任CEO与经营管理负责人，刘强东是创始人与董事局主席。公开信息未披露许冉单独主导本次谈判，因此不能把二人职务或角色混为一谈。</div></div>\n    <p style=\"margin:12px 0 0;font-size:12px;color:#64748B;line-height:1.65;\">截至2026年8月京东业绩公告董事会名单，刘强东任董事局主席、许冉任执行董事兼CEO（IR管理层页信息一致）。</p>\n  </div>",
+      "embeds": [],
+      "autoHeight": 661,
+      "boxBorderRadius": 14,
+      "boxShadow": "0 6px 20px rgba(15, 35, 65, 0.06)"
+    },
+    {
+      "id": "text_55318a68-ec9f-4331-b465-e4fed831fdcc",
+      "type": "text",
+      "name": "文本",
+      "x": 60,
+      "y": 8221,
+      "width": 1060,
+      "height": 0,
+      "zIndex": 2,
+      "margin": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "padding": {
+        "top": 13,
+        "right": 22,
+        "bottom": 13,
+        "left": 22
+      },
+      "borderColor": "#E2E8F0",
+      "borderWidth": 0,
+      "borderStyle": "solid",
+      "backgroundColor": "#102A43",
+      "content": "05｜京东为什么出手：资金纾困之外的产业账",
+      "fontFamily": "Microsoft YaHei",
+      "fontSize": 22,
+      "color": "#FFFFFF",
+      "bold": true,
+      "fontWeight": 800,
+      "lineHeight": 1.35,
+      "letterSpacing": 0.5,
+      "boxBorderRadius": 12
+    },
+    {
+      "id": "mindMap_71702201-150d-4af5-bb3a-b5e0df10f4b5",
+      "type": "mindMap",
+      "name": "思维导图",
+      "x": 60,
+      "y": 8293,
+      "width": 1060,
+      "height": 630,
+      "zIndex": 2,
+      "margin": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "borderColor": "#E2E8F0",
+      "borderWidth": 1,
+      "borderStyle": "solid",
+      "backgroundColor": "#FFFFFF",
+      "content": "",
+      "nodes": [
+        {
+          "id": "node_1bf967ff-f157-44c5-b738-99cbfcda0584",
+          "text": "京东为何注资追觅",
+          "subtitle": "官方目标：恢复经营连续性",
+          "description": "金额、股比与交易结构尚待披露",
+          "color": "#102A43",
+          "borderColor": "#102A43",
+          "icon": "",
+          "shape": "card",
+          "level": 0,
+          "groupId": "",
+          "width": 240,
+          "height": 124,
+          "backgroundColor": "#102A43",
+          "fontColor": "#FFFFFF",
+          "titleColor": "#FFFFFF",
+          "subtitleColor": "#BFDBFE",
+          "descriptionColor": "#E2E8F0",
+          "titleFontSize": 18,
+          "fontSize": 13,
+          "maxLines": 3
+        },
+        {
+          "id": "node_afffc81f-4ac8-40a7-b13c-a9c1585b1535",
+          "text": "稳住经营连续性",
+          "subtitle": "员工 · 供应商 · 地方国资",
+          "description": "京东认为追觅之困已外溢为多方共同压力。",
+          "color": "#1D4ED8",
+          "borderColor": "#1D4ED8",
+          "icon": "",
+          "shape": "card",
+          "side": "left",
+          "level": 1,
+          "groupId": "",
+          "width": 326,
+          "height": 182,
+          "backgroundColor": "#EFF6FF",
+          "fontColor": "#1E293B",
+          "titleColor": "#1E40AF",
+          "subtitleColor": "#475569",
+          "descriptionColor": "#334155",
+          "titleFontSize": 16,
+          "fontSize": 13,
+          "maxLines": 4,
+          "fields": [
+            {
+              "icon": "•",
+              "text": "上万名员工就业与家庭生计",
+              "color": "#334155"
+            },
+            {
+              "icon": "•",
+              "text": "数千家供应商应收账款，多数为中小企业",
+              "color": "#334155"
+            },
+            {
+              "icon": "•",
+              "text": "不少地方国有资本的前期投入与托付",
+              "color": "#334155"
+            }
+          ],
+          "borderRadius": 12,
+          "borderWidth": 1
+        },
+        {
+          "id": "node_4e787102-4381-41e5-8a88-a74d4a8b0577",
+          "text": "技术、专利与主业底牌",
+          "subtitle": "调研后仍认可竞争力",
+          "description": "声明承认失误代价，也明确认可核心资产。",
+          "color": "#0F766E",
+          "borderColor": "#0F766E",
+          "icon": "",
+          "shape": "card",
+          "side": "left",
+          "level": 1,
+          "groupId": "",
+          "width": 326,
+          "height": 182,
+          "backgroundColor": "#F0FDFA",
+          "fontColor": "#1E293B",
+          "titleColor": "#115E59",
+          "subtitleColor": "#475569",
+          "descriptionColor": "#334155",
+          "titleFontSize": 16,
+          "fontSize": 13,
+          "maxLines": 4,
+          "fields": [
+            {
+              "icon": "•",
+              "text": "高速数字马达 / 智能算法 / 仿生机械",
+              "color": "#334155"
+            },
+            {
+              "icon": "•",
+              "text": "IDC：前三季度全球扫地机份额19.4%、第二",
+              "color": "#334155"
+            },
+            {
+              "icon": "•",
+              "text": "欧洲出货34.1%、销额35.8%居首（蓝鲸援引）",
+              "color": "#334155"
+            }
+          ],
+          "borderRadius": 12,
+          "borderWidth": 1
+        },
+        {
+          "id": "node_be45bf40-264d-40ea-86ed-d4186e662695",
+          "text": "海外零售与供应链协同",
+          "subtitle": "追觅出海基本盘 × 京东全球化",
+          "description": "追觅海外营收占比近八成（京东援引第三方）。",
+          "color": "#E1251B",
+          "borderColor": "#E1251B",
+          "icon": "",
+          "shape": "card",
+          "side": "right",
+          "level": 1,
+          "groupId": "",
+          "width": 326,
+          "height": 182,
+          "backgroundColor": "#FFF5F5",
+          "fontColor": "#1E293B",
+          "titleColor": "#B91C1C",
+          "subtitleColor": "#475569",
+          "descriptionColor": "#334155",
+          "titleFontSize": 16,
+          "fontSize": 13,
+          "maxLines": 4,
+          "fields": [
+            {
+              "icon": "•",
+              "text": "京东海外仓、跨境履约与本地化服务",
+              "color": "#334155"
+            },
+            {
+              "icon": "•",
+              "text": "11月完成CECONOMY收购：MediaMarkt / Saturn",
+              "color": "#334155"
+            },
+            {
+              "icon": "•",
+              "text": "Joybuy 3月已在英德法荷比卢六国推出",
+              "color": "#334155"
+            }
+          ],
+          "borderRadius": 12,
+          "borderWidth": 1
+        },
+        {
+          "id": "node_60e6f810-2911-418d-a283-f01258cf58c1",
+          "text": "渠道去库存与售后承接",
+          "subtitle": "资金之外立刻能做的事",
+          "description": "12月22日晚京东App已上线“追觅年终清仓”。",
+          "color": "#D97706",
+          "borderColor": "#D97706",
+          "icon": "",
+          "shape": "card",
+          "side": "right",
+          "level": 1,
+          "groupId": "",
+          "width": 326,
+          "height": 182,
+          "backgroundColor": "#FFFBEB",
+          "fontColor": "#1E293B",
+          "titleColor": "#92400E",
+          "subtitleColor": "#475569",
+          "descriptionColor": "#334155",
+          "titleFontSize": 16,
+          "fontSize": 13,
+          "maxLines": 4,
+          "fields": [
+            {
+              "icon": "•",
+              "text": "部分补贴商品接近原价一半，加快现金回笼",
+              "color": "#334155"
+            },
+            {
+              "icon": "•",
+              "text": "京东自营店称活动商品均有售后质保",
+              "color": "#334155"
+            },
+            {
+              "icon": "•",
+              "text": "3月起京东服务已扩大扫地机物流售后合作",
+              "color": "#334155"
+            }
+          ],
+          "borderRadius": 12,
+          "borderWidth": 1
+        }
+      ],
+      "lines": [
+        {
+          "id": "line_a537c3ba-dc69-4f92-b25b-d0d2797a5c93",
+          "from": "node_1bf967ff-f157-44c5-b738-99cbfcda0584",
+          "to": "node_afffc81f-4ac8-40a7-b13c-a9c1585b1535",
+          "text": "",
+          "color": "#1D4ED8",
+          "fontColor": "#1D4ED8",
+          "width": 2,
+          "dashed": false,
+          "startArrow": false,
+          "endArrow": false,
+          "shape": "curve",
+          "kind": "parent"
+        },
+        {
+          "id": "line_3777b091-e913-486f-bebb-539459f95167",
+          "from": "node_1bf967ff-f157-44c5-b738-99cbfcda0584",
+          "to": "node_4e787102-4381-41e5-8a88-a74d4a8b0577",
+          "text": "",
+          "color": "#0F766E",
+          "fontColor": "#0F766E",
+          "width": 2,
+          "dashed": false,
+          "startArrow": false,
+          "endArrow": false,
+          "shape": "curve",
+          "kind": "parent"
+        },
+        {
+          "id": "line_0b4ac5cf-09cb-4daf-8b4d-db981e3fbb03",
+          "from": "node_1bf967ff-f157-44c5-b738-99cbfcda0584",
+          "to": "node_be45bf40-264d-40ea-86ed-d4186e662695",
+          "text": "",
+          "color": "#E1251B",
+          "fontColor": "#E1251B",
+          "width": 2,
+          "dashed": false,
+          "startArrow": false,
+          "endArrow": false,
+          "shape": "curve",
+          "kind": "parent"
+        },
+        {
+          "id": "line_45b67c3b-dbd9-4d8f-aed0-e97cb8cce3a4",
+          "from": "node_1bf967ff-f157-44c5-b738-99cbfcda0584",
+          "to": "node_60e6f810-2911-418d-a283-f01258cf58c1",
+          "text": "",
+          "color": "#D97706",
+          "fontColor": "#D97706",
+          "width": 2,
+          "dashed": false,
+          "startArrow": false,
+          "endArrow": false,
+          "shape": "curve",
+          "kind": "parent"
+        }
+      ],
+      "rootId": "node_1bf967ff-f157-44c5-b738-99cbfcda0584",
+      "direction": "both",
+      "nodeWidth": 326,
+      "nodeHeight": 182,
+      "levelGap": 64,
+      "branchGap": 34,
+      "lineColor": "#94A3B8",
+      "lineWidth": 2,
+      "showSectionFrame": false,
+      "defaultNodeShape": "auto",
+      "lineStartArrow": false,
+      "lineEndArrow": false,
+      "lineDashed": false,
+      "layoutMode": "fixed",
+      "fitToBox": true,
+      "branchLineStyle": "curve",
+      "boxBorderRadius": 14,
+      "boxShadow": "0 6px 20px rgba(15, 35, 65, 0.06)"
+    },
+    {
+      "id": "richText_206cb28a-2358-432c-a343-86985ab47eae",
+      "type": "richText",
+      "name": "富文本",
+      "x": 60,
+      "y": 8945,
+      "width": 516,
+      "height": 349,
+      "zIndex": 2,
+      "margin": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "borderColor": "#E2E8F0",
+      "borderWidth": 1,
+      "borderStyle": "solid",
+      "backgroundColor": "#FFFFFF",
+      "content": "<div style=\"padding:4px;font-size:15px;line-height:1.75;color:#334155;\">\n      <p style=\"margin:0 0 6px;font-size:12px;font-weight:800;color:#1D4ED8;letter-spacing:2px;\">对追觅而言</p>\n      <p style=\"margin:0 0 12px;font-size:23px;font-weight:800;color:#102A43;\">先活下来，再把主业现金流跑正</p>\n      <p><strong>① 先保供应链：</strong>优先处理小微供应商、个体经营者和农民工工资相关款项，恢复核心物料与产线稳定。</p>\n      <p><strong>② 再稳团队与售后：</strong>明确薪酬和离职补偿节奏，兑现售后专项组配件保障、客服响应与存量问题处理。</p>\n      <p><strong>③ 收缩非核心投入：</strong>把资源集中到已有市场基础和回款能力的清洁主业，而非重启大规模跨界烧钱。</p>\n    </div>",
+      "embeds": [],
+      "autoHeight": 349,
+      "boxBorderRadius": 14,
+      "boxShadow": "0 6px 20px rgba(15, 35, 65, 0.06)"
+    },
+    {
+      "id": "richText_c47c96f4-1029-4c92-9e1d-9c4b72ca1bae",
+      "type": "richText",
+      "name": "富文本",
+      "x": 604,
+      "y": 8945,
+      "width": 516,
+      "height": 349,
+      "zIndex": 2,
+      "margin": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "borderColor": "#E2E8F0",
+      "borderWidth": 1,
+      "borderStyle": "solid",
+      "backgroundColor": "#FFFFFF",
+      "content": "<div style=\"padding:4px;font-size:15px;line-height:1.75;color:#334155;\">\n      <p style=\"margin:0 0 6px;font-size:12px;font-weight:800;color:#E1251B;letter-spacing:2px;\">对京东而言</p>\n      <p style=\"margin:0 0 12px;font-size:23px;font-weight:800;color:#102A43;\">战略互补清晰，但账目必须算清</p>\n      <p><strong>① 协同上限高：</strong>追觅的海外品牌、渠道和产品力，可嵌入京东欧洲零售网络与全球履约体系。</p>\n      <p><strong>② 去库存有代价：</strong>“年终清仓”有助于快速回笼现金，但大幅折扣也可能扰动价格体系、毛利和经销商信心。</p>\n      <p><strong>③ 历史风险未消除：</strong>供应商余债、股权冻结、潜在担保或关联交易、资金投入方式与退出机制，决定最终风险敞口。</p>\n    </div>",
+      "embeds": [],
+      "autoHeight": 349,
+      "boxBorderRadius": 14,
+      "boxShadow": "0 6px 20px rgba(15, 35, 65, 0.06)"
+    },
+    {
+      "id": "text_b48c3853-d51a-4143-a4dd-309349afa250",
+      "type": "text",
+      "name": "文本",
+      "x": 60,
+      "y": 9324,
+      "width": 1060,
+      "height": 0,
+      "zIndex": 2,
+      "margin": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "padding": {
+        "top": 13,
+        "right": 22,
+        "bottom": 13,
+        "left": 22
+      },
+      "borderColor": "#E2E8F0",
+      "borderWidth": 0,
+      "borderStyle": "solid",
+      "backgroundColor": "#102A43",
+      "content": "06｜后续看什么：四张答卷决定“缓解”能否变成“走出”",
+      "fontFamily": "Microsoft YaHei",
+      "fontSize": 22,
+      "color": "#FFFFFF",
+      "bold": true,
+      "fontWeight": 800,
+      "lineHeight": 1.35,
+      "letterSpacing": 0.5,
+      "boxBorderRadius": 12
+    },
+    {
+      "id": "richText_1fc5d41b-52c9-4e37-a4fc-75998ccf3a1c",
+      "type": "richText",
+      "name": "富文本",
+      "x": 60,
+      "y": 9396,
+      "width": 1060,
+      "height": 544,
+      "zIndex": 2,
+      "margin": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "borderColor": "#E2E8F0",
+      "borderWidth": 1,
+      "borderStyle": "solid",
+      "backgroundColor": "#FFFFFF",
+      "content": "<div style=\"font-size:15px;line-height:1.8;color:#334155;padding:4px;\">\n    <p style=\"margin:0 0 12px;padding:12px 15px;background:#F8FAFC;border-radius:8px;\"><strong style=\"color:#1D4ED8;\">01｜正式协议与资金到账</strong><br/>是否披露增资还是借款、确切金额、持股比例、资金用途、分期或担保条件；“约20亿元”能否获得京东与追觅正式确认。</p>\n    <p style=\"margin:0 0 12px;padding:12px 15px;background:#F8FAFC;border-radius:8px;\"><strong style=\"color:#0F766E;\">02｜偿付执行与复工复产</strong><br/>供应商优先款项和分期方案是否按期兑现，核心产线开工与零部件供应是否恢复，员工薪酬节奏能否稳定。</p>\n    <p style=\"margin:0 0 12px;padding:12px 15px;background:#F8FAFC;border-radius:8px;\"><strong style=\"color:#B45309;\">03｜主业销售与价格体系</strong><br/>在Q3扫地机出货环比回落超四成之后，Q4与欧洲旺季销售能否企稳；清仓回款是否以过度牺牲品牌毛利为代价。</p>\n    <p style=\"margin:0 0 14px;padding:12px 15px;background:#F8FAFC;border-radius:8px;\"><strong style=\"color:#E1251B;\">04｜治理边界与信息透明度</strong><br/>收缩后的业务边界、关联方资金往来、股权冻结解除进展，以及“完善公司治理”是否落实为可验证的制度。</p>\n    <p style=\"margin:0;padding:16px 18px;background:#102A43;color:#FFFFFF;border-radius:10px;font-size:17px;line-height:1.75;\"><strong>一句话结语：</strong>京东的出手为追觅打开了一扇纾困窗口，但窗口不等于上岸。真正的转折点不在声明当晚，而在资金到账、供应链重启与销售回款重新形成闭环。</p>\n  </div>",
+      "embeds": [],
+      "autoHeight": 544,
+      "boxBorderRadius": 14,
+      "boxShadow": "0 6px 20px rgba(15, 35, 65, 0.06)"
+    },
+    {
+      "id": "text_2013ed60-8b83-47b4-992f-e21c6cb74597",
+      "type": "text",
+      "name": "文本",
+      "x": 60,
+      "y": 9972,
+      "width": 1060,
+      "height": 0,
+      "zIndex": 2,
+      "margin": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "padding": {
+        "top": 4,
+        "right": 2,
+        "bottom": 4,
+        "left": 2
+      },
+      "borderColor": "#E2E8F0",
+      "borderWidth": 0,
+      "borderStyle": "solid",
+      "backgroundColor": "transparent",
+      "content": "核心信源与原文核验（点击标题可打开原文）",
+      "fontFamily": "Microsoft YaHei",
+      "fontSize": 20,
+      "color": "#102A43",
+      "bold": true,
+      "fontWeight": 800,
+      "lineHeight": 1.55,
+      "textAlign": "left",
+      "letterSpacing": 0
+    },
+    {
+      "id": "richText_8af35bc9-00e3-4bfe-ad62-341899272fef",
+      "type": "richText",
+      "name": "富文本",
+      "x": 60,
+      "y": 10023,
+      "width": 516,
+      "height": 420,
+      "zIndex": 2,
+      "margin": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "borderColor": "#E2E8F0",
+      "borderWidth": 1,
+      "borderStyle": "solid",
+      "backgroundColor": "#FFFFFF",
+      "content": "<div style=\"font-size:14px;line-height:1.65;padding:2px 4px;\">\n    <p style=\"margin:0 0 10px;font-size:17px;font-weight:800;color:#102A43;\">信源清单（上）· 本次事件与历史现场</p>\n    <p style=\"margin:0 0 9px;font-size:13px;line-height:1.55;\"><a href=\"http://tech.caijing.com.cn/20261222/5198439.shtml\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#1D4ED8;text-decoration:none;\"><strong>[1] 京东集团关于助力追觅科技纾困发展的声明（全文）</strong></a><br/><span style=\"color:#64748B;font-size:12px;\">财经网，2026-12-22 17:16｜官方声明原文</span></p><p style=\"margin:0 0 9px;font-size:13px;line-height:1.55;\"><a href=\"https://finance.eastmoney.com/a/202612223961428889.html\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#1D4ED8;text-decoration:none;\"><strong>[2] 蓝鲸：知情人士称金额约20亿元、中间人牵线</strong></a><br/><span style=\"color:#64748B;font-size:12px;\">蓝鲸财经 / 东方财富转载，2026-12-22 19:48｜明确写明双方未回应金额求证</span></p><p style=\"margin:0 0 9px;font-size:13px;line-height:1.55;\"><a href=\"https://m.nbd.com.cn/articles/2026-12-22/4684799.html\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#1D4ED8;text-decoration:none;\"><strong>[3] 追觅回应“200亿元欠款”不实，俞浩朋友圈回应</strong></a><br/><span style=\"color:#64748B;font-size:12px;\">每日经济新闻，2026-12-22 21:10｜春光科技诉讼、人员与供应链实地采访</span></p><p style=\"margin:0 0 9px;font-size:13px;line-height:1.55;\"><a href=\"https://www.thepaper.cn/newsDetail_forward_34761524\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#1D4ED8;text-decoration:none;\"><strong>[4] 京东决定向追觅科技注资（含融资与冻结梳理）</strong></a><br/><span style=\"color:#64748B;font-size:12px;\">澎湃新闻，2026-12-22｜股权冻结口径、IDC季度出货、B++/C+与回购区分</span></p><p style=\"margin:0 0 9px;font-size:13px;line-height:1.55;\"><a href=\"https://www.jiemian.com/article/15470087.html\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#1D4ED8;text-decoration:none;\"><strong>[5] 商业头条No.156｜追觅严峻时刻</strong></a><br/><span style=\"color:#64748B;font-size:12px;\">界面新闻，2026-12-21｜24期方案、股权冻结、人员与扩张收缩调查</span></p><p style=\"margin:0 0 9px;font-size:13px;line-height:1.55;\"><a href=\"https://www.jiemian.com/article/15477512.html\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#1D4ED8;text-decoration:none;\"><strong>[6] 宣布注资后，京东上线“追觅低价清仓”专题页</strong></a><br/><span style=\"color:#64748B;font-size:12px;\">界面新闻，2026-12-22晚｜正文实测页面名为“追觅年终清仓”及价格样本</span></p>\n  </div>",
+      "embeds": [],
+      "autoHeight": 420,
+      "boxBorderRadius": 14,
+      "boxShadow": "0 6px 20px rgba(15, 35, 65, 0.06)"
+    },
+    {
+      "id": "richText_c388b1a5-7c16-4dde-8202-b274c263a924",
+      "type": "richText",
+      "name": "富文本",
+      "x": 604,
+      "y": 10023,
+      "width": 516,
+      "height": 420,
+      "zIndex": 2,
+      "margin": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "borderColor": "#E2E8F0",
+      "borderWidth": 1,
+      "borderStyle": "solid",
+      "backgroundColor": "#FFFFFF",
+      "content": "<div style=\"font-size:14px;line-height:1.65;padding:2px 4px;\">\n    <p style=\"margin:0 0 10px;font-size:17px;font-weight:800;color:#102A43;\">信源清单（下）· 资本、官网与管理层</p>\n    <p style=\"margin:0 0 9px;font-size:13px;line-height:1.55;\"><a href=\"https://www.shobserver.cn/news/detail?id=1234970\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#1D4ED8;text-decoration:none;\"><strong>[7] 追觅等来京东“输血”，俞浩朋友圈最新发文</strong></a><br/><span style=\"color:#64748B;font-size:12px;\">上观新闻 / 解放日报，2026-12-22 22:31｜CECONOMY、Joybuy与海外协同</span></p><p style=\"margin:0 0 9px;font-size:13px;line-height:1.55;\"><a href=\"https://deepview.caixin.com/event/EVENT.000000667.html\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#1D4ED8;text-decoration:none;\"><strong>[8] 财新数据通：追觅的宏图与现状</strong></a><br/><span style=\"color:#64748B;font-size:12px;\">财新，2026-04｜俞浩背景与持股、2025营收利润口径、D轮/D+轮投资方</span></p><p style=\"margin:0 0 9px;font-size:13px;line-height:1.55;\"><a href=\"https://www.cls.cn/detail/2386948\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#1D4ED8;text-decoration:none;\"><strong>[9] 追觅开放融资，Pre-IPO轮投前估值或700亿</strong></a><br/><span style=\"color:#64748B;font-size:12px;\">蓝鲸新闻 / 财联社，2026-06-01｜35–70亿测算、门槛与交易结构</span></p><p style=\"margin:0 0 9px;font-size:13px;line-height:1.55;\"><a href=\"https://m.pedaily.cn/vc/company/38059.html\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#1D4ED8;text-decoration:none;\"><strong>[10] 追觅科技融资经历与企业资料</strong></a><br/><span style=\"color:#64748B;font-size:12px;\">投资界数据库｜A/B/B+/B++/C/D/C+轮日期与工商名单（轮次口径存在分歧已注明）</span></p><p style=\"margin:0 0 9px;font-size:13px;line-height:1.55;\"><a href=\"https://www.shunwei.com/news/1287\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#1D4ED8;text-decoration:none;\"><strong>[11] 顺为官方：追觅完成近亿元B+轮融资</strong></a><br/><span style=\"color:#64748B;font-size:12px;\">顺为资本，2020-09-01｜确认IDG领投、投资方名单与2018年4月天使轮</span></p><p style=\"margin:0 0 9px;font-size:13px;line-height:1.55;\"><a href=\"http://static.cninfo.com.cn/finalpage/2019-03-05/1205877182.PDF\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#1D4ED8;text-decoration:none;\"><strong>[12] 昆仑万维2019年对外投资公告（深交所PDF）</strong></a><br/><span style=\"color:#64748B;font-size:12px;\">昆仑全资子公司5000万元投资追觅、取得11.1607%股权；官网与京东IR见文末直达链接</span></p>\n  </div>",
+      "embeds": [],
+      "autoHeight": 420,
+      "boxBorderRadius": 14,
+      "boxShadow": "0 6px 20px rgba(15, 35, 65, 0.06)"
+    },
+    {
+      "id": "qrcode_e4422e0d-fca1-478d-a0c6-47de218748d4",
+      "type": "qrcode",
+      "name": "二维码",
+      "x": 60,
+      "y": 10465,
+      "width": 156,
+      "height": 156,
+      "zIndex": 2,
+      "margin": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "padding": {
+        "top": 9,
+        "right": 9,
+        "bottom": 9,
+        "left": 9
+      },
+      "borderColor": "#E2E8F0",
+      "borderWidth": 1,
+      "borderStyle": "solid",
+      "backgroundColor": "#FFFFFF",
+      "content": "",
+      "url": "http://tech.caijing.com.cn/20261222/5198439.shtml",
+      "size": 136,
+      "color": "#102A43",
+      "bgColor": "#FFFFFF",
+      "borderRadius": 8,
+      "boxBorderRadius": 14
+    },
+    {
+      "id": "richText_7c8fef08-5839-4fc8-99cb-7995f41b32ec",
+      "type": "richText",
+      "name": "富文本",
+      "x": 236,
+      "y": 10465,
+      "width": 884,
+      "height": 204,
+      "zIndex": 2,
+      "margin": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "borderColor": "#E2E8F0",
+      "borderWidth": 1,
+      "borderStyle": "solid",
+      "backgroundColor": "#FFFFFF",
+      "content": "<div style=\"padding:4px;font-size:14px;line-height:1.75;color:#475569;\">\n    <p style=\"margin:0 0 8px;font-size:18px;font-weight:800;color:#102A43;\">扫码阅读：京东集团声明全文</p>\n    <p style=\"margin:0 0 8px;\">补充直达链接：<a href=\"https://www.dreame.tech/mobileAbout\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#1D4ED8;\">追觅官网·关于我们</a>　｜　<a href=\"https://ir.jd.com/management\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#1D4ED8;\">京东IR·管理层名单</a></p>\n    <p style=\"margin:0;color:#64748B;font-size:12px;\">核验时间：2026年12月22日晚（截至22:31已公开报道及当晚上线页面）。本文为公开信息整理与事实核验，不构成投资建议；非上市公司经营与融资数据以未来正式公告、工商变更或交割文件为准。</p>\n  </div>",
+      "embeds": [],
+      "autoHeight": 204,
+      "boxBorderRadius": 14,
+      "boxShadow": "0 6px 20px rgba(15, 35, 65, 0.06)"
+    }
+  ]
+}

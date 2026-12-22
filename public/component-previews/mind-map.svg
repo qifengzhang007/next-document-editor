@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 100" width="160" height="100">
+  <rect width="160" height="100" rx="8" fill="#f4f7ff"/>
+  <rect x="6" y="24" width="48" height="52" rx="10" fill="#fbf3e2" stroke="#d8b26e" stroke-dasharray="4 3"/>
+  <rect x="100" y="24" width="54" height="52" rx="10" fill="#fbf3e2" stroke="#d8b26e" stroke-dasharray="4 3"/>
+  <g stroke="#c79a4b" stroke-width="1.4" fill="none" stroke-linecap="round">
+    <path d="M80 50 C64 50 62 36 50 36"/>
+    <path d="M80 50 C64 50 62 64 50 64"/>
+    <path d="M80 50 C94 50 96 36 108 36"/>
+    <path d="M108 36 C118 36 118 44 128 44"/>
+    <path d="M108 36 C118 36 118 28 128 28"/>
+    <path d="M108 36 C118 36 118 60 128 60"/>
+  </g>
+  <g font-family="'Microsoft YaHei', Arial, sans-serif" text-anchor="middle">
+    <rect x="60" y="36" width="40" height="28" rx="7" fill="#fff" stroke="#b7791f" stroke-width="1.3"/>
+    <text x="80" y="49" font-size="8" font-weight="bold" fill="#303133">祥子</text>
+    <text x="80" y="58" font-size="5.5" fill="#606266">人力车夫</text>
+    <rect x="16" y="28" width="34" height="14" rx="7" fill="#c79a4b"/>
+    <text x="33" y="37.5" font-size="6" fill="#fff">外貌特征</text>
+    <rect x="16" y="57" width="34" height="14" rx="7" fill="#c79a4b"/>
+    <text x="33" y="66.5" font-size="6" fill="#fff">性格特点</text>
+    <rect x="108" y="24" width="34" height="14" rx="7" fill="#c79a4b"/>
+    <text x="125" y="33.5" font-size="6" fill="#fff">相关情节</text>
+    <text x="138" y="46" font-size="5.5" fill="#606266">苦干三年买车</text>
+    <text x="138" y="62" font-size="5.5" fill="#606266">虎妞难产卖车</text>
+  </g>
+</svg>

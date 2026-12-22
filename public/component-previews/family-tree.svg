@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 100" width="160" height="100">
+  <rect width="160" height="100" rx="8" fill="#f4f7ff"/>
+  <g stroke="#6b8cce" stroke-width="1.4" fill="none" stroke-linecap="round">
+    <path d="M36 26 H76"/>
+    <path d="M56 26 V40"/>
+    <path d="M34 54 V40 H94 V54"/>
+    <path d="M76 54 H114"/>
+    <path d="M95 54 V68"/>
+    <path d="M64 84 V68 H126 V84"/>
+  </g>
+  <g font-family="'Microsoft YaHei', Arial, sans-serif">
+    <rect x="16" y="16" width="32" height="20" rx="4" fill="#fff" stroke="#3f6fb5"/>
+    <text x="32" y="29" font-size="7" fill="#303133" text-anchor="middle">李渊</text>
+    <rect x="60" y="16" width="32" height="20" rx="4" fill="#fff" stroke="#8e5a9e"/>
+    <text x="76" y="29" font-size="7" fill="#303133" text-anchor="middle">窦皇后</text>
+    <rect x="18" y="54" width="32" height="20" rx="4" fill="#fff" stroke="#2f7d6b"/>
+    <text x="34" y="67" font-size="7" fill="#303133" text-anchor="middle">李世民</text>
+    <rect x="62" y="54" width="28" height="20" rx="4" fill="#fff" stroke="#8e5a9e"/>
+    <text x="76" y="67" font-size="7" fill="#303133" text-anchor="middle">长孙氏</text>
+    <rect x="98" y="54" width="32" height="20" rx="4" fill="#fff" stroke="#5b6b8c"/>
+    <text x="114" y="67" font-size="7" fill="#303133" text-anchor="middle">李建成</text>
+    <rect x="48" y="80" width="32" height="16" rx="4" fill="#fff" stroke="#2f7d6b"/>
+    <text x="64" y="91" font-size="7" fill="#303133" text-anchor="middle">李治</text>
+    <rect x="88" y="80" width="36" height="16" rx="4" fill="#fff" stroke="#4b7f8f"/>
+    <text x="106" y="91" font-size="7" fill="#303133" text-anchor="middle">太平公主</text>
+  </g>
+</svg>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">
+  <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f172a"/><stop offset="0.6" stop-color="#1e3a8a"/><stop offset="1" stop-color="#38bdf8"/></linearGradient></defs>
+  <rect width="800" height="500" fill="url(#sky)"/>
+  <circle cx="650" cy="90" r="36" fill="#fde68a" opacity="0.9"/>
+  <g fill="#1e293b">
+    <rect x="40" y="220" width="80" height="280"/><rect x="140" y="160" width="90" height="340"/>
+    <rect x="250" y="250" width="70" height="250"/><rect x="340" y="120" width="110" height="380"/>
+    <rect x="470" y="200" width="80" height="300"/><rect x="570" y="150" width="95" height="350"/><rect x="685" y="235" width="80" height="265"/>
+  </g>
+  <g fill="#7dd3fc" opacity="0.85">
+    <rect x="360" y="150" width="14" height="18"/><rect x="390" y="150" width="14" height="18"/><rect x="420" y="150" width="14" height="18"/>
+    <rect x="360" y="185" width="14" height="18"/><rect x="390" y="185" width="14" height="18"/><rect x="420" y="185" width="14" height="18"/>
+    <rect x="165" y="190" width="14" height="18"/><rect x="195" y="190" width="14" height="18"/>
+    <rect x="595" y="180" width="16" height="18"/><rect x="625" y="180" width="16" height="18"/>
+  </g>
+  <text x="400" y="465" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="26" fill="#e0f2fe">本地素材 · 城市天际线配图</text>
+</svg>

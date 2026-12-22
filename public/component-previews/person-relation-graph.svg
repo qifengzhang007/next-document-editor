@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 100" width="160" height="100">
+  <rect width="160" height="100" rx="8" fill="#f4f7ff"/>
+  <g stroke="#9aa7c7" stroke-width="1.4" fill="none">
+    <path d="M47 35 C60 28 70 30 80 33"/>
+    <path d="M47 39 C60 44 70 46 80 47"/>
+    <path d="M113 35 C100 28 90 30 80 33"/>
+    <path d="M80 47 C82 58 76 63 65 68"/>
+    <path d="M80 47 C86 57 95 62 108 68"/>
+    <path d="M65 68 C74 72 84 72 108 68"/>
+  </g>
+  <g font-family="Arial, 'Microsoft YaHei', sans-serif" font-size="7" fill="#606266" text-anchor="middle">
+    <circle cx="80" cy="47" r="12" fill="#2f6bff"/>
+    <text x="80" y="49.5" fill="#fff" font-size="9" font-weight="bold">张</text>
+    <text x="80" y="66" fill="#303133">张明</text>
+    <circle cx="47" cy="35" r="10" fill="#13c2c2"/>
+    <text x="47" y="37.5" fill="#fff" font-size="8" font-weight="bold">李</text>
+    <text x="43" y="53" fill="#303133">李华</text>
+    <circle cx="113" cy="35" r="10" fill="#f59e0b"/>
+    <text x="113" y="37.5" fill="#fff" font-size="8" font-weight="bold">王</text>
+    <text x="117" y="53" fill="#303133">王芳</text>
+    <circle cx="65" cy="68" r="9" fill="#8b5cf6"/>
+    <text x="65" y="70.5" fill="#fff" font-size="8" font-weight="bold">赵</text>
+    <text x="53" y="84" fill="#303133">赵强</text>
+    <circle cx="108" cy="68" r="9" fill="#ef4444"/>
+    <text x="108" y="70.5" fill="#fff" font-size="8" font-weight="bold">孙</text>
+    <text x="120" y="84" fill="#303133">孙悦</text>
+  </g>
+</svg>

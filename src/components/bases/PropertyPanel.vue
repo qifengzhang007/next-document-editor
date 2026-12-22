@@ -1,0 +1,5336 @@
+<script setup lang="ts">
+import { computed, ref, watch } from 'vue';
+import { v4 as uuidv4 } from 'uuid';
+import MediaUrlPicker from './MediaUrlPicker.vue';
+import {
+  ComponentType,
+  DEFAULT_ORG_LEVEL_COLORS,
+  DEFAULT_TABLE_BODY_ROW_HEIGHT,
+  DEFAULT_TIMELINE_LOGO_BORDER_RADIUS,
+  DEFAULT_TIMELINE_LOGO_HEIGHT,
+  DEFAULT_TIMELINE_LOGO_WIDTH,
+  DEFAULT_TIMELINE_MEDIA_BORDER_RADIUS,
+  DEFAULT_TIMELINE_MEDIA_HEIGHT,
+  DEFAULT_TIMELINE_MEDIA_WIDTH,
+  RELATION_GRAPH_TYPES,
+  createDefaultEventOpinionGraphProps,
+  createDefaultFamilyTreeProps,
+  createDefaultHandDrawnRelationGraphProps,
+  createDefaultHorizontalHierarchyProps,
+  createDefaultMindMapProps,
+  createDefaultOrgRelationGraphProps,
+  createDefaultPersonMultiRelationProps,
+  createDefaultPersonRelationGraphProps,
+  createDefaultProfileGroupGraphProps,
+  createDefaultTreeRelationProps,
+} from '../../types/article';
+import type {
+  BaseComponentProps,
+  BoxSpacing,
+  ComparisonBoardProps,
+  ComponentProps,
+  ConnectionLineProps,
+  ContainerProps,
+  EventOpinionGraphProps,
+  EventStreamProps,
+  FamilyTreeProps,
+  HandDrawnRelationGraphProps,
+  HorizontalHierarchyProps,
+  IconAggregationProps,
+  ImageProps,
+  MindMapProps,
+  OrgRelationGraphProps,
+  PersonMultiRelationProps,
+  PersonRelationGraphProps,
+  ProfileGroupGraphProps,
+  QRCodeProps,
+  RelationGraphBaseProps,
+  RelationGraphComponentProps,
+  RelationGraphGroup,
+  RelationLineKind,
+  RelationLineShape,
+  RelationNodeShape,
+  RichTextEmbedLayout,
+  SocialPostMetrics,
+  SocialPostCardProps,
+  TableCell,
+  TableProps,
+  TableSelection,
+  TextProps,
+  TimelineMediaPosition,
+  TimelineNode,
+  TimelineProps,
+  TreeRelationProps,
+  VideoProps,
+} from '../../types/article';
+import type { RelationNodeFieldRow, RelationNodeExtraBadge } from '../../types/article';
+import {
+  TIMELINE_SCENE_PRESETS,
+  applyTimelineScenePreset,
+} from '../../utils/timeline';
+import type { TimelineScenePresetKey } from '../../utils/timeline';
+import {
+  createBracketMindMapSample,
+  createFactionPersonSample,
+  createPortraitGroupSample,
+  createRoyalLineageSample,
+} from '../../utils/relationGraph';
+
+const props = defineProps<{
+  component: ComponentProps | null; // null 表示未选中
+  tableSelection?: TableSelection | null; // 表格当前选中的表头或单元格
+}>();
+
+const emit = defineEmits<{
+  update: [component: ComponentProps];
+}>();
+
+/** 本地编辑副本（组件属性的深拷贝） */
+const localComponent = ref<ComponentProps | null>(null);
+
+/** 当前展开的折叠面板分组（手风琴模式，同一时间只展开一个分组），默认展开基础属性 */
+const activeName = ref('base');
+
+/** 四方向定义（外边距、内边距共用） */
+const spacingDirections: Array<{ key: keyof BoxSpacing; label: string }> = [
+  { key: 'top', label: '上' },
+  { key: 'right', label: '右' },
+  { key: 'bottom', label: '下' },
+  { key: 'left', label: '左' },
+];
+
+/** 深拷贝组件属性（属性均为纯数据，使用 JSON 序列化） */
+function cloneComponent(source: ComponentProps): ComponentProps {
+  return JSON.parse(JSON.stringify(source)) as ComponentProps;
+}
+
+watch(
+  () => props.component,
+  (value) => {
+    localComponent.value = value ? cloneComponent(value) : null;
+  },
+  { immediate: true, deep: true },
+);
+
+/** 组件类型 */
+const componentType = computed(() => localComponent.value?.type);
+
+/**
+ * 各类型属性视图：ComponentProps 为联合类型，
+ * 模板中按 type 分支展示，因此这里按分支做类型断言。
+ */
+const baseProps = computed(() => localComponent.value as BaseComponentProps);
+const containerProps = computed(() => localComponent.value as ContainerProps);
+const textProps = computed(() => localComponent.value as TextProps);
+const imageProps = computed(() => localComponent.value as ImageProps);
+const videoProps = computed(() => localComponent.value as VideoProps);
+const timelineProps = computed(() => localComponent.value as TimelineProps);
+const connectionLineProps = computed(() => localComponent.value as ConnectionLineProps);
+const qrCodeProps = computed(() => localComponent.value as QRCodeProps);
+const iconAggregationProps = computed(() => localComponent.value as IconAggregationProps);
+const tableProps = computed(() => localComponent.value as TableProps);
+const eventStreamProps = computed(() => localComponent.value as EventStreamProps);
+const comparisonBoardProps = computed(() => localComponent.value as ComparisonBoardProps);
+const socialPostCardProps = computed(() => localComponent.value as SocialPostCardProps);
+
+/** 关系图组件属性视图（6 个关系图组件共用节点/连线编辑） */
+const relationGraphProps = computed<RelationGraphComponentProps | null>(() => {
+  if (!localComponent.value || !RELATION_GRAPH_TYPES.includes(localComponent.value.type)) {
+    return null;
+  }
+  return localComponent.value as RelationGraphComponentProps;
+});
+const personRelationGraphProps = computed(() => localComponent.value as PersonRelationGraphProps);
+const personMultiRelationProps = computed(() => localComponent.value as PersonMultiRelationProps);
+const orgRelationGraphProps = computed(() => localComponent.value as OrgRelationGraphProps);
+const horizontalHierarchyProps = computed(() => localComponent.value as HorizontalHierarchyProps);
+const treeRelationProps = computed(() => localComponent.value as TreeRelationProps);
+const handDrawnRelationGraphProps = computed(
+  () => localComponent.value as HandDrawnRelationGraphProps,
+);
+const familyTreeProps = computed(() => localComponent.value as FamilyTreeProps);
+const profileGroupGraphProps = computed(() => localComponent.value as ProfileGroupGraphProps);
+const mindMapProps = computed(() => localComponent.value as MindMapProps);
+const eventOpinionGraphProps = computed(() => localComponent.value as EventOpinionGraphProps);
+const isRelationGraphComponent = computed(() => Boolean(relationGraphProps.value));
+/** 树形/水平层次已支持富节点渲染，全部关系图组件均开放节点形态与多字段编辑 */
+const supportsRichNodeFields = computed(() => true);
+/** 仅人物关系类力导向/树形布局支持固定坐标 */
+const supportsNodeCoordinates = computed(
+  () =>
+    componentType.value === ComponentType.PersonRelationGraph ||
+    componentType.value === ComponentType.PersonMultiRelation,
+);
+/** 家族谱系图、人物分组档案图、思维导图、事件观点关系图由专用布局绘制连线，不使用连线形状覆盖 */
+const supportsCustomLineShape = computed(
+  () =>
+    componentType.value !== ComponentType.FamilyTree &&
+    componentType.value !== ComponentType.ProfileGroupGraph &&
+    componentType.value !== ComponentType.MindMap &&
+    componentType.value !== ComponentType.EventOpinionGraph,
+);
+
+/** 节点未单独设置宽高时，使用当前组件类型的默认尺寸 */
+const defaultNodeWidth = computed(() => {
+  switch (componentType.value) {
+    case ComponentType.PersonRelationGraph:
+      return 76;
+    case ComponentType.PersonMultiRelation:
+      return 72;
+    case ComponentType.OrgRelationGraph:
+      return orgRelationGraphProps.value.cardWidth || 180;
+    case ComponentType.HorizontalHierarchy:
+      return horizontalHierarchyProps.value.nodeWidth || 200;
+    case ComponentType.TreeRelation:
+      return treeRelationProps.value.nodeWidth || 150;
+    case ComponentType.HandDrawnRelationGraph:
+      return handDrawnRelationGraphProps.value.nodeWidth || 160;
+    case ComponentType.FamilyTree:
+      return familyTreeProps.value.nodeWidth || 150;
+    case ComponentType.ProfileGroupGraph:
+      return profileGroupGraphProps.value.nodeWidth || 200;
+    case ComponentType.MindMap:
+      return mindMapProps.value.nodeWidth || 170;
+    case ComponentType.EventOpinionGraph:
+      return eventOpinionGraphProps.value.nodeWidth || 200;
+    default:
+      return 80;
+  }
+});
+
+const defaultNodeHeight = computed(() => {
+  switch (componentType.value) {
+    case ComponentType.PersonRelationGraph:
+      return 76;
+    case ComponentType.PersonMultiRelation:
+      return 72;
+    case ComponentType.OrgRelationGraph:
+      return 86;
+    case ComponentType.HorizontalHierarchy:
+      return horizontalHierarchyProps.value.nodeHeight || 36;
+    case ComponentType.TreeRelation:
+      return treeRelationProps.value.nodeHeight || 40;
+    case ComponentType.HandDrawnRelationGraph:
+      return handDrawnRelationGraphProps.value.nodeHeight || 92;
+    case ComponentType.FamilyTree:
+      return familyTreeProps.value.nodeHeight || 96;
+    case ComponentType.ProfileGroupGraph:
+      return profileGroupGraphProps.value.nodeHeight || 150;
+    case ComponentType.MindMap:
+      return mindMapProps.value.nodeHeight || 56;
+    case ComponentType.EventOpinionGraph:
+      return eventOpinionGraphProps.value.nodeHeight || 104;
+    default:
+      return 40;
+  }
+});
+
+/** 当前选中的表格单元格（未选中正文单元格时为 null） */
+const selectedTableCell = computed<TableCell | null>(() => {
+  if (componentType.value !== ComponentType.Table) {
+    return null;
+  }
+  const selection = props.tableSelection;
+  if (!selection || selection.kind !== 'cell') {
+    return null;
+  }
+  const table = tableProps.value as TableProps | null;
+  return table?.rows?.[selection.rowIndex]?.cells?.[selection.columnIndex] ?? null;
+});
+
+/** 当前表格选中对象提示文字 */
+const selectedTableLabel = computed(() => {
+  if (componentType.value !== ComponentType.Table) {
+    return '';
+  }
+  const selection = props.tableSelection;
+  if (!selection) {
+    return '未选中表头或单元格';
+  }
+  if (selection.kind === 'header') {
+    return `已选中表头（第 ${selection.columnIndex + 1} 列）`;
+  }
+  return `已选中第 ${selection.rowIndex + 1} 行第 ${selection.columnIndex + 1} 列单元格`;
+});
+
+/** 富文本嵌入组件的混排布局配置（非嵌入组件为 null） */
+const embedLayout = computed(() => baseProps.value?.richTextLayout ?? null);
+
+/** 数值输入框清空时回退为 0 */
+function toNumber(value: number | null | undefined): number {
+  return typeof value === 'number' && Number.isFinite(value) ? value : 0;
+}
+
+/** 颜色选择器清空时回退为空字符串 */
+function toText(value: string | null | undefined): string {
+  return typeof value === 'string' ? value : '';
+}
+
+function toBoolean(value: boolean | string | number): boolean {
+  return Boolean(value);
+}
+
+function toSliderNumber(value: number | number[]): number {
+  return Array.isArray(value) ? toNumber(value[0]) : value;
+}
+
+/** 应用变更：深拷贝本地副本并通知父组件 */
+function commit(mutator: (draft: ComponentProps) => void): void {
+  if (!localComponent.value) {
+    return;
+  }
+  const draft = cloneComponent(localComponent.value);
+  mutator(draft);
+  localComponent.value = draft;
+  emit('update', cloneComponent(draft));
+}
+
+/** 更新基础属性（所有组件共有） */
+function setBaseField<K extends keyof BaseComponentProps>(key: K, value: BaseComponentProps[K]): void {
+  commit((draft) => {
+    (draft as BaseComponentProps)[key] = value;
+  });
+}
+
+/** 更新外边距、内边距 */
+function setSpacingField(group: 'margin' | 'padding', direction: keyof BoxSpacing, value: number): void {
+  commit((draft) => {
+    (draft as BaseComponentProps)[group][direction] = value;
+  });
+}
+
+/** 生成指定组件类型的属性更新函数 */
+function createFieldSetter<T extends ComponentProps>() {
+  return <K extends keyof T>(key: K, value: T[K]): void => {
+    commit((draft) => {
+      (draft as T)[key] = value;
+    });
+  };
+}
+
+const setContainerField = createFieldSetter<ContainerProps>();
+const setTextField = createFieldSetter<TextProps>();
+const setImageField = createFieldSetter<ImageProps>();
+const setVideoField = createFieldSetter<VideoProps>();
+const setTimelineField = createFieldSetter<TimelineProps>();
+const setConnectionLineField = createFieldSetter<ConnectionLineProps>();
+const setQRCodeField = createFieldSetter<QRCodeProps>();
+const setIconAggregationField = createFieldSetter<IconAggregationProps>();
+const setTableField = createFieldSetter<TableProps>();
+const setEventStreamField = createFieldSetter<EventStreamProps>();
+const setComparisonBoardField = createFieldSetter<ComparisonBoardProps>();
+const setSocialPostCardField = createFieldSetter<SocialPostCardProps>();
+const setPersonRelationGraphField = createFieldSetter<PersonRelationGraphProps>();
+const setPersonMultiRelationField = createFieldSetter<PersonMultiRelationProps>();
+const setOrgRelationGraphField = createFieldSetter<OrgRelationGraphProps>();
+const setHorizontalHierarchyField = createFieldSetter<HorizontalHierarchyProps>();
+const setTreeRelationField = createFieldSetter<TreeRelationProps>();
+const setHandDrawnRelationGraphField = createFieldSetter<HandDrawnRelationGraphProps>();
+const setFamilyTreeField = createFieldSetter<FamilyTreeProps>();
+const setProfileGroupGraphField = createFieldSetter<ProfileGroupGraphProps>();
+const setMindMapField = createFieldSetter<MindMapProps>();
+const setEventOpinionGraphField = createFieldSetter<EventOpinionGraphProps>();
+
+/** 更新富文本嵌入组件的混排布局配置 */
+function setEmbedLayoutField<K extends keyof RichTextEmbedLayout>(
+  key: K,
+  value: RichTextEmbedLayout[K],
+): void {
+  commit((draft) => {
+    const base = draft as BaseComponentProps;
+    base.richTextLayout = {
+      wrapMode: 'avoid',
+      floatSide: 'left',
+      blockAlign: 'left',
+      ...(base.richTextLayout ?? {}),
+      [key]: value,
+    };
+  });
+}
+
+function setWrapMode(value: string | number | boolean | undefined): void {
+  setEmbedLayoutField('wrapMode', value === 'around' ? 'around' : 'avoid');
+}
+
+function setFloatSide(value: string | number | boolean | undefined): void {
+  setEmbedLayoutField('floatSide', value === 'right' ? 'right' : 'left');
+}
+
+function setBlockAlign(value: string | number | boolean | undefined): void {
+  setEmbedLayoutField(
+    'blockAlign',
+    value === 'center' ? 'center' : value === 'right' ? 'right' : 'left',
+  );
+}
+
+/** 固定选项的属性（单选、下拉） */
+function setTerminal(value: string | number | boolean | undefined): void {
+  setContainerField('terminal', value === 'mobile' ? 'mobile' : 'pc');
+}
+
+function setPcRatio(value: string): void {
+  setContainerField('pcRatio', value as ContainerProps['pcRatio']);
+}
+
+function setContainerBackgroundImageMode(value: string): void {
+  setContainerField('backgroundImageMode', value as ContainerProps['backgroundImageMode']);
+}
+
+function setTextAlign(value: string | number | boolean | undefined): void {
+  setTextField('textAlign', value as TextProps['textAlign']);
+}
+
+function setObjectFit(value: string): void {
+  setImageField('objectFit', value as ImageProps['objectFit']);
+}
+
+function setNodeShape(value: string): void {
+  setTimelineField('nodeShape', value as TimelineProps['nodeShape']);
+}
+
+function setTimelineSortOrder(value: string | number | boolean | undefined): void {
+  setTimelineField('sortOrder', value === 'desc' ? 'desc' : 'asc');
+}
+
+function setTimelineOrientation(value: string | number | boolean | undefined): void {
+  setTimelineField('orientation', value === 'horizontal' ? 'horizontal' : 'vertical');
+}
+
+/** 设置关系图类组件公共属性 */
+function setRelationBaseField<K extends keyof RelationGraphBaseProps>(
+  key: K,
+  value: RelationGraphBaseProps[K],
+): void {
+  commit((draft) => {
+    (draft as RelationGraphBaseProps)[key] = value;
+  });
+}
+
+function setRelationDefaultShape(value: string): void {
+  setRelationBaseField('defaultNodeShape', value as RelationNodeShape);
+}
+
+function setRelationLayoutMode(value: string | number | boolean | undefined): void {
+  setRelationBaseField('layoutMode', value === 'fixed' ? 'fixed' : 'auto');
+}
+
+function setRelationBaseFlag(
+  field: 'lineStartArrow' | 'lineEndArrow' | 'lineDashed',
+  value: boolean | string | number,
+): void {
+  setRelationBaseField(field, Boolean(value));
+}
+
+function setRelationFitToBox(value: boolean | string | number): void {
+  setRelationBaseField('fitToBox', Boolean(value));
+}
+
+function setArrowStyle(value: string): void {
+  setConnectionLineField('arrowStyle', value as ConnectionLineProps['arrowStyle']);
+}
+
+function setDirection(value: string | number | boolean | undefined): void {
+  const direction: ConnectionLineProps['direction'] = value === 'horizontal' ? 'horizontal' : 'vertical';
+  commit((draft) => {
+    const line = draft as ConnectionLineProps;
+    line.direction = direction;
+    // 方向切换时自动调整盒子宽高，避免水平线画在窄竖盒里
+    if (direction === 'horizontal' && line.width < line.height) {
+      line.width = Math.max(140, line.height);
+      line.height = 24;
+    } else if (direction === 'vertical' && line.height < line.width) {
+      line.height = Math.max(100, line.width);
+      line.width = 24;
+    }
+  });
+}
+
+/** 连接线有效线粗（优先独立 lineWidth，兼容旧数据 width<=12 存线粗） */
+const connectionLineStrokeWidth = computed(() => {
+  const line = connectionLineProps.value;
+  if (typeof line.lineWidth === 'number' && line.lineWidth > 0) return line.lineWidth;
+  return line.width > 0 && line.width <= 12 ? line.width : 2;
+});
+
+/** 设置时间线组件级可选字符串字段（空串删除字段以回退默认） */
+function setTimelineOptionalString(
+  field: 'cardTextColor' | 'cardVariant' | 'lineStyle' | 'timePosition' | 'headerTitle' | 'headerSubtitle',
+  value: string,
+): void {
+  commit((draft) => {
+    const tl = draft as TimelineProps;
+    if (value) {
+      (tl as unknown as Record<string, unknown>)[field] = value;
+    } else {
+      delete (tl as unknown as Record<string, unknown>)[field];
+    }
+  });
+}
+
+/** 设置时间线组件级可选数值字段 */
+function setTimelineOptionalNumber(
+  field: 'cardBorderWidth' | 'titleFontSize' | 'titleFontWeight' | 'descFontSize' | 'connectorTickLength',
+  value: number | undefined,
+): void {
+  commit((draft) => {
+    const tl = draft as TimelineProps;
+    if (typeof value === 'number' && Number.isFinite(value)) {
+      (tl as unknown as Record<string, unknown>)[field] = value;
+    } else {
+      delete (tl as unknown as Record<string, unknown>)[field];
+    }
+  });
+}
+
+/** 应用时间线场景版式预设（不修改已有节点文本） */
+function applyTimelinePreset(preset: TimelineScenePresetKey): void {
+  commit((draft) => {
+    applyTimelineScenePreset(draft as TimelineProps, preset);
+  });
+}
+
+/** 时间线节点可选文本/颜色覆盖（空串清除节点级覆盖） */
+function setTimelineNodeOptionalText(
+  nodeId: string,
+  field: 'sortTime' | 'nodeColor' | 'cardBackgroundColor' | 'cardBorderColor',
+  value: string,
+): void {
+  commit((draft) => {
+    const node = (draft as TimelineProps).nodes.find((item) => item.id === nodeId);
+    if (!node) return;
+    if (value.trim() !== '') {
+      (node as unknown as Record<string, unknown>)[field] = value;
+    } else {
+      delete (node as unknown as Record<string, unknown>)[field];
+    }
+  });
+}
+
+/** 时间线节点卡片圆角/边框宽度可选覆盖（清空回退全局） */
+function setTimelineNodeOptionalNumber(
+  nodeId: string,
+  field: 'cardBorderRadius' | 'cardBorderWidth',
+  value: number | undefined,
+): void {
+  commit((draft) => {
+    const node = (draft as TimelineProps).nodes.find((item) => item.id === nodeId);
+    if (!node) return;
+    if (typeof value === 'number' && Number.isFinite(value)) {
+      node[field] = value;
+    } else {
+      delete node[field];
+    }
+  });
+}
+
+function setOverlapRatio(value: number | number[]): void {
+  setIconAggregationField('overlapRatio', toSliderNumber(value));
+}
+
+/** 更新选中单元格的颜色覆盖（空字符串表示沿用全局） */
+function setSelectedTableCellColor(field: 'titleColor' | 'subtitleColor', value: string): void {
+  const selection = props.tableSelection;
+  if (!selection || selection.kind !== 'cell') {
+    return;
+  }
+  commit((draft) => {
+    const cell = (draft as TableProps).rows[selection.rowIndex]?.cells[selection.columnIndex];
+    if (cell) {
+      cell[field] = value;
+    }
+  });
+}
+
+/** 时间线节点：属性面板按原始添加顺序展示，避免修改时间时节点跳动；时间排序仅作用于画布渲染 */
+const timelineNodeList = computed(() => timelineProps.value?.nodes ?? []);
+
+type TimelineNodeField =
+  | 'time'
+  | 'title'
+  | 'description'
+  | 'imageUrl'
+  | 'badge'
+  | 'badgeColor'
+  | 'timeColor'
+  | 'titleColor'
+  | 'descriptionColor'
+  | 'mediaUrl';
+
+/** 按节点ID更新字段（节点展示顺序受排序影响，不能用列表索引定位原节点） */
+function setTimelineNodeField(nodeId: string, field: TimelineNodeField, value: string): void {
+  commit((draft) => {
+    const node = (draft as TimelineProps).nodes.find((item) => item.id === nodeId);
+    if (node) {
+      node[field] = value;
+    }
+  });
+}
+
+/** 解析标题logo数值属性（兼容历史数据中的字符串），无法解析时返回默认值 */
+function toLogoNumber(value: unknown, fallback: number): number {
+  if (typeof value === 'number') {
+    return Number.isFinite(value) ? value : fallback;
+  }
+  if (typeof value === 'string' && value.trim() !== '') {
+    const num = Number(value.replace('%', '').trim());
+    return Number.isFinite(num) ? num : fallback;
+  }
+  return fallback;
+}
+
+/** 设置时间线节点标题logo的宽度、高度与圆角 */
+/** 获取节点在当前方向下的有效位置（未单独设置或方向不匹配时使用默认位置） */
+function getTimelineNodePosition(node: TimelineNode): 'left' | 'right' | 'top' | 'bottom' {
+  const isHorizontal = (timelineProps.value.orientation ?? 'vertical') === 'horizontal';
+  const pos = node.position;
+  if (isHorizontal) {
+    return pos === 'top' ? 'top' : 'bottom';
+  }
+  return pos === 'left' ? 'left' : 'right';
+}
+
+function setTimelineNodeContentAlign(
+  nodeId: string,
+  value: string | number | boolean | undefined,
+): void {
+  commit((draft) => {
+    const node = (draft as TimelineProps).nodes.find((item) => item.id === nodeId);
+    if (!node) {
+      return;
+    }
+    node.contentAlign = value === 'center' ? 'center' : value === 'right' ? 'right' : 'left';
+  });
+}
+
+function setTimelineNodePosition(
+  nodeId: string,
+  value: string | number | boolean | undefined,
+): void {
+  commit((draft) => {
+    const draftTimeline = draft as TimelineProps;
+    const node = draftTimeline.nodes.find((item) => item.id === nodeId);
+    if (!node) {
+      return;
+    }
+    const isHorizontal = (draftTimeline.orientation ?? 'vertical') === 'horizontal';
+    if (isHorizontal) {
+      node.position = value === 'top' ? 'top' : 'bottom';
+    } else {
+      node.position = value === 'left' ? 'left' : 'right';
+    }
+  });
+}
+
+function setTimelineNodeLogoNumber(
+  nodeId: string,
+  field: 'imageWidth' | 'imageHeight' | 'imageBorderRadius',
+  value: number | undefined,
+): void {
+  commit((draft) => {
+    const node = (draft as TimelineProps).nodes.find((item) => item.id === nodeId);
+    if (!node) {
+      return;
+    }
+    const num = typeof value === 'number' && Number.isFinite(value) ? Math.round(value) : undefined;
+    if (field === 'imageBorderRadius') {
+      node.imageBorderRadius = Math.min(100, Math.max(0, num ?? DEFAULT_TIMELINE_LOGO_BORDER_RADIUS));
+      return;
+    }
+    if (num && num > 0) {
+      node[field] = Math.max(8, num);
+    } else {
+      delete node[field];
+    }
+  });
+}
+
+function addTimelineNode(): void {
+  commit((draft) => {
+    (draft as TimelineProps).nodes.push({
+      id: `node_${uuidv4()}`,
+      time: '',
+      title: '',
+      description: '',
+      imageUrl: '',
+      imageWidth: DEFAULT_TIMELINE_LOGO_WIDTH,
+      imageHeight: DEFAULT_TIMELINE_LOGO_HEIGHT,
+      imageBorderRadius: DEFAULT_TIMELINE_LOGO_BORDER_RADIUS,
+      badge: '',
+      badgeColor: '',
+      timeColor: '',
+      titleColor: '',
+      descriptionColor: '',
+      mediaUrl: '',
+      mediaWidth: DEFAULT_TIMELINE_MEDIA_WIDTH,
+      mediaHeight: DEFAULT_TIMELINE_MEDIA_HEIGHT,
+      mediaPosition: 'bottom',
+      mediaBorderRadius: DEFAULT_TIMELINE_MEDIA_BORDER_RADIUS,
+    });
+  });
+}
+
+/** 设置时间线节点配图位置 */
+function setTimelineNodeMediaPosition(
+  nodeId: string,
+  value: string | number | boolean | undefined,
+): void {
+  commit((draft) => {
+    const node = (draft as TimelineProps).nodes.find((item) => item.id === nodeId);
+    if (!node) {
+      return;
+    }
+    const position: TimelineMediaPosition =
+      value === 'top' || value === 'left' || value === 'right' ? value : 'bottom';
+    node.mediaPosition = position;
+  });
+}
+
+/** 设置时间线节点配图数值属性（宽高与圆角） */
+function setTimelineNodeMediaNumber(
+  nodeId: string,
+  field: 'mediaWidth' | 'mediaHeight' | 'mediaBorderRadius',
+  value: number | undefined,
+): void {
+  commit((draft) => {
+    const node = (draft as TimelineProps).nodes.find((item) => item.id === nodeId);
+    if (!node) {
+      return;
+    }
+    const num = typeof value === 'number' && Number.isFinite(value) ? Math.round(value) : undefined;
+    if (field === 'mediaBorderRadius') {
+      node.mediaBorderRadius = Math.max(0, num ?? DEFAULT_TIMELINE_MEDIA_BORDER_RADIUS);
+      return;
+    }
+    if (num && num > 0) {
+      node[field] = Math.max(16, num);
+    } else {
+      delete node[field];
+    }
+  });
+}
+
+/** 解析配图数值属性（兼容字符串），无法解析时返回默认值 */
+function toMediaNumber(value: unknown, fallback: number): number {
+  return toLogoNumber(value, fallback);
+}
+
+function removeTimelineNode(nodeId: string): void {
+  commit((draft) => {
+    const nodes = (draft as TimelineProps).nodes;
+    const index = nodes.findIndex((item) => item.id === nodeId);
+    if (index >= 0) {
+      nodes.splice(index, 1);
+    }
+  });
+}
+
+/** 图标列表 */
+type IconField =
+  | 'name'
+  | 'src'
+  | 'link'
+  | 'bgColor'
+  | 'textColor'
+  | 'badge'
+  | 'badgeColor'
+  | 'hoverText';
+
+function setIconField(index: number, field: IconField, value: string): void {
+  commit((draft) => {
+    const icon = (draft as IconAggregationProps).icons[index];
+    if (icon) {
+      icon[field] = value;
+    }
+  });
+}
+
+/** 设置图标角标位置 */
+function setIconBadgePosition(index: number, value: string): void {
+  commit((draft) => {
+    const icon = (draft as IconAggregationProps).icons[index];
+    if (!icon) {
+      return;
+    }
+    icon.badgePosition =
+      value === 'top-left' ||
+      value === 'bottom-right' ||
+      value === 'bottom-left' ||
+      value === 'bottom'
+        ? value
+        : 'top-right';
+  });
+}
+
+function addIcon(): void {
+  commit((draft) => {
+    (draft as IconAggregationProps).icons.push({
+      id: `icon_${uuidv4()}`,
+      name: '',
+      src: '',
+      link: '',
+      bgColor: '#409eff',
+      textColor: '#ffffff',
+      badge: '',
+      badgeColor: '#1f2d3d',
+      badgePosition: 'top-right',
+      hoverText: '',
+    });
+  });
+}
+
+function removeIcon(index: number): void {
+  commit((draft) => {
+    (draft as IconAggregationProps).icons.splice(index, 1);
+  });
+}
+
+/** 上移、下移图标 */
+function moveIcon(index: number, offset: -1 | 1): void {
+  commit((draft) => {
+    const icons = (draft as IconAggregationProps).icons;
+    const targetIndex = index + offset;
+    if (targetIndex < 0 || targetIndex >= icons.length) {
+      return;
+    }
+    const moved = icons[index];
+    icons.splice(index, 1);
+    icons.splice(targetIndex, 0, moved);
+  });
+}
+
+/** 关系图节点可编辑字段 */
+type RelationGraphNodeField =
+  | 'text'
+  | 'color'
+  | 'borderColor'
+  | 'icon'
+  | 'description'
+  | 'subtitle'
+  | 'badge'
+  | 'badgeColor'
+  | 'fontColor'
+  | 'level'
+  | 'groupId';
+
+function setRelationGraphNodeField(
+  index: number,
+  field: RelationGraphNodeField,
+  value: string | number,
+): void {
+  commit((draft) => {
+    const graph = draft as RelationGraphComponentProps;
+    const node = graph.nodes[index];
+    if (!node) {
+      return;
+    }
+    if (field === 'level') {
+      node.level = Math.max(0, Math.round(toNumber(Number(value))));
+      return;
+    }
+    node[field] = String(value ?? '');
+  });
+}
+
+/** 设置节点形态 */
+function setRelationGraphNodeShape(index: number, value: string): void {
+  commit((draft) => {
+    const node = (draft as RelationGraphComponentProps).nodes[index];
+    if (node) {
+      node.shape = value as RelationNodeShape;
+    }
+  });
+}
+
+/** 设置节点标签（使用中英文逗号分隔） */
+function setRelationGraphNodeTags(index: number, value: string): void {
+  commit((draft) => {
+    const node = (draft as RelationGraphComponentProps).nodes[index];
+    if (!node) {
+      return;
+    }
+    node.tags = value
+      .split(/[，,]/)
+      .map((tag) => tag.trim())
+      .filter(Boolean);
+  });
+}
+
+/** 设置节点固定坐标 */
+function setRelationGraphNodePosition(
+  index: number,
+  field: 'x' | 'y',
+  value: number | undefined,
+): void {
+  commit((draft) => {
+    const node = (draft as RelationGraphComponentProps).nodes[index];
+    if (!node) {
+      return;
+    }
+    if (typeof value === 'number' && Number.isFinite(value)) {
+      node[field] = Math.round(value);
+    } else {
+      delete node[field];
+    }
+  });
+}
+
+/** 设置单个节点的自定义宽高 */
+function setRelationGraphNodeSize(
+  index: number,
+  field: 'width' | 'height',
+  value: number | undefined,
+): void {
+  commit((draft) => {
+    const graph = draft as RelationGraphComponentProps;
+    const node = graph.nodes[index];
+    if (!node) {
+      return;
+    }
+    const size = typeof value === 'number' && Number.isFinite(value) ? Math.round(value) : 0;
+    if (size > 0) {
+      node[field] = Math.max(field === 'width' ? 20 : 16, size);
+    } else {
+      delete node[field];
+    }
+  });
+}
+
+function addRelationGraphNode(): void {
+  commit((draft) => {
+    const graph = draft as RelationGraphComponentProps;
+    let groupId = '';
+    if (draft.type === ComponentType.TreeRelation) {
+      groupId = (draft as TreeRelationProps).groups?.[0]?.id ?? '';
+    } else if (draft.type === ComponentType.ProfileGroupGraph) {
+      groupId = (draft as ProfileGroupGraphProps).groups?.[0]?.id ?? '';
+    }
+    graph.nodes.push({
+      id: `node_${uuidv4()}`,
+      text: `新节点 ${graph.nodes.length + 1}`,
+      color: '#2f6bff',
+      borderColor: '#ffffff',
+      icon: '',
+      description: '',
+      subtitle: '',
+      tags: [],
+      badge: '',
+      badgeColor: '',
+      fontColor: '',
+      shape: 'auto',
+      level: 0,
+      groupId,
+      data: {},
+    });
+  });
+}
+
+function removeRelationGraphNode(index: number): void {
+  commit((draft) => {
+    const graph = draft as RelationGraphComponentProps;
+    const node = graph.nodes[index];
+    if (!node) {
+      return;
+    }
+    graph.nodes.splice(index, 1);
+    const remainingIds = new Set(graph.nodes.map((item) => item.id));
+    graph.lines = graph.lines.filter(
+      (line) =>
+        remainingIds.has(line.from) &&
+        remainingIds.has(line.to) &&
+        line.from !== node.id &&
+        line.to !== node.id,
+    );
+    if (draft.type === ComponentType.TreeRelation) {
+      const tree = draft as TreeRelationProps;
+      for (const group of tree.groups ?? []) {
+        if (group.rootNodeId === node.id) {
+          group.rootNodeId = tree.nodes.find((item) => item.groupId === group.id)?.id ?? '';
+        }
+      }
+    }
+  });
+}
+
+/** 关系图连线可编辑字段 */
+type RelationGraphLineField = 'from' | 'to' | 'text' | 'color' | 'labelBgColor';
+
+function setRelationGraphLineField(
+  index: number,
+  field: RelationGraphLineField,
+  value: string,
+): void {
+  commit((draft) => {
+    const graph = draft as RelationGraphComponentProps;
+    const line = graph.lines[index];
+    if (!line) {
+      return;
+    }
+    line[field] = String(value ?? '');
+  });
+}
+
+/** 设置连线宽度覆盖 */
+function setRelationGraphLineWidth(index: number, value: number | undefined): void {
+  commit((draft) => {
+    const line = (draft as RelationGraphComponentProps).lines[index];
+    if (!line) {
+      return;
+    }
+    if (typeof value === 'number' && Number.isFinite(value) && value > 0) {
+      line.width = Math.round(value);
+    } else {
+      delete line.width;
+    }
+  });
+}
+
+/** 设置连线布尔覆盖（虚线、箭头） */
+function setRelationGraphLineFlag(
+  index: number,
+  field: 'dashed' | 'startArrow' | 'endArrow',
+  value: boolean | string | number,
+): void {
+  commit((draft) => {
+    const line = (draft as RelationGraphComponentProps).lines[index];
+    if (line) {
+      line[field] = Boolean(value);
+    }
+  });
+}
+
+/** 设置连线形状覆盖（空字符串表示沿用组件默认形状） */
+function setRelationGraphLineShape(index: number, value: string): void {
+  commit((draft) => {
+    const line = (draft as RelationGraphComponentProps).lines[index];
+    if (!line) {
+      return;
+    }
+    if (!value) {
+      delete line.shape;
+    } else {
+      line.shape = value as RelationLineShape;
+    }
+  });
+}
+
+/** 设置连线业务类型 */
+function setRelationGraphLineKind(index: number, value: string): void {
+  commit((draft) => {
+    const line = (draft as RelationGraphComponentProps).lines[index];
+    if (line) {
+      line.kind = value as RelationLineKind;
+    }
+  });
+}
+
+function addRelationGraphLine(): void {
+  commit((draft) => {
+    const graph = draft as RelationGraphComponentProps;
+    if (graph.nodes.length === 0) {
+      return;
+    }
+    const from = graph.nodes[0].id;
+    const to = graph.nodes[1]?.id ?? graph.nodes[0].id;
+    graph.lines.push({
+      id: `line_${uuidv4()}`,
+      from,
+      to,
+      text: '',
+      color: '',
+      fontColor: '',
+      kind: 'default',
+      data: {},
+    });
+  });
+}
+
+function removeRelationGraphLine(index: number): void {
+  commit((draft) => {
+    const graph = draft as RelationGraphComponentProps;
+    graph.lines.splice(index, 1);
+  });
+}
+
+/** 关系图分组可编辑字段 */
+type RelationGraphGroupField = 'title' | 'rootNodeId' | 'color';
+
+function getGroupsDraft(draft: ComponentProps): RelationGraphGroup[] | undefined {
+  if (draft.type === ComponentType.TreeRelation) {
+    return (draft as TreeRelationProps).groups;
+  }
+  if (draft.type === ComponentType.ProfileGroupGraph) {
+    return (draft as ProfileGroupGraphProps).groups;
+  }
+  return undefined;
+}
+
+function setRelationGraphGroupField(
+  index: number,
+  field: RelationGraphGroupField,
+  value: string,
+): void {
+  commit((draft) => {
+    const group = getGroupsDraft(draft)?.[index];
+    if (group) {
+      group[field] = String(value ?? '');
+    }
+  });
+}
+
+/** 新增人物分组 */
+function addProfileGroup(): void {
+  commit((draft) => {
+    const groups = (draft as ProfileGroupGraphProps).groups;
+    if (!groups) {
+      return;
+    }
+    groups.push({
+      id: `group_${uuidv4()}`,
+      title: `分组 ${groups.length + 1}`,
+      rootNodeId: '',
+      color: '#a61b1b',
+    });
+  });
+}
+
+/** 删除人物分组（保留节点，仅清空其分组归属） */
+function removeProfileGroup(index: number): void {
+  commit((draft) => {
+    const profile = draft as ProfileGroupGraphProps;
+    const group = profile.groups?.[index];
+    if (!group) {
+      return;
+    }
+    profile.groups.splice(index, 1);
+    for (const node of profile.nodes) {
+      if (node.groupId === group.id) {
+        node.groupId = '';
+      }
+    }
+  });
+}
+
+/** 设置关系节点可选数值字段（清空时删除字段回退各形态默认） */
+function setRelationNodeOptionalNumber(
+  index: number,
+  field: keyof RelationGraphComponentProps['nodes'][number],
+  value: number | undefined,
+): void {
+  commit((draft) => {
+    const node = (draft as RelationGraphComponentProps).nodes[index];
+    if (!node) return;
+    if (typeof value === 'number' && Number.isFinite(value)) {
+      (node as unknown as Record<string, unknown>)[field] = value;
+    } else {
+      delete (node as unknown as Record<string, unknown>)[field];
+    }
+  });
+}
+
+/** 设置关系节点可选字符串/枚举字段（空串删除字段） */
+function setRelationNodeOptionalString(
+  index: number,
+  field: keyof RelationGraphComponentProps['nodes'][number],
+  value: string,
+): void {
+  commit((draft) => {
+    const node = (draft as RelationGraphComponentProps).nodes[index];
+    if (!node) return;
+    if (value) {
+      (node as unknown as Record<string, unknown>)[field] = value;
+    } else {
+      delete (node as unknown as Record<string, unknown>)[field];
+    }
+  });
+}
+
+function formatRelationNodeFields(fields?: RelationNodeFieldRow[]): string {
+  return (fields ?? [])
+    .map((f) => (f.icon ? `${f.icon}|${f.text}` : f.text))
+    .join('\n');
+}
+
+/** 编辑节点附加信息行：每行一条，支持“图标|文字”写法 */
+function setRelationNodeFieldsText(index: number, value: string): void {
+  commit((draft) => {
+    const node = (draft as RelationGraphComponentProps).nodes[index];
+    if (!node) return;
+    const rows: RelationNodeFieldRow[] = value
+      .split('\n')
+      .map((line) => line.trim())
+      .filter(Boolean)
+      .map((line) => {
+        const sep = line.indexOf('|');
+        if (sep > -1 && sep <= 8) {
+          return { icon: line.slice(0, sep).trim(), text: line.slice(sep + 1).trim() };
+        }
+        return { text: line };
+      })
+      .filter((row) => row.text);
+    if (rows.length > 0) {
+      node.fields = rows;
+    } else {
+      delete node.fields;
+    }
+  });
+}
+
+function formatRelationNodeExtraBadges(badges?: RelationNodeExtraBadge[]): string {
+  return (badges ?? [])
+    .map((b) => (b.color ? `${b.text}|${b.color}` : b.text))
+    .join('，');
+}
+
+/** 编辑节点附加彩色徽标（逗号分隔，每项支持 文字#颜色） */
+function setRelationNodeBadgesText(index: number, value: string): void {
+  commit((draft) => {
+    const node = (draft as RelationGraphComponentProps).nodes[index];
+    if (!node) return;
+    const list: RelationNodeExtraBadge[] = value
+      .split(/[，,]/)
+      .map((part) => part.trim())
+      .filter(Boolean)
+      .map((part) => {
+        const hashIdx = part.lastIndexOf('#');
+        if (hashIdx > 0) {
+          return { text: part.slice(0, hashIdx).trim(), color: `#${part.slice(hashIdx + 1)}` };
+        }
+        return { text: part };
+      })
+      .filter((b) => b.text);
+    if (list.length > 0) {
+      node.badges = list;
+    } else {
+      delete node.badges;
+    }
+  });
+}
+
+/** 设置 avatarStack 多头像 URL 列表（每行或逗号分隔） */
+function setRelationNodeAvatarsText(index: number, value: string): void {
+  commit((draft) => {
+    const node = (draft as RelationGraphComponentProps).nodes[index];
+    if (!node) return;
+    const list = value
+      .split(/[\n,，]+/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (list.length > 0) {
+      node.avatars = list;
+    } else {
+      delete node.avatars;
+    }
+  });
+}
+
+/** 设置连线标签水平/垂直偏移（自定义布局画布生效） */
+function setRelationLineOffset(
+  index: number,
+  field: 'labelOffsetX' | 'labelOffsetY',
+  value: number | undefined,
+): void {
+  commit((draft) => {
+    const line = (draft as RelationGraphComponentProps).lines[index];
+    if (!line) return;
+    if (typeof value === 'number' && Number.isFinite(value)) {
+      line[field] = value;
+    } else {
+      delete line[field];
+    }
+  });
+}
+
+/** 当前组件可用的场景关系示例 */
+const relationScenePresets = computed<Array<{ key: string; label: string }>>(() => {
+  switch (componentType.value) {
+    case ComponentType.FamilyTree:
+      return [{ key: 'royal', label: '帝王世系示例（圆像光环+婚姻线十字汇流）' }];
+    case ComponentType.PersonRelationGraph:
+      return [{ key: 'faction', label: '朝堂势力群像（立绘/贴纸/字段/叠像）' }];
+    case ComponentType.ProfileGroupGraph:
+      return [{ key: 'portraitGroup', label: '群像立绘分栏（丝带+分组换行+多列）' }];
+    case ComponentType.MindMap:
+      return [{ key: 'bracketMind', label: '括号大纲导图（指定左右分支）' }];
+    default:
+      return [];
+  }
+});
+
+function applyRelationScenePreset(key: string): void {
+  commit((draft) => {
+    if (key === 'royal' && draft.type === ComponentType.FamilyTree) {
+      const family = draft as FamilyTreeProps;
+      const sample = createRoyalLineageSample();
+      family.nodes = sample.nodes;
+      family.lines = sample.lines;
+      family.defaultNodeShape = 'circle';
+      family.nodeWidth = 76;
+      family.nodeHeight = 64;
+      family.verticalGap = 88;
+      family.horizontalGap = 36;
+      family.spouseGap = 24;
+      family.lineColor = '#8b7355';
+      family.lineWidth = 1.5;
+      family.spouseBusOrigin = 'marriageLine';
+      family.spouseJunctionSymbol = 'cross';
+      family.backgroundColor = '#fdfbf7';
+      family.boxBorderRadius = 12;
+      return;
+    }
+    if (key === 'faction' && draft.type === ComponentType.PersonRelationGraph) {
+      const person = draft as PersonRelationGraphProps;
+      const sample = createFactionPersonSample();
+      person.nodes = sample.nodes;
+      person.lines = sample.lines;
+      person.layoutMode = 'fixed';
+      person.lineShape = 'curve';
+      person.lineColor = '#8fa3c7';
+      person.lineFontColor = '#4a5568';
+      person.lineWidth = 1.5;
+      person.boxBorderRadius = 10;
+      person.backgroundColor = '#f8fafc';
+      return;
+    }
+    if (key === 'portraitGroup' && draft.type === ComponentType.ProfileGroupGraph) {
+      const profile = draft as ProfileGroupGraphProps;
+      const sample = createPortraitGroupSample();
+      profile.nodes = sample.nodes;
+      profile.lines = sample.lines;
+      profile.groups = sample.groups;
+      profile.columnsPerRow = 3;
+      profile.memberColumns = 2;
+      profile.headerStyle = 'ribbon';
+      profile.nodeWidth = 172;
+      profile.nodeHeight = 210;
+      profile.groupGap = 26;
+      profile.verticalGap = 14;
+      profile.fitToBox = true;
+      return;
+    }
+    if (key === 'bracketMind' && draft.type === ComponentType.MindMap) {
+      const mindMap = draft as MindMapProps;
+      const sample = createBracketMindMapSample();
+      mindMap.nodes = sample.nodes;
+      mindMap.lines = sample.lines;
+      mindMap.rootId = sample.rootId;
+      mindMap.direction = 'both';
+      mindMap.branchLineStyle = 'bracket';
+      mindMap.showSectionFrame = false;
+      mindMap.levelGap = 64;
+      mindMap.branchGap = 16;
+      mindMap.lineWidth = 1.5;
+      return;
+    }
+  });
+}
+
+/** 将关系图节点与连线恢复为内置示例数据（保留组件位置尺寸与样式配置） */
+function restoreRelationGraphSample(): void {
+  commit((draft) => {
+    if (draft.type === ComponentType.TreeRelation) {
+      const sample = createDefaultTreeRelationProps(draft.id);
+      const tree = draft as TreeRelationProps;
+      tree.nodes = sample.nodes;
+      tree.lines = sample.lines;
+      tree.groups = sample.groups;
+      return;
+    }
+    if (draft.type === ComponentType.HandDrawnRelationGraph) {
+      const sample = createDefaultHandDrawnRelationGraphProps(draft.id);
+      const handDrawn = draft as HandDrawnRelationGraphProps;
+      handDrawn.nodes = sample.nodes;
+      handDrawn.lines = sample.lines;
+      return;
+    }
+    if (draft.type === ComponentType.FamilyTree) {
+      const sample = createDefaultFamilyTreeProps(draft.id);
+      const familyTree = draft as FamilyTreeProps;
+      familyTree.nodes = sample.nodes;
+      familyTree.lines = sample.lines;
+      return;
+    }
+    if (draft.type === ComponentType.ProfileGroupGraph) {
+      const sample = createDefaultProfileGroupGraphProps(draft.id);
+      const profile = draft as ProfileGroupGraphProps;
+      profile.nodes = sample.nodes;
+      profile.lines = sample.lines;
+      profile.groups = sample.groups;
+      return;
+    }
+    if (draft.type === ComponentType.MindMap) {
+      const sample = createDefaultMindMapProps(draft.id);
+      const mindMap = draft as MindMapProps;
+      mindMap.nodes = sample.nodes;
+      mindMap.lines = sample.lines;
+      mindMap.rootId = sample.rootId;
+      return;
+    }
+    if (draft.type === ComponentType.EventOpinionGraph) {
+      const sample = createDefaultEventOpinionGraphProps(draft.id);
+      const opinion = draft as EventOpinionGraphProps;
+      opinion.nodes = sample.nodes;
+      opinion.lines = sample.lines;
+      opinion.rootId = sample.rootId;
+      return;
+    }
+    const sample =
+      draft.type === ComponentType.PersonRelationGraph
+        ? createDefaultPersonRelationGraphProps(draft.id)
+        : draft.type === ComponentType.PersonMultiRelation
+          ? createDefaultPersonMultiRelationProps(draft.id)
+          : draft.type === ComponentType.OrgRelationGraph
+            ? createDefaultOrgRelationGraphProps(draft.id)
+            : createDefaultHorizontalHierarchyProps(draft.id);
+    (draft as RelationGraphComponentProps).nodes = sample.nodes;
+    (draft as RelationGraphComponentProps).lines = sample.lines;
+  });
+}
+
+function setPersonGraphLineShape(value: string | number | boolean | undefined): void {
+  const lineShape: RelationLineShape =
+    value === 'straight' ? 'straight' : value === 'orthogonal' ? 'orthogonal' : 'curve';
+  if (componentType.value === ComponentType.PersonRelationGraph) {
+    setPersonRelationGraphField('lineShape', lineShape);
+  } else if (componentType.value === ComponentType.PersonMultiRelation) {
+    setPersonMultiRelationField('lineShape', lineShape);
+  }
+}
+
+function setPersonGraphJunctionPoint(value: string): void {
+  setPersonRelationGraphField(
+    'junctionPoint',
+    value as PersonRelationGraphProps['junctionPoint'],
+  );
+}
+
+function setRelationLabelOnPath(value: boolean | string | number): void {
+  const labelOnPath = Boolean(value);
+  if (componentType.value === ComponentType.PersonRelationGraph) {
+    setPersonRelationGraphField('labelOnPath', labelOnPath);
+  } else if (componentType.value === ComponentType.PersonMultiRelation) {
+    setPersonMultiRelationField('labelOnPath', labelOnPath);
+  } else if (componentType.value === ComponentType.HandDrawnRelationGraph) {
+    setHandDrawnRelationGraphField('labelOnPath', labelOnPath);
+  }
+}
+
+function setOrgLineShape(value: string): void {
+  setOrgRelationGraphField('lineShape', value as OrgRelationGraphProps['lineShape']);
+}
+
+function setHandDrawnBorderStyle(value: string): void {
+  setHandDrawnRelationGraphField('borderStyle', value as HandDrawnRelationGraphProps['borderStyle']);
+}
+
+function setHandDrawnTexture(value: string): void {
+  setHandDrawnRelationGraphField('texture', value as HandDrawnRelationGraphProps['texture']);
+}
+
+function setOrgExpandLevel(value: number | undefined): void {
+  setOrgRelationGraphField('expandLevel', Math.min(4, Math.max(1, Math.round(toNumber(value)))));
+}
+
+function setOrgLevelColor(index: number, value: string | null): void {
+  const current = [...(orgRelationGraphProps.value.levelColors ?? [])];
+  if (current.length === 0) {
+    current.push(...DEFAULT_ORG_LEVEL_COLORS);
+  }
+  current[index] = toText(value) || '#2f6bff';
+  setOrgRelationGraphField('levelColors', current);
+}
+
+/* -------------------------------------------------------------------------- */
+/*                            事件流组件属性更新                               */
+/* -------------------------------------------------------------------------- */
+
+type EventStreamItemField =
+  | 'time'
+  | 'title'
+  | 'description'
+  | 'categoryId'
+  | 'badge'
+  | 'badgeColor'
+  | 'imageUrl'
+  | 'sourceName'
+  | 'sourceAvatar'
+  | 'sourceText'
+  | 'sortTime'
+  | 'mediaPosition';
+
+/** 更新事件流条目字段 */
+function setEventStreamItemField(
+  index: number,
+  field: EventStreamItemField,
+  value: string,
+): void {
+  commit((draft) => {
+    const item = (draft as EventStreamProps).items[index];
+    if (!item) {
+      return;
+    }
+    (item as unknown as Record<string, string>)[field] = value;
+  });
+}
+
+function addEventStreamItem(): void {
+  commit((draft) => {
+    const stream = draft as EventStreamProps;
+    stream.items.push({
+      id: `item_${uuidv4()}`,
+      time: '',
+      title: `新事件 ${stream.items.length + 1}`,
+      description: '',
+      categoryId: '',
+      badge: '',
+      badgeColor: '',
+      imageUrl: '',
+      sourceName: '',
+      sourceAvatar: '',
+      sourceText: '',
+    });
+  });
+}
+
+function removeEventStreamItem(index: number): void {
+  commit((draft) => {
+    (draft as EventStreamProps).items.splice(index, 1);
+  });
+}
+
+function setEventStreamCategoryName(index: number, value: string): void {
+  commit((draft) => {
+    const category = (draft as EventStreamProps).categories[index];
+    if (category) {
+      category.name = value;
+    }
+  });
+}
+
+function addEventStreamCategory(): void {
+  commit((draft) => {
+    const stream = draft as EventStreamProps;
+    stream.categories.push({
+      id: `category_${uuidv4()}`,
+      name: `分类 ${stream.categories.length + 1}`,
+    });
+  });
+}
+
+function removeEventStreamCategory(index: number): void {
+  commit((draft) => {
+    const stream = draft as EventStreamProps;
+    const removed = stream.categories[index];
+    if (!removed) {
+      return;
+    }
+    stream.categories.splice(index, 1);
+    for (const item of stream.items) {
+      if (item.categoryId === removed.id) {
+        item.categoryId = '';
+      }
+    }
+    if (stream.activeCategoryId === removed.id) {
+      stream.activeCategoryId = '';
+    }
+  });
+}
+
+/** 设置事件流排序方式 */
+function setEventStreamSortOrder(value: string | number | boolean | undefined): void {
+  setEventStreamField('sortOrder', value === 'asc' ? 'asc' : 'desc');
+}
+
+/* -------------------------------------------------------------------------- */
+/*                            对照板组件属性更新                               */
+/* -------------------------------------------------------------------------- */
+
+function setComparisonSectionTitle(index: number, value: string): void {
+  commit((draft) => {
+    const section = (draft as ComparisonBoardProps).sections[index];
+    if (section) {
+      section.title = value;
+    }
+  });
+}
+
+function setComparisonSectionColor(index: number, value: string | null): void {
+  commit((draft) => {
+    const section = (draft as ComparisonBoardProps).sections[index];
+    if (!section) return;
+    if (value) {
+      section.color = value;
+    } else {
+      delete section.color;
+    }
+  });
+}
+
+function addComparisonSection(): void {
+  commit((draft) => {
+    const board = draft as ComparisonBoardProps;
+    board.sections.push({
+      id: `section_${uuidv4()}`,
+      title: `分区 ${board.sections.length + 1}`,
+      rows: [],
+    });
+  });
+}
+
+function removeComparisonSection(index: number): void {
+  commit((draft) => {
+    (draft as ComparisonBoardProps).sections.splice(index, 1);
+  });
+}
+
+type ComparisonRowField = 'leftTitle' | 'leftSubtitle' | 'rightTitle' | 'rightSubtitle';
+
+function setComparisonRowField(
+  sectionIndex: number,
+  rowIndex: number,
+  field: ComparisonRowField,
+  value: string,
+): void {
+  commit((draft) => {
+    const row = (draft as ComparisonBoardProps).sections[sectionIndex]?.rows[rowIndex];
+    if (row) {
+      row[field] = value;
+    }
+  });
+}
+
+/** 设置对照行某侧的媒体标识（使用中英文逗号分隔） */
+function setComparisonRowLogos(
+  sectionIndex: number,
+  rowIndex: number,
+  side: 'left' | 'right',
+  value: string,
+): void {
+  commit((draft) => {
+    const row = (draft as ComparisonBoardProps).sections[sectionIndex]?.rows[rowIndex];
+    if (!row) {
+      return;
+    }
+    // 按换行或中文逗号分隔，避免 DataURL 中的半角逗号被切分
+    const logos = value
+      .split(/[\n\r，]+/)
+      .map((logo) => logo.trim())
+      .filter(Boolean);
+    if (side === 'left') {
+      row.leftLogos = logos;
+    } else {
+      row.rightLogos = logos;
+    }
+  });
+}
+
+/** 向对照板行追加一个本地/网络图片标识 */
+function appendComparisonLogoUrl(
+  sectionIndex: number,
+  rowIndex: number,
+  side: 'left' | 'right',
+  url: string,
+): void {
+  if (!url) return;
+  commit((draft) => {
+    const row = (draft as ComparisonBoardProps).sections[sectionIndex]?.rows[rowIndex];
+    if (!row) return;
+    const field = side === 'left' ? 'leftLogos' : 'rightLogos';
+    const list = [...(row[field] ?? [])];
+    if (!list.includes(url)) {
+      list.push(url);
+    }
+    row[field] = list;
+  });
+}
+
+/** 向多头像层叠节点追加头像 URL */
+function appendRelationNodeAvatarUrl(index: number, url: string): void {
+  if (!url) return;
+  commit((draft) => {
+    const node = (draft as RelationGraphComponentProps).nodes[index];
+    if (!node) return;
+    const list = [...(node.avatars ?? [])];
+    if (!list.includes(url)) list.push(url);
+    node.avatars = list;
+  });
+}
+
+function addComparisonRow(sectionIndex: number): void {
+  commit((draft) => {
+    const section = (draft as ComparisonBoardProps).sections[sectionIndex];
+    if (!section) {
+      return;
+    }
+    section.rows.push({
+      id: `row_${uuidv4()}`,
+      leftTitle: '左侧内容',
+      leftSubtitle: '',
+      leftLogos: [],
+      rightTitle: '右侧内容',
+      rightSubtitle: '',
+      rightLogos: [],
+    });
+  });
+}
+
+function removeComparisonRow(sectionIndex: number, rowIndex: number): void {
+  commit((draft) => {
+    (draft as ComparisonBoardProps).sections[sectionIndex]?.rows.splice(rowIndex, 1);
+  });
+}
+
+/* -------------------------------------------------------------------------- */
+/*                          社媒帖子卡片属性更新                               */
+/* -------------------------------------------------------------------------- */
+
+function setSocialPostCardTheme(value: string): void {
+  setSocialPostCardField('theme', value === 'dark' ? 'dark' : 'light');
+}
+
+function setSocialPostCardMetric(
+  key: keyof SocialPostMetrics,
+  value: number | undefined,
+): void {
+  commit((draft) => {
+    const card = draft as SocialPostCardProps;
+    card.metrics = {
+      ...card.metrics,
+      [key]: Math.max(0, Math.round(toNumber(value))),
+    };
+  });
+}
+
+function setSocialPostImage(index: number, value: string): void {
+  commit((draft) => {
+    const card = draft as SocialPostCardProps;
+    if (index >= 0 && index < card.images.length) {
+      card.images[index] = value;
+    }
+  });
+}
+
+function addSocialPostImage(): void {
+  commit((draft) => {
+    (draft as SocialPostCardProps).images.push('');
+  });
+}
+
+function removeSocialPostImage(index: number): void {
+  commit((draft) => {
+    (draft as SocialPostCardProps).images.splice(index, 1);
+  });
+}
+
+/** 折叠面板展开项变更（手风琴模式仅保留一个展开项） */
+function handleCollapseChange(value: string | number | Array<string | number>): void {
+  activeName.value = Array.isArray(value) ? String(value[0] ?? '') : String(value ?? '');
+}
+</script>
+
+<template>
+  <div class="property-panel-content">
+    <el-empty
+      v-if="!localComponent"
+      description="请选择一个组件"
+    />
+
+    <el-form
+      v-else
+      class="property-form"
+      label-width="100px"
+      size="small"
+    >
+      <el-collapse
+        accordion
+        :model-value="activeName"
+        @update:model-value="handleCollapseChange"
+      >
+        <!-- 基础属性 -->
+        <el-collapse-item title="基础属性" name="base">
+          <el-form-item label="组件名称">
+            <el-input
+              :model-value="baseProps.name"
+              @update:model-value="(value: string) => setBaseField('name', value)"
+            />
+          </el-form-item>
+          <el-form-item v-if="!embedLayout" label="X坐标(px)">
+            <el-input-number
+              :model-value="baseProps.x"
+              @update:model-value="(value: number | undefined) => setBaseField('x', toNumber(value))"
+            />
+          </el-form-item>
+          <el-form-item v-if="!embedLayout" label="Y坐标(px)">
+            <el-input-number
+              :model-value="baseProps.y"
+              @update:model-value="(value: number | undefined) => setBaseField('y', toNumber(value))"
+            />
+          </el-form-item>
+          <el-form-item label="宽度(px)">
+            <el-input-number
+              :model-value="baseProps.width"
+              :min="0"
+              @update:model-value="(value: number | undefined) => setBaseField('width', toNumber(value))"
+            />
+          </el-form-item>
+          <el-form-item label="高度(px)">
+            <el-input-number
+              :model-value="baseProps.height"
+              :min="0"
+              @update:model-value="(value: number | undefined) => setBaseField('height', toNumber(value))"
+            />
+          </el-form-item>
+          <el-form-item
+            v-if="componentType === ComponentType.Container"
+            label="最小高度(px)"
+          >
+            <el-input-number
+              :model-value="containerProps.minHeight"
+              :min="0"
+              @update:model-value="(value: number | undefined) => setContainerField('minHeight', toNumber(value))"
+            />
+          </el-form-item>
+          <el-form-item v-if="!embedLayout" label="层级深度">
+            <el-input-number
+              :model-value="baseProps.zIndex"
+              :min="0"
+              @update:model-value="(value: number | undefined) => setBaseField('zIndex', toNumber(value))"
+            />
+          </el-form-item>
+          <el-form-item label="背景颜色">
+            <el-color-picker
+              :model-value="baseProps.backgroundColor"
+              @update:model-value="(value: string | null) => setBaseField('backgroundColor', toText(value))"
+            />
+          </el-form-item>
+          <el-form-item
+            v-if="componentType === ComponentType.Container"
+            label="背景图片"
+          >
+            <MediaUrlPicker
+              :model-value="containerProps.backgroundImage ?? ''"
+              placeholder="请输入背景图片网络 URL，或选择本地图片"
+              @update:model-value="(value: string) => setContainerField('backgroundImage', value)"
+            />
+          </el-form-item>
+          <el-form-item
+            v-if="componentType === ComponentType.Container && (containerProps.backgroundImage ?? '')"
+            label="缩放模式"
+          >
+            <el-select
+              :model-value="containerProps.backgroundImageMode ?? 'normal'"
+              @update:model-value="setContainerBackgroundImageMode"
+            >
+              <el-option label="正常" value="normal" />
+              <el-option label="平铺" value="tile" />
+              <el-option label="拉伸" value="stretch" />
+              <el-option label="等比填充" value="cover" />
+              <el-option label="等比适应" value="contain" />
+            </el-select>
+          </el-form-item>
+        </el-collapse-item>
+
+        <!-- 间距属性 -->
+        <el-collapse-item title="间距属性" name="spacing">
+          <el-form-item label="外边距">
+            <div class="spacing-grid">
+              <div
+                v-for="direction in spacingDirections"
+                :key="direction.key"
+                class="spacing-cell"
+              >
+                <span class="spacing-caption">{{ direction.label }}</span>
+                <el-input-number
+                  :model-value="baseProps.margin[direction.key]"
+                  :min="0"
+                  @update:model-value="(value: number | undefined) => setSpacingField('margin', direction.key, toNumber(value))"
+                />
+              </div>
+            </div>
+          </el-form-item>
+          <el-form-item label="内边距">
+            <div class="spacing-grid">
+              <div
+                v-for="direction in spacingDirections"
+                :key="direction.key"
+                class="spacing-cell"
+              >
+                <span class="spacing-caption">{{ direction.label }}</span>
+                <el-input-number
+                  :model-value="baseProps.padding[direction.key]"
+                  :min="0"
+                  @update:model-value="(value: number | undefined) => setSpacingField('padding', direction.key, toNumber(value))"
+                />
+              </div>
+            </div>
+          </el-form-item>
+        </el-collapse-item>
+
+        <!-- 边框属性 -->
+        <el-collapse-item title="边框属性" name="border">
+          <el-form-item label="边框宽度">
+            <el-input-number
+              :model-value="baseProps.borderWidth"
+              :min="0"
+              @update:model-value="(value: number | undefined) => setBaseField('borderWidth', toNumber(value))"
+            />
+          </el-form-item>
+          <el-form-item label="边框样式">
+            <el-select
+              :model-value="baseProps.borderStyle"
+              @update:model-value="(value: string) => setBaseField('borderStyle', value)"
+            >
+              <el-option label="实线" value="solid" />
+              <el-option label="虚线" value="dashed" />
+              <el-option label="点线" value="dotted" />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="边框颜色">
+            <el-color-picker
+              :model-value="baseProps.borderColor"
+              @update:model-value="(value: string | null) => setBaseField('borderColor', toText(value))"
+            />
+          </el-form-item>
+          <el-form-item label="外壳圆角(px)">
+            <el-input-number
+              :model-value="baseProps.boxBorderRadius ?? 0"
+              :min="0"
+              :max="200"
+              @update:model-value="(value: number | undefined) => setBaseField('boxBorderRadius', toNumber(value))"
+            />
+          </el-form-item>
+          <el-form-item label="外壳阴影">
+            <el-select
+              :model-value="baseProps.boxShadow ?? ''"
+              @update:model-value="(value: string) => setBaseField('boxShadow', value)"
+            >
+              <el-option label="无阴影" value="" />
+              <el-option label="柔和浮起" value="0 4px 16px rgba(31, 42, 68, 0.08)" />
+              <el-option label="明显悬浮" value="0 10px 28px rgba(31, 42, 68, 0.16)" />
+              <el-option label="硬朗贴纸影" value="4px 5px 0 rgba(31, 42, 68, 0.18)" />
+            </el-select>
+          </el-form-item>
+        </el-collapse-item>
+
+        <!-- 富文本混排属性（仅嵌入富文本的非文本组件显示） -->
+        <el-collapse-item
+          v-if="embedLayout"
+          title="混排属性"
+          name="richTextEmbed"
+        >
+          <el-form-item label="排版模式">
+            <el-radio-group
+              :model-value="embedLayout.wrapMode"
+              @update:model-value="setWrapMode"
+            >
+              <el-radio value="avoid">自动避让</el-radio>
+              <el-radio value="around">文本环绕</el-radio>
+            </el-radio-group>
+          </el-form-item>
+          <el-form-item
+            v-if="embedLayout.wrapMode === 'around'"
+            label="环绕位置"
+          >
+            <el-radio-group
+              :model-value="embedLayout.floatSide"
+              @update:model-value="setFloatSide"
+            >
+              <el-radio value="left">左环绕</el-radio>
+              <el-radio value="right">右环绕</el-radio>
+            </el-radio-group>
+          </el-form-item>
+          <el-form-item
+            v-if="embedLayout.wrapMode === 'avoid'"
+            label="水平对齐"
+          >
+            <el-radio-group
+              :model-value="embedLayout.blockAlign"
+              @update:model-value="setBlockAlign"
+            >
+              <el-radio value="left">靠左</el-radio>
+              <el-radio value="center">居中</el-radio>
+              <el-radio value="right">靠右</el-radio>
+            </el-radio-group>
+          </el-form-item>
+        </el-collapse-item>
+
+        <!-- 页面容器 -->
+        <el-collapse-item
+          v-if="componentType === ComponentType.Container"
+          title="容器属性"
+          name="container"
+        >
+          <el-form-item label="终端类型">
+            <el-radio-group
+              :model-value="containerProps.terminal"
+              @update:model-value="setTerminal"
+            >
+              <el-radio value="pc">PC</el-radio>
+              <el-radio value="mobile">移动</el-radio>
+            </el-radio-group>
+          </el-form-item>
+          <el-form-item
+            v-if="containerProps.terminal === 'pc'"
+            label="PC端比例"
+          >
+            <el-select
+              :model-value="containerProps.pcRatio"
+              @update:model-value="setPcRatio"
+            >
+              <el-option label="16:9" value="16:9" />
+              <el-option label="16:10" value="16:10" />
+              <el-option label="自定义" value="custom" />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="最小宽度">
+            <el-input-number
+              :model-value="containerProps.minWidth"
+              :min="0"
+              @update:model-value="(value: number | undefined) => setContainerField('minWidth', toNumber(value))"
+            />
+          </el-form-item>
+        </el-collapse-item>
+
+        <!-- 文本 -->
+        <el-collapse-item
+          v-if="componentType === ComponentType.Text"
+          title="文本属性"
+          name="text"
+        >
+          <el-form-item label="文本内容">
+            <el-input
+              type="textarea"
+              :rows="4"
+              :model-value="textProps.content"
+              @update:model-value="(value: string) => setTextField('content', value)"
+            />
+          </el-form-item>
+          <el-form-item label="字体">
+            <el-input
+              :model-value="textProps.fontFamily"
+              @update:model-value="(value: string) => setTextField('fontFamily', value)"
+            />
+          </el-form-item>
+          <el-form-item label="字号(px)">
+            <el-input-number
+              :model-value="textProps.fontSize"
+              :min="0"
+              @update:model-value="(value: number | undefined) => setTextField('fontSize', toNumber(value))"
+            />
+          </el-form-item>
+          <el-form-item label="文本颜色">
+            <el-color-picker
+              :model-value="textProps.color"
+              @update:model-value="(value: string | null) => setTextField('color', toText(value))"
+            />
+          </el-form-item>
+          <el-form-item label="背景颜色">
+            <el-color-picker
+              :model-value="textProps.backgroundColor"
+              @update:model-value="(value: string | null) => setTextField('backgroundColor', toText(value))"
+            />
+          </el-form-item>
+          <el-form-item label="加粗">
+            <el-switch
+              :model-value="textProps.bold"
+              @update:model-value="(value: boolean | string | number) => setTextField('bold', toBoolean(value))"
+            />
+          </el-form-item>
+          <el-form-item label="字重">
+            <el-select
+              :model-value="textProps.fontWeight ?? (textProps.bold ? 700 : 400)"
+              @update:model-value="(value: number) => setTextField('fontWeight', Number(value))"
+            >
+              <el-option label="细体 300" :value="300" />
+              <el-option label="常规 400" :value="400" />
+              <el-option label="中等 500" :value="500" />
+              <el-option label="半粗 600" :value="600" />
+              <el-option label="粗体 700" :value="700" />
+              <el-option label="特粗 800" :value="800" />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="字间距(px)">
+            <el-input-number
+              :model-value="textProps.letterSpacing ?? 0"
+              :min="-2"
+              :max="40"
+              :step="0.5"
+              @update:model-value="(value: number | undefined) => setTextField('letterSpacing', toNumber(value))"
+            />
+          </el-form-item>
+          <el-form-item label="行高">
+            <el-input-number
+              :model-value="textProps.lineHeight"
+              :min="0"
+              :step="0.1"
+              @update:model-value="(value: number | undefined) => setTextField('lineHeight', toNumber(value))"
+            />
+          </el-form-item>
+          <el-form-item label="对齐方式">
+            <el-radio-group
+              :model-value="textProps.textAlign"
+              @update:model-value="setTextAlign"
+            >
+              <el-radio value="left">左对齐</el-radio>
+              <el-radio value="center">居中</el-radio>
+              <el-radio value="right">右对齐</el-radio>
+            </el-radio-group>
+          </el-form-item>
+        </el-collapse-item>
+
+        <!-- 图片 -->
+        <el-collapse-item
+          v-if="componentType === ComponentType.Image"
+          title="图片属性"
+          name="image"
+        >
+          <el-form-item label="图片URL/本地">
+            <MediaUrlPicker
+              :model-value="imageProps.src"
+              placeholder="请输入图片网络 URL，或选择本地图片"
+              @update:model-value="(value: string) => setImageField('src', value)"
+            />
+          </el-form-item>
+          <el-form-item label="圆角(%)">
+            <el-input-number
+              :model-value="imageProps.borderRadius"
+              :min="0"
+              :max="100"
+              @update:model-value="(value: number | undefined) => setImageField('borderRadius', Math.min(100, Math.max(0, toNumber(value))))"
+            />
+          </el-form-item>
+          <el-form-item label="展示方式">
+            <el-select
+              :model-value="imageProps.objectFit"
+              @update:model-value="setObjectFit"
+            >
+              <el-option label="完整显示" value="contain" />
+              <el-option label="裁剪填充" value="cover" />
+              <el-option label="拉伸填充" value="fill" />
+              <el-option label="原始尺寸" value="none" />
+              <el-option label="缩小适应" value="scale-down" />
+            </el-select>
+          </el-form-item>
+        </el-collapse-item>
+
+        <!-- 视频 -->
+        <el-collapse-item
+          v-if="componentType === ComponentType.Video"
+          title="视频属性"
+          name="video"
+        >
+          <el-form-item label="视频地址/本地">
+            <MediaUrlPicker
+              :model-value="videoProps.videoUrl"
+              media-type="video"
+              placeholder="请输入视频网络地址，或选择 2.5MB 以内本地视频"
+              @update:model-value="(value: string) => setVideoField('videoUrl', value)"
+            />
+          </el-form-item>
+          <el-form-item label="封面图/本地">
+            <MediaUrlPicker
+              :model-value="videoProps.coverImage"
+              placeholder="请输入封面图 URL，或选择本地封面图片"
+              @update:model-value="(value: string) => setVideoField('coverImage', value)"
+            />
+          </el-form-item>
+          <el-form-item label="自动播放">
+            <el-switch
+              :model-value="videoProps.autoplay"
+              @update:model-value="(value: boolean | string | number) => setVideoField('autoplay', toBoolean(value))"
+            />
+          </el-form-item>
+          <el-form-item label="控制条">
+            <el-switch
+              :model-value="videoProps.controls"
+              @update:model-value="(value: boolean | string | number) => setVideoField('controls', toBoolean(value))"
+            />
+          </el-form-item>
+        </el-collapse-item>
+
+        <!-- 时间线 -->
+        <el-collapse-item
+          v-if="componentType === ComponentType.Timeline"
+          title="时间线属性"
+          name="timeline"
+        >
+          <div
+            v-for="(node, index) in timelineNodeList"
+            :key="node.id"
+            class="list-item"
+          >
+            <div class="list-item-header">
+              <span class="list-item-title">节点{{ index + 1 }}</span>
+              <el-button
+                type="danger"
+                link
+                @click="removeTimelineNode(node.id)"
+              >
+                删除
+              </el-button>
+            </div>
+            <el-form-item label="时间">
+              <el-input
+                :model-value="node.time"
+                @update:model-value="(value: string) => setTimelineNodeField(node.id, 'time', value)"
+              />
+            </el-form-item>
+            <el-form-item label="标题">
+              <el-input
+                :model-value="node.title"
+                @update:model-value="(value: string) => setTimelineNodeField(node.id, 'title', value)"
+              />
+            </el-form-item>
+            <el-form-item label="描述">
+              <el-input
+                type="textarea"
+                :rows="2"
+                :model-value="node.description"
+                @update:model-value="(value: string) => setTimelineNodeField(node.id, 'description', value)"
+              />
+            </el-form-item>
+            <el-form-item label="节点位置">
+              <el-radio-group
+                :model-value="getTimelineNodePosition(node)"
+                @update:model-value="(value: string | number | boolean | undefined) => setTimelineNodePosition(node.id, value)"
+              >
+                <template v-if="(timelineProps.orientation ?? 'vertical') === 'horizontal'">
+                  <el-radio value="top">上方</el-radio>
+                  <el-radio value="bottom">下方</el-radio>
+                </template>
+                <template v-else>
+                  <el-radio value="left">左侧</el-radio>
+                  <el-radio value="right">右侧</el-radio>
+                </template>
+              </el-radio-group>
+            </el-form-item>
+            <el-form-item label="内容对齐">
+              <el-radio-group
+                :model-value="node.contentAlign ?? 'left'"
+                @update:model-value="(value: string | number | boolean | undefined) => setTimelineNodeContentAlign(node.id, value)"
+              >
+                <el-radio value="left">居左</el-radio>
+                <el-radio value="center">居中</el-radio>
+                <el-radio value="right">居右</el-radio>
+              </el-radio-group>
+            </el-form-item>
+            <el-form-item label="标题logo">
+              <MediaUrlPicker
+                :model-value="node.imageUrl"
+                placeholder="网络 URL 或本地图片"
+                @update:model-value="(value: string) => setTimelineNodeField(node.id, 'imageUrl', value)"
+              />
+            </el-form-item>
+            <el-form-item label="logo宽度">
+              <el-input-number
+                :model-value="toLogoNumber(node.imageWidth, DEFAULT_TIMELINE_LOGO_WIDTH)"
+                :min="8"
+                :max="400"
+                :step="2"
+                @update:model-value="(value: number | undefined) => setTimelineNodeLogoNumber(node.id, 'imageWidth', value)"
+              />
+            </el-form-item>
+            <el-form-item label="logo高度">
+              <el-input-number
+                :model-value="toLogoNumber(node.imageHeight, DEFAULT_TIMELINE_LOGO_HEIGHT)"
+                :min="8"
+                :max="400"
+                :step="2"
+                @update:model-value="(value: number | undefined) => setTimelineNodeLogoNumber(node.id, 'imageHeight', value)"
+              />
+            </el-form-item>
+            <el-form-item label="logo圆角(%)">
+              <el-input-number
+                :model-value="toLogoNumber(node.imageBorderRadius, DEFAULT_TIMELINE_LOGO_BORDER_RADIUS)"
+                :min="0"
+                :max="100"
+                @update:model-value="(value: number | undefined) => setTimelineNodeLogoNumber(node.id, 'imageBorderRadius', value)"
+              />
+            </el-form-item>
+            <el-form-item label="节点徽标">
+              <el-input
+                :model-value="node.badge ?? ''"
+                placeholder="如：新"
+                clearable
+                @update:model-value="(value: string) => setTimelineNodeField(node.id, 'badge', value)"
+              />
+            </el-form-item>
+            <el-form-item label="徽标颜色">
+              <div class="table-color-field">
+                <el-color-picker
+                  :model-value="node.badgeColor || '#f56c6c'"
+                  @update:model-value="(value: string | null) => setTimelineNodeField(node.id, 'badgeColor', toText(value))"
+                />
+                <span class="table-color-hint">留空使用默认</span>
+              </div>
+            </el-form-item>
+            <el-form-item label="时间颜色">
+              <el-color-picker
+                :model-value="node.timeColor || ''"
+                @update:model-value="(value: string | null) => setTimelineNodeField(node.id, 'timeColor', toText(value))"
+              />
+            </el-form-item>
+            <el-form-item label="标题颜色">
+              <el-color-picker
+                :model-value="node.titleColor || ''"
+                @update:model-value="(value: string | null) => setTimelineNodeField(node.id, 'titleColor', toText(value))"
+              />
+            </el-form-item>
+            <el-form-item label="描述颜色">
+              <el-color-picker
+                :model-value="node.descriptionColor || ''"
+                @update:model-value="(value: string | null) => setTimelineNodeField(node.id, 'descriptionColor', toText(value))"
+              />
+            </el-form-item>
+            <el-form-item label="排序键">
+              <el-input
+                :model-value="node.sortTime ?? ''"
+                placeholder="可选：如 2026-12-01 或时间戳，解决“今天/分钟前”排序"
+                clearable
+                @update:model-value="(value: string) => setTimelineNodeOptionalText(node.id, 'sortTime', value)"
+              />
+            </el-form-item>
+            <el-form-item label="圆点颜色">
+              <div class="table-color-field">
+                <el-color-picker
+                  :model-value="node.nodeColor || ''"
+                  @update:model-value="(value: string | null) => setTimelineNodeOptionalText(node.id, 'nodeColor', toText(value))"
+                />
+                <span class="table-color-hint">留空沿用全局节点色</span>
+              </div>
+            </el-form-item>
+            <el-form-item label="配图URL/本地">
+              <MediaUrlPicker
+                :model-value="node.mediaUrl ?? ''"
+                placeholder="节点配图网络 URL 或本地图片"
+                @update:model-value="(value: string) => setTimelineNodeField(node.id, 'mediaUrl', value)"
+              />
+            </el-form-item>
+            <el-form-item label="配图位置">
+              <el-radio-group
+                :model-value="node.mediaPosition ?? 'bottom'"
+                @update:model-value="(value: string | number | boolean | undefined) => setTimelineNodeMediaPosition(node.id, value)"
+              >
+                <el-radio value="top">上方</el-radio>
+                <el-radio value="bottom">下方</el-radio>
+                <el-radio value="left">左侧</el-radio>
+                <el-radio value="right">右侧</el-radio>
+              </el-radio-group>
+            </el-form-item>
+            <el-form-item label="配图宽度">
+              <el-input-number
+                :model-value="toMediaNumber(node.mediaWidth, DEFAULT_TIMELINE_MEDIA_WIDTH)"
+                :min="16"
+                :max="800"
+                :step="4"
+                @update:model-value="(value: number | undefined) => setTimelineNodeMediaNumber(node.id, 'mediaWidth', value)"
+              />
+            </el-form-item>
+            <el-form-item label="配图高度">
+              <el-input-number
+                :model-value="toMediaNumber(node.mediaHeight, DEFAULT_TIMELINE_MEDIA_HEIGHT)"
+                :min="16"
+                :max="800"
+                :step="4"
+                @update:model-value="(value: number | undefined) => setTimelineNodeMediaNumber(node.id, 'mediaHeight', value)"
+              />
+            </el-form-item>
+            <el-form-item label="配图圆角">
+              <el-input-number
+                :model-value="toMediaNumber(node.mediaBorderRadius, DEFAULT_TIMELINE_MEDIA_BORDER_RADIUS)"
+                :min="0"
+                :max="100"
+                @update:model-value="(value: number | undefined) => setTimelineNodeMediaNumber(node.id, 'mediaBorderRadius', value)"
+              />
+            </el-form-item>
+            <el-form-item label="卡片底色覆盖">
+              <div class="table-color-field">
+                <el-color-picker
+                  :model-value="node.cardBackgroundColor || ''"
+                  @update:model-value="(value: string | null) => setTimelineNodeOptionalText(node.id, 'cardBackgroundColor', toText(value))"
+                />
+                <span class="table-color-hint">设置后该节点即使全局“无卡片”也会显示卡片</span>
+              </div>
+            </el-form-item>
+            <el-form-item label="节点卡片圆角">
+              <el-input-number
+                :model-value="node.cardBorderRadius"
+                placeholder="留空沿用全局"
+                :min="0"
+                :max="100"
+                @update:model-value="(value: number | undefined) => setTimelineNodeOptionalNumber(node.id, 'cardBorderRadius', value)"
+              />
+            </el-form-item>
+          </div>
+          <el-button
+            class="add-button"
+            @click="addTimelineNode"
+          >
+            添加节点
+          </el-button>
+          <el-form-item label="场景版式预设">
+            <div class="preset-button-wrap">
+              <el-button
+                v-for="preset in TIMELINE_SCENE_PRESETS"
+                :key="preset.key"
+                size="small"
+                @click="applyTimelinePreset(preset.key)"
+              >
+                {{ preset.label }}
+              </el-button>
+            </div>
+          </el-form-item>
+          <el-form-item label="顶部主标题">
+            <el-input
+              :model-value="timelineProps.headerTitle ?? ''"
+              placeholder="可选，如：融资历程 / 事件脉络"
+              clearable
+              @update:model-value="(value: string) => setTimelineOptionalString('headerTitle', value)"
+            />
+          </el-form-item>
+          <el-form-item label="顶部副标题">
+            <el-input
+              :model-value="timelineProps.headerSubtitle ?? ''"
+              clearable
+              @update:model-value="(value: string) => setTimelineOptionalString('headerSubtitle', value)"
+            />
+          </el-form-item>
+          <el-form-item label="正倒序切换">
+            <el-switch
+              :model-value="timelineProps.showSortToggle ?? false"
+              @update:model-value="(value: boolean | string | number) => setTimelineField('showSortToggle', Boolean(value))"
+            />
+          </el-form-item>
+          <el-form-item label="时间位置">
+            <el-select
+              :model-value="timelineProps.timePosition ?? 'axis-below'"
+              @update:model-value="(value: string) => setTimelineOptionalString('timePosition', value)"
+            >
+              <el-option label="圆点下方（经典）" value="axis-below" />
+              <el-option label="贴圆点外侧（实时新闻）" value="beside-dot" />
+              <el-option label="内容卡片顶部" value="content-top" />
+              <el-option label="轴对侧分栏（融资/大事记双侧）" value="opposite-side" />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="节点排序">
+            <el-radio-group
+              :model-value="timelineProps.sortOrder ?? 'asc'"
+              @update:model-value="setTimelineSortOrder"
+            >
+              <el-radio value="asc">升序</el-radio>
+              <el-radio value="desc">降序</el-radio>
+            </el-radio-group>
+          </el-form-item>
+          <el-form-item label="节点方向">
+            <el-radio-group
+              :model-value="timelineProps.orientation ?? 'vertical'"
+              @update:model-value="setTimelineOrientation"
+            >
+              <el-radio value="vertical">垂直</el-radio>
+              <el-radio value="horizontal">水平</el-radio>
+            </el-radio-group>
+          </el-form-item>
+          <el-form-item label="左右交替">
+            <div class="table-color-field">
+              <el-switch
+                :model-value="timelineProps.alternate ?? false"
+                @update:model-value="(value: boolean | string | number) => setTimelineField('alternate', Boolean(value))"
+              />
+              <span class="table-color-hint">垂直左右/水平上下交替分布</span>
+            </div>
+          </el-form-item>
+          <el-form-item label="内容卡片">
+            <el-select
+              :model-value="timelineProps.cardMode ?? 'plain'"
+              @update:model-value="(value: string) => setTimelineField('cardMode', value === 'card' ? 'card' : 'plain')"
+            >
+              <el-option label="无卡片" value="plain" />
+              <el-option label="卡片样式" value="card" />
+            </el-select>
+          </el-form-item>
+          <template v-if="(timelineProps.cardMode ?? 'plain') === 'card'">
+            <el-form-item label="卡片背景色">
+              <el-color-picker
+                :model-value="timelineProps.cardBackgroundColor || '#ffffff'"
+                @update:model-value="(value: string | null) => setTimelineField('cardBackgroundColor', toText(value) || '#ffffff')"
+              />
+            </el-form-item>
+            <el-form-item label="卡片边框色">
+              <el-color-picker
+                :model-value="timelineProps.cardBorderColor || '#e4e7ed'"
+                @update:model-value="(value: string | null) => setTimelineField('cardBorderColor', toText(value) || '#e4e7ed')"
+              />
+            </el-form-item>
+            <el-form-item label="卡片圆角">
+              <el-input-number
+                :model-value="timelineProps.cardBorderRadius ?? 8"
+                :min="0"
+                :max="60"
+                @update:model-value="(value: number | undefined) => setTimelineField('cardBorderRadius', toNumber(value))"
+              />
+            </el-form-item>
+            <el-form-item label="卡片内边距">
+              <el-input-number
+                :model-value="timelineProps.cardPadding ?? 12"
+                :min="0"
+                :max="60"
+                @update:model-value="(value: number | undefined) => setTimelineField('cardPadding', toNumber(value))"
+              />
+            </el-form-item>
+          </template>
+          <template v-if="(timelineProps.cardMode ?? 'plain') === 'card'">
+            <el-form-item label="卡片边框宽">
+              <el-input-number
+                :model-value="timelineProps.cardBorderWidth ?? 1"
+                :min="0"
+                :max="10"
+                @update:model-value="(value: number | undefined) => setTimelineField('cardBorderWidth', toNumber(value))"
+              />
+            </el-form-item>
+            <el-form-item label="卡片形态">
+              <el-select
+                :model-value="timelineProps.cardVariant ?? 'card'"
+                @update:model-value="(value: string) => setTimelineOptionalString('cardVariant', value)"
+              >
+                <el-option label="普通卡片" value="card" />
+                <el-option label="大圆角胶囊" value="capsule" />
+              </el-select>
+            </el-form-item>
+          </template>
+          <el-form-item label="标题字号">
+            <el-input-number
+              :model-value="timelineProps.titleFontSize"
+              placeholder="默认 16"
+              :min="12"
+              :max="40"
+              @update:model-value="(value: number | undefined) => setTimelineOptionalNumber('titleFontSize', value)"
+            />
+          </el-form-item>
+          <el-form-item label="标题字重">
+            <el-input-number
+              :model-value="timelineProps.titleFontWeight"
+              placeholder="默认 600"
+              :min="300"
+              :max="900"
+              :step="100"
+              @update:model-value="(value: number | undefined) => setTimelineOptionalNumber('titleFontWeight', value)"
+            />
+          </el-form-item>
+          <el-form-item label="描述字号">
+            <el-input-number
+              :model-value="timelineProps.descFontSize"
+              placeholder="默认 14"
+              :min="11"
+              :max="32"
+              @update:model-value="(value: number | undefined) => setTimelineOptionalNumber('descFontSize', value)"
+            />
+          </el-form-item>
+          <el-form-item label="轴线线型">
+            <el-select
+              :model-value="timelineProps.lineStyle ?? 'solid'"
+              @update:model-value="(value: string) => setTimelineOptionalString('lineStyle', value)"
+            >
+              <el-option label="实线" value="solid" />
+              <el-option label="虚线" value="dashed" />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="首尾贯通延伸">
+            <el-switch
+              :model-value="timelineProps.continuousLine ?? false"
+              @update:model-value="(value: boolean | string | number) => setTimelineField('continuousLine', Boolean(value))"
+            />
+          </el-form-item>
+          <el-form-item label="圆点短引线">
+            <div class="table-color-field">
+              <el-switch
+                :model-value="timelineProps.showConnectorTick ?? false"
+                @update:model-value="(value: boolean | string | number) => setTimelineField('showConnectorTick', Boolean(value))"
+              />
+              <el-input-number
+                v-if="timelineProps.showConnectorTick"
+                :model-value="timelineProps.connectorTickLength ?? 12"
+                :min="4"
+                :max="80"
+                @update:model-value="(value: number | undefined) => setTimelineOptionalNumber('connectorTickLength', value)"
+              />
+            </div>
+          </el-form-item>
+          <el-form-item label="节点形状">
+            <el-select
+              :model-value="timelineProps.nodeShape"
+              @update:model-value="setNodeShape"
+            >
+              <el-option label="圆形" value="circle" />
+              <el-option label="空心圆" value="hollowCircle" />
+              <el-option label="时钟" value="clock" />
+              <el-option label="雨滴" value="raindrop" />
+              <el-option label="菱形" value="diamond" />
+              <el-option label="方形" value="square" />
+              <el-option label="箭头" value="arrow" />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="节点颜色">
+            <el-color-picker
+              :model-value="timelineProps.nodeColor"
+              @update:model-value="(value: string | null) => setTimelineField('nodeColor', toText(value))"
+            />
+          </el-form-item>
+          <el-form-item label="节点大小">
+            <el-input-number
+              :model-value="timelineProps.nodeSize"
+              :min="0"
+              @update:model-value="(value: number | undefined) => setTimelineField('nodeSize', toNumber(value))"
+            />
+          </el-form-item>
+          <el-form-item label="节点间距">
+            <el-input-number
+              :model-value="timelineProps.nodeGap"
+              :min="0"
+              @update:model-value="(value: number | undefined) => setTimelineField('nodeGap', toNumber(value))"
+            />
+          </el-form-item>
+          <el-form-item label="连接线颜色">
+            <el-color-picker
+              :model-value="timelineProps.lineColor"
+              @update:model-value="(value: string | null) => setTimelineField('lineColor', toText(value))"
+            />
+          </el-form-item>
+          <el-form-item label="连接线宽度">
+            <el-input-number
+              :model-value="timelineProps.lineWidth"
+              :min="0"
+              @update:model-value="(value: number | undefined) => setTimelineField('lineWidth', toNumber(value))"
+            />
+          </el-form-item>
+        </el-collapse-item>
+
+        <!-- 连接线 -->
+        <el-collapse-item
+          v-if="componentType === ComponentType.ConnectionLine"
+          title="连接线属性"
+          name="connectionLine"
+        >
+          <el-form-item label="线条颜色">
+            <el-color-picker
+              :model-value="connectionLineProps.color"
+              @update:model-value="(value: string | null) => setConnectionLineField('color', toText(value))"
+            />
+          </el-form-item>
+          <el-form-item label="线条粗细">
+            <el-input-number
+              :model-value="connectionLineStrokeWidth"
+              :min="1"
+              :max="40"
+              @update:model-value="(value: number | undefined) => setConnectionLineField('lineWidth', toNumber(value))"
+            />
+          </el-form-item>
+          <el-form-item label="连接线型">
+            <el-select
+              :model-value="connectionLineProps.lineShape ?? 'straight'"
+              @update:model-value="(value: string) => setConnectionLineField('lineShape', value as ConnectionLineProps['lineShape'])"
+            >
+              <el-option label="直线" value="straight" />
+              <el-option label="折线（直角拐弯）" value="elbow" />
+              <el-option label="括号汇流线" value="bracket" />
+              <el-option label="平滑曲线" value="curve" />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="虚线">
+            <el-switch
+              :model-value="connectionLineProps.lineDashed ?? false"
+              @update:model-value="(value: boolean | string | number) => setConnectionLineField('lineDashed', Boolean(value))"
+            />
+          </el-form-item>
+          <el-form-item label="起始箭头">
+            <el-switch
+              :model-value="connectionLineProps.startArrow"
+              @update:model-value="(value: boolean | string | number) => setConnectionLineField('startArrow', toBoolean(value))"
+            />
+          </el-form-item>
+          <el-form-item label="结束箭头">
+            <el-switch
+              :model-value="connectionLineProps.endArrow"
+              @update:model-value="(value: boolean | string | number) => setConnectionLineField('endArrow', toBoolean(value))"
+            />
+          </el-form-item>
+          <el-form-item label="箭头样式">
+            <el-select
+              :model-value="connectionLineProps.arrowStyle"
+              @update:model-value="setArrowStyle"
+            >
+              <el-option label="实心箭头" value="solid" />
+              <el-option label="空心箭头" value="hollow" />
+              <el-option label="三角形" value="triangle" />
+              <el-option label="圆点端头" value="dot" />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="方向">
+            <el-radio-group
+              :model-value="connectionLineProps.direction"
+              @update:model-value="setDirection"
+            >
+              <el-radio value="horizontal">水平</el-radio>
+              <el-radio value="vertical">垂直</el-radio>
+            </el-radio-group>
+          </el-form-item>
+          <el-form-item label="连线标签">
+            <el-input
+              :model-value="connectionLineProps.label ?? ''"
+              placeholder="如：投资 / 持股 / 控制"
+              clearable
+              @update:model-value="(value: string) => setConnectionLineField('label', value)"
+            />
+          </el-form-item>
+          <template v-if="connectionLineProps.label">
+            <el-form-item label="标签文字色">
+              <el-color-picker
+                :model-value="connectionLineProps.labelColor || '#606266'"
+                @update:model-value="(value: string | null) => setConnectionLineField('labelColor', toText(value) || '#606266')"
+              />
+            </el-form-item>
+            <el-form-item label="标签底色">
+              <el-color-picker
+                :model-value="connectionLineProps.labelBgColor || '#ffffff'"
+                @update:model-value="(value: string | null) => setConnectionLineField('labelBgColor', toText(value))"
+              />
+            </el-form-item>
+            <el-form-item label="标签随线旋转">
+              <el-switch
+                :model-value="connectionLineProps.labelRotate ?? false"
+                @update:model-value="(value: boolean | string | number) => setConnectionLineField('labelRotate', Boolean(value))"
+              />
+            </el-form-item>
+          </template>
+        </el-collapse-item>
+
+        <!-- 二维码 -->
+        <el-collapse-item
+          v-if="componentType === ComponentType.QRCode"
+          title="二维码属性"
+          name="qrcode"
+        >
+          <el-form-item label="链接地址">
+            <el-input
+              :model-value="qrCodeProps.url"
+              @update:model-value="(value: string) => setQRCodeField('url', value)"
+            />
+          </el-form-item>
+          <el-form-item label="尺寸(px)">
+            <el-input-number
+              :model-value="qrCodeProps.size"
+              :min="0"
+              @update:model-value="(value: number | undefined) => setQRCodeField('size', toNumber(value))"
+            />
+          </el-form-item>
+          <el-form-item label="圆角(%)">
+            <el-input-number
+              :model-value="qrCodeProps.borderRadius ?? 0"
+              :min="0"
+              :max="100"
+              @update:model-value="(value: number | undefined) => setQRCodeField('borderRadius', Math.min(100, Math.max(0, toNumber(value))))"
+            />
+          </el-form-item>
+          <el-form-item label="二维码颜色">
+            <el-color-picker
+              :model-value="qrCodeProps.color"
+              @update:model-value="(value: string | null) => setQRCodeField('color', toText(value))"
+            />
+          </el-form-item>
+          <el-form-item label="背景颜色">
+            <el-color-picker
+              :model-value="qrCodeProps.bgColor"
+              @update:model-value="(value: string | null) => setQRCodeField('bgColor', toText(value))"
+            />
+          </el-form-item>
+        </el-collapse-item>
+
+        <!-- 图标聚合 -->
+        <el-collapse-item
+          v-if="componentType === ComponentType.IconAggregation"
+          title="图标聚合属性"
+          name="iconAggregation"
+        >
+          <div
+            v-for="(icon, index) in iconAggregationProps.icons"
+            :key="icon.id"
+            class="list-item"
+          >
+            <div class="list-item-header">
+              <span class="list-item-title">图标 {{ index + 1 }}</span>
+              <div class="list-item-actions">
+                <el-button
+                  link
+                  :disabled="index === 0"
+                  @click="moveIcon(index, -1)"
+                >
+                  上移
+                </el-button>
+                <el-button
+                  link
+                  :disabled="index === iconAggregationProps.icons.length - 1"
+                  @click="moveIcon(index, 1)"
+                >
+                  下移
+                </el-button>
+                <el-button
+                  type="danger"
+                  link
+                  @click="removeIcon(index)"
+                >
+                  删除
+                </el-button>
+              </div>
+            </div>
+            <el-form-item label="名称">
+              <el-input
+                :model-value="icon.name"
+                @update:model-value="(value: string) => setIconField(index, 'name', value)"
+              />
+            </el-form-item>
+            <el-form-item label="图标URL/本地">
+              <MediaUrlPicker
+                :model-value="icon.src"
+                placeholder="图标网络 URL 或本地图标"
+                @update:model-value="(value: string) => setIconField(index, 'src', value)"
+              />
+            </el-form-item>
+            <el-form-item label="跳转链接">
+              <el-input
+                :model-value="icon.link"
+                @update:model-value="(value: string) => setIconField(index, 'link', value)"
+              />
+            </el-form-item>
+            <el-form-item label="背景颜色">
+              <el-color-picker
+                :model-value="icon.bgColor || '#409eff'"
+                @update:model-value="(value: string | null) => setIconField(index, 'bgColor', toText(value) || '#409eff')"
+              />
+            </el-form-item>
+            <el-form-item label="文字颜色">
+              <el-color-picker
+                :model-value="icon.textColor || '#ffffff'"
+                @update:model-value="(value: string | null) => setIconField(index, 'textColor', toText(value) || '#ffffff')"
+              />
+            </el-form-item>
+            <el-form-item label="悬停提示">
+              <el-input
+                :model-value="icon.hoverText ?? ''"
+                placeholder="鼠标悬停显示的提示文字"
+                clearable
+                @update:model-value="(value: string) => setIconField(index, 'hoverText', value)"
+              />
+            </el-form-item>
+            <el-form-item label="角标文字">
+              <el-input
+                :model-value="icon.badge ?? ''"
+                placeholder="数字或文字，如 6、新"
+                clearable
+                @update:model-value="(value: string) => setIconField(index, 'badge', value)"
+              />
+            </el-form-item>
+            <el-form-item label="角标颜色">
+              <el-color-picker
+                :model-value="icon.badgeColor || '#1f2d3d'"
+                @update:model-value="(value: string | null) => setIconField(index, 'badgeColor', toText(value) || '#1f2d3d')"
+              />
+            </el-form-item>
+            <el-form-item label="角标位置">
+              <el-select
+                :model-value="icon.badgePosition ?? 'top-right'"
+                @update:model-value="(value: string) => setIconBadgePosition(index, value)"
+              >
+                <el-option label="右上" value="top-right" />
+                <el-option label="左上" value="top-left" />
+                <el-option label="右下" value="bottom-right" />
+                <el-option label="左下" value="bottom-left" />
+                <el-option label="正下方" value="bottom" />
+              </el-select>
+            </el-form-item>
+          </div>
+          <el-button
+            class="add-button"
+            @click="addIcon"
+          >
+            添加图标
+          </el-button>
+          <el-form-item label="重叠比例">
+            <el-slider
+              :model-value="iconAggregationProps.overlapRatio"
+              :min="0"
+              :max="1"
+              :step="0.1"
+              @update:model-value="setOverlapRatio"
+            />
+          </el-form-item>
+          <el-form-item label="图标大小">
+            <el-input-number
+              :model-value="iconAggregationProps.iconSize"
+              :min="0"
+              @update:model-value="(value: number | undefined) => setIconAggregationField('iconSize', toNumber(value))"
+            />
+          </el-form-item>
+        </el-collapse-item>
+
+        <!-- 表格 -->
+        <el-collapse-item
+          v-if="componentType === ComponentType.Table"
+          title="表格属性"
+          name="table"
+        >
+          <div class="table-selection-hint">
+            当前选中：{{ selectedTableLabel }}
+          </div>
+
+          <div class="table-sub-title">
+            表头属性
+          </div>
+          <el-form-item label="表头高度(px)">
+            <el-input-number
+              :model-value="tableProps.headerHeight"
+              :min="0"
+              @update:model-value="(value: number | undefined) => setTableField('headerHeight', toNumber(value))"
+            />
+          </el-form-item>
+          <el-form-item label="表头背景色">
+            <el-color-picker
+              :model-value="tableProps.headerBgColor"
+              @update:model-value="(value: string | null) => setTableField('headerBgColor', toText(value) || '#F5F7FA')"
+            />
+          </el-form-item>
+          <el-form-item label="表头文字色">
+            <el-color-picker
+              :model-value="tableProps.headerTextColor"
+              @update:model-value="(value: string | null) => setTableField('headerTextColor', toText(value) || '#303133')"
+            />
+          </el-form-item>
+
+          <div class="table-sub-title">
+            正文样式
+          </div>
+          <el-form-item label="正文行高(px)">
+            <el-input-number
+              :model-value="tableProps.bodyRowHeight ?? DEFAULT_TABLE_BODY_ROW_HEIGHT"
+              :min="0"
+              @update:model-value="(value: number | undefined) => setTableField('bodyRowHeight', toNumber(value))"
+            />
+          </el-form-item>
+          <el-form-item label="正文文字色">
+            <el-color-picker
+              :model-value="tableProps.textColor"
+              @update:model-value="(value: string | null) => setTableField('textColor', toText(value) || '#606266')"
+            />
+          </el-form-item>
+          <el-form-item label="副标题颜色">
+            <el-color-picker
+              :model-value="tableProps.subtitleColor"
+              @update:model-value="(value: string | null) => setTableField('subtitleColor', toText(value) || '#909399')"
+            />
+          </el-form-item>
+
+          <template v-if="selectedTableCell">
+            <div class="table-sub-title">
+              选中单元格属性
+            </div>
+            <el-form-item label="主标题色">
+              <div class="table-color-field">
+                <el-color-picker
+                  :model-value="selectedTableCell.titleColor"
+                  @update:model-value="(value: string | null) => setSelectedTableCellColor('titleColor', toText(value))"
+                />
+                <span class="table-color-hint">留空沿用全局</span>
+              </div>
+            </el-form-item>
+            <el-form-item label="副标题色">
+              <div class="table-color-field">
+                <el-color-picker
+                  :model-value="selectedTableCell.subtitleColor"
+                  @update:model-value="(value: string | null) => setSelectedTableCellColor('subtitleColor', toText(value))"
+                />
+                <span class="table-color-hint">留空沿用全局</span>
+              </div>
+            </el-form-item>
+          </template>
+        </el-collapse-item>
+
+        <!-- 事件流 -->
+        <el-collapse-item
+          v-if="componentType === ComponentType.EventStream"
+          title="事件流属性"
+          name="eventStream"
+        >
+          <div class="table-sub-title">
+            展示配置
+          </div>
+          <el-form-item label="分类筛选">
+            <el-switch
+              :model-value="eventStreamProps.showCategories"
+              @update:model-value="(value: boolean | string | number) => setEventStreamField('showCategories', Boolean(value))"
+            />
+          </el-form-item>
+          <el-form-item label="时间轴线">
+            <el-switch
+              :model-value="eventStreamProps.showTimelineLine"
+              @update:model-value="(value: boolean | string | number) => setEventStreamField('showTimelineLine', Boolean(value))"
+            />
+          </el-form-item>
+          <el-form-item label="排序提示">
+            <el-switch
+              :model-value="eventStreamProps.showSortHint"
+              @update:model-value="(value: boolean | string | number) => setEventStreamField('showSortHint', Boolean(value))"
+            />
+          </el-form-item>
+          <el-form-item label="排序方式">
+            <el-radio-group
+              :model-value="eventStreamProps.sortOrder"
+              @update:model-value="setEventStreamSortOrder"
+            >
+              <el-radio value="desc">时间倒序</el-radio>
+              <el-radio value="asc">时间正序</el-radio>
+            </el-radio-group>
+          </el-form-item>
+          <el-form-item label="当前分类">
+            <el-select
+              :model-value="eventStreamProps.activeCategoryId"
+              @update:model-value="(value: string) => setEventStreamField('activeCategoryId', value)"
+            >
+              <el-option label="全部" value="" />
+              <el-option
+                v-for="category in eventStreamProps.categories"
+                :key="category.id"
+                :label="category.name || category.id"
+                :value="category.id"
+              />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="节点颜色">
+            <el-color-picker
+              :model-value="eventStreamProps.nodeColor"
+              @update:model-value="(value: string | null) => setEventStreamField('nodeColor', toText(value) || '#5b7bd5')"
+            />
+          </el-form-item>
+          <el-form-item label="连线颜色">
+            <el-color-picker
+              :model-value="eventStreamProps.lineColor"
+              @update:model-value="(value: string | null) => setEventStreamField('lineColor', toText(value) || '#d9e1f2')"
+            />
+          </el-form-item>
+          <el-form-item label="时间颜色">
+            <el-color-picker
+              :model-value="eventStreamProps.timeColor"
+              @update:model-value="(value: string | null) => setEventStreamField('timeColor', toText(value) || '#909399')"
+            />
+          </el-form-item>
+          <el-form-item label="标题颜色">
+            <el-color-picker
+              :model-value="eventStreamProps.titleColor"
+              @update:model-value="(value: string | null) => setEventStreamField('titleColor', toText(value) || '#303133')"
+            />
+          </el-form-item>
+          <el-form-item label="描述颜色">
+            <el-color-picker
+              :model-value="eventStreamProps.descriptionColor"
+              @update:model-value="(value: string | null) => setEventStreamField('descriptionColor', toText(value) || '#606266')"
+            />
+          </el-form-item>
+          <el-form-item label="来源卡片色">
+            <el-color-picker
+              :model-value="eventStreamProps.cardBackgroundColor"
+              @update:model-value="(value: string | null) => setEventStreamField('cardBackgroundColor', toText(value) || '#f5f6f8')"
+            />
+          </el-form-item>
+          <el-form-item label="徽标样式">
+            <el-select
+              :model-value="eventStreamProps.badgeVariant ?? 'solid'"
+              @update:model-value="(value: string) => setEventStreamField('badgeVariant', value === 'outline' ? 'outline' : 'solid')"
+            >
+              <el-option label="实色徽标" value="solid" />
+              <el-option label="描边空心徽标" value="outline" />
+            </el-select>
+          </el-form-item>
+          <el-form-item v-if="eventStreamProps.badgeVariant !== 'outline'" label="徽标文字色">
+            <el-color-picker
+              :model-value="eventStreamProps.badgeTextColor || '#ffffff'"
+              @update:model-value="(value: string | null) => setEventStreamField('badgeTextColor', toText(value))"
+            />
+          </el-form-item>
+          <el-form-item label="页签样式">
+            <el-select
+              :model-value="eventStreamProps.tabVariant ?? 'card'"
+              @update:model-value="(value: string) => setEventStreamField('tabVariant', value === 'plain' ? 'plain' : 'card')"
+            >
+              <el-option label="色块卡片" value="card" />
+              <el-option label="简洁下划线" value="plain" />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="轴线虚线">
+            <el-switch
+              :model-value="eventStreamProps.lineDashed ?? false"
+              @update:model-value="(value: boolean | string | number) => setEventStreamField('lineDashed', Boolean(value))"
+            />
+          </el-form-item>
+          <el-form-item label="默认配图位置">
+            <el-select
+              :model-value="eventStreamProps.mediaPosition ?? 'bottom'"
+              @update:model-value="(value: string) => setEventStreamField('mediaPosition', value === 'left' ? 'left' : 'bottom')"
+            >
+              <el-option label="标题下方大图" value="bottom" />
+              <el-option label="左侧缩略图" value="left" />
+            </el-select>
+          </el-form-item>
+
+          <div class="table-sub-title">
+            分类列表
+          </div>
+          <div
+            v-for="(category, index) in eventStreamProps.categories"
+            :key="category.id"
+            class="list-item"
+          >
+            <div class="list-item-header">
+              <span class="list-item-title">分类 {{ index + 1 }}</span>
+              <el-button
+                type="danger"
+                link
+                @click="removeEventStreamCategory(index)"
+              >
+                删除
+              </el-button>
+            </div>
+            <el-form-item label="分类名称">
+              <el-input
+                :model-value="category.name"
+                @update:model-value="(value: string) => setEventStreamCategoryName(index, value)"
+              />
+            </el-form-item>
+          </div>
+          <el-button
+            class="add-button"
+            @click="addEventStreamCategory"
+          >
+            添加分类
+          </el-button>
+
+          <div class="table-sub-title">
+            事件列表
+          </div>
+          <div
+            v-for="(item, index) in eventStreamProps.items"
+            :key="item.id"
+            class="list-item"
+          >
+            <div class="list-item-header">
+              <span class="list-item-title">事件 {{ index + 1 }}</span>
+              <el-button
+                type="danger"
+                link
+                @click="removeEventStreamItem(index)"
+              >
+                删除
+              </el-button>
+            </div>
+            <el-form-item label="时间">
+              <el-input
+                :model-value="item.time"
+                @update:model-value="(value: string) => setEventStreamItemField(index, 'time', value)"
+              />
+            </el-form-item>
+            <el-form-item label="排序键">
+              <el-input
+                :model-value="item.sortTime ?? ''"
+                placeholder="可选：如 2026-12-01 09:30，优先参与排序"
+                clearable
+                @update:model-value="(value: string) => setEventStreamItemField(index, 'sortTime', value)"
+              />
+            </el-form-item>
+            <el-form-item label="标题">
+              <el-input
+                :model-value="item.title"
+                @update:model-value="(value: string) => setEventStreamItemField(index, 'title', value)"
+              />
+            </el-form-item>
+            <el-form-item label="描述">
+              <el-input
+                type="textarea"
+                :rows="2"
+                :model-value="item.description ?? ''"
+                @update:model-value="(value: string) => setEventStreamItemField(index, 'description', value)"
+              />
+            </el-form-item>
+            <el-form-item label="所属分类">
+              <el-select
+                :model-value="item.categoryId ?? ''"
+                @update:model-value="(value: string) => setEventStreamItemField(index, 'categoryId', value)"
+              >
+                <el-option label="无分类" value="" />
+                <el-option
+                  v-for="category in eventStreamProps.categories"
+                  :key="category.id"
+                  :label="category.name || category.id"
+                  :value="category.id"
+                />
+              </el-select>
+            </el-form-item>
+            <el-form-item label="徽标">
+              <el-input
+                :model-value="item.badge ?? ''"
+                placeholder="如：新"
+                clearable
+                @update:model-value="(value: string) => setEventStreamItemField(index, 'badge', value)"
+              />
+            </el-form-item>
+            <el-form-item label="徽标颜色">
+              <el-color-picker
+                :model-value="item.badgeColor || '#e8475b'"
+                @update:model-value="(value: string | null) => setEventStreamItemField(index, 'badgeColor', toText(value) || '#e8475b')"
+              />
+            </el-form-item>
+            <el-form-item label="配图/本地图">
+              <MediaUrlPicker
+                :model-value="item.imageUrl ?? ''"
+                placeholder="事件配图网络 URL 或本地图片"
+                @update:model-value="(value: string) => setEventStreamItemField(index, 'imageUrl', value)"
+              />
+            </el-form-item>
+            <el-form-item label="本条配图位置">
+              <el-select
+                :model-value="item.mediaPosition ?? ''"
+                @update:model-value="(value: string) => setEventStreamItemField(index, 'mediaPosition', value)"
+              >
+                <el-option label="沿用全局设置" value="" />
+                <el-option label="下方大图" value="bottom" />
+                <el-option label="左侧缩略图" value="left" />
+              </el-select>
+            </el-form-item>
+            <el-form-item label="来源名称">
+              <el-input
+                :model-value="item.sourceName ?? ''"
+                @update:model-value="(value: string) => setEventStreamItemField(index, 'sourceName', value)"
+              />
+            </el-form-item>
+            <el-form-item label="来源头像">
+              <MediaUrlPicker
+                :model-value="item.sourceAvatar ?? ''"
+                placeholder="头像网络 URL 或本地图片"
+                @update:model-value="(value: string) => setEventStreamItemField(index, 'sourceAvatar', value)"
+              />
+            </el-form-item>
+            <el-form-item label="来源内容">
+              <el-input
+                type="textarea"
+                :rows="2"
+                :model-value="item.sourceText ?? ''"
+                @update:model-value="(value: string) => setEventStreamItemField(index, 'sourceText', value)"
+              />
+            </el-form-item>
+          </div>
+          <el-button
+            class="add-button"
+            @click="addEventStreamItem"
+          >
+            添加事件
+          </el-button>
+        </el-collapse-item>
+
+        <!-- 对照板 -->
+        <el-collapse-item
+          v-if="componentType === ComponentType.ComparisonBoard"
+          title="对照板属性"
+          name="comparisonBoard"
+        >
+          <div class="table-sub-title">
+            标题配置
+          </div>
+          <el-form-item label="主标题">
+            <el-input
+              :model-value="comparisonBoardProps.title"
+              @update:model-value="(value: string) => setComparisonBoardField('title', value)"
+            />
+          </el-form-item>
+          <el-form-item label="副标题">
+            <el-input
+              :model-value="comparisonBoardProps.subtitle"
+              @update:model-value="(value: string) => setComparisonBoardField('subtitle', value)"
+            />
+          </el-form-item>
+          <el-form-item label="标题颜色">
+            <el-color-picker
+              :model-value="comparisonBoardProps.titleColor || '#1f2328'"
+              @update:model-value="(value: string | null) => setComparisonBoardField('titleColor', toText(value))"
+            />
+          </el-form-item>
+          <el-form-item label="单元格圆角">
+            <el-input-number
+              :model-value="comparisonBoardProps.rowBorderRadius ?? 0"
+              :min="0"
+              :max="40"
+              @update:model-value="(value: number | undefined) => setComparisonBoardField('rowBorderRadius', toNumber(value))"
+            />
+          </el-form-item>
+          <div class="table-sub-title">
+            对照列配置
+          </div>
+          <el-form-item label="左侧标题">
+            <el-input
+              :model-value="comparisonBoardProps.leftTitle"
+              @update:model-value="(value: string) => setComparisonBoardField('leftTitle', value)"
+            />
+          </el-form-item>
+          <el-form-item label="左侧日期">
+            <el-input
+              :model-value="comparisonBoardProps.leftDate ?? ''"
+              clearable
+              @update:model-value="(value: string) => setComparisonBoardField('leftDate', value)"
+            />
+          </el-form-item>
+          <el-form-item label="右侧标题">
+            <el-input
+              :model-value="comparisonBoardProps.rightTitle"
+              @update:model-value="(value: string) => setComparisonBoardField('rightTitle', value)"
+            />
+          </el-form-item>
+          <el-form-item label="右侧日期">
+            <el-input
+              :model-value="comparisonBoardProps.rightDate ?? ''"
+              clearable
+              @update:model-value="(value: string) => setComparisonBoardField('rightDate', value)"
+            />
+          </el-form-item>
+          <el-form-item label="左列头色">
+            <el-color-picker
+              :model-value="comparisonBoardProps.leftColor"
+              @update:model-value="(value: string | null) => setComparisonBoardField('leftColor', toText(value) || '#1f1f1f')"
+            />
+          </el-form-item>
+          <el-form-item label="列头位置">
+            <el-select
+              :model-value="comparisonBoardProps.columnHeaderPlacement ?? 'top'"
+              @update:model-value="(value: string) => setComparisonBoardField('columnHeaderPlacement', value as ComparisonBoardProps['columnHeaderPlacement'])"
+            >
+              <el-option label="顶部固定" value="top" />
+              <el-option label="首个分区丝带之后" value="afterFirstSection" />
+              <el-option label="每个分区各自显示" value="eachSection" />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="右列头色">
+            <el-color-picker
+              :model-value="comparisonBoardProps.rightColor"
+              @update:model-value="(value: string | null) => setComparisonBoardField('rightColor', toText(value) || '#009a6f')"
+            />
+          </el-form-item>
+          <el-form-item label="左单元格底色">
+            <el-color-picker
+              :model-value="comparisonBoardProps.leftBgColor"
+              @update:model-value="(value: string | null) => setComparisonBoardField('leftBgColor', toText(value) || '#232323')"
+            />
+          </el-form-item>
+          <el-form-item label="右单元格底色">
+            <el-color-picker
+              :model-value="comparisonBoardProps.rightBgColor"
+              @update:model-value="(value: string | null) => setComparisonBoardField('rightBgColor', toText(value) || '#009a6f')"
+            />
+          </el-form-item>
+          <el-form-item label="左文字颜色">
+            <el-color-picker
+              :model-value="comparisonBoardProps.leftTextColor"
+              @update:model-value="(value: string | null) => setComparisonBoardField('leftTextColor', toText(value) || '#ffffff')"
+            />
+          </el-form-item>
+          <el-form-item label="右文字颜色">
+            <el-color-picker
+              :model-value="comparisonBoardProps.rightTextColor"
+              @update:model-value="(value: string | null) => setComparisonBoardField('rightTextColor', toText(value) || '#ffffff')"
+            />
+          </el-form-item>
+          <el-form-item label="底部来源">
+            <el-input
+              :model-value="comparisonBoardProps.footerName ?? ''"
+              clearable
+              @update:model-value="(value: string) => setComparisonBoardField('footerName', value)"
+            />
+          </el-form-item>
+          <el-form-item label="底部说明">
+            <el-input
+              :model-value="comparisonBoardProps.footerNote ?? ''"
+              clearable
+              @update:model-value="(value: string) => setComparisonBoardField('footerNote', value)"
+            />
+          </el-form-item>
+
+          <div class="table-sub-title">
+            对照分区
+          </div>
+          <div
+            v-for="(section, sectionIndex) in comparisonBoardProps.sections"
+            :key="section.id"
+            class="list-item"
+          >
+            <div class="list-item-header">
+              <span class="list-item-title">分区 {{ sectionIndex + 1 }}</span>
+              <el-button
+                type="danger"
+                link
+                @click="removeComparisonSection(sectionIndex)"
+              >
+                删除分区
+              </el-button>
+            </div>
+            <el-form-item label="分区标题">
+              <el-input
+                :model-value="section.title"
+                @update:model-value="(value: string) => setComparisonSectionTitle(sectionIndex, value)"
+              />
+            </el-form-item>
+            <el-form-item label="丝带颜色">
+              <div class="table-color-field">
+                <el-color-picker
+                  :model-value="section.color || comparisonBoardProps.rightColor"
+                  @update:model-value="(value: string | null) => setComparisonSectionColor(sectionIndex, value)"
+                />
+                <el-button link size="small" @click="setComparisonSectionColor(sectionIndex, null)">
+                  恢复默认
+                </el-button>
+              </div>
+            </el-form-item>
+            <div
+              v-for="(row, rowIndex) in section.rows"
+              :key="row.id"
+              class="list-item"
+            >
+              <div class="list-item-header">
+                <span class="list-item-title">第 {{ rowIndex + 1 }} 行</span>
+                <el-button
+                  type="danger"
+                  link
+                  @click="removeComparisonRow(sectionIndex, rowIndex)"
+                >
+                  删除行
+                </el-button>
+              </div>
+              <el-form-item label="左侧主文本">
+                <el-input
+                  :model-value="row.leftTitle"
+                  @update:model-value="(value: string) => setComparisonRowField(sectionIndex, rowIndex, 'leftTitle', value)"
+                />
+              </el-form-item>
+              <el-form-item label="左侧副文本">
+                <el-input
+                  :model-value="row.leftSubtitle ?? ''"
+                  clearable
+                  @update:model-value="(value: string) => setComparisonRowField(sectionIndex, rowIndex, 'leftSubtitle', value)"
+                />
+              </el-form-item>
+              <el-form-item label="左侧媒体">
+                <el-input
+                  type="textarea"
+                  :rows="2"
+                  :model-value="(row.leftLogos ?? []).join('\n')"
+                  placeholder="每行一个图片 URL 或文字标识"
+                  @change="(value: string) => setComparisonRowLogos(sectionIndex, rowIndex, 'left', value)"
+                />
+                <MediaUrlPicker
+                  append-only
+                  @picked="(url: string) => appendComparisonLogoUrl(sectionIndex, rowIndex, 'left', url)"
+                />
+              </el-form-item>
+              <el-form-item label="右侧主文本">
+                <el-input
+                  :model-value="row.rightTitle"
+                  @update:model-value="(value: string) => setComparisonRowField(sectionIndex, rowIndex, 'rightTitle', value)"
+                />
+              </el-form-item>
+              <el-form-item label="右侧副文本">
+                <el-input
+                  :model-value="row.rightSubtitle ?? ''"
+                  clearable
+                  @update:model-value="(value: string) => setComparisonRowField(sectionIndex, rowIndex, 'rightSubtitle', value)"
+                />
+              </el-form-item>
+              <el-form-item label="右侧媒体">
+                <el-input
+                  type="textarea"
+                  :rows="2"
+                  :model-value="(row.rightLogos ?? []).join('\n')"
+                  placeholder="每行一个图片 URL 或文字标识"
+                  @change="(value: string) => setComparisonRowLogos(sectionIndex, rowIndex, 'right', value)"
+                />
+                <MediaUrlPicker
+                  append-only
+                  @picked="(url: string) => appendComparisonLogoUrl(sectionIndex, rowIndex, 'right', url)"
+                />
+              </el-form-item>
+            </div>
+            <el-button
+              class="add-button"
+              @click="addComparisonRow(sectionIndex)"
+            >
+              添加对照行
+            </el-button>
+          </div>
+          <el-button
+            class="add-button"
+            @click="addComparisonSection"
+          >
+            添加分区
+          </el-button>
+        </el-collapse-item>
+
+        <!-- 社媒帖子卡片 -->
+        <el-collapse-item
+          v-if="componentType === ComponentType.SocialPostCard"
+          title="帖子卡片属性"
+          name="socialPostCard"
+        >
+          <div class="table-sub-title">
+            外观配置
+          </div>
+          <el-form-item label="主题">
+            <el-select
+              :model-value="socialPostCardProps.theme"
+              @update:model-value="setSocialPostCardTheme"
+            >
+              <el-option label="浅色" value="light" />
+              <el-option label="深色" value="dark" />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="平台名称">
+            <el-input
+              :model-value="socialPostCardProps.platformLabel"
+              placeholder="如 Twitter / 微博"
+              @update:model-value="(value: string) => setSocialPostCardField('platformLabel', value)"
+            />
+          </el-form-item>
+          <el-form-item label="强调色">
+            <el-color-picker
+              :model-value="socialPostCardProps.accentColor"
+              @update:model-value="(value: string | null) => setSocialPostCardField('accentColor', toText(value) || '#1d9bf0')"
+            />
+          </el-form-item>
+          <div class="table-sub-title">
+            作者信息
+          </div>
+          <el-form-item label="作者名称">
+            <el-input
+              :model-value="socialPostCardProps.authorName"
+              @update:model-value="(value: string) => setSocialPostCardField('authorName', value)"
+            />
+          </el-form-item>
+          <el-form-item label="作者账号">
+            <el-input
+              :model-value="socialPostCardProps.authorHandle"
+              @update:model-value="(value: string) => setSocialPostCardField('authorHandle', value)"
+            />
+          </el-form-item>
+          <el-form-item label="头像/本地图">
+            <MediaUrlPicker
+              :model-value="socialPostCardProps.authorAvatar"
+              placeholder="作者头像 URL 或本地图片"
+              @update:model-value="(value: string) => setSocialPostCardField('authorAvatar', value)"
+            />
+          </el-form-item>
+          <el-form-item label="是否认证">
+            <el-switch
+              :model-value="socialPostCardProps.verified"
+              @update:model-value="(value: boolean | string | number) => setSocialPostCardField('verified', Boolean(value))"
+            />
+          </el-form-item>
+          <el-form-item label="发布时间">
+            <el-input
+              :model-value="socialPostCardProps.publishedAt"
+              @update:model-value="(value: string) => setSocialPostCardField('publishedAt', value)"
+            />
+          </el-form-item>
+          <el-form-item label="来源标识">
+            <el-input
+              :model-value="socialPostCardProps.sourceLabel"
+              clearable
+              @update:model-value="(value: string) => setSocialPostCardField('sourceLabel', value)"
+            />
+          </el-form-item>
+          <div class="table-sub-title">
+            内容配置
+          </div>
+          <el-form-item label="帖子内容">
+            <el-input
+              type="textarea"
+              :rows="4"
+              :model-value="socialPostCardProps.content"
+              @update:model-value="(value: string) => setSocialPostCardField('content', value)"
+            />
+          </el-form-item>
+          <div
+            v-for="(image, index) in socialPostCardProps.images"
+            :key="index"
+            class="list-item"
+          >
+            <div class="list-item-header">
+              <span class="list-item-title">图片 {{ index + 1 }}</span>
+              <el-button
+                type="danger"
+                link
+                @click="removeSocialPostImage(index)"
+              >
+                删除
+              </el-button>
+            </div>
+            <el-form-item label="图片/本地">
+              <MediaUrlPicker
+                :model-value="image"
+                placeholder="图片网络 URL 或本地图片"
+                @update:model-value="(value: string) => setSocialPostImage(index, value)"
+              />
+            </el-form-item>
+          </div>
+          <el-button
+            class="add-button"
+            @click="addSocialPostImage"
+          >
+            添加图片
+          </el-button>
+          <el-form-item label="视频封面">
+            <MediaUrlPicker
+              :model-value="socialPostCardProps.videoCover"
+              placeholder="视频封面 URL 或本地封面图片"
+              @update:model-value="(value: string) => setSocialPostCardField('videoCover', value)"
+            />
+          </el-form-item>
+          <el-form-item label="底部备注">
+            <el-input
+              :model-value="socialPostCardProps.footerNote"
+              clearable
+              @update:model-value="(value: string) => setSocialPostCardField('footerNote', value)"
+            />
+          </el-form-item>
+          <div class="table-sub-title">
+            互动数据
+          </div>
+          <el-form-item label="显示互动">
+            <el-switch
+              :model-value="socialPostCardProps.showMetrics"
+              @update:model-value="(value: boolean | string | number) => setSocialPostCardField('showMetrics', Boolean(value))"
+            />
+          </el-form-item>
+          <el-form-item label="转发数">
+            <el-input-number
+              :model-value="socialPostCardProps.metrics?.reposts ?? 0"
+              :min="0"
+              @update:model-value="(value: number | undefined) => setSocialPostCardMetric('reposts', value)"
+            />
+          </el-form-item>
+          <el-form-item label="评论数">
+            <el-input-number
+              :model-value="socialPostCardProps.metrics?.comments ?? 0"
+              :min="0"
+              @update:model-value="(value: number | undefined) => setSocialPostCardMetric('comments', value)"
+            />
+          </el-form-item>
+          <el-form-item label="点赞数">
+            <el-input-number
+              :model-value="socialPostCardProps.metrics?.likes ?? 0"
+              :min="0"
+              @update:model-value="(value: number | undefined) => setSocialPostCardMetric('likes', value)"
+            />
+          </el-form-item>
+          <el-form-item label="浏览数">
+            <el-input-number
+              :model-value="socialPostCardProps.metrics?.views ?? 0"
+              :min="0"
+              @update:model-value="(value: number | undefined) => setSocialPostCardMetric('views', value)"
+            />
+          </el-form-item>
+        </el-collapse-item>
+
+        <!-- 关系图组件（人物关系图 / 人物多重关系 / 企业组织关系 / 水平层次关系 / 树形关系） -->
+        <el-collapse-item
+          v-if="isRelationGraphComponent && relationGraphProps"
+          title="关系图属性"
+          name="relationGraphComponent"
+        >
+          <el-button
+            class="add-button relation-restore-button"
+            plain
+            @click="restoreRelationGraphSample"
+          >
+            恢复示例数据
+          </el-button>
+          <div v-if="relationScenePresets.length > 0" class="preset-button-wrap relation-scene-presets">
+            <el-button
+              v-for="preset in relationScenePresets"
+              :key="preset.key"
+              size="small"
+              type="primary"
+              plain
+              @click="applyRelationScenePreset(preset.key)"
+            >
+              {{ preset.label }}
+            </el-button>
+          </div>
+
+          <div class="table-sub-title">
+            公共样式
+          </div>
+          <el-form-item
+            v-if="componentType === ComponentType.PersonRelationGraph || componentType === ComponentType.PersonMultiRelation"
+            label="布局方式"
+          >
+            <el-radio-group
+              :model-value="relationGraphProps.layoutMode ?? 'auto'"
+              @update:model-value="setRelationLayoutMode"
+            >
+              <el-radio value="auto">自动布局</el-radio>
+              <el-radio value="fixed">固定坐标</el-radio>
+            </el-radio-group>
+          </el-form-item>
+          <el-form-item
+            v-if="supportsRichNodeFields"
+            label="默认节点形态"
+          >
+            <el-select
+              :model-value="relationGraphProps.defaultNodeShape ?? 'auto'"
+              @update:model-value="setRelationDefaultShape"
+            >
+              <el-option label="跟随组件默认" value="auto" />
+              <el-option label="圆形头像" value="circle" />
+              <el-option label="矩形照片" value="photoRect" />
+              <el-option label="纯色文字圆" value="textCircle" />
+              <el-option label="圆角面板" value="rect" />
+              <el-option label="信息卡片" value="card" />
+              <el-option label="胶囊标签" value="pill" />
+              <el-option label="纯文本" value="plain" />
+              <el-option label="多头像层叠群体" value="avatarStack" />
+              <el-option label="图标方块卡" value="iconRect" />
+              <el-option label="贴纸标签卡" value="sticker" />
+              <el-option label="横幅大图卡" value="heroBanner" />
+              <el-option label="人物立绘档案卡" value="portraitCard" />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="起始箭头">
+            <el-switch
+              :model-value="relationGraphProps.lineStartArrow ?? false"
+              @update:model-value="(value: boolean | string | number) => setRelationBaseFlag('lineStartArrow', value)"
+            />
+          </el-form-item>
+          <el-form-item label="结束箭头">
+            <el-switch
+              :model-value="relationGraphProps.lineEndArrow ?? false"
+              @update:model-value="(value: boolean | string | number) => setRelationBaseFlag('lineEndArrow', value)"
+            />
+          </el-form-item>
+          <el-form-item label="连线虚线">
+            <el-switch
+              :model-value="relationGraphProps.lineDashed ?? false"
+              @update:model-value="(value: boolean | string | number) => setRelationBaseFlag('lineDashed', value)"
+            />
+          </el-form-item>
+          <el-form-item
+            v-if="componentType === ComponentType.FamilyTree || componentType === ComponentType.ProfileGroupGraph || componentType === ComponentType.MindMap || componentType === ComponentType.EventOpinionGraph"
+            label="自适应缩放"
+          >
+            <el-switch
+              :model-value="relationGraphProps.fitToBox ?? true"
+              @update:model-value="setRelationFitToBox"
+            />
+          </el-form-item>
+
+          <div class="table-sub-title">
+            节点列表
+          </div>
+          <div
+            v-for="(node, index) in relationGraphProps.nodes"
+            :key="node.id"
+            class="list-item"
+          >
+            <div class="list-item-header">
+              <span class="list-item-title">节点 {{ index + 1 }}</span>
+              <el-button
+                type="danger"
+                link
+                @click="removeRelationGraphNode(index)"
+              >
+                删除
+              </el-button>
+            </div>
+            <el-form-item label="节点文本">
+              <el-input
+                :model-value="node.text"
+                @update:model-value="(value: string) => setRelationGraphNodeField(index, 'text', value)"
+              />
+            </el-form-item>
+            <el-form-item
+              v-if="supportsRichNodeFields"
+              label="节点形态"
+            >
+              <el-select
+                :model-value="node.shape ?? 'auto'"
+                @update:model-value="(value: string) => setRelationGraphNodeShape(index, value)"
+              >
+                <el-option label="跟随组件默认" value="auto" />
+                <el-option label="圆形头像" value="circle" />
+                <el-option label="矩形照片" value="photoRect" />
+                <el-option label="纯色文字圆" value="textCircle" />
+                <el-option label="圆角面板" value="rect" />
+                <el-option label="信息卡片" value="card" />
+                <el-option label="胶囊标签" value="pill" />
+                <el-option label="纯文本" value="plain" />
+              <el-option label="多头像层叠群体" value="avatarStack" />
+              <el-option label="图标方块卡" value="iconRect" />
+              <el-option label="贴纸标签卡" value="sticker" />
+              <el-option label="横幅大图卡" value="heroBanner" />
+              <el-option label="人物立绘档案卡" value="portraitCard" />
+              </el-select>
+            </el-form-item>
+            <el-form-item
+              v-if="supportsRichNodeFields"
+              label="副标题"
+            >
+              <el-input
+                :model-value="node.subtitle ?? ''"
+                placeholder="身份/职务/称谓"
+                @update:model-value="(value: string) => setRelationGraphNodeField(index, 'subtitle', value)"
+              />
+            </el-form-item>
+            <el-form-item label="节点宽度">
+              <el-input-number
+                :model-value="node.width ?? defaultNodeWidth"
+                :min="20"
+                :max="800"
+                :step="4"
+                @update:model-value="(value: number | undefined) => setRelationGraphNodeSize(index, 'width', value)"
+              />
+            </el-form-item>
+            <el-form-item label="节点高度">
+              <el-input-number
+                :model-value="node.height ?? defaultNodeHeight"
+                :min="16"
+                :max="800"
+                :step="4"
+                @update:model-value="(value: number | undefined) => setRelationGraphNodeSize(index, 'height', value)"
+              />
+            </el-form-item>
+            <el-form-item
+              v-if="supportsNodeCoordinates"
+              label="X坐标(px)"
+            >
+              <el-input-number
+                :model-value="node.x"
+                :min="-4000"
+                :max="8000"
+                :step="10"
+                @update:model-value="(value: number | undefined) => setRelationGraphNodePosition(index, 'x', value)"
+              />
+            </el-form-item>
+            <el-form-item
+              v-if="supportsNodeCoordinates"
+              label="Y坐标(px)"
+            >
+              <el-input-number
+                :model-value="node.y"
+                :min="-4000"
+                :max="8000"
+                :step="10"
+                @update:model-value="(value: number | undefined) => setRelationGraphNodePosition(index, 'y', value)"
+              />
+            </el-form-item>
+            <el-form-item label="节点颜色">
+              <el-color-picker
+                :model-value="node.color"
+                @update:model-value="(value: string | null) => setRelationGraphNodeField(index, 'color', toText(value) || '#2f6bff')"
+              />
+            </el-form-item>
+            <el-form-item label="边框颜色">
+              <el-color-picker
+                :model-value="node.borderColor"
+                @update:model-value="(value: string | null) => setRelationGraphNodeField(index, 'borderColor', toText(value) || '#ffffff')"
+              />
+            </el-form-item>
+            <el-form-item label="头像/本地图">
+              <MediaUrlPicker
+                :model-value="node.icon"
+                placeholder="头像或配图网络 URL / 本地图片（横幅/立绘卡同样用此项）"
+                @update:model-value="(value: string) => setRelationGraphNodeField(index, 'icon', value)"
+              />
+            </el-form-item>
+            <el-form-item label="节点描述">
+              <el-input
+                type="textarea"
+                :rows="2"
+                :model-value="node.description"
+                @update:model-value="(value: string) => setRelationGraphNodeField(index, 'description', value)"
+              />
+            </el-form-item>
+            <el-form-item
+              v-if="supportsRichNodeFields"
+              label="节点标签"
+            >
+              <el-input
+                :model-value="(node.tags ?? []).join('，')"
+                placeholder="多个标签使用逗号分隔"
+                @update:model-value="(value: string) => setRelationGraphNodeTags(index, value)"
+              />
+            </el-form-item>
+            <el-form-item
+              v-if="supportsRichNodeFields"
+              label="节点徽标"
+            >
+              <el-input
+                :model-value="node.badge ?? ''"
+                placeholder="如数字或新"
+                @update:model-value="(value: string) => setRelationGraphNodeField(index, 'badge', value)"
+              />
+            </el-form-item>
+            <el-form-item
+              v-if="supportsRichNodeFields"
+              label="徽标颜色"
+            >
+              <el-color-picker
+                :model-value="node.badgeColor || '#f56c6c'"
+                @update:model-value="(value: string | null) => setRelationGraphNodeField(index, 'badgeColor', toText(value) || '#f56c6c')"
+              />
+            </el-form-item>
+            <el-form-item
+              v-if="supportsRichNodeFields"
+              label="文字颜色"
+            >
+              <div class="table-color-field">
+                <el-color-picker
+                  :model-value="node.fontColor || '#303133'"
+                  @update:model-value="(value: string | null) => setRelationGraphNodeField(index, 'fontColor', toText(value))"
+                />
+                <span class="table-color-hint">留空沿用默认</span>
+              </div>
+            </el-form-item>
+            <template v-if="supportsRichNodeFields">
+              <div class="node-style-subgroup">外观与排版覆盖（可选）</div>
+              <el-form-item label="卡片背景色">
+                <div class="table-color-field">
+                  <el-color-picker
+                    :model-value="node.backgroundColor || '#ffffff'"
+                    @update:model-value="(value: string | null) => setRelationNodeOptionalString(index, 'backgroundColor', toText(value))"
+                  />
+                  <el-button link size="small" @click="setRelationNodeOptionalString(index, 'backgroundColor', '')">
+                    清除
+                  </el-button>
+                </div>
+              </el-form-item>
+              <el-form-item label="标题颜色">
+                <el-color-picker
+                  :model-value="node.titleColor || node.fontColor || '#303133'"
+                  @update:model-value="(value: string | null) => setRelationNodeOptionalString(index, 'titleColor', toText(value))"
+                />
+              </el-form-item>
+              <el-form-item label="副标题色">
+                <el-color-picker
+                  :model-value="node.subtitleColor || '#606266'"
+                  @update:model-value="(value: string | null) => setRelationNodeOptionalString(index, 'subtitleColor', toText(value))"
+                />
+              </el-form-item>
+              <el-form-item label="描述颜色">
+                <el-color-picker
+                  :model-value="node.descriptionColor || '#606266'"
+                  @update:model-value="(value: string | null) => setRelationNodeOptionalString(index, 'descriptionColor', toText(value))"
+                />
+              </el-form-item>
+              <el-form-item label="节点圆角">
+                <el-input-number
+                  :model-value="node.borderRadius"
+                  placeholder="默认按形态"
+                  :min="0"
+                  :max="100"
+                  @update:model-value="(value: number | undefined) => setRelationNodeOptionalNumber(index, 'borderRadius', value)"
+                />
+              </el-form-item>
+              <el-form-item label="边框宽度">
+                <el-input-number
+                  :model-value="node.borderWidth"
+                  placeholder="默认按形态"
+                  :min="0"
+                  :max="12"
+                  @update:model-value="(value: number | undefined) => setRelationNodeOptionalNumber(index, 'borderWidth', value)"
+                />
+              </el-form-item>
+              <el-form-item label="标题字号">
+                <el-input-number
+                  :model-value="node.titleFontSize"
+                  placeholder="默认按形态"
+                  :min="10"
+                  :max="40"
+                  @update:model-value="(value: number | undefined) => setRelationNodeOptionalNumber(index, 'titleFontSize', value)"
+                />
+              </el-form-item>
+              <el-form-item label="标题字重">
+                <el-input-number
+                  :model-value="node.fontWeight"
+                  placeholder="默认 600/700"
+                  :min="300"
+                  :max="900"
+                  :step="100"
+                  @update:model-value="(value: number | undefined) => setRelationNodeOptionalNumber(index, 'fontWeight', value)"
+                />
+              </el-form-item>
+              <el-form-item label="描述行数">
+                <el-input-number
+                  :model-value="node.maxLines"
+                  placeholder="默认 3 行"
+                  :min="0"
+                  :max="20"
+                  @update:model-value="(value: number | undefined) => setRelationNodeOptionalNumber(index, 'maxLines', value)"
+                />
+              </el-form-item>
+              <el-form-item label="文本对齐">
+                <el-select
+                  :model-value="node.textAlign ?? ''"
+                  @update:model-value="(value: string) => setRelationNodeOptionalString(index, 'textAlign', value)"
+                >
+                  <el-option label="默认对齐" value="" />
+                  <el-option label="左对齐" value="left" />
+                  <el-option label="居中" value="center" />
+                  <el-option label="右对齐" value="right" />
+                </el-select>
+              </el-form-item>
+              <div class="node-style-subgroup">头像与光环</div>
+              <el-form-item label="头像尺寸">
+                <el-input-number
+                  :model-value="node.avatarSize"
+                  placeholder="自适应框大小"
+                  :min="16"
+                  :max="400"
+                  @update:model-value="(value: number | undefined) => setRelationNodeOptionalNumber(index, 'avatarSize', value)"
+                />
+              </el-form-item>
+              <el-form-item label="头像圆角px">
+                <el-input-number
+                  :model-value="node.avatarBorderRadius"
+                  placeholder="默认圆形/方形"
+                  :min="0"
+                  :max="200"
+                  @update:model-value="(value: number | undefined) => setRelationNodeOptionalNumber(index, 'avatarBorderRadius', value)"
+                />
+              </el-form-item>
+              <el-form-item label="光环颜色">
+                <div class="table-color-field">
+                  <el-color-picker
+                    :model-value="node.ringColor || '#f56c6c'"
+                    @update:model-value="(value: string | null) => setRelationNodeOptionalString(index, 'ringColor', toText(value))"
+                  />
+                  <el-button link size="small" @click="setRelationNodeOptionalString(index, 'ringColor', '')">
+                    关闭光环
+                  </el-button>
+                </div>
+              </el-form-item>
+              <div class="node-style-subgroup">外部标签与角标</div>
+              <el-form-item label="标签位置">
+                <el-select
+                  :model-value="node.labelPosition ?? ''"
+                  @update:model-value="(value: string) => setRelationNodeOptionalString(index, 'labelPosition', value)"
+                >
+                  <el-option label="默认（圆下方）" value="" />
+                  <el-option label="圆下方" value="bottom" />
+                  <el-option label="圆上方" value="top" />
+                  <el-option label="圆左侧" value="left" />
+                  <el-option label="圆右侧" value="right" />
+                  <el-option label="内嵌叠字" value="inside" />
+                </el-select>
+              </el-form-item>
+              <el-form-item label="标签底色">
+                <el-input
+                  :model-value="node.labelBgColor ?? ''"
+                  placeholder="如 #ffffff 或 transparent"
+                  clearable
+                  @update:model-value="(value: string) => setRelationNodeOptionalString(index, 'labelBgColor', value)"
+                />
+              </el-form-item>
+              <el-form-item label="标签文字色">
+                <el-color-picker
+                  :model-value="node.labelFontColor || '#303133'"
+                  @update:model-value="(value: string | null) => setRelationNodeOptionalString(index, 'labelFontColor', toText(value))"
+                />
+              </el-form-item>
+              <el-form-item label="标签字号">
+                <el-input-number
+                  :model-value="node.labelFontSize"
+                  :min="10"
+                  :max="32"
+                  placeholder="默认 12"
+                  @update:model-value="(value: number | undefined) => setRelationNodeOptionalNumber(index, 'labelFontSize', value)"
+                />
+              </el-form-item>
+              <el-form-item label="标签宽度px">
+                <el-input-number
+                  :model-value="node.labelWidth"
+                  placeholder="设置后支持多行换行"
+                  :min="30"
+                  :max="400"
+                  @update:model-value="(value: number | undefined) => setRelationNodeOptionalNumber(index, 'labelWidth', value)"
+                />
+              </el-form-item>
+              <el-form-item label="标签配色位">
+                <el-select
+                  :model-value="node.tagPosition ?? ''"
+                  @update:model-value="(value: string) => setRelationNodeOptionalString(index, 'tagPosition', value)"
+                >
+                  <el-option label="描述下方（默认）" value="" />
+                  <el-option label="描述上方" value="above" />
+                </el-select>
+              </el-form-item>
+              <el-form-item label="胶囊标签色">
+                <el-color-picker
+                  :model-value="node.tagBgColor || ''"
+                  @update:model-value="(value: string | null) => setRelationNodeOptionalString(index, 'tagBgColor', toText(value))"
+                />
+              </el-form-item>
+              <el-form-item label="胶囊文字色">
+                <el-color-picker
+                  :model-value="node.tagTextColor || ''"
+                  @update:model-value="(value: string | null) => setRelationNodeOptionalString(index, 'tagTextColor', toText(value))"
+                />
+              </el-form-item>
+              <div class="node-style-subgroup">信息行与扩展</div>
+              <el-form-item label="附加信息行">
+                <el-input
+                  type="textarea"
+                  :rows="3"
+                  :model-value="formatRelationNodeFields(node.fields)"
+                  placeholder="每行一条，如：官职：内阁首辅 或 职|正一品大学士"
+                  @change="(value: string) => setRelationNodeFieldsText(index, value)"
+                />
+              </el-form-item>
+              <el-form-item label="彩色徽标">
+                <el-input
+                  :model-value="formatRelationNodeExtraBadges(node.badges)"
+                  placeholder="逗号分隔，支持 文字#背景色，如 皇后#b91c1c"
+                  @change="(value: string) => setRelationNodeBadgesText(index, value)"
+                />
+              </el-form-item>
+              <el-form-item
+                v-if="node.shape === 'avatarStack'"
+                label="多头像URL"
+              >
+                <el-input
+                  type="textarea"
+                  :rows="3"
+                  :model-value="(node.avatars ?? []).join('\n')"
+                  placeholder="每行一个图片 URL（也可逗号分隔）"
+                  @change="(value: string) => setRelationNodeAvatarsText(index, value)"
+                />
+                <MediaUrlPicker
+                  append-only
+                  @picked="(url: string) => appendRelationNodeAvatarUrl(index, url)"
+                />
+              </el-form-item>
+              <el-form-item
+                v-if="componentType === ComponentType.MindMap"
+                label="导图分支侧"
+              >
+                <el-select
+                  :model-value="node.side ?? 'auto'"
+                  @update:model-value="(value: string) => setRelationNodeOptionalString(index, 'side', value)"
+                >
+                  <el-option label="自动分配" value="auto" />
+                  <el-option label="强制左侧" value="left" />
+                  <el-option label="强制右侧" value="right" />
+                </el-select>
+              </el-form-item>
+            </template>
+            <el-form-item label="层级">
+              <el-input-number
+                :model-value="node.level"
+                :min="0"
+                :max="10"
+                @update:model-value="(value: number | undefined) => setRelationGraphNodeField(index, 'level', toNumber(value))"
+              />
+            </el-form-item>
+            <el-form-item
+              v-if="componentType === ComponentType.TreeRelation || componentType === ComponentType.ProfileGroupGraph"
+              label="所属分组"
+            >
+              <el-select
+                :model-value="node.groupId"
+                @update:model-value="(value: string) => setRelationGraphNodeField(index, 'groupId', value)"
+              >
+                <el-option
+                  :label="componentType === ComponentType.ProfileGroupGraph ? '无分组（主人物）' : '无分组（共享根节点）'"
+                  value=""
+                />
+                <el-option
+                  v-for="group in componentType === ComponentType.TreeRelation ? treeRelationProps.groups : profileGroupGraphProps.groups"
+                  :key="group.id"
+                  :label="group.title || group.id"
+                  :value="group.id"
+                />
+              </el-select>
+            </el-form-item>
+            <el-form-item
+              v-else
+              label="分组ID"
+            >
+              <el-input
+                :model-value="node.groupId"
+                placeholder="留空为共享根节点"
+                @update:model-value="(value: string) => setRelationGraphNodeField(index, 'groupId', value)"
+              />
+            </el-form-item>
+          </div>
+          <el-button
+            class="add-button"
+            @click="addRelationGraphNode"
+          >
+            添加节点
+          </el-button>
+
+          <div class="table-sub-title">
+            连线列表
+          </div>
+          <div
+            v-for="(line, index) in relationGraphProps.lines"
+            :key="line.id"
+            class="list-item"
+          >
+            <div class="list-item-header">
+              <span class="list-item-title">连线 {{ index + 1 }}</span>
+              <el-button
+                type="danger"
+                link
+                @click="removeRelationGraphLine(index)"
+              >
+                删除
+              </el-button>
+            </div>
+            <el-form-item label="起点节点">
+              <el-select
+                :model-value="line.from"
+                placeholder="请选择"
+                @update:model-value="(value: string) => setRelationGraphLineField(index, 'from', value)"
+              >
+                <el-option
+                  v-for="node in relationGraphProps.nodes"
+                  :key="node.id"
+                  :label="node.text || node.id"
+                  :value="node.id"
+                />
+              </el-select>
+            </el-form-item>
+            <el-form-item label="终点节点">
+              <el-select
+                :model-value="line.to"
+                placeholder="请选择"
+                @update:model-value="(value: string) => setRelationGraphLineField(index, 'to', value)"
+              >
+                <el-option
+                  v-for="node in relationGraphProps.nodes"
+                  :key="node.id"
+                  :label="node.text || node.id"
+                  :value="node.id"
+                />
+              </el-select>
+            </el-form-item>
+            <el-form-item label="连线标签">
+              <el-input
+                :model-value="line.text"
+                @update:model-value="(value: string) => setRelationGraphLineField(index, 'text', value)"
+              />
+            </el-form-item>
+            <el-form-item label="连线颜色">
+              <el-color-picker
+                :model-value="line.color || '#8fa3d6'"
+                @update:model-value="(value: string | null) => setRelationGraphLineField(index, 'color', toText(value) || '#8fa3d6')"
+              />
+            </el-form-item>
+            <el-form-item label="连线粗细">
+              <el-input-number
+                :model-value="line.width"
+                :min="1"
+                :max="20"
+                placeholder="沿用全局"
+                @update:model-value="(value: number | undefined) => setRelationGraphLineWidth(index, value)"
+              />
+            </el-form-item>
+            <el-form-item
+              v-if="supportsCustomLineShape"
+              label="连线形状"
+            >
+              <el-select
+                :model-value="line.shape ?? ''"
+                @update:model-value="(value: string) => setRelationGraphLineShape(index, value)"
+              >
+                <el-option label="沿用组件默认" value="" />
+                <el-option label="实线" value="straight" />
+                <el-option label="曲线" value="curve" />
+                <el-option label="正交折线" value="orthogonal" />
+              </el-select>
+            </el-form-item>
+            <el-form-item
+              v-if="componentType === ComponentType.FamilyTree"
+              label="关系类型"
+            >
+              <el-select
+                :model-value="line.kind ?? 'default'"
+                @update:model-value="(value: string) => setRelationGraphLineKind(index, value)"
+              >
+                <el-option label="亲子关系" value="parent" />
+                <el-option label="配偶关系" value="spouse" />
+                <el-option label="普通连线" value="default" />
+              </el-select>
+            </el-form-item>
+            <el-form-item label="起始箭头">
+              <el-switch
+                :model-value="line.startArrow ?? false"
+                @update:model-value="(value: boolean | string | number) => setRelationGraphLineFlag(index, 'startArrow', value)"
+              />
+            </el-form-item>
+            <el-form-item label="结束箭头">
+              <el-switch
+                :model-value="line.endArrow ?? false"
+                @update:model-value="(value: boolean | string | number) => setRelationGraphLineFlag(index, 'endArrow', value)"
+              />
+            </el-form-item>
+            <el-form-item label="虚线">
+              <el-switch
+                :model-value="line.dashed ?? false"
+                @update:model-value="(value: boolean | string | number) => setRelationGraphLineFlag(index, 'dashed', value)"
+              />
+            </el-form-item>
+            <template v-if="line.text">
+              <el-form-item label="标签背景色">
+                <el-input
+                  :model-value="line.labelBgColor ?? ''"
+                  placeholder="自定义布局画布生效，如 #fff8eb"
+                  clearable
+                  @update:model-value="(value: string) => setRelationGraphLineField(index, 'labelBgColor', value)"
+                />
+              </el-form-item>
+              <el-form-item label="标签偏移X">
+                <el-input-number
+                  :model-value="line.labelOffsetX"
+                  placeholder="自定义布局画布生效"
+                  :min="-300"
+                  :max="300"
+                  @update:model-value="(value: number | undefined) => setRelationLineOffset(index, 'labelOffsetX', value)"
+                />
+              </el-form-item>
+              <el-form-item label="标签偏移Y">
+                <el-input-number
+                  :model-value="line.labelOffsetY"
+                  placeholder="自定义布局画布生效"
+                  :min="-300"
+                  :max="300"
+                  @update:model-value="(value: number | undefined) => setRelationLineOffset(index, 'labelOffsetY', value)"
+                />
+              </el-form-item>
+            </template>
+          </div>
+          <el-button
+            class="add-button"
+            @click="addRelationGraphLine"
+          >
+            添加连线
+          </el-button>
+
+          <!-- 树形关系 / 人物分组档案图 分组编辑 -->
+          <template
+            v-if="componentType === ComponentType.TreeRelation || componentType === ComponentType.ProfileGroupGraph"
+          >
+            <div class="table-sub-title">
+              分组列表
+            </div>
+            <div
+              v-for="(group, index) in componentType === ComponentType.TreeRelation ? treeRelationProps.groups : profileGroupGraphProps.groups"
+              :key="group.id"
+              class="list-item"
+            >
+              <div class="list-item-header">
+                <span class="list-item-title">分组 {{ index + 1 }}</span>
+                <el-button
+                  v-if="componentType === ComponentType.ProfileGroupGraph"
+                  type="danger"
+                  link
+                  @click="removeProfileGroup(index)"
+                >
+                  删除
+                </el-button>
+              </div>
+              <el-form-item label="分组标题">
+                <el-input
+                  :model-value="group.title"
+                  @update:model-value="(value: string) => setRelationGraphGroupField(index, 'title', value)"
+                />
+              </el-form-item>
+              <el-form-item
+                v-if="componentType === ComponentType.TreeRelation"
+                label="根节点"
+              >
+                <el-select
+                  :model-value="group.rootNodeId"
+                  placeholder="请选择分组根节点"
+                  @update:model-value="(value: string) => setRelationGraphGroupField(index, 'rootNodeId', value)"
+                >
+                  <el-option
+                    v-for="node in relationGraphProps.nodes"
+                    :key="node.id"
+                    :label="node.text || node.id"
+                    :value="node.id"
+                  />
+                </el-select>
+              </el-form-item>
+              <el-form-item label="分组颜色">
+                <el-color-picker
+                  :model-value="group.color"
+                  @update:model-value="(value: string | null) => setRelationGraphGroupField(index, 'color', toText(value) || '#2f6bff')"
+                />
+              </el-form-item>
+            </div>
+            <el-button
+              v-if="componentType === ComponentType.ProfileGroupGraph"
+              class="add-button"
+              @click="addProfileGroup"
+            >
+              添加分组
+            </el-button>
+          </template>
+
+          <!-- 人物关系图配置 -->
+          <template v-if="componentType === ComponentType.PersonRelationGraph">
+            <div class="table-sub-title">
+              样式配置
+            </div>
+            <el-form-item label="连线形状">
+              <el-radio-group
+                :model-value="personRelationGraphProps.lineShape"
+                @update:model-value="setPersonGraphLineShape"
+              >
+                <el-radio value="curve">曲线</el-radio>
+                <el-radio value="straight">实线</el-radio>
+                <el-radio value="orthogonal">正交折线</el-radio>
+              </el-radio-group>
+            </el-form-item>
+            <el-form-item
+              v-if="personRelationGraphProps.lineShape === 'curve'"
+              label="连接点"
+            >
+              <el-select
+                :model-value="personRelationGraphProps.junctionPoint"
+                @update:model-value="setPersonGraphJunctionPoint"
+              >
+                <el-option label="边界连接点" value="boundary" />
+                <el-option label="上下左右" value="ltrb" />
+                <el-option label="左右" value="lr" />
+                <el-option label="上下" value="tb" />
+              </el-select>
+            </el-form-item>
+            <el-form-item label="标签显示">
+              <el-radio-group
+                :model-value="personRelationGraphProps.labelOnPath ? 'path' : 'side'"
+                @update:model-value="(value: string | number | boolean | undefined) => setRelationLabelOnPath(value === 'path')"
+              >
+                <el-radio value="side">节点旁独立标签</el-radio>
+                <el-radio value="path">沿路径标签</el-radio>
+              </el-radio-group>
+            </el-form-item>
+            <el-form-item label="重复线间距">
+              <el-input-number
+                :model-value="personRelationGraphProps.multiLineDistance"
+                :min="0"
+                :max="200"
+                @update:model-value="(value: number | undefined) => setPersonRelationGraphField('multiLineDistance', toNumber(value))"
+              />
+            </el-form-item>
+            <el-form-item label="连线颜色">
+              <el-color-picker
+                :model-value="personRelationGraphProps.lineColor"
+                @update:model-value="(value: string | null) => setPersonRelationGraphField('lineColor', toText(value) || '#9aa7c7')"
+              />
+            </el-form-item>
+            <el-form-item label="标签颜色">
+              <el-color-picker
+                :model-value="personRelationGraphProps.lineFontColor"
+                @update:model-value="(value: string | null) => setPersonRelationGraphField('lineFontColor', toText(value) || '#606266')"
+              />
+            </el-form-item>
+            <el-form-item label="连线粗细">
+              <el-input-number
+                :model-value="personRelationGraphProps.lineWidth"
+                :min="1"
+                :max="10"
+                @update:model-value="(value: number | undefined) => setPersonRelationGraphField('lineWidth', toNumber(value))"
+              />
+            </el-form-item>
+          </template>
+
+          <!-- 人物多重关系配置 -->
+          <template v-if="componentType === ComponentType.PersonMultiRelation">
+            <div class="table-sub-title">
+              样式配置
+            </div>
+            <el-form-item label="连线形状">
+              <el-radio-group
+                :model-value="personMultiRelationProps.lineShape"
+                @update:model-value="setPersonGraphLineShape"
+              >
+                <el-radio value="straight">实线</el-radio>
+                <el-radio value="curve">曲线</el-radio>
+                <el-radio value="orthogonal">正交折线</el-radio>
+              </el-radio-group>
+            </el-form-item>
+            <el-form-item label="标签显示">
+              <el-radio-group
+                :model-value="personMultiRelationProps.labelOnPath ? 'path' : 'side'"
+                @update:model-value="(value: string | number | boolean | undefined) => setRelationLabelOnPath(value === 'path')"
+              >
+                <el-radio value="side">节点旁独立标签</el-radio>
+                <el-radio value="path">沿路径标签</el-radio>
+              </el-radio-group>
+            </el-form-item>
+            <el-form-item label="重复线间距">
+              <el-input-number
+                :model-value="personMultiRelationProps.multiLineDistance"
+                :min="0"
+                :max="200"
+                @update:model-value="(value: number | undefined) => setPersonMultiRelationField('multiLineDistance', toNumber(value))"
+              />
+            </el-form-item>
+            <el-form-item label="水平节点间距">
+              <el-input-number
+                :model-value="personMultiRelationProps.horizontalGap"
+                :min="100"
+                :max="800"
+                :step="10"
+                @update:model-value="(value: number | undefined) => setPersonMultiRelationField('horizontalGap', toNumber(value))"
+              />
+            </el-form-item>
+            <el-form-item label="垂直节点间距">
+              <el-input-number
+                :model-value="personMultiRelationProps.verticalGap"
+                :min="10"
+                :max="800"
+                :step="10"
+                @update:model-value="(value: number | undefined) => setPersonMultiRelationField('verticalGap', toNumber(value))"
+              />
+            </el-form-item>
+            <el-form-item label="连线颜色">
+              <el-color-picker
+                :model-value="personMultiRelationProps.lineColor"
+                @update:model-value="(value: string | null) => setPersonMultiRelationField('lineColor', toText(value) || '#8fa3d6')"
+              />
+            </el-form-item>
+            <el-form-item label="标签颜色">
+              <el-color-picker
+                :model-value="personMultiRelationProps.lineFontColor"
+                @update:model-value="(value: string | null) => setPersonMultiRelationField('lineFontColor', toText(value) || '#606266')"
+              />
+            </el-form-item>
+            <el-form-item label="连线粗细">
+              <el-input-number
+                :model-value="personMultiRelationProps.lineWidth"
+                :min="1"
+                :max="10"
+                @update:model-value="(value: number | undefined) => setPersonMultiRelationField('lineWidth', toNumber(value))"
+              />
+            </el-form-item>
+          </template>
+
+          <!-- 企业组织关系配置 -->
+          <template v-if="componentType === ComponentType.OrgRelationGraph">
+            <div class="table-sub-title">
+              样式配置
+            </div>
+            <el-form-item label="展开层级">
+              <el-radio-group
+                :model-value="orgRelationGraphProps.expandLevel"
+                @update:model-value="(value: string | number | boolean | undefined) => setOrgExpandLevel(toNumber(Number(value)))"
+              >
+                <el-radio :value="1">1 层</el-radio>
+                <el-radio :value="2">2 层</el-radio>
+                <el-radio :value="3">3 层</el-radio>
+                <el-radio :value="4">4 层</el-radio>
+              </el-radio-group>
+            </el-form-item>
+            <el-form-item label="树方向">
+              <el-select
+                :model-value="orgRelationGraphProps.direction ?? 'vertical'"
+                @update:model-value="(value: string) => setOrgRelationGraphField('direction', value === 'horizontal' ? 'horizontal' : 'vertical')"
+              >
+                <el-option label="从上到下" value="vertical" />
+                <el-option label="从左到右（横向组织架构）" value="horizontal" />
+              </el-select>
+            </el-form-item>
+            <el-form-item label="显示缩略图">
+              <el-switch
+                :model-value="orgRelationGraphProps.showMiniView"
+                @update:model-value="(value: string | number | boolean) => setOrgRelationGraphField('showMiniView', Boolean(value))"
+              />
+            </el-form-item>
+            <el-form-item label="连线形状">
+              <el-select
+                :model-value="orgRelationGraphProps.lineShape"
+                @update:model-value="setOrgLineShape"
+              >
+                <el-option label="曲线" value="curve" />
+                <el-option label="实线" value="straight" />
+                <el-option label="正交折线" value="orthogonal" />
+              </el-select>
+            </el-form-item>
+            <el-form-item label="连线颜色">
+              <el-color-picker
+                :model-value="orgRelationGraphProps.lineColor"
+                @update:model-value="(value: string | null) => setOrgRelationGraphField('lineColor', toText(value) || '#b6c2dc')"
+              />
+            </el-form-item>
+            <el-form-item label="连线粗细">
+              <el-input-number
+                :model-value="orgRelationGraphProps.lineWidth"
+                :min="1"
+                :max="10"
+                @update:model-value="(value: number | undefined) => setOrgRelationGraphField('lineWidth', toNumber(value))"
+              />
+            </el-form-item>
+            <el-form-item
+              v-for="(color, index) in orgRelationGraphProps.levelColors"
+              :key="index"
+              :label="`第 ${index + 1} 层颜色`"
+            >
+              <el-color-picker
+                :model-value="color"
+                @update:model-value="(value: string | null) => setOrgLevelColor(index, value)"
+              />
+            </el-form-item>
+            <el-form-item label="卡片宽度">
+              <el-input-number
+                :model-value="orgRelationGraphProps.cardWidth"
+                :min="80"
+                :max="400"
+                :step="10"
+                @update:model-value="(value: number | undefined) => setOrgRelationGraphField('cardWidth', toNumber(value))"
+              />
+            </el-form-item>
+            <el-form-item label="水平节点间距">
+              <el-input-number
+                :model-value="orgRelationGraphProps.horizontalGap"
+                :min="100"
+                :max="800"
+                :step="10"
+                @update:model-value="(value: number | undefined) => setOrgRelationGraphField('horizontalGap', toNumber(value))"
+              />
+            </el-form-item>
+            <el-form-item label="垂直节点间距">
+              <el-input-number
+                :model-value="orgRelationGraphProps.verticalGap"
+                :min="10"
+                :max="800"
+                :step="10"
+                @update:model-value="(value: number | undefined) => setOrgRelationGraphField('verticalGap', toNumber(value))"
+              />
+            </el-form-item>
+          </template>
+
+          <!-- 水平层次关系配置 -->
+          <template v-if="componentType === ComponentType.HorizontalHierarchy">
+            <div class="table-sub-title">
+              样式配置
+            </div>
+            <el-form-item label="连线起始偏移">
+              <el-input-number
+                :model-value="horizontalHierarchyProps.lineOffset"
+                :min="-200"
+                :max="200"
+                :step="5"
+                @update:model-value="(value: number | undefined) => setHorizontalHierarchyField('lineOffset', toNumber(value))"
+              />
+            </el-form-item>
+            <el-form-item label="连线颜色">
+              <el-color-picker
+                :model-value="horizontalHierarchyProps.lineColor"
+                @update:model-value="(value: string | null) => setHorizontalHierarchyField('lineColor', toText(value) || '#9aa7c7')"
+              />
+            </el-form-item>
+            <el-form-item label="连线粗细">
+              <el-input-number
+                :model-value="horizontalHierarchyProps.lineWidth"
+                :min="1"
+                :max="10"
+                @update:model-value="(value: number | undefined) => setHorizontalHierarchyField('lineWidth', toNumber(value))"
+              />
+            </el-form-item>
+            <el-form-item label="连线圆角">
+              <el-input-number
+                :model-value="horizontalHierarchyProps.lineRadius"
+                :min="0"
+                :max="50"
+                @update:model-value="(value: number | undefined) => setHorizontalHierarchyField('lineRadius', toNumber(value))"
+              />
+            </el-form-item>
+            <el-form-item label="水平节点间距">
+              <el-input-number
+                :model-value="horizontalHierarchyProps.horizontalGap"
+                :min="10"
+                :max="400"
+                :step="10"
+                @update:model-value="(value: number | undefined) => setHorizontalHierarchyField('horizontalGap', toNumber(value))"
+              />
+            </el-form-item>
+            <el-form-item label="垂直节点间距">
+              <el-input-number
+                :model-value="horizontalHierarchyProps.verticalGap"
+                :min="4"
+                :max="200"
+                @update:model-value="(value: number | undefined) => setHorizontalHierarchyField('verticalGap', toNumber(value))"
+              />
+            </el-form-item>
+            <el-form-item label="节点宽度">
+              <el-input-number
+                :model-value="horizontalHierarchyProps.nodeWidth"
+                :min="60"
+                :max="400"
+                :step="10"
+                @update:model-value="(value: number | undefined) => setHorizontalHierarchyField('nodeWidth', toNumber(value))"
+              />
+            </el-form-item>
+            <el-form-item label="节点高度">
+              <el-input-number
+                :model-value="horizontalHierarchyProps.nodeHeight"
+                :min="20"
+                :max="120"
+                @update:model-value="(value: number | undefined) => setHorizontalHierarchyField('nodeHeight', toNumber(value))"
+              />
+            </el-form-item>
+            <el-form-item label="文件夹图标">
+              <el-switch
+                :model-value="horizontalHierarchyProps.showFolderIcon"
+                @update:model-value="(value: string | number | boolean) => setHorizontalHierarchyField('showFolderIcon', Boolean(value))"
+              />
+            </el-form-item>
+          </template>
+
+          <!-- 树形关系配置 -->
+          <template v-if="componentType === ComponentType.TreeRelation">
+            <div class="table-sub-title">
+              样式配置
+            </div>
+            <el-form-item label="分组间距">
+              <el-input-number
+                :model-value="treeRelationProps.groupGap"
+                :min="20"
+                :max="300"
+                :step="10"
+                @update:model-value="(value: number | undefined) => setTreeRelationField('groupGap', toNumber(value))"
+              />
+            </el-form-item>
+            <el-form-item label="组内水平间距">
+              <el-input-number
+                :model-value="treeRelationProps.horizontalGap"
+                :min="10"
+                :max="300"
+                :step="10"
+                @update:model-value="(value: number | undefined) => setTreeRelationField('horizontalGap', toNumber(value))"
+              />
+            </el-form-item>
+            <el-form-item label="组内垂直间距">
+              <el-input-number
+                :model-value="treeRelationProps.verticalGap"
+                :min="4"
+                :max="200"
+                @update:model-value="(value: number | undefined) => setTreeRelationField('verticalGap', toNumber(value))"
+              />
+            </el-form-item>
+            <el-form-item label="节点宽度">
+              <el-input-number
+                :model-value="treeRelationProps.nodeWidth"
+                :min="60"
+                :max="300"
+                :step="10"
+                @update:model-value="(value: number | undefined) => setTreeRelationField('nodeWidth', toNumber(value))"
+              />
+            </el-form-item>
+            <el-form-item label="节点高度">
+              <el-input-number
+                :model-value="treeRelationProps.nodeHeight"
+                :min="20"
+                :max="100"
+                @update:model-value="(value: number | undefined) => setTreeRelationField('nodeHeight', toNumber(value))"
+              />
+            </el-form-item>
+            <el-form-item label="连线颜色">
+              <el-color-picker
+                :model-value="treeRelationProps.lineColor"
+                @update:model-value="(value: string | null) => setTreeRelationField('lineColor', toText(value) || '#9aa7c7')"
+              />
+            </el-form-item>
+            <el-form-item label="连线粗细">
+              <el-input-number
+                :model-value="treeRelationProps.lineWidth"
+                :min="1"
+                :max="10"
+                @update:model-value="(value: number | undefined) => setTreeRelationField('lineWidth', toNumber(value))"
+              />
+            </el-form-item>
+            <el-form-item label="连线圆角">
+              <el-input-number
+                :model-value="treeRelationProps.lineRadius"
+                :min="0"
+                :max="50"
+                @update:model-value="(value: number | undefined) => setTreeRelationField('lineRadius', toNumber(value))"
+              />
+            </el-form-item>
+          </template>
+
+          <!-- 手绘风格关系图配置 -->
+          <template v-if="componentType === ComponentType.HandDrawnRelationGraph">
+            <div class="table-sub-title">
+              样式配置
+            </div>
+            <el-form-item label="手绘模式">
+              <el-switch
+                :model-value="handDrawnRelationGraphProps.enableHandDrawn"
+                @update:model-value="(value: string | number | boolean) => setHandDrawnRelationGraphField('enableHandDrawn', Boolean(value))"
+              />
+            </el-form-item>
+            <template v-if="handDrawnRelationGraphProps.enableHandDrawn">
+              <el-form-item label="边框样式">
+                <el-select
+                  :model-value="handDrawnRelationGraphProps.borderStyle"
+                  @update:model-value="setHandDrawnBorderStyle"
+                >
+                  <el-option label="粗犷手绘" value="rough" />
+                  <el-option label="铅笔素描" value="pencil" />
+                  <el-option label="粗线马克笔" value="thick" />
+                </el-select>
+              </el-form-item>
+              <el-form-item label="背景纹理">
+                <el-select
+                  :model-value="handDrawnRelationGraphProps.texture"
+                  @update:model-value="setHandDrawnTexture"
+                >
+                  <el-option label="纸张" value="paper" />
+                  <el-option label="斜线" value="diagonal" />
+                  <el-option label="网格" value="grid" />
+                  <el-option label="点状" value="dots" />
+                </el-select>
+              </el-form-item>
+            </template>
+            <el-form-item label="标签显示">
+              <el-radio-group
+                :model-value="handDrawnRelationGraphProps.labelOnPath ? 'path' : 'side'"
+                @update:model-value="(value: string | number | boolean | undefined) => setRelationLabelOnPath(value === 'path')"
+              >
+                <el-radio value="side">节点旁独立标签</el-radio>
+                <el-radio value="path">沿路径标签</el-radio>
+              </el-radio-group>
+            </el-form-item>
+            <el-form-item label="默认节点宽度">
+              <el-input-number
+                :model-value="handDrawnRelationGraphProps.nodeWidth"
+                :min="80"
+                :max="400"
+                :step="10"
+                @update:model-value="(value: number | undefined) => setHandDrawnRelationGraphField('nodeWidth', Math.max(40, toNumber(value)))"
+              />
+            </el-form-item>
+            <el-form-item label="默认节点高度">
+              <el-input-number
+                :model-value="handDrawnRelationGraphProps.nodeHeight"
+                :min="48"
+                :max="260"
+                :step="4"
+                @update:model-value="(value: number | undefined) => setHandDrawnRelationGraphField('nodeHeight', Math.max(40, toNumber(value)))"
+              />
+            </el-form-item>
+            <el-form-item label="层级间距">
+              <el-input-number
+                :model-value="handDrawnRelationGraphProps.levelGap"
+                :min="100"
+                :max="500"
+                :step="10"
+                @update:model-value="(value: number | undefined) => setHandDrawnRelationGraphField('levelGap', Math.max(60, toNumber(value)))"
+              />
+            </el-form-item>
+            <el-form-item label="连线颜色">
+              <el-color-picker
+                :model-value="handDrawnRelationGraphProps.lineColor"
+                @update:model-value="(value: string | null) => setHandDrawnRelationGraphField('lineColor', toText(value) || '#6b5b4b')"
+              />
+            </el-form-item>
+            <el-form-item label="标签颜色">
+              <el-color-picker
+                :model-value="handDrawnRelationGraphProps.lineFontColor"
+                @update:model-value="(value: string | null) => setHandDrawnRelationGraphField('lineFontColor', toText(value) || '#5b4f43')"
+              />
+            </el-form-item>
+            <el-form-item label="连线粗细">
+              <el-input-number
+                :model-value="handDrawnRelationGraphProps.lineWidth"
+                :min="1"
+                :max="10"
+                @update:model-value="(value: number | undefined) => setHandDrawnRelationGraphField('lineWidth', toNumber(value))"
+              />
+            </el-form-item>
+          </template>
+
+          <!-- 家族谱系图配置 -->
+          <template v-if="componentType === ComponentType.FamilyTree">
+            <div class="table-sub-title">
+              样式配置
+            </div>
+            <el-form-item label="默认节点宽度">
+              <el-input-number
+                :model-value="familyTreeProps.nodeWidth"
+                :min="60"
+                :max="400"
+                :step="10"
+                @update:model-value="(value: number | undefined) => setFamilyTreeField('nodeWidth', Math.max(40, toNumber(value)))"
+              />
+            </el-form-item>
+            <el-form-item label="默认节点高度">
+              <el-input-number
+                :model-value="familyTreeProps.nodeHeight"
+                :min="40"
+                :max="320"
+                :step="4"
+                @update:model-value="(value: number | undefined) => setFamilyTreeField('nodeHeight', Math.max(24, toNumber(value)))"
+              />
+            </el-form-item>
+            <el-form-item label="同辈间距离">
+              <el-input-number
+                :model-value="familyTreeProps.horizontalGap"
+                :min="0"
+                :max="300"
+                :step="4"
+                @update:model-value="(value: number | undefined) => setFamilyTreeField('horizontalGap', toNumber(value))"
+              />
+            </el-form-item>
+            <el-form-item label="代际间距">
+              <el-input-number
+                :model-value="familyTreeProps.verticalGap"
+                :min="20"
+                :max="400"
+                :step="4"
+                @update:model-value="(value: number | undefined) => setFamilyTreeField('verticalGap', toNumber(value))"
+              />
+            </el-form-item>
+            <el-form-item label="配偶间距">
+              <el-input-number
+                :model-value="familyTreeProps.spouseGap"
+                :min="0"
+                :max="200"
+                :step="2"
+                @update:model-value="(value: number | undefined) => setFamilyTreeField('spouseGap', toNumber(value))"
+              />
+            </el-form-item>
+            <el-form-item label="亲子总线起点">
+              <el-select
+                :model-value="familyTreeProps.spouseBusOrigin ?? 'bottomCenter'"
+                @update:model-value="(value: string) => setFamilyTreeField('spouseBusOrigin', value === 'marriageLine' ? 'marriageLine' : 'bottomCenter')"
+              >
+                <el-option label="父母盒子底边中点（经典）" value="bottomCenter" />
+                <el-option label="婚姻线中点下垂（严谨族谱）" value="marriageLine" />
+              </el-select>
+            </el-form-item>
+            <el-form-item label="汇流起点符号">
+              <el-select
+                :model-value="familyTreeProps.spouseJunctionSymbol ?? 'none'"
+                @update:model-value="(value: string) => setFamilyTreeField('spouseJunctionSymbol', value as FamilyTreeProps['spouseJunctionSymbol'])"
+              >
+                <el-option label="不显示" value="none" />
+                <el-option label="十字标记（+）" value="cross" />
+                <el-option label="圆环标记（○）" value="circle" />
+              </el-select>
+            </el-form-item>
+            <el-form-item label="连线颜色">
+              <el-color-picker
+                :model-value="familyTreeProps.lineColor"
+                @update:model-value="(value: string | null) => setFamilyTreeField('lineColor', toText(value) || '#6b8cce')"
+              />
+            </el-form-item>
+            <el-form-item label="连线粗细">
+              <el-input-number
+                :model-value="familyTreeProps.lineWidth"
+                :min="1"
+                :max="10"
+                @update:model-value="(value: number | undefined) => setFamilyTreeField('lineWidth', toNumber(value))"
+              />
+            </el-form-item>
+            <el-form-item label="显示关系标签">
+              <el-switch
+                :model-value="familyTreeProps.showLineLabels"
+                @update:model-value="(value: string | number | boolean) => setFamilyTreeField('showLineLabels', Boolean(value))"
+              />
+            </el-form-item>
+          </template>
+
+          <!-- 人物分组档案图配置 -->
+          <template v-if="componentType === ComponentType.ProfileGroupGraph">
+            <div class="table-sub-title">
+              样式配置
+            </div>
+            <el-form-item label="默认卡片宽度">
+              <el-input-number
+                :model-value="profileGroupGraphProps.nodeWidth"
+                :min="80"
+                :max="500"
+                :step="10"
+                @update:model-value="(value: number | undefined) => setProfileGroupGraphField('nodeWidth', Math.max(60, toNumber(value)))"
+              />
+            </el-form-item>
+            <el-form-item label="默认卡片高度">
+              <el-input-number
+                :model-value="profileGroupGraphProps.nodeHeight"
+                :min="60"
+                :max="400"
+                :step="4"
+                @update:model-value="(value: number | undefined) => setProfileGroupGraphField('nodeHeight', Math.max(40, toNumber(value)))"
+              />
+            </el-form-item>
+            <el-form-item label="分组间距">
+              <el-input-number
+                :model-value="profileGroupGraphProps.groupGap"
+                :min="0"
+                :max="300"
+                :step="4"
+                @update:model-value="(value: number | undefined) => setProfileGroupGraphField('groupGap', toNumber(value))"
+              />
+            </el-form-item>
+            <el-form-item label="组内卡片间距">
+              <el-input-number
+                :model-value="profileGroupGraphProps.verticalGap"
+                :min="0"
+                :max="200"
+                :step="2"
+                @update:model-value="(value: number | undefined) => setProfileGroupGraphField('verticalGap', toNumber(value))"
+              />
+            </el-form-item>
+            <el-form-item label="连线颜色">
+              <el-color-picker
+                :model-value="profileGroupGraphProps.lineColor"
+                @update:model-value="(value: string | null) => setProfileGroupGraphField('lineColor', toText(value) || '#c0392b')"
+              />
+            </el-form-item>
+            <el-form-item label="连线粗细">
+              <el-input-number
+                :model-value="profileGroupGraphProps.lineWidth"
+                :min="1"
+                :max="10"
+                @update:model-value="(value: number | undefined) => setProfileGroupGraphField('lineWidth', toNumber(value))"
+              />
+            </el-form-item>
+            <el-form-item label="每行分组数">
+              <el-input-number
+                :model-value="profileGroupGraphProps.columnsPerRow ?? 0"
+                :min="0"
+                :max="8"
+                @update:model-value="(value: number | undefined) => setProfileGroupGraphField('columnsPerRow', Math.max(0, Math.round(toNumber(value))))"
+              />
+            </el-form-item>
+            <el-form-item label="组内卡片列数">
+              <el-input-number
+                :model-value="profileGroupGraphProps.memberColumns ?? 1"
+                :min="1"
+                :max="6"
+                @update:model-value="(value: number | undefined) => setProfileGroupGraphField('memberColumns', Math.max(1, Math.round(toNumber(value))))"
+              />
+            </el-form-item>
+            <el-form-item label="分组头样式">
+              <el-select
+                :model-value="profileGroupGraphProps.headerStyle ?? 'bar'"
+                @update:model-value="(value: string) => setProfileGroupGraphField('headerStyle', value === 'ribbon' ? 'ribbon' : 'bar')"
+              >
+                <el-option label="实色横条" value="bar" />
+                <el-option label="丝带标签" value="ribbon" />
+              </el-select>
+            </el-form-item>
+          </template>
+
+          <!-- 思维导图配置 -->
+          <template v-if="componentType === ComponentType.MindMap">
+            <div class="table-sub-title">
+              样式配置
+            </div>
+            <el-form-item label="根节点">
+              <el-select
+                :model-value="mindMapProps.rootId"
+                placeholder="留空自动识别"
+                @update:model-value="(value: string) => setMindMapField('rootId', value)"
+              >
+                <el-option label="自动识别" value="" />
+                <el-option
+                  v-for="node in relationGraphProps.nodes"
+                  :key="node.id"
+                  :label="node.text || node.id"
+                  :value="node.id"
+                />
+              </el-select>
+            </el-form-item>
+            <el-form-item label="分支方向">
+              <el-select
+                :model-value="mindMapProps.direction"
+                @update:model-value="(value: string) => setMindMapField('direction', value as MindMapProps['direction'])"
+              >
+                <el-option label="左右两侧" value="both" />
+                <el-option label="仅右侧" value="right" />
+                <el-option label="仅左侧" value="left" />
+              </el-select>
+            </el-form-item>
+            <el-form-item label="分支线样式">
+              <el-select
+                :model-value="mindMapProps.branchLineStyle ?? 'curve'"
+                @update:model-value="(value: string) => setMindMapField('branchLineStyle', value as MindMapProps['branchLineStyle'])"
+              >
+                <el-option label="贝塞尔曲线" value="curve" />
+                <el-option label="直角括号折线（大纲风）" value="bracket" />
+                <el-option label="直线" value="straight" />
+              </el-select>
+            </el-form-item>
+            <el-form-item label="默认节点宽度">
+              <el-input-number
+                :model-value="mindMapProps.nodeWidth"
+                :min="60"
+                :max="400"
+                :step="10"
+                @update:model-value="(value: number | undefined) => setMindMapField('nodeWidth', Math.max(40, toNumber(value)))"
+              />
+            </el-form-item>
+            <el-form-item label="默认节点高度">
+              <el-input-number
+                :model-value="mindMapProps.nodeHeight"
+                :min="24"
+                :max="200"
+                :step="4"
+                @update:model-value="(value: number | undefined) => setMindMapField('nodeHeight', Math.max(20, toNumber(value)))"
+              />
+            </el-form-item>
+            <el-form-item label="层级间距">
+              <el-input-number
+                :model-value="mindMapProps.levelGap"
+                :min="20"
+                :max="300"
+                :step="4"
+                @update:model-value="(value: number | undefined) => setMindMapField('levelGap', toNumber(value))"
+              />
+            </el-form-item>
+            <el-form-item label="分支间距">
+              <el-input-number
+                :model-value="mindMapProps.branchGap"
+                :min="0"
+                :max="120"
+                :step="2"
+                @update:model-value="(value: number | undefined) => setMindMapField('branchGap', toNumber(value))"
+              />
+            </el-form-item>
+            <el-form-item label="连线颜色">
+              <el-color-picker
+                :model-value="mindMapProps.lineColor"
+                @update:model-value="(value: string | null) => setMindMapField('lineColor', toText(value) || '#c79a4b')"
+              />
+            </el-form-item>
+            <el-form-item label="连线粗细">
+              <el-input-number
+                :model-value="mindMapProps.lineWidth"
+                :min="1"
+                :max="10"
+                @update:model-value="(value: number | undefined) => setMindMapField('lineWidth', toNumber(value))"
+              />
+            </el-form-item>
+            <el-form-item label="分区虚线框">
+              <el-switch
+                :model-value="mindMapProps.showSectionFrame"
+                @update:model-value="(value: string | number | boolean) => setMindMapField('showSectionFrame', Boolean(value))"
+              />
+            </el-form-item>
+          </template>
+
+          <!-- 事件观点关系图配置 -->
+          <template v-if="componentType === ComponentType.EventOpinionGraph">
+            <div class="table-sub-title">
+              样式配置
+            </div>
+            <el-form-item label="中心事件">
+              <el-select
+                :model-value="eventOpinionGraphProps.rootId"
+                placeholder="留空使用第一个节点"
+                @update:model-value="(value: string) => setEventOpinionGraphField('rootId', value)"
+              >
+                <el-option label="自动识别" value="" />
+                <el-option
+                  v-for="node in relationGraphProps.nodes"
+                  :key="node.id"
+                  :label="node.text || node.id"
+                  :value="node.id"
+                />
+              </el-select>
+            </el-form-item>
+            <el-form-item label="观点卡片宽">
+              <el-input-number
+                :model-value="eventOpinionGraphProps.nodeWidth"
+                :min="60"
+                :max="500"
+                :step="10"
+                @update:model-value="(value: number | undefined) => setEventOpinionGraphField('nodeWidth', Math.max(40, toNumber(value)))"
+              />
+            </el-form-item>
+            <el-form-item label="观点卡片高">
+              <el-input-number
+                :model-value="eventOpinionGraphProps.nodeHeight"
+                :min="40"
+                :max="400"
+                :step="4"
+                @update:model-value="(value: number | undefined) => setEventOpinionGraphField('nodeHeight', Math.max(24, toNumber(value)))"
+              />
+            </el-form-item>
+            <el-form-item label="中心卡片宽">
+              <el-input-number
+                :model-value="eventOpinionGraphProps.centerWidth"
+                :min="100"
+                :max="800"
+                :step="10"
+                @update:model-value="(value: number | undefined) => setEventOpinionGraphField('centerWidth', Math.max(60, toNumber(value)))"
+              />
+            </el-form-item>
+            <el-form-item label="中心卡片高">
+              <el-input-number
+                :model-value="eventOpinionGraphProps.centerHeight"
+                :min="60"
+                :max="600"
+                :step="4"
+                @update:model-value="(value: number | undefined) => setEventOpinionGraphField('centerHeight', Math.max(40, toNumber(value)))"
+              />
+            </el-form-item>
+            <el-form-item label="列间距">
+              <el-input-number
+                :model-value="eventOpinionGraphProps.radiusGap"
+                :min="12"
+                :max="400"
+                :step="4"
+                @update:model-value="(value: number | undefined) => setEventOpinionGraphField('radiusGap', Math.max(0, toNumber(value)))"
+              />
+            </el-form-item>
+            <el-form-item label="连线颜色">
+              <el-color-picker
+                :model-value="eventOpinionGraphProps.lineColor"
+                @update:model-value="(value: string | null) => setEventOpinionGraphField('lineColor', toText(value) || '#6f9bd1')"
+              />
+            </el-form-item>
+            <el-form-item label="标签颜色">
+              <el-color-picker
+                :model-value="eventOpinionGraphProps.lineFontColor"
+                @update:model-value="(value: string | null) => setEventOpinionGraphField('lineFontColor', toText(value) || '#4c74a8')"
+              />
+            </el-form-item>
+            <el-form-item label="连线粗细">
+              <el-input-number
+                :model-value="eventOpinionGraphProps.lineWidth"
+                :min="1"
+                :max="10"
+                @update:model-value="(value: number | undefined) => setEventOpinionGraphField('lineWidth', toNumber(value))"
+              />
+            </el-form-item>
+          </template>
+        </el-collapse-item>
+      </el-collapse>
+    </el-form>
+  </div>
+</template>
+
+<style scoped>
+.property-form :deep(.el-input-number),
+.property-form :deep(.el-select) {
+  width: 100%;
+}
+
+.property-form :deep(.el-form-item) {
+  --el-form-item-margin-bottom: 8px;
+}
+
+.spacing-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  width: 100%;
+}
+
+.spacing-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.spacing-caption {
+  font-size: 12px;
+  color: #909399;
+}
+
+.list-item {
+  padding: 8px;
+  margin-bottom: 8px;
+  background-color: #f5f7fa;
+  border-radius: 4px;
+}
+
+.list-item-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.list-item-title {
+  font-size: 12px;
+  color: #909399;
+}
+
+.list-item-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.add-button {
+  width: 100%;
+  margin-bottom: 12px;
+}
+
+.table-selection-hint {
+  margin-bottom: 10px;
+  padding: 6px 8px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #2f6bff;
+  background-color: #f3f7ff;
+  border-radius: 4px;
+}
+
+.table-sub-title {
+  margin: 12px 0 8px;
+  padding-left: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #303133;
+  border-left: 3px solid #2f6bff;
+}
+
+.table-color-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.table-color-hint {
+  font-size: 12px;
+  color: #909399;
+}
+
+.preset-button-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.preset-button-wrap :deep(.el-button + .el-button) {
+  margin-left: 0;
+}
+
+.relation-scene-presets {
+  margin: -4px 0 10px;
+}
+
+.node-style-subgroup {
+  margin: 8px 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #409eff;
+}
+</style>
