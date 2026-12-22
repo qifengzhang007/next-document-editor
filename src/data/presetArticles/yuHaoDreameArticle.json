@@ -1,0 +1,2841 @@
+{
+  "id": "yuhao-dreame-profile-20261223",
+  "title": "俞浩与追觅九年：一份可核验的公开履历",
+  "creator": "AI 检索与文档",
+  "createdAt": "2026-12-23T09:00:00+08:00",
+  "updatedAt": "2026-12-23T09:00:00+08:00",
+  "containerConfig": {
+    "id": "container_a761055b-abf0-477a-b072-b12e9ca9c28c",
+    "type": "container",
+    "name": "页面容器",
+    "x": 0,
+    "y": 0,
+    "width": 1100,
+    "height": 9464,
+    "zIndex": 1,
+    "margin": {
+      "top": 0,
+      "right": 0,
+      "bottom": 0,
+      "left": 0
+    },
+    "padding": {
+      "top": 0,
+      "right": 0,
+      "bottom": 0,
+      "left": 0
+    },
+    "borderColor": "#E6DFD2",
+    "borderWidth": 0,
+    "borderStyle": "solid",
+    "backgroundColor": "#F7F4ED",
+    "content": "",
+    "boxBorderRadius": 0,
+    "terminal": "pc",
+    "pcRatio": "custom",
+    "minWidth": 1140,
+    "minHeight": 1200,
+    "autoHeight": 9464,
+    "backgroundImage": "",
+    "backgroundImageMode": "normal"
+  },
+  "components": [
+    {
+      "id": "container_a761055b-abf0-477a-b072-b12e9ca9c28c",
+      "type": "container",
+      "name": "页面容器",
+      "x": 0,
+      "y": 0,
+      "width": 1100,
+      "height": 9464,
+      "zIndex": 1,
+      "margin": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "borderColor": "#E6DFD2",
+      "borderWidth": 0,
+      "borderStyle": "solid",
+      "backgroundColor": "#F7F4ED",
+      "content": "",
+      "boxBorderRadius": 0,
+      "terminal": "pc",
+      "pcRatio": "custom",
+      "minWidth": 1140,
+      "minHeight": 1200,
+      "autoHeight": 9464,
+      "backgroundImage": "",
+      "backgroundImageMode": "normal"
+    },
+    {
+      "id": "hero_54767bea-794f-44a2-b8df-fefc31ebc0ad",
+      "type": "richText",
+      "name": "封面",
+      "x": 40,
+      "y": 40,
+      "width": 1020,
+      "height": 407,
+      "zIndex": 2,
+      "margin": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "borderColor": "#E6DFD2",
+      "borderWidth": 0,
+      "borderStyle": "solid",
+      "backgroundColor": "transparent",
+      "content": "<div style=\"position:relative;padding:44px 46px 38px;border-radius:26px;background:linear-gradient(135deg,#0D1828 0%,#15243A 52%,#2B2216 100%);color:#FFFFFF;overflow:hidden;\">\n  <div style=\"position:absolute;right:-70px;top:-90px;width:300px;height:300px;border:1px solid rgba(201,162,39,0.26);border-radius:50%;\"></div>\n  <div style=\"position:absolute;right:52px;top:66px;width:132px;height:132px;border:1px solid rgba(201,162,39,0.16);border-radius:50%;\"></div>\n  <div style=\"position:absolute;right:26px;bottom:22px;width:6px;height:64px;background:linear-gradient(180deg,rgba(201,162,39,0) 0%,#C9A227 100%);\"></div>\n  <div style=\"font-size:11px;letter-spacing:4px;color:#C9A227;font-weight:700;\">PROFILE / DREAME TECHNOLOGY / 1987—2026</div>\n  <h1 style=\"margin:18px 0 0;font-size:46px;line-height:1.26;font-weight:800;letter-spacing:0.5px;color:#FFFFFF;\">俞浩与追觅九年<br><span style=\"color:#E8D9B4;\">一份可核验的公开履历</span></h1>\n  <p style=\"margin:18px 0 0;max-width:780px;font-size:17px;line-height:1.85;color:#C3CEE0;\">从南通乡镇的少年，到清华天空工场；从一颗 10 万转马达，到 400 亿元营收，再到 2026 年的现金流大考。</p>\n  <div style=\"margin-top:30px;padding-top:18px;border-top:1px solid rgba(255,255,255,0.14);display:flex;flex-wrap:wrap;gap:20px;font-size:12px;letter-spacing:1.2px;color:#8FA2BC;\">\n    <span>2026年12月23日</span><span>公开信源检索与交叉核对</span><span>全文约 3,300 字</span><span>9 个章节 · 10 组图表</span>\n  </div>\n</div>",
+      "embeds": [],
+      "autoHeight": 407
+    },
+    {
+      "id": "verifyNote_08d1e858-9ab3-4f44-8b7a-29230bdba1ce",
+      "type": "richText",
+      "name": "姓名与口径核验",
+      "x": 40,
+      "y": 477,
+      "width": 1020,
+      "height": 202,
+      "zIndex": 2,
+      "margin": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "borderColor": "#E6DFD2",
+      "borderWidth": 0,
+      "borderStyle": "solid",
+      "backgroundColor": "transparent",
+      "content": "<div style=\"padding:20px 24px;border-radius:14px;background:#FBF6E9;border:1px solid #EADFC4;border-left:4px solid #B08A3E;\">\n  <div style=\"font-size:12px;font-weight:800;letter-spacing:2px;color:#8A6A24;\">姓名核验 / NAME CHECK</div>\n  <p style=\"margin:10px 0 0;font-size:14px;line-height:1.85;color:#4A4335;\">按「余浩」检索，公开资料中追觅科技创始人兼 CEO 均写作<b>「俞浩」</b>（Yú Hào），中国新闻周刊、界面新闻、财新等报道口径一致；工商信息中，追觅科技（苏州）有限公司的股东与实际控制人亦为「俞浩」。因此「余浩」应为同音误写，本文统一使用「俞浩」，不作姓名改写之外的推断。</p>\n  <p style=\"margin:8px 0 0;font-size:13px;line-height:1.8;color:#7A6A4A;\">若您指的是另一位同名人士，请补充机构与职务线索，本文不做同名合并。数据口径：营收、估值、注资金额来自媒体或工商信息，并非审计财报；存在冲突处，本文并列呈现。</p>\n</div>",
+      "embeds": [],
+      "autoHeight": 202
+    },
+    {
+      "id": "section01_d53579bb-dd85-42f1-8daf-d60dc875920c",
+      "type": "richText",
+      "name": "章节 01",
+      "x": 40,
+      "y": 741,
+      "width": 1020,
+      "height": 150,
+      "zIndex": 2,
+      "margin": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "borderColor": "#E6DFD2",
+      "borderWidth": 0,
+      "borderStyle": "solid",
+      "backgroundColor": "transparent",
+      "content": "<div style=\"padding:6px 0 18px;border-bottom:1px solid #E1D9C9;\">\n  <div style=\"display:flex;align-items:flex-end;justify-content:space-between;gap:24px;\">\n    <div>\n      <div style=\"font-size:11px;font-weight:800;letter-spacing:3px;color:#B08A3E;\">SECTION 01</div>\n      <div style=\"margin-top:7px;font-size:28px;font-weight:800;line-height:1.25;color:#101B2C;letter-spacing:0.5px;\">一页档案</div>\n    </div>\n    <div style=\"padding-bottom:4px;font-size:10px;letter-spacing:2.5px;color:#9C9484;\">PROFILE AT A GLANCE</div>\n  </div>\n  <p style=\"margin:14px 0 0;font-size:15px;line-height:1.85;color:#5A6270;max-width:860px;\">先把散落在报道里的信息压缩成一张表。能确认的、存在口径差异的，分开写。</p>\n</div>",
+      "embeds": [],
+      "autoHeight": 150
+    },
+    {
+      "id": "profileTable_7978aeb2-6ae4-4136-ad87-d93d1a427cb9",
+      "type": "table",
+      "name": "人物档案表",
+      "x": 40,
+      "y": 915,
+      "width": 620,
+      "height": 615,
+      "zIndex": 2,
+      "margin": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "borderColor": "#E6DFD2",
+      "borderWidth": 1,
+      "borderStyle": "solid",
+      "backgroundColor": "#FFFFFF",
+      "content": "",
+      "boxShadow": "0 12px 34px rgba(16,27,44,0.06)",
+      "columns": [
+        {
+          "id": "column_11db1b8d-f4e1-4e5c-b959-97aae8a95433",
+          "title": "项目 / ITEM"
+        },
+        {
+          "id": "column_c50fcc09-dc01-4e1e-a94c-ec7010243993",
+          "title": "公开信息 / PUBLIC RECORD"
+        }
+      ],
+      "rows": [
+        {
+          "id": "row_4438a989-138c-4c15-a871-726e33543bc9",
+          "cells": [
+            {
+              "id": "cell_16edcac0-0863-4798-bf5b-c04f08a5913f",
+              "title": "姓名",
+              "subtitle": "NAME",
+              "iconUrl": "",
+              "titleColor": "",
+              "subtitleColor": ""
+            },
+            {
+              "id": "cell_7ae0d275-f12f-45c5-a672-c669b9b5c81b",
+              "title": "俞浩（Yu Hao）",
+              "subtitle": "多家媒体一致；工商股东名一致",
+              "iconUrl": "",
+              "titleColor": "",
+              "subtitleColor": ""
+            }
+          ]
+        },
+        {
+          "id": "row_9721458f-470d-4a5f-ac12-6038eacc1823",
+          "cells": [
+            {
+              "id": "cell_d0b0bb5f-fc25-4c10-a69c-f3c176093610",
+              "title": "出生",
+              "subtitle": "BORN",
+              "iconUrl": "",
+              "titleColor": "",
+              "subtitleColor": ""
+            },
+            {
+              "id": "cell_b56c01f4-949d-45dc-ab7d-4ab458cd5b65",
+              "title": "1987 年，江苏南通",
+              "subtitle": "中国新闻周刊（2026-01）",
+              "iconUrl": "",
+              "titleColor": "",
+              "subtitleColor": ""
+            }
+          ]
+        },
+        {
+          "id": "row_06398952-c12a-42f3-8916-6e60504cd1e1",
+          "cells": [
+            {
+              "id": "cell_cb6c3517-633c-4a39-99a5-58eb066d28d1",
+              "title": "教育",
+              "subtitle": "EDUCATION",
+              "iconUrl": "",
+              "titleColor": "",
+              "subtitleColor": ""
+            },
+            {
+              "id": "cell_8d6c4de5-8b74-4abb-9734-fdca7ee1043a",
+              "title": "清华大学航天航空学院",
+              "subtitle": "2005 年物理奥赛保送；研究生阶段曾研究湍流",
+              "iconUrl": "",
+              "titleColor": "",
+              "subtitleColor": ""
+            }
+          ]
+        },
+        {
+          "id": "row_db804712-8c5b-4dca-92c9-6be2d837c8ee",
+          "cells": [
+            {
+              "id": "cell_6293970c-18c9-434a-b5d8-845878e89d60",
+              "title": "现任",
+              "subtitle": "ROLE",
+              "iconUrl": "",
+              "titleColor": "",
+              "subtitleColor": ""
+            },
+            {
+              "id": "cell_eb724533-a172-4289-81e5-5a086804020a",
+              "title": "追觅科技创始人兼 CEO",
+              "subtitle": "公司公开报道口径",
+              "iconUrl": "",
+              "titleColor": "",
+              "subtitleColor": ""
+            }
+          ]
+        },
+        {
+          "id": "row_8f71678f-5e85-4198-af4d-80121580338c",
+          "cells": [
+            {
+              "id": "cell_f634d9f2-ec44-4011-9cc4-0a1e31a2d414",
+              "title": "持股",
+              "subtitle": "STAKE",
+              "iconUrl": "",
+              "titleColor": "",
+              "subtitleColor": ""
+            },
+            {
+              "id": "cell_6f3a9c13-189b-49f0-bbcc-9842206958b6",
+              "title": "直接约 31.15%，合计约 62.3%",
+              "subtitle": "启信宝（直接）；界面、财新（合计）",
+              "iconUrl": "",
+              "titleColor": "",
+              "subtitleColor": ""
+            }
+          ]
+        },
+        {
+          "id": "row_f7903c8e-8655-4553-bde9-85a25dcf9b15",
+          "cells": [
+            {
+              "id": "cell_2625ba23-798c-44cb-bb7e-542f7d0cc9c9",
+              "title": "创业",
+              "subtitle": "START",
+              "iconUrl": "",
+              "titleColor": "",
+              "subtitleColor": ""
+            },
+            {
+              "id": "cell_c1f6253e-2184-46e4-8e29-cdf974a12edf",
+              "title": "2015 年决定创业；3 人、10 万元",
+              "subtitle": "中国新闻周刊",
+              "iconUrl": "",
+              "titleColor": "",
+              "subtitleColor": ""
+            }
+          ]
+        },
+        {
+          "id": "row_c54aadbd-f5ee-43eb-94a4-d81870ce6c15",
+          "cells": [
+            {
+              "id": "cell_08969095-f39e-4648-bed7-b048e63c4f2c",
+              "title": "公司",
+              "subtitle": "COMPANY",
+              "iconUrl": "",
+              "titleColor": "",
+              "subtitleColor": ""
+            },
+            {
+              "id": "cell_ae5ae73b-130f-409b-b4d5-dae99d97f04b",
+              "title": "追觅科技（苏州）有限公司",
+              "subtitle": "2017-12-18 成立（工商信息）",
+              "iconUrl": "",
+              "titleColor": "",
+              "subtitleColor": ""
+            }
+          ]
+        },
+        {
+          "id": "row_a90d23c0-cb87-4d7e-b7b0-e074d0bc41b5",
+          "cells": [
+            {
+              "id": "cell_ca20f98c-9ee3-4152-9ddc-54757ad1e40b",
+              "title": "方法",
+              "subtitle": "METHOD",
+              "iconUrl": "",
+              "titleColor": "",
+              "subtitleColor": ""
+            },
+            {
+              "id": "cell_04e9ed0e-c2fa-48e1-ab9a-cd69e3718f92",
+              "title": "「N+1」：复用成熟产业链，再叠加微创新",
+              "subtitle": "界面新闻（2026-02）",
+              "iconUrl": "",
+              "titleColor": "",
+              "subtitleColor": ""
+            }
+          ]
+        },
+        {
+          "id": "row_3911d7f0-a710-4bf3-859d-732d6a6c51c6",
+          "cells": [
+            {
+              "id": "cell_87705868-26f2-4d35-afb8-1e771f8f90a2",
+              "title": "标签",
+              "subtitle": "MOTTO",
+              "iconUrl": "",
+              "titleColor": "",
+              "subtitleColor": ""
+            },
+            {
+              "id": "cell_5e916466-c4b2-4215-ae79-b8cc391d0291",
+              "title": "「要么不做，要么做世界第一」",
+              "subtitle": "中国新闻周刊",
+              "iconUrl": "",
+              "titleColor": "",
+              "subtitleColor": ""
+            }
+          ]
+        }
+      ],
+      "headerHeight": 54,
+      "bodyRowHeight": 62,
+      "headerBgColor": "#101B2C",
+      "headerTextColor": "#F3EAD7",
+      "textColor": "#2C3542",
+      "subtitleColor": "#7C776C",
+      "autoHeight": 615
+    },
+    {
+      "id": "quoteCard_03cbbeef-d921-4695-9472-0ce80bfbfc3e",
+      "type": "richText",
+      "name": "引言卡",
+      "x": 684,
+      "y": 915,
+      "width": 376,
+      "height": 268,
+      "zIndex": 2,
+      "margin": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "borderColor": "#E6DFD2",
+      "borderWidth": 0,
+      "borderStyle": "solid",
+      "backgroundColor": "transparent",
+      "content": "<div style=\"position:relative;padding:26px 26px 22px;border-radius:18px;background:#101B2C;color:#FFFFFF;box-shadow:0 16px 40px rgba(16,27,44,0.18);overflow:hidden;\">\n  <div style=\"position:absolute;right:-30px;top:-30px;width:120px;height:120px;border:1px solid rgba(201,162,39,0.24);border-radius:50%;\"></div>\n  <div style=\"font-family:Georgia,'Times New Roman',serif;font-size:60px;line-height:0.9;color:#C9A227;\">“</div>\n  <div style=\"margin-top:2px;font-size:24px;line-height:1.6;font-weight:700;color:#F6EEDC;\">共识是被允许<br>打上问号的。</div>\n  <div style=\"margin-top:20px;font-size:12px;letter-spacing:1.5px;color:#93A4BC;\">俞浩 · 追觅科技创始人兼 CEO</div>\n  <div style=\"margin-top:6px;font-size:11px;color:#6E7F99;\">中国新闻周刊，2026 年 1 月</div>\n</div>",
+      "embeds": [],
+      "autoHeight": 268
+    },
+    {
+      "id": "openCard_34b7c250-3ef8-4b7d-bab5-098ab291d70a",
+      "type": "richText",
+      "name": "待核验卡",
+      "x": 684,
+      "y": 1193,
+      "width": 376,
+      "height": 201,
+      "zIndex": 2,
+      "margin": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "borderColor": "#E6DFD2",
+      "borderWidth": 0,
+      "borderStyle": "solid",
+      "backgroundColor": "transparent",
+      "content": "<div style=\"padding:22px 24px;border-radius:18px;background:#FFFFFF;border:1px solid #E6DFD2;box-shadow:0 10px 30px rgba(16,27,44,0.05);\">\n  <div style=\"font-size:11px;font-weight:800;letter-spacing:2px;color:#B08A3E;\">仍待核验 / OPEN QUESTIONS</div>\n  <div style=\"margin-top:12px;font-size:13px;line-height:1.95;color:#4A5361;\">\n    ① 京东注资的最终金额、股权或借款性质；<br>\n    ② 2025 年「400 亿元营收」的审计口径；<br>\n    ③ 直接持股 31.15% 与合计 62.3% 的统计范围；<br>\n    ④ 2009 年无人机是「三旋翼」还是「四旋翼」。\n  </div>\n</div>",
+      "embeds": [],
+      "autoHeight": 201
+    },
+    {
+      "id": "navCard_43d174fe-b092-4c9d-a717-68a98af365b9",
+      "type": "richText",
+      "name": "阅读路径",
+      "x": 684,
+      "y": 1404,
+      "width": 376,
+      "height": 134,
+      "zIndex": 2,
+      "margin": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "borderColor": "#E6DFD2",
+      "borderWidth": 0,
+      "borderStyle": "solid",
+      "backgroundColor": "transparent",
+      "content": "<div style=\"padding:18px 24px;border-radius:18px;background:#FFFFFF;border:1px solid #E6DFD2;\">\n  <div style=\"font-size:11px;font-weight:800;letter-spacing:2px;color:#B08A3E;\">阅读路径 / READING PATH</div>\n  <div style=\"margin-top:9px;font-size:12px;line-height:1.9;color:#5A6270;\">\n    01 档案 · 02 前史 · 03 履历 · 04 数字<br>\n    06 评价 · 07 资本 · 09 信源\n  </div>\n</div>",
+      "embeds": [],
+      "autoHeight": 134
+    },
+    {
+      "id": "stats_43613a22-0070-44cc-b896-26cc76302517",
+      "type": "richText",
+      "name": "关键数字",
+      "x": 40,
+      "y": 1594,
+      "width": 1020,
+      "height": 163,
+      "zIndex": 2,
+      "margin": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "borderColor": "#E6DFD2",
+      "borderWidth": 0,
+      "borderStyle": "solid",
+      "backgroundColor": "transparent",
+      "content": "<div style=\"display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#E3DAC9;border:1px solid #E3DAC9;border-radius:16px;overflow:hidden;\">\n  <div style=\"background:#FFFDF8;padding:22px 20px;\">\n    <div style=\"font-size:11px;letter-spacing:2px;color:#8C8474;\">出生 / BORN</div>\n    <div style=\"margin-top:9px;font-family:Georgia,'Times New Roman',serif;font-size:38px;line-height:1;color:#101B2C;\">1987</div>\n    <div style=\"margin-top:9px;font-size:12px;color:#6E675B;\">江苏南通</div>\n  </div>\n  <div style=\"background:#FFFDF8;padding:22px 20px;\">\n    <div style=\"font-size:11px;letter-spacing:2px;color:#8C8474;\">马达转速 / MOTOR</div>\n    <div style=\"margin-top:9px;font-family:Georgia,'Times New Roman',serif;font-size:38px;line-height:1;color:#101B2C;\">10<span style=\"font-size:19px;\">万转</span></div>\n    <div style=\"margin-top:9px;font-size:12px;color:#6E675B;\">2017 年追平戴森</div>\n  </div>\n  <div style=\"background:#FFFDF8;padding:22px 20px;\">\n    <div style=\"font-size:11px;letter-spacing:2px;color:#8C8474;\">2025 营收 / REVENUE</div>\n    <div style=\"margin-top:9px;font-family:Georgia,'Times New Roman',serif;font-size:38px;line-height:1;color:#101B2C;\">400<span style=\"font-size:19px;\">亿</span></div>\n    <div style=\"margin-top:9px;font-size:12px;color:#6E675B;\">界面新闻独家，媒体口径</div>\n  </div>\n  <div style=\"background:#FFFDF8;padding:22px 20px;\">\n    <div style=\"font-size:11px;letter-spacing:2px;color:#8C8474;\">2026 员工 / HEADCOUNT</div>\n    <div style=\"margin-top:9px;font-family:Georgia,'Times New Roman',serif;font-size:38px;line-height:1;color:#101B2C;\">6,000<span style=\"font-size:19px;\">人</span></div>\n    <div style=\"margin-top:9px;font-size:12px;color:#6E675B;\">高峰期约 2.3 万人（据界面采访）</div>\n  </div>\n</div>",
+      "embeds": [],
+      "autoHeight": 163
+    },
+    {
+      "id": "section02_3d502e0f-a7b0-43fb-b393-812210199ebf",
+      "type": "richText",
+      "name": "章节 02",
+      "x": 40,
+      "y": 1817,
+      "width": 1020,
+      "height": 150,
+      "zIndex": 2,
+      "margin": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "borderColor": "#E6DFD2",
+      "borderWidth": 0,
+      "borderStyle": "solid",
+      "backgroundColor": "transparent",
+      "content": "<div style=\"padding:6px 0 18px;border-bottom:1px solid #E1D9C9;\">\n  <div style=\"display:flex;align-items:flex-end;justify-content:space-between;gap:24px;\">\n    <div>\n      <div style=\"font-size:11px;font-weight:800;letter-spacing:3px;color:#B08A3E;\">SECTION 02</div>\n      <div style=\"margin-top:7px;font-size:28px;font-weight:800;line-height:1.25;color:#101B2C;letter-spacing:0.5px;\">前史：从拆玩具到天空工场</div>\n    </div>\n    <div style=\"padding-bottom:4px;font-size:10px;letter-spacing:2.5px;color:#9C9484;\">BEFORE DREAME</div>\n  </div>\n  <p style=\"margin:14px 0 0;font-size:15px;line-height:1.85;color:#5A6270;max-width:860px;\">俞浩的履历里，几乎没有「按部就班」四个字。比创业更早的，是一套持续自证的工程直觉。</p>\n</div>",
+      "embeds": [],
+      "autoHeight": 150
+    },
+    {
+      "id": "timeline_44760c3c-91e2-4b59-8a3b-ba9d31bc1d2b",
+      "type": "timeline",
+      "name": "个人时间轴",
+      "x": 40,
+      "y": 1991,
+      "width": 1020,
+      "height": 775,
+      "zIndex": 2,
+      "margin": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "borderColor": "#E6DFD2",
+      "borderWidth": 1,
+      "borderStyle": "solid",
+      "backgroundColor": "#FFFFFF",
+      "content": "",
+      "boxBorderRadius": 18,
+      "boxShadow": "0 14px 38px rgba(16,27,44,0.06)",
+      "nodes": [
+        {
+          "id": "node_79f5efb4-a80e-47e8-bcfd-43a7a60740cd",
+          "time": "1987",
+          "title": "出生在江苏南通",
+          "description": "在乡镇长大，玩具多是自己拼装。12 岁独立设计双控电路；后来发现自己的解法比教材更省电，但现实里几乎没人这么做。",
+          "imageUrl": "",
+          "position": "right",
+          "contentAlign": "left",
+          "timeColor": "#8A6A24"
+        },
+        {
+          "id": "node_98762682-4959-457f-a2fa-fbf403ccb4ef",
+          "time": "2005",
+          "title": "保送清华大学航天航空学院",
+          "description": "凭借物理奥赛成绩保送。清华「挑战杯」上，他设计的飞机被导师判定「违反飞机制造原理」，他坚持做完，最终拿到一等奖。",
+          "imageUrl": "",
+          "position": "right",
+          "contentAlign": "left",
+          "timeColor": "#8A6A24"
+        },
+        {
+          "id": "node_47c501ab-73d6-4c4e-a1f8-dc17415687d3",
+          "time": "2009",
+          "title": "三旋翼无人机与「天空工场」",
+          "description": "独立完成软硬件设计，研发出全球首个三旋翼无人机；另有报道称四旋翼，本文保留冲突。同年与 4 位跨院系同学租下 20 平米房间，发起极客社团「天空工场」。",
+          "imageUrl": "",
+          "position": "right",
+          "contentAlign": "left",
+          "timeColor": "#8A6A24"
+        },
+        {
+          "id": "node_351c4083-146e-490d-bcb2-dcd5cb060230",
+          "time": "2015",
+          "title": "决定创业：不做无人机，做马达",
+          "description": "无人机融资火热，他却判断赛道太小。想要一家百亿级科技公司，产品必须进入千家万户，同时具备可迁移的技术壁垒——他选中了高速数字马达。",
+          "imageUrl": "",
+          "position": "right",
+          "contentAlign": "left",
+          "timeColor": "#8A6A24"
+        },
+        {
+          "id": "node_c5ce8f62-d9de-42c4-ab02-78405337d6ab",
+          "time": "2017",
+          "title": "10 万转，追平戴森",
+          "description": "3 人团队、10 万元研发经费起步。2017 年夏天，自研马达转速达到 10 万转/分钟，追平当时行业天花板；随后创办追觅，年底加入小米生态链。",
+          "imageUrl": "",
+          "position": "right",
+          "contentAlign": "left",
+          "timeColor": "#8A6A24"
+        }
+      ],
+      "nodeShape": "circle",
+      "nodeColor": "#B08A3E",
+      "nodeSize": 14,
+      "nodeGap": 36,
+      "lineColor": "#D9CFBC",
+      "lineWidth": 2,
+      "sortOrder": "asc",
+      "orientation": "vertical",
+      "alternate": false,
+      "cardMode": "card",
+      "cardBackgroundColor": "#FFFFFF",
+      "cardBorderColor": "#E8E1D3",
+      "cardBorderRadius": 14,
+      "cardPadding": 16,
+      "autoHeight": 775,
+      "timePosition": "content-top",
+      "cardBorderWidth": 1,
+      "cardTextColor": "#101B2C",
+      "cardVariant": "card",
+      "titleFontSize": 17,
+      "titleFontWeight": 700,
+      "descFontSize": 13,
+      "lineStyle": "solid",
+      "continuousLine": true,
+      "showConnectorTick": true,
+      "connectorTickLength": 12,
+      "headerTitle": "个人时间轴",
+      "headerSubtitle": "1987 — 2017 · 从南通到苏州",
+      "showSortToggle": false
+    },
+    {
+      "id": "section03_b1cdad00-b371-473c-8cbe-4a78981c64a7",
+      "type": "richText",
+      "name": "章节 03",
+      "x": 40,
+      "y": 2822,
+      "width": 1020,
+      "height": 178,
+      "zIndex": 2,
+      "margin": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "borderColor": "#E6DFD2",
+      "borderWidth": 0,
+      "borderStyle": "solid",
+      "backgroundColor": "transparent",
+      "content": "<div style=\"padding:6px 0 18px;border-bottom:1px solid #E1D9C9;\">\n  <div style=\"display:flex;align-items:flex-end;justify-content:space-between;gap:24px;\">\n    <div>\n      <div style=\"font-size:11px;font-weight:800;letter-spacing:3px;color:#B08A3E;\">SECTION 03</div>\n      <div style=\"margin-top:7px;font-size:28px;font-weight:800;line-height:1.25;color:#101B2C;letter-spacing:0.5px;\">追觅九年：一家公司的履历</div>\n    </div>\n    <div style=\"padding-bottom:4px;font-size:10px;letter-spacing:2.5px;color:#9C9484;\">COMPANY TIMELINE</div>\n  </div>\n  <p style=\"margin:14px 0 0;font-size:15px;line-height:1.85;color:#5A6270;max-width:860px;\">把公司履历拆成几条线：技术、产品、资本、扩张与转折。它们并不同步向上，这也是理解追觅的关键。时间轴右侧的彩色标签对应事件类别。</p>\n</div>",
+      "embeds": [],
+      "autoHeight": 178
+    },
+    {
+      "id": "eventStream_2ad6e01e-f612-4988-9374-d9ddc6bc6d39",
+      "type": "eventStream",
+      "name": "公司大事记",
+      "x": 40,
+      "y": 3024,
+      "width": 1020,
+      "height": 1207,
+      "zIndex": 2,
+      "margin": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "borderColor": "#E6DFD2",
+      "borderWidth": 1,
+      "borderStyle": "solid",
+      "backgroundColor": "#FFFFFF",
+      "content": "",
+      "boxBorderRadius": 18,
+      "boxShadow": "0 14px 38px rgba(16,27,44,0.06)",
+      "items": [
+        {
+          "id": "item_68e7624f-9633-4f5b-8fda-86b64daf07c1",
+          "time": "2017.12",
+          "title": "追觅科技（苏州）成立，年底加入小米生态链",
+          "description": "以高速数字马达切入，负责智能清洁类目。",
+          "categoryId": "category_73133b98-20ec-46e9-b729-4acf3e34bd65",
+          "badge": "起步",
+          "badgeColor": "#6B6257",
+          "imageUrl": "",
+          "sourceName": "",
+          "sourceAvatar": "",
+          "sourceText": "",
+          "timeColor": "",
+          "titleColor": "",
+          "descriptionColor": ""
+        },
+        {
+          "id": "item_8373a411-7d54-4767-9543-18f38c7e0726",
+          "time": "2018.12",
+          "title": "首款产品无线吸尘器 V9 众筹首发",
+          "description": "6 天售出 18,888 台，销售额突破 1,500 万元。",
+          "categoryId": "category_bee94456-1813-4fa7-b5d9-596bc1b63454",
+          "badge": "产品",
+          "badgeColor": "#1F4E79",
+          "imageUrl": "",
+          "sourceName": "",
+          "sourceAvatar": "",
+          "sourceText": "",
+          "timeColor": "",
+          "titleColor": "",
+          "descriptionColor": ""
+        },
+        {
+          "id": "item_2fbbb883-ce2c-43e2-9f84-9edf99c99c19",
+          "time": "2019",
+          "title": "全年营收超过 5 亿元",
+          "description": "吸尘器业务推出约一年半后的规模。",
+          "categoryId": "category_bee94456-1813-4fa7-b5d9-596bc1b63454",
+          "badge": "产品",
+          "badgeColor": "#1F4E79",
+          "imageUrl": "",
+          "sourceName": "",
+          "sourceAvatar": "",
+          "sourceText": "",
+          "timeColor": "",
+          "titleColor": "",
+          "descriptionColor": ""
+        },
+        {
+          "id": "item_84d298ac-1af1-407b-97d8-b044f600a0d1",
+          "time": "2021.10",
+          "title": "C 轮融资 36 亿元",
+          "description": "华兴新经济基金、CPE 源峰领投；碧桂园创投战略投资；小米、顺为、IDG 追加。创当时智能清洁行业融资纪录。",
+          "categoryId": "category_bf5ba423-b4c5-4fbd-833e-3eb66f83298f",
+          "badge": "资本",
+          "badgeColor": "#B08A3E",
+          "imageUrl": "",
+          "sourceName": "",
+          "sourceAvatar": "",
+          "sourceText": "",
+          "timeColor": "",
+          "titleColor": "",
+          "descriptionColor": ""
+        },
+        {
+          "id": "item_e00c934d-b802-462b-a8d8-0fa8037b5a34",
+          "time": "2022.04",
+          "title": "D 轮融资完成",
+          "description": "公开披露未给出金额；此后近三年无新融资披露。",
+          "categoryId": "category_bf5ba423-b4c5-4fbd-833e-3eb66f83298f",
+          "badge": "资本",
+          "badgeColor": "#B08A3E",
+          "imageUrl": "",
+          "sourceName": "",
+          "sourceAvatar": "",
+          "sourceText": "",
+          "timeColor": "",
+          "titleColor": "",
+          "descriptionColor": ""
+        },
+        {
+          "id": "item_5c80cf99-2ebf-414a-b68f-6db6dbbc95fa",
+          "time": "2023",
+          "title": "海外业务同比增长 120%",
+          "description": "产品覆盖 100 多个国家和地区；扫地机在 22 个国家和地区市占率第一。",
+          "categoryId": "category_deb8a531-73fd-4a5e-ade1-2135cb61eac3",
+          "badge": "扩张",
+          "badgeColor": "#2E6B63",
+          "imageUrl": "",
+          "sourceName": "",
+          "sourceAvatar": "",
+          "sourceText": "",
+          "timeColor": "",
+          "titleColor": "",
+          "descriptionColor": ""
+        },
+        {
+          "id": "item_6559c2c0-46ab-48c7-809a-fe52b9944dd4",
+          "time": "2024",
+          "title": "全年营收约 150 亿元",
+          "description": "大家电业务起步，空调、冰箱、洗衣机三大品类推进。",
+          "categoryId": "category_a21aece8-773e-46b7-8e09-7a8b57a26520",
+          "badge": "规模",
+          "badgeColor": "#101B2C",
+          "imageUrl": "",
+          "sourceName": "",
+          "sourceAvatar": "",
+          "sourceText": "",
+          "timeColor": "",
+          "titleColor": "",
+          "descriptionColor": ""
+        },
+        {
+          "id": "item_836e80c3-aa64-47ad-a529-ca2fc2718b5f",
+          "time": "2024",
+          "title": "计划上市，后放弃",
+          "description": "券商已入场；因港股市场低迷放弃（财新）。",
+          "categoryId": "category_bf5ba423-b4c5-4fbd-833e-3eb66f83298f",
+          "badge": "资本",
+          "badgeColor": "#B08A3E",
+          "imageUrl": "",
+          "sourceName": "",
+          "sourceAvatar": "",
+          "sourceText": "",
+          "timeColor": "",
+          "titleColor": "",
+          "descriptionColor": ""
+        },
+        {
+          "id": "item_213e6eb2-f5e3-49d1-8500-ebab18bd2a10",
+          "time": "2025.03",
+          "title": "进入全屋智能",
+          "description": "发布空调、冰箱、洗衣机、智能厨电等产品。",
+          "categoryId": "category_deb8a531-73fd-4a5e-ade1-2135cb61eac3",
+          "badge": "扩张",
+          "badgeColor": "#2E6B63",
+          "imageUrl": "",
+          "sourceName": "",
+          "sourceAvatar": "",
+          "sourceText": "",
+          "timeColor": "",
+          "titleColor": "",
+          "descriptionColor": ""
+        },
+        {
+          "id": "item_5160f267-cb97-4abb-85c0-121ce683c3e9",
+          "time": "2025",
+          "title": "营收突破 400 亿元（媒体口径）",
+          "description": "界面新闻独家获悉；2025 上半年已超 2024 全年 150 亿元。",
+          "categoryId": "category_a21aece8-773e-46b7-8e09-7a8b57a26520",
+          "badge": "规模",
+          "badgeColor": "#101B2C",
+          "imageUrl": "",
+          "sourceName": "",
+          "sourceAvatar": "",
+          "sourceText": "",
+          "timeColor": "",
+          "titleColor": "",
+          "descriptionColor": ""
+        },
+        {
+          "id": "item_0bf938be-e163-4fef-8814-5a12d3c6cb88",
+          "time": "2026.06.18",
+          "title": "200 多个 BU 收拢为四大板块",
+          "description": "智能家庭、户外庭院、智能出行、具身智能；汽车与手机终止终端量产。",
+          "categoryId": "category_abffbe41-8ffb-4bf0-be19-9229686d4b21",
+          "badge": "转折",
+          "badgeColor": "#8A3B2C",
+          "imageUrl": "",
+          "sourceName": "",
+          "sourceAvatar": "",
+          "sourceText": "",
+          "timeColor": "",
+          "titleColor": "",
+          "descriptionColor": ""
+        },
+        {
+          "id": "item_bfe314c1-09b4-403c-ab9b-7bae45a36a4b",
+          "time": "2026.09",
+          "title": "四大主业首次同台 IFA",
+          "description": "以通用机器人技术底座覆盖家庭、庭院、出行与工业作业。",
+          "categoryId": "category_deb8a531-73fd-4a5e-ade1-2135cb61eac3",
+          "badge": "扩张",
+          "badgeColor": "#2E6B63",
+          "imageUrl": "",
+          "sourceName": "",
+          "sourceAvatar": "",
+          "sourceText": "",
+          "timeColor": "",
+          "titleColor": "",
+          "descriptionColor": ""
+        },
+        {
+          "id": "item_337153bd-961c-4214-92b1-704d260d33cd",
+          "time": "2026.12.16",
+          "title": "22.82 亿元入主嘉美包装",
+          "description": "通过苏州逐越鸿智收购 54.90% 股份，实际控制人变更为俞浩。",
+          "categoryId": "category_bf5ba423-b4c5-4fbd-833e-3eb66f83298f",
+          "badge": "资本",
+          "badgeColor": "#B08A3E",
+          "imageUrl": "",
+          "sourceName": "",
+          "sourceAvatar": "",
+          "sourceText": "",
+          "timeColor": "",
+          "titleColor": "",
+          "descriptionColor": ""
+        },
+        {
+          "id": "item_b18d7e6c-47ed-48a4-b4d7-ab01fed8d50a",
+          "time": "2026.12.22",
+          "title": "京东宣布注资",
+          "description": "京东称帮助追觅走出困境、恢复经营连续性；媒体援引知情人士称金额约 20 亿元，未获双方确认。",
+          "categoryId": "category_abffbe41-8ffb-4bf0-be19-9229686d4b21",
+          "badge": "转折",
+          "badgeColor": "#8A3B2C",
+          "imageUrl": "",
+          "sourceName": "",
+          "sourceAvatar": "",
+          "sourceText": "",
+          "timeColor": "",
+          "titleColor": "",
+          "descriptionColor": ""
+        }
+      ],
+      "categories": [
+        {
+          "id": "category_73133b98-20ec-46e9-b729-4acf3e34bd65",
+          "name": "起步"
+        },
+        {
+          "id": "category_bee94456-1813-4fa7-b5d9-596bc1b63454",
+          "name": "产品"
+        },
+        {
+          "id": "category_bf5ba423-b4c5-4fbd-833e-3eb66f83298f",
+          "name": "资本"
+        },
+        {
+          "id": "category_deb8a531-73fd-4a5e-ade1-2135cb61eac3",
+          "name": "扩张"
+        },
+        {
+          "id": "category_a21aece8-773e-46b7-8e09-7a8b57a26520",
+          "name": "规模"
+        },
+        {
+          "id": "category_abffbe41-8ffb-4bf0-be19-9229686d4b21",
+          "name": "转折"
+        }
+      ],
+      "activeCategoryId": "",
+      "sortOrder": "asc",
+      "showCategories": false,
+      "showTimelineLine": true,
+      "showSortHint": false,
+      "nodeColor": "#B08A3E",
+      "lineColor": "#E2D8C6",
+      "timeColor": "#8C8474",
+      "titleColor": "#2C3542",
+      "descriptionColor": "#5A6270",
+      "cardBackgroundColor": "#FAF8F2",
+      "autoHeight": 1207,
+      "badgeVariant": "outline",
+      "badgeTextColor": "",
+      "tabVariant": "plain",
+      "lineDashed": false,
+      "mediaPosition": "bottom"
+    },
+    {
+      "id": "section04_92a63e7a-b63b-4ef6-9e73-6b32b963f07b",
+      "type": "richText",
+      "name": "章节 04",
+      "x": 40,
+      "y": 4287,
+      "width": 1020,
+      "height": 150,
+      "zIndex": 2,
+      "margin": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "borderColor": "#E6DFD2",
+      "borderWidth": 0,
+      "borderStyle": "solid",
+      "backgroundColor": "transparent",
+      "content": "<div style=\"padding:6px 0 18px;border-bottom:1px solid #E1D9C9;\">\n  <div style=\"display:flex;align-items:flex-end;justify-content:space-between;gap:24px;\">\n    <div>\n      <div style=\"font-size:11px;font-weight:800;letter-spacing:3px;color:#B08A3E;\">SECTION 04</div>\n      <div style=\"margin-top:7px;font-size:28px;font-weight:800;line-height:1.25;color:#101B2C;letter-spacing:0.5px;\">两组数字：高光与急刹车</div>\n    </div>\n    <div style=\"padding-bottom:4px;font-size:10px;letter-spacing:2.5px;color:#9C9484;\">TWO SETS OF NUMBERS</div>\n  </div>\n  <p style=\"margin:14px 0 0;font-size:15px;line-height:1.85;color:#5A6270;max-width:860px;\">2026 年的追觅，同时拥有两套叙事。把它们放在一起看，才不会只看到其中一面。</p>\n</div>",
+      "embeds": [],
+      "autoHeight": 150
+    },
+    {
+      "id": "comparison_3da15896-001c-4550-a5e9-3f1db5c921d6",
+      "type": "comparisonBoard",
+      "name": "增长与压力对照",
+      "x": 40,
+      "y": 4461,
+      "width": 1020,
+      "height": 849,
+      "zIndex": 2,
+      "margin": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "borderColor": "#E6DFD2",
+      "borderWidth": 1,
+      "borderStyle": "solid",
+      "backgroundColor": "#FFFFFF",
+      "content": "",
+      "boxBorderRadius": 18,
+      "boxShadow": "0 14px 38px rgba(16,27,44,0.06)",
+      "title": "同一家公司，两组同时成立的数字",
+      "subtitle": "一边是全球份额与营收，一边是现金流与组织收缩；它们共同构成 2026 年的追觅",
+      "leftTitle": "增长面",
+      "rightTitle": "压力面",
+      "leftDate": "2025—2026 前三季度",
+      "rightDate": "2026 年",
+      "leftColor": "#0F1F38",
+      "rightColor": "#7A3327",
+      "leftBgColor": "#16324F",
+      "rightBgColor": "#8A3B2C",
+      "leftTextColor": "#FFFFFF",
+      "rightTextColor": "#FFFFFF",
+      "sections": [
+        {
+          "id": "section_d46b7e8a-3795-4dcf-ae97-be4625d67cdb",
+          "title": "市场位置",
+          "color": "",
+          "rows": [
+            {
+              "id": "row_339fa153-421f-4e0d-8780-6eeb867d84a2",
+              "leftTitle": "扫地机出货 420 万台",
+              "leftSubtitle": "2026 前三季度，全球份额 19.4%，同比 +82.8%（IDC，据界面）",
+              "leftLogos": [
+                "IDC / 界面"
+              ],
+              "rightTitle": "员工规模约 6,000 人",
+              "rightSubtitle": "2026 年 5 月约 2.3 万人，半月内降至 6,600，年末约 6,000（界面）",
+              "rightLogos": [
+                "界面新闻"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "section_9e94e7b2-efcc-4562-b308-5542e013beb8",
+          "title": "收入与现金",
+          "color": "",
+          "rows": [
+            {
+              "id": "row_bed1d0e6-f04a-43ae-bdf3-3432c2e2a4d0",
+              "leftTitle": "2025 年营收突破 400 亿元",
+              "leftSubtitle": "界面新闻独家；2024 年为 150 亿元（媒体口径）",
+              "leftLogos": [
+                "界面新闻"
+              ],
+              "rightTitle": "供应商货款逾期",
+              "rightSubtitle": "提出历史欠款分 24 期偿还；「累计欠款 200 亿」说法被公司否认（界面/财经）",
+              "rightLogos": [
+                "界面新闻"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "section_9182a635-0321-4492-844a-42b88dc284ed",
+          "title": "资本动作",
+          "color": "",
+          "rows": [
+            {
+              "id": "row_eaa3ec38-9169-47f9-a358-90f84a3822e6",
+              "leftTitle": "Pre-IPO 投前估值约 700 亿元",
+              "leftSubtitle": "2026 年 6 月融资窗口，单笔最低 3.5 亿元（新浪财经/财联社）",
+              "leftLogos": [],
+              "rightTitle": "子公司 12 则股权冻结",
+              "rightSubtitle": "合计 6.1 亿余元（国家企业信用信息公示系统，据界面）",
+              "rightLogos": [
+                "界面新闻"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "section_4e429035-5f56-4221-8c02-ed716debcb5c",
+          "title": "业务边界",
+          "color": "",
+          "rows": [
+            {
+              "id": "row_59327685-1b53-495a-af64-70ad5c37c849",
+              "leftTitle": "清洁主业仍在造血",
+              "leftSubtitle": "2025 上半年全球扫地机份额 12.3%，前五中增速最快（IDC，据中国新闻周刊）",
+              "leftLogos": [
+                "IDC / 界面"
+              ],
+              "rightTitle": "200+ BU 收拢为四大板块",
+              "rightSubtitle": "汽车、手机终止终端量产，划归产业研究院（界面）",
+              "rightLogos": [
+                "界面新闻"
+              ]
+            }
+          ]
+        }
+      ],
+      "footerName": "口径提示：以上均为公开报道或工商信息，非审计数据",
+      "footerNote": "营收、估值、冻结金额存在不同统计时点；「约 20 亿元」注资金额为媒体援引知情人士口径。",
+      "autoHeight": 849,
+      "columnHeaderPlacement": "top",
+      "titleColor": "#101B2C",
+      "rowBorderRadius": 8
+    },
+    {
+      "id": "section05_f76b2f33-0577-4f22-8d35-2fe1e11dc711",
+      "type": "richText",
+      "name": "章节 05",
+      "x": 40,
+      "y": 5366,
+      "width": 1020,
+      "height": 150,
+      "zIndex": 2,
+      "margin": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "borderColor": "#E6DFD2",
+      "borderWidth": 0,
+      "borderStyle": "solid",
+      "backgroundColor": "transparent",
+      "content": "<div style=\"padding:6px 0 18px;border-bottom:1px solid #E1D9C9;\">\n  <div style=\"display:flex;align-items:flex-end;justify-content:space-between;gap:24px;\">\n    <div>\n      <div style=\"font-size:11px;font-weight:800;letter-spacing:3px;color:#B08A3E;\">SECTION 05</div>\n      <div style=\"margin-top:7px;font-size:28px;font-weight:800;line-height:1.25;color:#101B2C;letter-spacing:0.5px;\">业务版图：从 200+ BU 到四大板块</div>\n    </div>\n    <div style=\"padding-bottom:4px;font-size:10px;letter-spacing:2.5px;color:#9C9484;\">BUSINESS MAP</div>\n  </div>\n  <p style=\"margin:14px 0 0;font-size:15px;line-height:1.85;color:#5A6270;max-width:860px;\">2026 年 6 月，追觅把 200 多个 BU 收拢为四大板块。这是一次从「无限裂变」到「有限边界」的急转弯。</p>\n</div>",
+      "embeds": [],
+      "autoHeight": 150
+    },
+    {
+      "id": "mindmap_797f5048-18cb-4b95-b354-b117adefb64a",
+      "type": "mindMap",
+      "name": "业务版图",
+      "x": 40,
+      "y": 5540,
+      "width": 1020,
+      "height": 620,
+      "zIndex": 2,
+      "margin": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "borderColor": "#E6DFD2",
+      "borderWidth": 1,
+      "borderStyle": "solid",
+      "backgroundColor": "#FFFFFF",
+      "content": "",
+      "boxBorderRadius": 18,
+      "boxShadow": "0 14px 38px rgba(16,27,44,0.06)",
+      "nodes": [
+        {
+          "id": "node_1b48bf8b-26bc-4773-ac61-41071d92f294",
+          "text": "追觅科技",
+          "color": "#B08A3E",
+          "borderColor": "#B08A3E",
+          "icon": "",
+          "description": "",
+          "subtitle": "2026.06 组织收拢",
+          "shape": "card",
+          "level": 0,
+          "groupId": "",
+          "width": 210,
+          "height": 78,
+          "backgroundColor": "#101B2C",
+          "fontColor": "#FFFFFF",
+          "titleColor": "#FFFFFF",
+          "subtitleColor": "#C9D3E0",
+          "titleFontSize": 18,
+          "fontSize": 12,
+          "borderRadius": 12,
+          "avatarSize": 34,
+          "avatarBorderRadius": 17
+        },
+        {
+          "id": "node_fbd7a578-ce61-4d2f-b009-c5c8ad2e2f25",
+          "text": "智能家庭",
+          "color": "#1F4E79",
+          "borderColor": "#1F4E79",
+          "icon": "",
+          "description": "",
+          "subtitle": "室内清洁与全屋家电",
+          "shape": "pill",
+          "level": 1,
+          "groupId": "",
+          "width": 158,
+          "height": 46,
+          "backgroundColor": "#1F4E79",
+          "fontColor": "#FFFFFF",
+          "side": "left",
+          "fontSize": 13,
+          "subtitleColor": "#FFFFFF"
+        },
+        {
+          "id": "node_a9bc9802-7068-4e2b-9479-432f76e2502b",
+          "text": "扫地机 / 洗地机 / 吸尘器",
+          "color": "#1F4E79",
+          "borderColor": "#1F4E79",
+          "icon": "",
+          "description": "",
+          "subtitle": "",
+          "shape": "plain",
+          "level": 2,
+          "groupId": "",
+          "width": 168,
+          "height": 34,
+          "fontColor": "#2C3542",
+          "fontSize": 12
+        },
+        {
+          "id": "node_114cfbf1-205c-4aca-bdf1-7b89fd1e40ff",
+          "text": "空调 / 冰箱 / 洗衣机",
+          "color": "#1F4E79",
+          "borderColor": "#1F4E79",
+          "icon": "",
+          "description": "",
+          "subtitle": "",
+          "shape": "plain",
+          "level": 2,
+          "groupId": "",
+          "width": 168,
+          "height": 34,
+          "fontColor": "#2C3542",
+          "fontSize": 12
+        },
+        {
+          "id": "node_0010ce30-4958-425c-9a0b-00ef5984d4a7",
+          "text": "厨电与个护",
+          "color": "#1F4E79",
+          "borderColor": "#1F4E79",
+          "icon": "",
+          "description": "",
+          "subtitle": "",
+          "shape": "plain",
+          "level": 2,
+          "groupId": "",
+          "width": 168,
+          "height": 34,
+          "fontColor": "#2C3542",
+          "fontSize": 12
+        },
+        {
+          "id": "node_d936520d-c88a-4426-b21c-7bd5cd449994",
+          "text": "户外庭院",
+          "color": "#2E6B63",
+          "borderColor": "#2E6B63",
+          "icon": "",
+          "description": "",
+          "subtitle": "割草、泳池与户外机器人",
+          "shape": "pill",
+          "level": 1,
+          "groupId": "",
+          "width": 158,
+          "height": 46,
+          "backgroundColor": "#2E6B63",
+          "fontColor": "#FFFFFF",
+          "side": "left",
+          "fontSize": 13,
+          "subtitleColor": "#FFFFFF"
+        },
+        {
+          "id": "node_22a85c84-3242-49af-810a-940a55874a44",
+          "text": "割草机器人 NexLawn",
+          "color": "#2E6B63",
+          "borderColor": "#2E6B63",
+          "icon": "",
+          "description": "",
+          "subtitle": "",
+          "shape": "plain",
+          "level": 2,
+          "groupId": "",
+          "width": 168,
+          "height": 34,
+          "fontColor": "#2C3542",
+          "fontSize": 12
+        },
+        {
+          "id": "node_ee0e47d4-429e-4fc7-8397-6183e92fba2e",
+          "text": "泳池机器人 A20",
+          "color": "#2E6B63",
+          "borderColor": "#2E6B63",
+          "icon": "",
+          "description": "",
+          "subtitle": "",
+          "shape": "plain",
+          "level": 2,
+          "groupId": "",
+          "width": 168,
+          "height": 34,
+          "fontColor": "#2C3542",
+          "fontSize": 12
+        },
+        {
+          "id": "node_56bd3c7c-0245-496c-a551-b76ff198c739",
+          "text": "MOVA 品牌",
+          "color": "#2E6B63",
+          "borderColor": "#2E6B63",
+          "icon": "",
+          "description": "",
+          "subtitle": "",
+          "shape": "plain",
+          "level": 2,
+          "groupId": "",
+          "width": 168,
+          "height": 34,
+          "fontColor": "#2C3542",
+          "fontSize": 12
+        },
+        {
+          "id": "node_426f0f92-f79d-473d-abce-c5576713ca32",
+          "text": "智能出行",
+          "color": "#8A5A2B",
+          "borderColor": "#8A5A2B",
+          "icon": "",
+          "description": "",
+          "subtitle": "出行相关品牌与业务",
+          "shape": "pill",
+          "level": 1,
+          "groupId": "",
+          "width": 158,
+          "height": 46,
+          "backgroundColor": "#8A5A2B",
+          "fontColor": "#FFFFFF",
+          "side": "left",
+          "fontSize": 13,
+          "subtitleColor": "#FFFFFF"
+        },
+        {
+          "id": "node_966d025a-91cc-4b1d-9158-a7c8376af7cb",
+          "text": "坦途",
+          "color": "#8A5A2B",
+          "borderColor": "#8A5A2B",
+          "icon": "",
+          "description": "",
+          "subtitle": "",
+          "shape": "plain",
+          "level": 2,
+          "groupId": "",
+          "width": 168,
+          "height": 34,
+          "fontColor": "#2C3542",
+          "fontSize": 12
+        },
+        {
+          "id": "node_505fb1d3-34ef-49fe-af78-64e69250df25",
+          "text": "无界",
+          "color": "#8A5A2B",
+          "borderColor": "#8A5A2B",
+          "icon": "",
+          "description": "",
+          "subtitle": "",
+          "shape": "plain",
+          "level": 2,
+          "groupId": "",
+          "width": 168,
+          "height": 34,
+          "fontColor": "#2C3542",
+          "fontSize": 12
+        },
+        {
+          "id": "node_d0ccf171-b448-488e-adb8-dac76663c782",
+          "text": "引航出行",
+          "color": "#8A5A2B",
+          "borderColor": "#8A5A2B",
+          "icon": "",
+          "description": "",
+          "subtitle": "",
+          "shape": "plain",
+          "level": 2,
+          "groupId": "",
+          "width": 168,
+          "height": 34,
+          "fontColor": "#2C3542",
+          "fontSize": 12
+        },
+        {
+          "id": "node_a614b813-9f99-420d-8985-48557aa5f153",
+          "text": "具身智能",
+          "color": "#5B4B8A",
+          "borderColor": "#5B4B8A",
+          "icon": "",
+          "description": "",
+          "subtitle": "通用机器人能力",
+          "shape": "pill",
+          "level": 1,
+          "groupId": "",
+          "width": 158,
+          "height": 46,
+          "backgroundColor": "#5B4B8A",
+          "fontColor": "#FFFFFF",
+          "side": "right",
+          "fontSize": 13,
+          "subtitleColor": "#FFFFFF"
+        },
+        {
+          "id": "node_b742a49d-a262-402d-beea-c961a73c76e5",
+          "text": "感知 · 决策 · 执行",
+          "color": "#5B4B8A",
+          "borderColor": "#5B4B8A",
+          "icon": "",
+          "description": "",
+          "subtitle": "",
+          "shape": "plain",
+          "level": 2,
+          "groupId": "",
+          "width": 168,
+          "height": 34,
+          "fontColor": "#2C3542",
+          "fontSize": 12
+        },
+        {
+          "id": "node_44143a91-c837-48e3-af0c-d2f1d6741d67",
+          "text": "通用机器人底座",
+          "color": "#5B4B8A",
+          "borderColor": "#5B4B8A",
+          "icon": "",
+          "description": "",
+          "subtitle": "",
+          "shape": "plain",
+          "level": 2,
+          "groupId": "",
+          "width": 168,
+          "height": 34,
+          "fontColor": "#2C3542",
+          "fontSize": 12
+        },
+        {
+          "id": "node_cc22652d-f4da-4932-bb3d-3745d19fb60a",
+          "text": "具体产品未披露",
+          "color": "#5B4B8A",
+          "borderColor": "#5B4B8A",
+          "icon": "",
+          "description": "",
+          "subtitle": "",
+          "shape": "plain",
+          "level": 2,
+          "groupId": "",
+          "width": 168,
+          "height": 34,
+          "fontColor": "#2C3542",
+          "fontSize": 12
+        },
+        {
+          "id": "node_3bf19fae-83d2-4af8-9fed-72ff64e31e21",
+          "text": "产业研究院",
+          "color": "#6B6257",
+          "borderColor": "#6B6257",
+          "icon": "",
+          "description": "",
+          "subtitle": "承接终止量产项目",
+          "shape": "pill",
+          "level": 1,
+          "groupId": "",
+          "width": 158,
+          "height": 46,
+          "backgroundColor": "#6B6257",
+          "fontColor": "#FFFFFF",
+          "side": "right",
+          "fontSize": 13,
+          "subtitleColor": "#FFFFFF"
+        },
+        {
+          "id": "node_6f5358b9-df61-42de-a060-6a64d1fe9669",
+          "text": "汽车（终止终端量产）",
+          "color": "#6B6257",
+          "borderColor": "#6B6257",
+          "icon": "",
+          "description": "",
+          "subtitle": "",
+          "shape": "plain",
+          "level": 2,
+          "groupId": "",
+          "width": 168,
+          "height": 34,
+          "fontColor": "#2C3542",
+          "fontSize": 12
+        },
+        {
+          "id": "node_8289241f-3a94-47ad-b2c3-93466c2127b7",
+          "text": "手机（终止终端量产）",
+          "color": "#6B6257",
+          "borderColor": "#6B6257",
+          "icon": "",
+          "description": "",
+          "subtitle": "",
+          "shape": "plain",
+          "level": 2,
+          "groupId": "",
+          "width": 168,
+          "height": 34,
+          "fontColor": "#2C3542",
+          "fontSize": 12
+        }
+      ],
+      "lines": [
+        {
+          "id": "line_930c76ac-26d5-4969-9c9c-1bd3beab4470",
+          "from": "node_1b48bf8b-26bc-4773-ac61-41071d92f294",
+          "to": "node_fbd7a578-ce61-4d2f-b009-c5c8ad2e2f25",
+          "text": "",
+          "color": "#1F4E79",
+          "fontColor": "",
+          "width": 2,
+          "dashed": false,
+          "shape": "curve"
+        },
+        {
+          "id": "line_c90f785f-b722-45f4-925e-077077a4b461",
+          "from": "node_fbd7a578-ce61-4d2f-b009-c5c8ad2e2f25",
+          "to": "node_a9bc9802-7068-4e2b-9479-432f76e2502b",
+          "text": "",
+          "color": "#1F4E79",
+          "fontColor": "",
+          "width": 1.5,
+          "dashed": false,
+          "shape": "curve"
+        },
+        {
+          "id": "line_553cdd88-c767-4012-9e06-82bcb32f8308",
+          "from": "node_fbd7a578-ce61-4d2f-b009-c5c8ad2e2f25",
+          "to": "node_114cfbf1-205c-4aca-bdf1-7b89fd1e40ff",
+          "text": "",
+          "color": "#1F4E79",
+          "fontColor": "",
+          "width": 1.5,
+          "dashed": false,
+          "shape": "curve"
+        },
+        {
+          "id": "line_f8f0b772-f8ee-43b4-b231-ce3bab04c5d7",
+          "from": "node_fbd7a578-ce61-4d2f-b009-c5c8ad2e2f25",
+          "to": "node_0010ce30-4958-425c-9a0b-00ef5984d4a7",
+          "text": "",
+          "color": "#1F4E79",
+          "fontColor": "",
+          "width": 1.5,
+          "dashed": false,
+          "shape": "curve"
+        },
+        {
+          "id": "line_32fdab65-1bbc-40ae-a7c5-19cfbc9d0f62",
+          "from": "node_1b48bf8b-26bc-4773-ac61-41071d92f294",
+          "to": "node_d936520d-c88a-4426-b21c-7bd5cd449994",
+          "text": "",
+          "color": "#2E6B63",
+          "fontColor": "",
+          "width": 2,
+          "dashed": false,
+          "shape": "curve"
+        },
+        {
+          "id": "line_17e585b1-3f73-45c7-b200-e8222436c902",
+          "from": "node_d936520d-c88a-4426-b21c-7bd5cd449994",
+          "to": "node_22a85c84-3242-49af-810a-940a55874a44",
+          "text": "",
+          "color": "#2E6B63",
+          "fontColor": "",
+          "width": 1.5,
+          "dashed": false,
+          "shape": "curve"
+        },
+        {
+          "id": "line_b3c20e07-8bd6-47ed-8f9a-00b8de39a444",
+          "from": "node_d936520d-c88a-4426-b21c-7bd5cd449994",
+          "to": "node_ee0e47d4-429e-4fc7-8397-6183e92fba2e",
+          "text": "",
+          "color": "#2E6B63",
+          "fontColor": "",
+          "width": 1.5,
+          "dashed": false,
+          "shape": "curve"
+        },
+        {
+          "id": "line_8a19b700-27cd-439b-86b8-e8705a20516c",
+          "from": "node_d936520d-c88a-4426-b21c-7bd5cd449994",
+          "to": "node_56bd3c7c-0245-496c-a551-b76ff198c739",
+          "text": "",
+          "color": "#2E6B63",
+          "fontColor": "",
+          "width": 1.5,
+          "dashed": false,
+          "shape": "curve"
+        },
+        {
+          "id": "line_161e206a-339b-468b-b4ec-c5e8e2741c7d",
+          "from": "node_1b48bf8b-26bc-4773-ac61-41071d92f294",
+          "to": "node_426f0f92-f79d-473d-abce-c5576713ca32",
+          "text": "",
+          "color": "#8A5A2B",
+          "fontColor": "",
+          "width": 2,
+          "dashed": false,
+          "shape": "curve"
+        },
+        {
+          "id": "line_01d43679-f85e-4a1b-8d0f-00c4d7429bfc",
+          "from": "node_426f0f92-f79d-473d-abce-c5576713ca32",
+          "to": "node_966d025a-91cc-4b1d-9158-a7c8376af7cb",
+          "text": "",
+          "color": "#8A5A2B",
+          "fontColor": "",
+          "width": 1.5,
+          "dashed": false,
+          "shape": "curve"
+        },
+        {
+          "id": "line_c3118b22-8124-4aed-b7de-85c75b4f07f3",
+          "from": "node_426f0f92-f79d-473d-abce-c5576713ca32",
+          "to": "node_505fb1d3-34ef-49fe-af78-64e69250df25",
+          "text": "",
+          "color": "#8A5A2B",
+          "fontColor": "",
+          "width": 1.5,
+          "dashed": false,
+          "shape": "curve"
+        },
+        {
+          "id": "line_10b4c73d-ebac-4d55-b574-6a672cc07aea",
+          "from": "node_426f0f92-f79d-473d-abce-c5576713ca32",
+          "to": "node_d0ccf171-b448-488e-adb8-dac76663c782",
+          "text": "",
+          "color": "#8A5A2B",
+          "fontColor": "",
+          "width": 1.5,
+          "dashed": false,
+          "shape": "curve"
+        },
+        {
+          "id": "line_592d5122-254b-415e-b9d3-838364f9a6ac",
+          "from": "node_1b48bf8b-26bc-4773-ac61-41071d92f294",
+          "to": "node_a614b813-9f99-420d-8985-48557aa5f153",
+          "text": "",
+          "color": "#5B4B8A",
+          "fontColor": "",
+          "width": 2,
+          "dashed": false,
+          "shape": "curve"
+        },
+        {
+          "id": "line_438db4c0-4273-43e4-bc63-5be79253c15b",
+          "from": "node_a614b813-9f99-420d-8985-48557aa5f153",
+          "to": "node_b742a49d-a262-402d-beea-c961a73c76e5",
+          "text": "",
+          "color": "#5B4B8A",
+          "fontColor": "",
+          "width": 1.5,
+          "dashed": false,
+          "shape": "curve"
+        },
+        {
+          "id": "line_37b6c8ff-3e2d-41ad-afbb-bb8bc3c829de",
+          "from": "node_a614b813-9f99-420d-8985-48557aa5f153",
+          "to": "node_44143a91-c837-48e3-af0c-d2f1d6741d67",
+          "text": "",
+          "color": "#5B4B8A",
+          "fontColor": "",
+          "width": 1.5,
+          "dashed": false,
+          "shape": "curve"
+        },
+        {
+          "id": "line_74115a6a-3c0c-4a69-a30b-9428a9b12f72",
+          "from": "node_a614b813-9f99-420d-8985-48557aa5f153",
+          "to": "node_cc22652d-f4da-4932-bb3d-3745d19fb60a",
+          "text": "",
+          "color": "#5B4B8A",
+          "fontColor": "",
+          "width": 1.5,
+          "dashed": false,
+          "shape": "curve"
+        },
+        {
+          "id": "line_9d27c5fb-c589-4ba1-930e-12c75b6217a4",
+          "from": "node_1b48bf8b-26bc-4773-ac61-41071d92f294",
+          "to": "node_3bf19fae-83d2-4af8-9fed-72ff64e31e21",
+          "text": "",
+          "color": "#6B6257",
+          "fontColor": "",
+          "width": 2,
+          "dashed": false,
+          "shape": "curve"
+        },
+        {
+          "id": "line_ca3abeda-51cd-423f-b5eb-d35351af06bf",
+          "from": "node_3bf19fae-83d2-4af8-9fed-72ff64e31e21",
+          "to": "node_6f5358b9-df61-42de-a060-6a64d1fe9669",
+          "text": "",
+          "color": "#6B6257",
+          "fontColor": "",
+          "width": 1.5,
+          "dashed": false,
+          "shape": "curve"
+        },
+        {
+          "id": "line_988580ce-13b1-471b-8071-2d5922276eec",
+          "from": "node_3bf19fae-83d2-4af8-9fed-72ff64e31e21",
+          "to": "node_8289241f-3a94-47ad-b2c3-93466c2127b7",
+          "text": "",
+          "color": "#6B6257",
+          "fontColor": "",
+          "width": 1.5,
+          "dashed": false,
+          "shape": "curve"
+        }
+      ],
+      "rootId": "node_1b48bf8b-26bc-4773-ac61-41071d92f294",
+      "direction": "both",
+      "nodeWidth": 168,
+      "nodeHeight": 38,
+      "levelGap": 48,
+      "branchGap": 10,
+      "lineColor": "#C9BFAE",
+      "lineWidth": 2,
+      "showSectionFrame": true,
+      "defaultNodeShape": "auto",
+      "lineStartArrow": false,
+      "lineEndArrow": false,
+      "lineDashed": false,
+      "layoutMode": "fixed",
+      "fitToBox": true,
+      "branchLineStyle": "curve"
+    },
+    {
+      "id": "section06_2eaa9434-344f-4086-98da-df13a6fcda6f",
+      "type": "richText",
+      "name": "章节 06",
+      "x": 40,
+      "y": 6216,
+      "width": 1020,
+      "height": 150,
+      "zIndex": 2,
+      "margin": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "borderColor": "#E6DFD2",
+      "borderWidth": 0,
+      "borderStyle": "solid",
+      "backgroundColor": "transparent",
+      "content": "<div style=\"padding:6px 0 18px;border-bottom:1px solid #E1D9C9;\">\n  <div style=\"display:flex;align-items:flex-end;justify-content:space-between;gap:24px;\">\n    <div>\n      <div style=\"font-size:11px;font-weight:800;letter-spacing:3px;color:#B08A3E;\">SECTION 06</div>\n      <div style=\"margin-top:7px;font-size:28px;font-weight:800;line-height:1.25;color:#101B2C;letter-spacing:0.5px;\">外界如何看俞浩</div>\n    </div>\n    <div style=\"padding-bottom:4px;font-size:10px;letter-spacing:2.5px;color:#9C9484;\">HOW HE IS SEEN</div>\n  </div>\n  <p style=\"margin:14px 0 0;font-size:15px;line-height:1.85;color:#5A6270;max-width:860px;\">把公开评价归拢，会发现争议并不在「技术行不行」，而在「边界在哪里」。</p>\n</div>",
+      "embeds": [],
+      "autoHeight": 150
+    },
+    {
+      "id": "eventOpinion_3cf5e01f-7751-4fa0-b86a-a65da6c8e565",
+      "type": "eventOpinionGraph",
+      "name": "评价关系图",
+      "x": 40,
+      "y": 6390,
+      "width": 1020,
+      "height": 470,
+      "zIndex": 2,
+      "margin": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "borderColor": "#E6DFD2",
+      "borderWidth": 1,
+      "borderStyle": "solid",
+      "backgroundColor": "#FFFFFF",
+      "content": "",
+      "boxBorderRadius": 18,
+      "boxShadow": "0 14px 38px rgba(16,27,44,0.06)",
+      "nodes": [
+        {
+          "id": "node_ccfc0bee-b247-4fce-853f-0f4c3fe6c683",
+          "text": "俞浩",
+          "color": "#B08A3E",
+          "borderColor": "#B08A3E",
+          "icon": "",
+          "description": "1987 · 江苏南通 · 清华航天航空",
+          "subtitle": "追觅科技创始人兼 CEO",
+          "shape": "card",
+          "level": 0,
+          "groupId": "",
+          "width": 300,
+          "height": 190,
+          "backgroundColor": "#101B2C",
+          "fontColor": "#FFFFFF",
+          "titleColor": "#FFFFFF",
+          "subtitleColor": "#C9D3E0",
+          "descriptionColor": "#93A4BC",
+          "titleFontSize": 26,
+          "fontSize": 12,
+          "avatarSize": 42,
+          "avatarBorderRadius": 21
+        },
+        {
+          "id": "node_cf3ea0a6-9ccb-4f12-9e2a-a907c80491e4",
+          "text": "技术复利",
+          "color": "#2E6B63",
+          "borderColor": "#2E6B63",
+          "icon": "",
+          "description": "马达从 10 万转到 20 万转储备，技术可迁移到多品类",
+          "subtitle": "支持者视角",
+          "shape": "card",
+          "level": 1,
+          "groupId": "",
+          "width": 232,
+          "height": 118,
+          "backgroundColor": "#F2F7F6",
+          "fontColor": "#2C3542",
+          "titleColor": "#2E6B63",
+          "subtitleColor": "#7C776C",
+          "descriptionColor": "#5A6270",
+          "titleFontSize": 15,
+          "fontSize": 11,
+          "borderRadius": 12,
+          "borderWidth": 1,
+          "avatarSize": 28,
+          "avatarBorderRadius": 8,
+          "side": "left"
+        },
+        {
+          "id": "node_45c06f99-b175-435e-b1a7-8abb33633ff7",
+          "text": "逆共识",
+          "color": "#B08A3E",
+          "borderColor": "#B08A3E",
+          "icon": "",
+          "description": "「共识是被允许打上问号的」",
+          "subtitle": "方法论",
+          "shape": "card",
+          "level": 1,
+          "groupId": "",
+          "width": 232,
+          "height": 118,
+          "backgroundColor": "#FBF6E9",
+          "fontColor": "#2C3542",
+          "titleColor": "#B08A3E",
+          "subtitleColor": "#7C776C",
+          "descriptionColor": "#5A6270",
+          "titleFontSize": 15,
+          "fontSize": 11,
+          "borderRadius": 12,
+          "borderWidth": 1,
+          "avatarSize": 28,
+          "avatarBorderRadius": 8,
+          "side": "left"
+        },
+        {
+          "id": "node_1d864f41-e602-4357-b047-e0fdffb5b21b",
+          "text": "全球化",
+          "color": "#1F4E79",
+          "borderColor": "#1F4E79",
+          "icon": "",
+          "description": "海外收入占比 80%（俞浩公开回应）",
+          "subtitle": "增长证据",
+          "shape": "card",
+          "level": 1,
+          "groupId": "",
+          "width": 232,
+          "height": 118,
+          "backgroundColor": "#F1F5F9",
+          "fontColor": "#2C3542",
+          "titleColor": "#1F4E79",
+          "subtitleColor": "#7C776C",
+          "descriptionColor": "#5A6270",
+          "titleFontSize": 15,
+          "fontSize": 11,
+          "borderRadius": 12,
+          "borderWidth": 1,
+          "avatarSize": 28,
+          "avatarBorderRadius": 8,
+          "side": "left"
+        },
+        {
+          "id": "node_ec42fcb1-2d90-4c84-a1cc-c504423f3a33",
+          "text": "扩张失速",
+          "color": "#8A3B2C",
+          "borderColor": "#8A3B2C",
+          "icon": "",
+          "description": "200+ BU 收拢为四大板块，汽车/手机终止终端量产",
+          "subtitle": "质疑",
+          "shape": "card",
+          "level": 1,
+          "groupId": "",
+          "width": 232,
+          "height": 118,
+          "backgroundColor": "#FBF1EE",
+          "fontColor": "#2C3542",
+          "titleColor": "#8A3B2C",
+          "subtitleColor": "#7C776C",
+          "descriptionColor": "#5A6270",
+          "titleFontSize": 15,
+          "fontSize": 11,
+          "borderRadius": 12,
+          "borderWidth": 1,
+          "avatarSize": 28,
+          "avatarBorderRadius": 8,
+          "side": "right"
+        },
+        {
+          "id": "node_f51f61f3-81e9-447c-a695-80acd9e7b040",
+          "text": "组织收缩",
+          "color": "#8A3B2C",
+          "borderColor": "#8A3B2C",
+          "icon": "",
+          "description": "员工从约 2.3 万人降至约 6,000 人",
+          "subtitle": "2026",
+          "shape": "card",
+          "level": 1,
+          "groupId": "",
+          "width": 232,
+          "height": 118,
+          "backgroundColor": "#FBF1EE",
+          "fontColor": "#2C3542",
+          "titleColor": "#8A3B2C",
+          "subtitleColor": "#7C776C",
+          "descriptionColor": "#5A6270",
+          "titleFontSize": 15,
+          "fontSize": 11,
+          "borderRadius": 12,
+          "borderWidth": 1,
+          "avatarSize": 28,
+          "avatarBorderRadius": 8,
+          "side": "right"
+        },
+        {
+          "id": "node_e0bc0d04-4146-4370-9e9c-fc2828aabd9f",
+          "text": "现金流",
+          "color": "#8A3B2C",
+          "borderColor": "#8A3B2C",
+          "icon": "",
+          "description": "供应商 24 期还款、子公司股权冻结 6.1 亿元",
+          "subtitle": "2026",
+          "shape": "card",
+          "level": 1,
+          "groupId": "",
+          "width": 232,
+          "height": 118,
+          "backgroundColor": "#FBF1EE",
+          "fontColor": "#2C3542",
+          "titleColor": "#8A3B2C",
+          "subtitleColor": "#7C776C",
+          "descriptionColor": "#5A6270",
+          "titleFontSize": 15,
+          "fontSize": 11,
+          "borderRadius": 12,
+          "borderWidth": 1,
+          "avatarSize": 28,
+          "avatarBorderRadius": 8,
+          "side": "right"
+        }
+      ],
+      "lines": [
+        {
+          "id": "line_2798f4ba-8dbf-4b5d-bbd1-2356ab4fdaa4",
+          "from": "node_ccfc0bee-b247-4fce-853f-0f4c3fe6c683",
+          "to": "node_cf3ea0a6-9ccb-4f12-9e2a-a907c80491e4",
+          "text": "技术底座",
+          "color": "#2E6B63",
+          "fontColor": "#2E6B63",
+          "width": 2,
+          "dashed": false,
+          "endArrow": true
+        },
+        {
+          "id": "line_ae7b3e40-9d8d-4b82-9a96-07639a610a30",
+          "from": "node_ccfc0bee-b247-4fce-853f-0f4c3fe6c683",
+          "to": "node_45c06f99-b175-435e-b1a7-8abb33633ff7",
+          "text": "方法论",
+          "color": "#B08A3E",
+          "fontColor": "#B08A3E",
+          "width": 2,
+          "dashed": false,
+          "endArrow": true
+        },
+        {
+          "id": "line_60d41e02-da24-4614-8b61-53c99e0e97dd",
+          "from": "node_ccfc0bee-b247-4fce-853f-0f4c3fe6c683",
+          "to": "node_1d864f41-e602-4357-b047-e0fdffb5b21b",
+          "text": "增长",
+          "color": "#1F4E79",
+          "fontColor": "#1F4E79",
+          "width": 2,
+          "dashed": false,
+          "endArrow": true
+        },
+        {
+          "id": "line_94e10f4c-fa5c-4755-82fe-ce74b563504b",
+          "from": "node_ccfc0bee-b247-4fce-853f-0f4c3fe6c683",
+          "to": "node_ec42fcb1-2d90-4c84-a1cc-c504423f3a33",
+          "text": "边界",
+          "color": "#8A3B2C",
+          "fontColor": "#8A3B2C",
+          "width": 2,
+          "dashed": false,
+          "endArrow": true
+        },
+        {
+          "id": "line_330264b0-344e-42ad-bacb-2d15bc4fe990",
+          "from": "node_ccfc0bee-b247-4fce-853f-0f4c3fe6c683",
+          "to": "node_f51f61f3-81e9-447c-a695-80acd9e7b040",
+          "text": "组织",
+          "color": "#8A3B2C",
+          "fontColor": "#8A3B2C",
+          "width": 2,
+          "dashed": false,
+          "endArrow": true
+        },
+        {
+          "id": "line_d06750b7-4a0c-4805-8671-6a57332c5773",
+          "from": "node_ccfc0bee-b247-4fce-853f-0f4c3fe6c683",
+          "to": "node_e0bc0d04-4146-4370-9e9c-fc2828aabd9f",
+          "text": "现金",
+          "color": "#8A3B2C",
+          "fontColor": "#8A3B2C",
+          "width": 2,
+          "dashed": false,
+          "endArrow": true
+        }
+      ],
+      "rootId": "node_ccfc0bee-b247-4fce-853f-0f4c3fe6c683",
+      "nodeWidth": 232,
+      "nodeHeight": 118,
+      "centerWidth": 300,
+      "centerHeight": 190,
+      "radiusGap": 92,
+      "lineColor": "#C9BFAE",
+      "lineFontColor": "#7C776C",
+      "lineWidth": 2,
+      "defaultNodeShape": "card",
+      "lineStartArrow": false,
+      "lineEndArrow": true,
+      "lineDashed": false,
+      "layoutMode": "fixed",
+      "fitToBox": true
+    },
+    {
+      "id": "quoteDark_5a81cf31-4f38-4942-80e4-bb7b44e4d5f9",
+      "type": "socialPostCard",
+      "name": "朋友圈引述",
+      "x": 40,
+      "y": 6900,
+      "width": 498,
+      "height": 160,
+      "zIndex": 2,
+      "margin": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "borderColor": "#E6DFD2",
+      "borderWidth": 0,
+      "borderStyle": "solid",
+      "backgroundColor": "transparent",
+      "content": "我想把人类价值最高的企业再推高一个数量级，把追觅生态做到一百万亿美金量级。",
+      "platformLabel": "朋友圈",
+      "theme": "dark",
+      "accentColor": "#C9A227",
+      "authorName": "俞浩",
+      "authorHandle": "@俞浩",
+      "authorAvatar": "",
+      "verified": false,
+      "publishedAt": "2026 年 2 月",
+      "sourceLabel": "朋友圈",
+      "images": [],
+      "videoCover": "",
+      "metrics": {
+        "reposts": 0,
+        "comments": 0,
+        "likes": 0,
+        "views": 0
+      },
+      "showMetrics": false,
+      "footerNote": "据界面新闻 2026-02 报道引述",
+      "autoHeight": 160
+    },
+    {
+      "id": "quoteLight_b60cf4f7-0c60-4ba6-a6fc-20d9a9c05aee",
+      "type": "socialPostCard",
+      "name": "微博引述",
+      "x": 562,
+      "y": 6900,
+      "width": 498,
+      "height": 160,
+      "zIndex": 2,
+      "margin": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "borderColor": "#E6DFD2",
+      "borderWidth": 0,
+      "borderStyle": "solid",
+      "backgroundColor": "transparent",
+      "content": "总有人说太高调的人死的快，但时代已经变了，需要鼓励更多的个性、张狂和不羁。",
+      "platformLabel": "微博",
+      "theme": "light",
+      "accentColor": "#C0392B",
+      "authorName": "俞浩",
+      "authorHandle": "@俞浩",
+      "authorAvatar": "",
+      "verified": false,
+      "publishedAt": "2026 年 2 月",
+      "sourceLabel": "微博",
+      "images": [],
+      "videoCover": "",
+      "metrics": {
+        "reposts": 0,
+        "comments": 0,
+        "likes": 0,
+        "views": 0
+      },
+      "showMetrics": false,
+      "footerNote": "据界面新闻 2026-02 报道引述",
+      "autoHeight": 160
+    },
+    {
+      "id": "section07_8c29eb86-e639-433d-8c29-ab768ac40880",
+      "type": "richText",
+      "name": "章节 07",
+      "x": 40,
+      "y": 7116,
+      "width": 1020,
+      "height": 150,
+      "zIndex": 2,
+      "margin": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "borderColor": "#E6DFD2",
+      "borderWidth": 0,
+      "borderStyle": "solid",
+      "backgroundColor": "transparent",
+      "content": "<div style=\"padding:6px 0 18px;border-bottom:1px solid #E1D9C9;\">\n  <div style=\"display:flex;align-items:flex-end;justify-content:space-between;gap:24px;\">\n    <div>\n      <div style=\"font-size:11px;font-weight:800;letter-spacing:3px;color:#B08A3E;\">SECTION 07</div>\n      <div style=\"margin-top:7px;font-size:28px;font-weight:800;line-height:1.25;color:#101B2C;letter-spacing:0.5px;\">资本履历速查</div>\n    </div>\n    <div style=\"padding-bottom:4px;font-size:10px;letter-spacing:2.5px;color:#9C9484;\">CAPITAL LEDGER</div>\n  </div>\n  <p style=\"margin:14px 0 0;font-size:15px;line-height:1.85;color:#5A6270;max-width:860px;\">融资是这家公司最容易被误读的部分：金额很大，但公开披露并不完整。下表只写能查到的口径。</p>\n</div>",
+      "embeds": [],
+      "autoHeight": 150
+    },
+    {
+      "id": "financeTable_5147fa88-e172-4cf2-98cb-e5286601fc80",
+      "type": "table",
+      "name": "融资与资本事件",
+      "x": 40,
+      "y": 7290,
+      "width": 1020,
+      "height": 569,
+      "zIndex": 2,
+      "margin": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "borderColor": "#E6DFD2",
+      "borderWidth": 1,
+      "borderStyle": "solid",
+      "backgroundColor": "#FFFFFF",
+      "content": "",
+      "boxShadow": "0 12px 34px rgba(16,27,44,0.06)",
+      "columns": [
+        {
+          "id": "column_d96f2344-9d27-4f54-906e-60f5daaa2d3f",
+          "title": "时间 / DATE"
+        },
+        {
+          "id": "column_804db117-94f9-4262-871d-dbf85767f7a5",
+          "title": "事件与金额 / EVENT"
+        },
+        {
+          "id": "column_8e5ef8b3-a819-47e2-8c56-3f280633b495",
+          "title": "口径与信源 / SOURCE"
+        }
+      ],
+      "rows": [
+        {
+          "id": "row_cf836af1-0059-4558-a131-62c44e069a6b",
+          "cells": [
+            {
+              "id": "cell_7846b290-f45b-482d-8deb-86844c6bfb01",
+              "title": "2017.12",
+              "subtitle": "",
+              "iconUrl": "",
+              "titleColor": "",
+              "subtitleColor": ""
+            },
+            {
+              "id": "cell_75d17c4b-40f5-4190-826c-1ba9a36c1e87",
+              "title": "公司成立，加入小米生态链",
+              "subtitle": "无公开金额",
+              "iconUrl": "",
+              "titleColor": "",
+              "subtitleColor": ""
+            },
+            {
+              "id": "cell_9d57b9d9-644a-48a1-999c-792d92b6959d",
+              "title": "工商信息；36 氪、澎湃",
+              "subtitle": "",
+              "iconUrl": "",
+              "titleColor": "",
+              "subtitleColor": ""
+            }
+          ]
+        },
+        {
+          "id": "row_75dba7fa-1df3-4568-a011-285b9cbe0d09",
+          "cells": [
+            {
+              "id": "cell_6e8b5311-c968-42f4-8fc9-b59a5e77ffae",
+              "title": "2020.08",
+              "subtitle": "",
+              "iconUrl": "",
+              "titleColor": "",
+              "subtitleColor": ""
+            },
+            {
+              "id": "cell_b48b7c3f-cb58-42ed-8ad3-183fbf5f4286",
+              "title": "B+ 轮",
+              "subtitle": "近亿元",
+              "iconUrl": "",
+              "titleColor": "",
+              "subtitleColor": ""
+            },
+            {
+              "id": "cell_d3b42999-963f-4a17-97dc-14c2fab0ff8b",
+              "title": "动点科技",
+              "subtitle": "",
+              "iconUrl": "",
+              "titleColor": "",
+              "subtitleColor": ""
+            }
+          ]
+        },
+        {
+          "id": "row_6530c295-c7ee-4593-846f-bf96096604aa",
+          "cells": [
+            {
+              "id": "cell_c36699cf-0e99-4abf-b2df-274340b93e62",
+              "title": "2021.10",
+              "subtitle": "",
+              "iconUrl": "",
+              "titleColor": "",
+              "subtitleColor": ""
+            },
+            {
+              "id": "cell_b20fe7bd-9d6c-4939-99a7-9aa848305693",
+              "title": "C 轮",
+              "subtitle": "36 亿元",
+              "iconUrl": "",
+              "titleColor": "",
+              "subtitleColor": ""
+            },
+            {
+              "id": "cell_512a127c-2a58-45a0-a44b-797c0fcde571",
+              "title": "华兴新经济基金、CPE 源峰领投（多家）",
+              "subtitle": "",
+              "iconUrl": "",
+              "titleColor": "",
+              "subtitleColor": ""
+            }
+          ]
+        },
+        {
+          "id": "row_d137874c-6f0f-4578-8216-2973368ba56f",
+          "cells": [
+            {
+              "id": "cell_eccf3f13-bf16-46aa-b51d-f15b93a8692c",
+              "title": "2022.04",
+              "subtitle": "",
+              "iconUrl": "",
+              "titleColor": "",
+              "subtitleColor": ""
+            },
+            {
+              "id": "cell_3effb124-003e-426c-86a6-3680d9af147f",
+              "title": "D 轮",
+              "subtitle": "未披露",
+              "iconUrl": "",
+              "titleColor": "",
+              "subtitleColor": ""
+            },
+            {
+              "id": "cell_e15a6ec1-50c0-41d8-8353-db0491938617",
+              "title": "界面新闻",
+              "subtitle": "",
+              "iconUrl": "",
+              "titleColor": "",
+              "subtitleColor": ""
+            }
+          ]
+        },
+        {
+          "id": "row_c04090da-b95e-4fd9-be89-60691b3be4fc",
+          "cells": [
+            {
+              "id": "cell_bd743c3d-1ce6-4ff0-8692-7aa698ba2349",
+              "title": "2024",
+              "subtitle": "",
+              "iconUrl": "",
+              "titleColor": "",
+              "subtitleColor": ""
+            },
+            {
+              "id": "cell_2736567b-52b7-4b2b-87b1-1fa812046eed",
+              "title": "计划上市，后放弃",
+              "subtitle": "未完成",
+              "iconUrl": "",
+              "titleColor": "",
+              "subtitleColor": ""
+            },
+            {
+              "id": "cell_d5508374-a5f7-4541-925b-c3507bfb6b27",
+              "title": "券商入场，因港股低迷放弃（财新）",
+              "subtitle": "",
+              "iconUrl": "",
+              "titleColor": "",
+              "subtitleColor": ""
+            }
+          ]
+        },
+        {
+          "id": "row_0bb42605-01fc-4f74-bc96-b9e12be088bf",
+          "cells": [
+            {
+              "id": "cell_20229bf1-cc4b-4f1e-b49a-180bde3e5774",
+              "title": "2026.06",
+              "subtitle": "",
+              "iconUrl": "",
+              "titleColor": "",
+              "subtitleColor": ""
+            },
+            {
+              "id": "cell_a5ed00f2-12cf-4f7f-a808-0c86e4313184",
+              "title": "Pre-IPO 融资窗口",
+              "subtitle": "投前估值约 700 亿元",
+              "iconUrl": "",
+              "titleColor": "",
+              "subtitleColor": ""
+            },
+            {
+              "id": "cell_13dbe9ae-4812-4386-be34-05ec428ac050",
+              "title": "新浪财经、财联社（媒体口径）",
+              "subtitle": "",
+              "iconUrl": "",
+              "titleColor": "",
+              "subtitleColor": ""
+            }
+          ]
+        },
+        {
+          "id": "row_84120731-1a0b-4fc5-b107-8f054f1fcbe2",
+          "cells": [
+            {
+              "id": "cell_23dc2740-2f32-4531-868e-7299919e2564",
+              "title": "2026.12.16",
+              "subtitle": "",
+              "iconUrl": "",
+              "titleColor": "",
+              "subtitleColor": ""
+            },
+            {
+              "id": "cell_375ab2b7-9394-4443-8fb9-639b61eec242",
+              "title": "入主嘉美包装",
+              "subtitle": "22.82 亿元、54.90%",
+              "iconUrl": "",
+              "titleColor": "",
+              "subtitleColor": ""
+            },
+            {
+              "id": "cell_3bb6b31e-9b4f-4058-ae86-baf91ccc6553",
+              "title": "嘉美包装公告",
+              "subtitle": "",
+              "iconUrl": "",
+              "titleColor": "",
+              "subtitleColor": ""
+            }
+          ]
+        },
+        {
+          "id": "row_b1b1368e-65ba-4d17-87f5-b3f11d37613b",
+          "cells": [
+            {
+              "id": "cell_e5070508-cc14-43d3-b029-6bc3fdda8da9",
+              "title": "2026.12.22",
+              "subtitle": "",
+              "iconUrl": "",
+              "titleColor": "",
+              "subtitleColor": ""
+            },
+            {
+              "id": "cell_c3cc808b-480f-4e68-9424-ed475456061a",
+              "title": "京东注资",
+              "subtitle": "约 20 亿元（媒体）",
+              "iconUrl": "",
+              "titleColor": "",
+              "subtitleColor": ""
+            },
+            {
+              "id": "cell_f8a9ec22-994d-404f-a01a-1f9d70173a6e",
+              "title": "京东声明；蓝鲸新闻",
+              "subtitle": "",
+              "iconUrl": "",
+              "titleColor": "",
+              "subtitleColor": ""
+            }
+          ]
+        }
+      ],
+      "headerHeight": 54,
+      "bodyRowHeight": 64,
+      "headerBgColor": "#101B2C",
+      "headerTextColor": "#F3EAD7",
+      "textColor": "#2C3542",
+      "subtitleColor": "#B08A3E",
+      "autoHeight": 569
+    },
+    {
+      "id": "section08_d3364c0e-90a1-4518-87c7-bcd6fb54267f",
+      "type": "richText",
+      "name": "章节 08",
+      "x": 40,
+      "y": 7915,
+      "width": 1020,
+      "height": 150,
+      "zIndex": 2,
+      "margin": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "borderColor": "#E6DFD2",
+      "borderWidth": 0,
+      "borderStyle": "solid",
+      "backgroundColor": "transparent",
+      "content": "<div style=\"padding:6px 0 18px;border-bottom:1px solid #E1D9C9;\">\n  <div style=\"display:flex;align-items:flex-end;justify-content:space-between;gap:24px;\">\n    <div>\n      <div style=\"font-size:11px;font-weight:800;letter-spacing:3px;color:#B08A3E;\">SECTION 08</div>\n      <div style=\"margin-top:7px;font-size:28px;font-weight:800;line-height:1.25;color:#101B2C;letter-spacing:0.5px;\">结语：履历的下一次更新</div>\n    </div>\n    <div style=\"padding-bottom:4px;font-size:10px;letter-spacing:2.5px;color:#9C9484;\">THE NEXT ENTRY</div>\n  </div>\n  <p style=\"margin:14px 0 0;font-size:15px;line-height:1.85;color:#5A6270;max-width:860px;\">截至本文截稿，京东注资的具体金额、股权或借款性质、交割安排，均未获双方完整披露。</p>\n</div>",
+      "embeds": [],
+      "autoHeight": 150
+    },
+    {
+      "id": "closing_cb1d4146-cdcc-4d38-9ef6-a1c19885ea69",
+      "type": "richText",
+      "name": "结语",
+      "x": 40,
+      "y": 8089,
+      "width": 860,
+      "height": 366,
+      "zIndex": 2,
+      "margin": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "borderColor": "#E6DFD2",
+      "borderWidth": 0,
+      "borderStyle": "solid",
+      "backgroundColor": "transparent",
+      "content": "<div style=\"padding:6px 0 0;font-size:15px;line-height:1.95;color:#4B5563;\">\n  <p style=\"margin:0 0 16px;\">把时间线连起来，俞浩的履历有一条清晰的主轴：<b style=\"color:#101B2C;\">用可复用的底层技术，进入足够大的市场。</b>从高速数字马达，到清洁电器，再到全屋家电，这条路径在 2017—2025 年被反复验证，也支撑了「连续六年营收增速超过 100%」的外部叙事。</p>\n  <p style=\"margin:0 0 16px;\">但同一套方法论也有另一面。技术可以复用，组织、供应链和现金流却不能被无限复用。2026 年，200 多个 BU 收拢为四大板块，汽车与手机终止终端量产，员工规模从约 2.3 万人降至约 6,000 人——这是一次代价明确的边界回收。</p>\n  <p style=\"margin:0 0 16px;\">如果只把这份履历读成「天才创业」或「扩张翻车」，都会漏掉最关键的部分：<b style=\"color:#101B2C;\">技术判断力与组织承载力，并不是同一种能力。</b>前者让追觅在十年内追上戴森；后者决定它能否在下一个十年里，把已经建立的产业位置守住。</p>\n  <div style=\"margin-top:26px;padding:22px 24px;border-radius:14px;background:#101B2C;color:#F6EEDC;\">\n    <div style=\"font-size:11px;font-weight:800;letter-spacing:2px;color:#C9A227;\">NEXT / 三个观察点</div>\n    <div style=\"margin-top:10px;font-size:14px;line-height:1.9;color:#D8E0EC;\">主业能否持续造血 · 非核心业务能否止血 · 治理与现金流能否重新变得可被验证。</div>\n  </div>\n</div>",
+      "embeds": [],
+      "autoHeight": 366
+    },
+    {
+      "id": "section09_03d91562-c85f-4756-9e14-07a26e7aef4e",
+      "type": "richText",
+      "name": "章节 09",
+      "x": 40,
+      "y": 8515,
+      "width": 1020,
+      "height": 150,
+      "zIndex": 2,
+      "margin": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "borderColor": "#E6DFD2",
+      "borderWidth": 0,
+      "borderStyle": "solid",
+      "backgroundColor": "transparent",
+      "content": "<div style=\"padding:6px 0 18px;border-bottom:1px solid #E1D9C9;\">\n  <div style=\"display:flex;align-items:flex-end;justify-content:space-between;gap:24px;\">\n    <div>\n      <div style=\"font-size:11px;font-weight:800;letter-spacing:3px;color:#B08A3E;\">SECTION 09</div>\n      <div style=\"margin-top:7px;font-size:28px;font-weight:800;line-height:1.25;color:#101B2C;letter-spacing:0.5px;\">信源与方法</div>\n    </div>\n    <div style=\"padding-bottom:4px;font-size:10px;letter-spacing:2.5px;color:#9C9484;\">SOURCES & METHOD</div>\n  </div>\n  <p style=\"margin:14px 0 0;font-size:15px;line-height:1.85;color:#5A6270;max-width:860px;\">本文只采用公开报道、公司公告与工商信息。对存在冲突的数据，保留原始口径，不做单一化处理。</p>\n</div>",
+      "embeds": [],
+      "autoHeight": 150
+    },
+    {
+      "id": "sourcesLeft_5e5dbda2-cf24-4a7c-81c6-187b92720254",
+      "type": "richText",
+      "name": "信源清单（上）",
+      "x": 40,
+      "y": 8689,
+      "width": 498,
+      "height": 447,
+      "zIndex": 2,
+      "margin": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "borderColor": "#E6DFD2",
+      "borderWidth": 0,
+      "borderStyle": "solid",
+      "backgroundColor": "transparent",
+      "content": "<div style=\"padding:22px 24px;border-radius:16px;background:#FFFFFF;border:1px solid #E6DFD2;font-size:13px;line-height:1.75;color:#4B5563;\">\n  <div style=\"font-size:11px;font-weight:800;letter-spacing:2px;color:#B08A3E;\">SOURCES / 01—06</div>\n  <div style=\"margin-top:12px;\">\n    <p style=\"margin:0 0 10px;\">01　中国新闻周刊《俞浩：共识是被允许打上问号的》，2026-01<br><a href=\"https://www.inewsweek.cn/observe/2026-01-08/28467.shtml\" target=\"_blank\" rel=\"noopener\" style=\"color:#8A6A24;text-decoration:none;border-bottom:1px solid #D9C08A;\">inewsweek.cn</a></p>\n    <p style=\"margin:0 0 10px;\">02　界面新闻《揭秘追觅「宇宙」》，2026-02-07<br><a href=\"https://www.jiemian.com/article/13990505.html\" target=\"_blank\" rel=\"noopener\" style=\"color:#8A6A24;text-decoration:none;border-bottom:1px solid #D9C08A;\">jiemian.com</a></p>\n    <p style=\"margin:0 0 10px;\">03　界面新闻《追觅严峻时刻》，2026-12-21<br><a href=\"https://www.jiemian.com/article/15470087.html\" target=\"_blank\" rel=\"noopener\" style=\"color:#8A6A24;text-decoration:none;border-bottom:1px solid #D9C08A;\">jiemian.com</a></p>\n    <p style=\"margin:0 0 10px;\">04　蓝鲸新闻/东方财富《京东注资追觅系经中间人牵线，金额约20亿元》，2026-12-22<br><a href=\"https://finance.eastmoney.com/a/202612223961427819.html\" target=\"_blank\" rel=\"noopener\" style=\"color:#8A6A24;text-decoration:none;border-bottom:1px solid #D9C08A;\">eastmoney.com</a></p>\n    <p style=\"margin:0 0 10px;\">05　证券时报《逐越鸿智22.82亿元入主嘉美包装》<br><a href=\"https://stcn.com/article/detail/3543425.html\" target=\"_blank\" rel=\"noopener\" style=\"color:#8A6A24;text-decoration:none;border-bottom:1px solid #D9C08A;\">stcn.com</a></p>\n    <p style=\"margin:0;\">06　央广网《追觅四大主业集体亮相IFA》，2026-09-04<br><a href=\"http://tech.cnr.cn/techgd/20260904/t20260904_527804710.shtml\" target=\"_blank\" rel=\"noopener\" style=\"color:#8A6A24;text-decoration:none;border-bottom:1px solid #D9C08A;\">tech.cnr.cn</a></p>\n  </div>\n</div>",
+      "embeds": [],
+      "autoHeight": 447
+    },
+    {
+      "id": "sourcesRight_59475f78-56c3-4a6c-a8de-a97816982a17",
+      "type": "richText",
+      "name": "信源清单（下）",
+      "x": 562,
+      "y": 8689,
+      "width": 498,
+      "height": 447,
+      "zIndex": 2,
+      "margin": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "borderColor": "#E6DFD2",
+      "borderWidth": 0,
+      "borderStyle": "solid",
+      "backgroundColor": "transparent",
+      "content": "<div style=\"padding:22px 24px;border-radius:16px;background:#FFFFFF;border:1px solid #E6DFD2;font-size:13px;line-height:1.75;color:#4B5563;\">\n  <div style=\"font-size:11px;font-weight:800;letter-spacing:2px;color:#B08A3E;\">SOURCES / 07—12</div>\n  <div style=\"margin-top:12px;\">\n    <p style=\"margin:0 0 10px;\">07　证券之星/21世纪经济报道《追觅科技完成36亿人民币C轮融资》<br><a href=\"https://fund.stockstar.com/IG2021102000008620.shtml\" target=\"_blank\" rel=\"noopener\" style=\"color:#8A6A24;text-decoration:none;border-bottom:1px solid #D9C08A;\">stockstar.com</a></p>\n    <p style=\"margin:0 0 10px;\">08　动点科技《追觅科技完成近亿元B+轮融资》，2020-08-31<br><a href=\"https://cn.technode.com/post/2020-08-31/dreame-tech-b-plus/\" target=\"_blank\" rel=\"noopener\" style=\"color:#8A6A24;text-decoration:none;border-bottom:1px solid #D9C08A;\">technode.com</a></p>\n    <p style=\"margin:0 0 10px;\">09　36氪《一家机器人公司决定先卖好扫地机》<br><a href=\"https://m.36kr.com/p/1516012590896901\" target=\"_blank\" rel=\"noopener\" style=\"color:#8A6A24;text-decoration:none;border-bottom:1px solid #D9C08A;\">36kr.com</a></p>\n    <p style=\"margin:0 0 10px;\">10　新浪财经《追觅开放融资，Pre-IPO轮投前估值或700亿》，2026-06-01<br><a href=\"https://finance.sina.com.cn/wm/2026-06-01/doc-inhzwuhp5260839.shtml\" target=\"_blank\" rel=\"noopener\" style=\"color:#8A6A24;text-decoration:none;border-bottom:1px solid #D9C08A;\">sina.com.cn</a></p>\n    <p style=\"margin:0 0 10px;\">11　工商信息：追觅科技（苏州）有限公司，成立 2017-12-18<br><a href=\"https://aiqicha.baidu.com/\" target=\"_blank\" rel=\"noopener\" style=\"color:#8A6A24;text-decoration:none;border-bottom:1px solid #D9C08A;\">aiqicha.baidu.com</a></p>\n    <p style=\"margin:0;\">12　虎嗅《刘强东救得了追觅吗？》，2026-12-22<br><a href=\"https://www.huxiu.com/article/4915907.html\" target=\"_blank\" rel=\"noopener\" style=\"color:#8A6A24;text-decoration:none;border-bottom:1px solid #D9C08A;\">huxiu.com</a></p>\n  </div>\n</div>",
+      "embeds": [],
+      "autoHeight": 447
+    },
+    {
+      "id": "icons_18b5c30d-193c-4c47-abc4-fca668d80653",
+      "type": "iconAggregation",
+      "name": "信源标识",
+      "x": 40,
+      "y": 9168,
+      "width": 430,
+      "height": 44,
+      "zIndex": 2,
+      "margin": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "borderColor": "#E6DFD2",
+      "borderWidth": 0,
+      "borderStyle": "solid",
+      "backgroundColor": "transparent",
+      "content": "",
+      "icons": [
+        {
+          "id": "icon_e7612a7e-5ebe-4c7c-8f90-1d7ca5057973",
+          "src": "",
+          "link": "",
+          "name": "中新",
+          "bgColor": "#8A3B2C",
+          "textColor": "#FFFFFF",
+          "badge": "",
+          "badgeColor": "",
+          "badgePosition": "top-right",
+          "hoverText": "中国新闻周刊"
+        },
+        {
+          "id": "icon_f3290553-1ad9-409c-b41f-1774465e3f57",
+          "src": "",
+          "link": "",
+          "name": "界面",
+          "bgColor": "#1F4E79",
+          "textColor": "#FFFFFF",
+          "badge": "",
+          "badgeColor": "",
+          "badgePosition": "top-right",
+          "hoverText": "界面新闻"
+        },
+        {
+          "id": "icon_cc7be90a-96db-4214-864c-d74fcdda8495",
+          "src": "",
+          "link": "",
+          "name": "蓝鲸",
+          "bgColor": "#2E6B63",
+          "textColor": "#FFFFFF",
+          "badge": "",
+          "badgeColor": "",
+          "badgePosition": "top-right",
+          "hoverText": "蓝鲸新闻"
+        },
+        {
+          "id": "icon_873bd5e8-e81c-4549-8f97-5fe9908db97e",
+          "src": "",
+          "link": "",
+          "name": "证券",
+          "bgColor": "#8A5A2B",
+          "textColor": "#FFFFFF",
+          "badge": "",
+          "badgeColor": "",
+          "badgePosition": "top-right",
+          "hoverText": "证券时报"
+        },
+        {
+          "id": "icon_6adf61ed-458f-4f71-97a5-a5e02ec46bef",
+          "src": "",
+          "link": "",
+          "name": "央广",
+          "bgColor": "#5B4B8A",
+          "textColor": "#FFFFFF",
+          "badge": "",
+          "badgeColor": "",
+          "badgePosition": "top-right",
+          "hoverText": "央广网"
+        },
+        {
+          "id": "icon_b8fbf32b-503d-4db4-88bf-b14e13ef7b0c",
+          "src": "",
+          "link": "",
+          "name": "工商",
+          "bgColor": "#6B6257",
+          "textColor": "#FFFFFF",
+          "badge": "",
+          "badgeColor": "",
+          "badgePosition": "top-right",
+          "hoverText": "工商信息"
+        }
+      ],
+      "overlapRatio": 0.18,
+      "iconSize": 40
+    },
+    {
+      "id": "qr_7948ad09-780c-44dc-8a4b-31f380847440",
+      "type": "qrcode",
+      "name": "扫码阅读",
+      "x": 512,
+      "y": 9168,
+      "width": 140,
+      "height": 140,
+      "zIndex": 2,
+      "margin": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "padding": {
+        "top": 8,
+        "right": 8,
+        "bottom": 8,
+        "left": 8
+      },
+      "borderColor": "#E6DFD2",
+      "borderWidth": 1,
+      "borderStyle": "solid",
+      "backgroundColor": "#FFFFFF",
+      "content": "",
+      "boxBorderRadius": 14,
+      "boxShadow": "0 8px 24px rgba(16,27,44,0.05)",
+      "url": "https://www.jiemian.com/article/15470087.html",
+      "size": 124,
+      "color": "#101B2C",
+      "bgColor": "#FFFFFF",
+      "borderRadius": 10
+    },
+    {
+      "id": "sourceNote_6407d4a8-7bfe-438e-992a-87c9544cb253",
+      "type": "richText",
+      "name": "扫码说明",
+      "x": 676,
+      "y": 9168,
+      "width": 384,
+      "height": 154,
+      "zIndex": 2,
+      "margin": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "borderColor": "#E6DFD2",
+      "borderWidth": 0,
+      "borderStyle": "solid",
+      "backgroundColor": "transparent",
+      "content": "<div style=\"padding:18px 0 0;font-size:13px;line-height:1.85;color:#5A6270;\">\n  <div style=\"font-size:11px;font-weight:800;letter-spacing:2px;color:#B08A3E;\">READ THE ORIGINAL / 原文</div>\n  <div style=\"margin-top:8px;font-size:16px;font-weight:700;color:#101B2C;line-height:1.6;\">扫码阅读界面新闻<br>《追觅严峻时刻》</div>\n  <div style=\"margin-top:8px;color:#8C8474;\">2026-12-21 · 记者 陆柯言、李家琦</div>\n</div>",
+      "embeds": [],
+      "autoHeight": 154
+    },
+    {
+      "id": "footerNote_660c203c-243f-4e10-84bc-91f3650c6242",
+      "type": "text",
+      "name": "页脚说明",
+      "x": 40,
+      "y": 9358,
+      "width": 1020,
+      "height": 0,
+      "zIndex": 2,
+      "margin": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "borderColor": "#E6DFD2",
+      "borderWidth": 0,
+      "borderStyle": "solid",
+      "backgroundColor": "transparent",
+      "content": "本文为公开信息整理，不构成投资建议。所有引述均标注来源；涉及金额、估值、持股比例的数据以原始报道口径为准。\n编排过程中暴露的组件能力缺口，已另附《组件待升级清单》提交给下一代文档编排引擎工程师。",
+      "fontFamily": "'Microsoft YaHei', 'PingFang SC', sans-serif",
+      "fontSize": 12,
+      "color": "#8C8474",
+      "bold": false,
+      "lineHeight": 1.9,
+      "textAlign": "left"
+    }
+  ]
+}
