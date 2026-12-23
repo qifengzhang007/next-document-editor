@@ -1,13 +1,17 @@
 import { v4 as uuidv4 } from 'uuid';
 import type { Article, ArticleListItem } from '../types/article';
 import dreameJdPreset from '../data/presetArticles/dreameJdArticle.json';
+import yuHaoProfilePreset from '../data/presetArticles/yuHaoDreameArticle.json';
 
 /** localStorage 存储键 */
 const STORAGE_KEY = 'next_event_show_articles';
 /** 已注入过的内置文章 ID 记录（防止删除后再次自动出现） */
 const BUILTIN_SEEDED_IDS_KEY = 'next_event_show_builtin_seeded_ids';
 
-const BUILTIN_PRESET_ARTICLES: Article[] = [dreameJdPreset as unknown as Article];
+const BUILTIN_PRESET_ARTICLES: Article[] = [
+  dreameJdPreset as unknown as Article,
+  yuHaoProfilePreset as unknown as Article,
+];
 
 function readStoredArticles(): Article[] {
   const raw = localStorage.getItem(STORAGE_KEY);
