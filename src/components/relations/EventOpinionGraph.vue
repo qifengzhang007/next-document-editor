@@ -40,6 +40,10 @@ const layout = computed(() =>
       :box-width="component.width"
       :box-height="component.height"
       :fit-to-box="component.fitToBox ?? true"
+      :show-controls="readonly ? component.showControls === true : component.showControls !== false"
+      :max-fit-scale="component.maxFitScale"
+      :readonly="readonly"
+      :aria-label="component.name"
       :marker-prefix="component.id"
       :label-color="component.lineFontColor || '#4c74a8'"
     />

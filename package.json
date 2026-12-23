@@ -11,6 +11,7 @@
   "dependencies": {
     "@element-plus/icons-vue": "^2.3.2",
     "@relation-graph/vue": "^3.1.2",
+    "dompurify": "^3.5.2",
     "element-plus": "^2.14.10",
     "html2canvas": "^1.4.1",
     "qrcode": "^1.5.4",

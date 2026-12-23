@@ -4,6 +4,7 @@
   "creator": "热点核验编排",
   "createdAt": "2026-12-22T15:17:24.056Z",
   "updatedAt": "2026-12-22T15:18:55.585Z",
+  "status": "published",
   "containerConfig": {
     "id": "container_8806fb1e-8995-4148-95f6-8f6a1ecc1747",
     "type": "container",
@@ -35,7 +36,10 @@
     "minWidth": 1180,
     "minHeight": 1200,
     "autoHeight": 10717,
-    "boxBorderRadius": 0
+    "boxBorderRadius": 0,
+    "layoutMode": "absolute",
+    "flowDirection": "vertical",
+    "flowGap": 24
   },
   "components": [
     {
@@ -69,7 +73,10 @@
       "minWidth": 1180,
       "minHeight": 1200,
       "autoHeight": 10717,
-      "boxBorderRadius": 0
+      "boxBorderRadius": 0,
+      "layoutMode": "absolute",
+      "flowDirection": "vertical",
+      "flowGap": 24
     },
     {
       "id": "text_b7f1d846-0b60-4e86-ad0a-58a9b125a6e4",
@@ -104,7 +111,8 @@
       "fontWeight": 800,
       "lineHeight": 1.55,
       "textAlign": "left",
-      "letterSpacing": 2
+      "letterSpacing": 2,
+      "parentId": "container_8806fb1e-8995-4148-95f6-8f6a1ecc1747"
     },
     {
       "id": "text_b59c1825-05f8-4350-98b3-c59c32cb2cf8",
@@ -139,7 +147,8 @@
       "fontWeight": 800,
       "lineHeight": 1.28,
       "textAlign": "left",
-      "letterSpacing": 0
+      "letterSpacing": 0,
+      "parentId": "container_8806fb1e-8995-4148-95f6-8f6a1ecc1747"
     },
     {
       "id": "text_21f5370b-3af6-4031-9c76-a815712ac62f",
@@ -175,7 +184,8 @@
       "lineHeight": 1.6,
       "textAlign": "left",
       "letterSpacing": 0,
-      "boxBorderRadius": 10
+      "boxBorderRadius": 10,
+      "parentId": "container_8806fb1e-8995-4148-95f6-8f6a1ecc1747"
     },
     {
       "id": "richText_471c26aa-84ab-4da1-aeb0-0f0e99f23dc5",
@@ -206,7 +216,8 @@
       "embeds": [],
       "autoHeight": 321,
       "boxBorderRadius": 14,
-      "boxShadow": "0 6px 20px rgba(15, 35, 65, 0.06)"
+      "boxShadow": "0 6px 20px rgba(15, 35, 65, 0.06)",
+      "parentId": "container_8806fb1e-8995-4148-95f6-8f6a1ecc1747"
     },
     {
       "id": "text_bed0a653-b3bd-4cb6-b209-56f01646b1d9",
@@ -241,7 +252,8 @@
       "fontWeight": 800,
       "lineHeight": 1.35,
       "letterSpacing": 0.5,
-      "boxBorderRadius": 12
+      "boxBorderRadius": 12,
+      "parentId": "container_8806fb1e-8995-4148-95f6-8f6a1ecc1747"
     },
     {
       "id": "comparisonBoard_66c75732-6aa9-4a1b-81d3-c88748a932f4",
@@ -271,16 +283,6 @@
       "content": "",
       "title": "先把“确定”与“待确认”分开",
       "subtitle": "同一热搜里混着三种信息：京东官方声明、当事人公开回应、知情人士爆料。可信度不能混读。",
-      "leftTitle": "已由官方 / 多方证实",
-      "rightTitle": "媒体口径 / 尚待正式披露",
-      "leftDate": "声明、回应与页面实测",
-      "rightDate": "金额与结构待确认",
-      "leftColor": "#E3ECFF",
-      "rightColor": "#FFEBD6",
-      "leftBgColor": "#F6F9FF",
-      "rightBgColor": "#FFFBF5",
-      "leftTextColor": "#17325E",
-      "rightTextColor": "#7A2E0E",
       "sections": [
         {
           "id": "section_0ada160a-420a-4bcb-a904-7e76b16c8266",
@@ -288,16 +290,24 @@
           "rows": [
             {
               "id": "row_114bf275-7dac-484a-917a-9feb5dc35440",
-              "leftTitle": "京东决定向追觅注资",
-              "leftSubtitle": "官方声明原文用词为“注资”，目标是帮助追觅走出困境、恢复经营连续性。",
-              "leftLogos": [
-                "京东集团声明"
-              ],
-              "rightTitle": "“约20亿元”来自知情人士",
-              "rightSubtitle": "蓝鲸新闻独家援引知情人士；记者分别向京东和追觅求证金额，截至发稿未获回应。",
-              "rightLogos": [
-                "蓝鲸新闻"
-              ]
+              "cells": {
+                "col_8bf153dd-e7fc-4beb-864a-d9ea1525b9a3": {
+                  "title": "京东决定向追觅注资",
+                  "subtitle": "官方声明原文用词为“注资”，目标是帮助追觅走出困境、恢复经营连续性。",
+                  "logos": [
+                    "京东集团声明"
+                  ]
+                },
+                "col_d5e0f63e-4cad-4d7c-a6e7-c5a5b98e8ea7": {
+                  "title": "“约20亿元”来自知情人士",
+                  "subtitle": "蓝鲸新闻独家援引知情人士；记者分别向京东和追觅求证金额，截至发稿未获回应。",
+                  "logos": [
+                    "蓝鲸新闻"
+                  ]
+                }
+              },
+              "source": "",
+              "highlightColumnId": ""
             }
           ]
         },
@@ -307,17 +317,25 @@
           "rows": [
             {
               "id": "row_9811f359-59dd-4a3f-9c8f-1348b14a3233",
-              "leftTitle": "纾困方向明确，主体为京东集团",
-              "leftSubtitle": "声明以“京东集团”名义发出，强调充分调研与全球供应链协同。",
-              "leftLogos": [
-                "财经网全文转载"
-              ],
-              "rightTitle": "股权还是借款？股比多少？未公开",
-              "rightSubtitle": "签约主体、持股比例、分期条件、资金是否已到账均未披露，不能直接写成“20亿股权融资已交割”。",
-              "rightLogos": [
-                "南方+",
-                "上观新闻"
-              ]
+              "cells": {
+                "col_8bf153dd-e7fc-4beb-864a-d9ea1525b9a3": {
+                  "title": "纾困方向明确，主体为京东集团",
+                  "subtitle": "声明以“京东集团”名义发出，强调充分调研与全球供应链协同。",
+                  "logos": [
+                    "财经网全文转载"
+                  ]
+                },
+                "col_d5e0f63e-4cad-4d7c-a6e7-c5a5b98e8ea7": {
+                  "title": "股权还是借款？股比多少？未公开",
+                  "subtitle": "签约主体、持股比例、分期条件、资金是否已到账均未披露，不能直接写成“20亿股权融资已交割”。",
+                  "logos": [
+                    "南方+",
+                    "上观新闻"
+                  ]
+                }
+              },
+              "source": "",
+              "highlightColumnId": ""
             }
           ]
         },
@@ -327,17 +345,25 @@
           "rows": [
             {
               "id": "row_e1137985-3fec-4dd9-9a3d-baae657e5224",
-              "leftTitle": "当晚已有配套经营动作",
-              "leftSubtitle": "俞浩发朋友圈致谢刘强东；京东App实测上线“追觅年终清仓”页面。",
-              "leftLogos": [
-                "每经",
-                "界面实测"
-              ],
-              "rightTitle": "“中间人牵线、约半月前敲定”",
-              "rightSubtitle": "蓝鲸称并非追觅直接对接京东，而是经中间人对接刘强东本人；中间人身份未披露。",
-              "rightLogos": [
-                "蓝鲸新闻"
-              ]
+              "cells": {
+                "col_8bf153dd-e7fc-4beb-864a-d9ea1525b9a3": {
+                  "title": "当晚已有配套经营动作",
+                  "subtitle": "俞浩发朋友圈致谢刘强东；京东App实测上线“追觅年终清仓”页面。",
+                  "logos": [
+                    "每经",
+                    "界面实测"
+                  ]
+                },
+                "col_d5e0f63e-4cad-4d7c-a6e7-c5a5b98e8ea7": {
+                  "title": "“中间人牵线、约半月前敲定”",
+                  "subtitle": "蓝鲸称并非追觅直接对接京东，而是经中间人对接刘强东本人；中间人身份未披露。",
+                  "logos": [
+                    "蓝鲸新闻"
+                  ]
+                }
+              },
+              "source": "",
+              "highlightColumnId": ""
             }
           ]
         }
@@ -349,7 +375,30 @@
       "titleColor": "#102A43",
       "rowBorderRadius": 12,
       "boxBorderRadius": 14,
-      "boxShadow": "0 6px 20px rgba(15, 35, 65, 0.06)"
+      "boxShadow": "0 6px 20px rgba(15, 35, 65, 0.06)",
+      "parentId": "container_8806fb1e-8995-4148-95f6-8f6a1ecc1747",
+      "columns": [
+        {
+          "id": "col_8bf153dd-e7fc-4beb-864a-d9ea1525b9a3",
+          "title": "已由官方 / 多方证实",
+          "date": "声明、回应与页面实测",
+          "width": 1,
+          "color": "#E3ECFF",
+          "bgColor": "#F6F9FF",
+          "textColor": "#17325E"
+        },
+        {
+          "id": "col_d5e0f63e-4cad-4d7c-a6e7-c5a5b98e8ea7",
+          "title": "媒体口径 / 尚待正式披露",
+          "date": "金额与结构待确认",
+          "width": 1,
+          "color": "#FFEBD6",
+          "bgColor": "#FFFBF5",
+          "textColor": "#7A2E0E"
+        }
+      ],
+      "accentColor": "",
+      "mobileLayout": "stack"
     },
     {
       "id": "socialPostCard_c88ecad9-0060-445f-836e-d05226ae4139",
@@ -398,7 +447,8 @@
       "footerNote": "来源：京东集团2026年12月22日声明（财经网17:16全文转载）",
       "autoHeight": 289,
       "boxBorderRadius": 14,
-      "boxShadow": "0 6px 20px rgba(15, 35, 65, 0.06)"
+      "boxShadow": "0 6px 20px rgba(15, 35, 65, 0.06)",
+      "parentId": "container_8806fb1e-8995-4148-95f6-8f6a1ecc1747"
     },
     {
       "id": "socialPostCard_a89e44e2-bb13-42e6-b403-04e3dce19405",
@@ -447,7 +497,8 @@
       "footerNote": "来源：每日经济新闻2026-12-22 21:10报道原文转引",
       "autoHeight": 289,
       "boxBorderRadius": 14,
-      "boxShadow": "0 6px 20px rgba(15, 35, 65, 0.06)"
+      "boxShadow": "0 6px 20px rgba(15, 35, 65, 0.06)",
+      "parentId": "container_8806fb1e-8995-4148-95f6-8f6a1ecc1747"
     },
     {
       "id": "text_97780e0b-34c0-43a1-9042-5e7c6dc1326b",
@@ -482,7 +533,8 @@
       "fontWeight": 800,
       "lineHeight": 1.35,
       "letterSpacing": 0.5,
-      "boxBorderRadius": 12
+      "boxBorderRadius": 12,
+      "parentId": "container_8806fb1e-8995-4148-95f6-8f6a1ecc1747"
     },
     {
       "id": "eventStream_d4776968-d1f7-4a6e-91c1-c5d01bf0f62b",
@@ -717,7 +769,8 @@
       "tabVariant": "card",
       "lineDashed": false,
       "boxBorderRadius": 14,
-      "boxShadow": "0 6px 20px rgba(15, 35, 65, 0.06)"
+      "boxShadow": "0 6px 20px rgba(15, 35, 65, 0.06)",
+      "parentId": "container_8806fb1e-8995-4148-95f6-8f6a1ecc1747"
     },
     {
       "id": "comparisonBoard_527604a4-d7eb-45e4-b9f5-2e70a41488de",
@@ -747,16 +800,6 @@
       "content": "",
       "title": "冰火两面：主业仍有全球竞争力，现金流却高度紧绷",
       "subtitle": "避免两种误读：有全球份额不等于没有资金危机；陷入资金危机也不等于主业与技术归零。",
-      "leftTitle": "主业与全球化的底牌",
-      "rightTitle": "流动性与经营压力",
-      "leftDate": "订单与渠道基础仍在",
-      "rightDate": "供应链与回款循环受阻",
-      "leftColor": "#0F3D5E",
-      "rightColor": "#8C2D19",
-      "leftBgColor": "#0F3D5E",
-      "rightBgColor": "#8C2D19",
-      "leftTextColor": "#FFFFFF",
-      "rightTextColor": "#FFFFFF",
       "sections": [
         {
           "id": "section_5511083b-d90a-4e5a-af9b-9d0f75b704c1",
@@ -765,17 +808,25 @@
           "rows": [
             {
               "id": "row_447c26fb-558c-4e3a-aeaf-02de6ecd5da5",
-              "leftTitle": "420万台 · 全球份额19.4%",
-              "leftSubtitle": "IDC：2026前三季度追觅扫地机器人全球出货，同比增长82.8%，位居全球第二。",
-              "leftLogos": [
-                "IDC"
-              ],
-              "rightTitle": "Q3出货环比下降约41.8%",
-              "rightSubtitle": "澎湃援引IDC：Q3约97.3万台，较Q2约167.2万台明显回落。",
-              "rightLogos": [
-                "澎湃新闻",
-                "IDC"
-              ]
+              "cells": {
+                "col_308eda1f-ad02-4f24-bc88-6d97394c00c6": {
+                  "title": "420万台 · 全球份额19.4%",
+                  "subtitle": "IDC：2026前三季度追觅扫地机器人全球出货，同比增长82.8%，位居全球第二。",
+                  "logos": [
+                    "IDC"
+                  ]
+                },
+                "col_e5d4899f-bf16-487b-87d2-4969c46347db": {
+                  "title": "Q3出货环比下降约41.8%",
+                  "subtitle": "澎湃援引IDC：Q3约97.3万台，较Q2约167.2万台明显回落。",
+                  "logos": [
+                    "澎湃新闻",
+                    "IDC"
+                  ]
+                }
+              },
+              "source": "",
+              "highlightColumnId": ""
             }
           ]
         },
@@ -786,17 +837,25 @@
           "rows": [
             {
               "id": "row_6c7b3c0c-9a39-4c59-948e-8476a8204dfa",
-              "leftTitle": "欧洲出货34.1% · 销额35.8%",
-              "leftSubtitle": "蓝鲸援引IDC：2026前三季度欧洲市场均居第一；京东声明称海外营收占比近八成。",
-              "leftLogos": [
-                "蓝鲸新闻",
-                "京东声明"
-              ],
-              "rightTitle": "部分国内直营门店撤离",
-              "rightSubtitle": "每经杭州实地走访发现部分直营门店已撤离；加盟商称扫地机、洗地机仍是主力销售品类。",
-              "rightLogos": [
-                "每经走访"
-              ]
+              "cells": {
+                "col_308eda1f-ad02-4f24-bc88-6d97394c00c6": {
+                  "title": "欧洲出货34.1% · 销额35.8%",
+                  "subtitle": "蓝鲸援引IDC：2026前三季度欧洲市场均居第一；京东声明称海外营收占比近八成。",
+                  "logos": [
+                    "蓝鲸新闻",
+                    "京东声明"
+                  ]
+                },
+                "col_e5d4899f-bf16-487b-87d2-4969c46347db": {
+                  "title": "部分国内直营门店撤离",
+                  "subtitle": "每经杭州实地走访发现部分直营门店已撤离；加盟商称扫地机、洗地机仍是主力销售品类。",
+                  "logos": [
+                    "每经走访"
+                  ]
+                }
+              },
+              "source": "",
+              "highlightColumnId": ""
             }
           ]
         },
@@ -807,16 +866,24 @@
           "rows": [
             {
               "id": "row_752df199-c19b-4487-b922-a76c4f97a494",
-              "leftTitle": "专利申请15000+ · 授权5000+",
-              "leftSubtitle": "追觅官网截至2026-07-31自披露数据，体现长期技术积累。",
-              "leftLogos": [
-                "追觅官网"
-              ],
-              "rightTitle": "名义冻结额49.51亿元 ≠ 债务",
-              "rightSubtitle": "澎湃援引企查查：一级子公司追觅创新累计57条股权冻结、涉及18家标的企业；冻结是保全/执行措施，不等同亏损或实际负债总额。",
-              "rightLogos": [
-                "企查查口径"
-              ]
+              "cells": {
+                "col_308eda1f-ad02-4f24-bc88-6d97394c00c6": {
+                  "title": "专利申请15000+ · 授权5000+",
+                  "subtitle": "追觅官网截至2026-07-31自披露数据，体现长期技术积累。",
+                  "logos": [
+                    "追觅官网"
+                  ]
+                },
+                "col_e5d4899f-bf16-487b-87d2-4969c46347db": {
+                  "title": "名义冻结额49.51亿元 ≠ 债务",
+                  "subtitle": "澎湃援引企查查：一级子公司追觅创新累计57条股权冻结、涉及18家标的企业；冻结是保全/执行措施，不等同亏损或实际负债总额。",
+                  "logos": [
+                    "企查查口径"
+                  ]
+                }
+              },
+              "source": "",
+              "highlightColumnId": ""
             }
           ]
         }
@@ -828,7 +895,30 @@
       "titleColor": "#102A43",
       "rowBorderRadius": 12,
       "boxBorderRadius": 14,
-      "boxShadow": "0 6px 20px rgba(15, 35, 65, 0.06)"
+      "boxShadow": "0 6px 20px rgba(15, 35, 65, 0.06)",
+      "parentId": "container_8806fb1e-8995-4148-95f6-8f6a1ecc1747",
+      "columns": [
+        {
+          "id": "col_308eda1f-ad02-4f24-bc88-6d97394c00c6",
+          "title": "主业与全球化的底牌",
+          "date": "订单与渠道基础仍在",
+          "width": 1,
+          "color": "#0F3D5E",
+          "bgColor": "#0F3D5E",
+          "textColor": "#FFFFFF"
+        },
+        {
+          "id": "col_e5d4899f-bf16-487b-87d2-4969c46347db",
+          "title": "流动性与经营压力",
+          "date": "供应链与回款循环受阻",
+          "width": 1,
+          "color": "#8C2D19",
+          "bgColor": "#8C2D19",
+          "textColor": "#FFFFFF"
+        }
+      ],
+      "accentColor": "",
+      "mobileLayout": "stack"
     },
     {
       "id": "text_e050d169-4599-4ec8-b8c7-9e8681f215a7",
@@ -863,7 +953,8 @@
       "fontWeight": 800,
       "lineHeight": 1.35,
       "letterSpacing": 0.5,
-      "boxBorderRadius": 12
+      "boxBorderRadius": 12,
+      "parentId": "container_8806fb1e-8995-4148-95f6-8f6a1ecc1747"
     },
     {
       "id": "timeline_3eb81d4e-b715-4649-9665-5996da73aaeb",
@@ -1143,7 +1234,8 @@
       "headerSubtitle": "蓝点：公开融资轮次｜橙点：股东层面变动或未完成计划｜红点：本次纾困注资（金额待官方确认）｜可点击右上方切换正倒序",
       "showSortToggle": true,
       "boxBorderRadius": 14,
-      "boxShadow": "0 6px 20px rgba(15, 35, 65, 0.06)"
+      "boxShadow": "0 6px 20px rgba(15, 35, 65, 0.06)",
+      "parentId": "container_8806fb1e-8995-4148-95f6-8f6a1ecc1747"
     },
     {
       "id": "text_c14dfef9-9867-4875-af66-38fea55fbe5e",
@@ -1178,7 +1270,8 @@
       "fontWeight": 800,
       "lineHeight": 1.55,
       "textAlign": "left",
-      "letterSpacing": 0
+      "letterSpacing": 0,
+      "parentId": "container_8806fb1e-8995-4148-95f6-8f6a1ecc1747"
     },
     {
       "id": "table_7c477d2b-4db5-40eb-a866-778267b97fc4",
@@ -1520,7 +1613,8 @@
       "subtitleColor": "#64748B",
       "autoHeight": 791,
       "boxBorderRadius": 14,
-      "boxShadow": "0 6px 20px rgba(15, 35, 65, 0.06)"
+      "boxShadow": "0 6px 20px rgba(15, 35, 65, 0.06)",
+      "parentId": "container_8806fb1e-8995-4148-95f6-8f6a1ecc1747"
     },
     {
       "id": "text_aad7b855-3b46-4036-a886-6b94053a24f7",
@@ -1555,7 +1649,8 @@
       "fontWeight": 800,
       "lineHeight": 1.35,
       "letterSpacing": 0.5,
-      "boxBorderRadius": 12
+      "boxBorderRadius": 12,
+      "parentId": "container_8806fb1e-8995-4148-95f6-8f6a1ecc1747"
     },
     {
       "id": "richText_c6bb5595-dd42-4955-a06a-b8b8fa529b0e",
@@ -1586,7 +1681,8 @@
       "embeds": [],
       "autoHeight": 713,
       "boxBorderRadius": 14,
-      "boxShadow": "0 6px 20px rgba(15, 35, 65, 0.06)"
+      "boxShadow": "0 6px 20px rgba(15, 35, 65, 0.06)",
+      "parentId": "container_8806fb1e-8995-4148-95f6-8f6a1ecc1747"
     },
     {
       "id": "richText_50c82cc4-a0f9-48a6-a8f2-cc4cae02a095",
@@ -1617,7 +1713,8 @@
       "embeds": [],
       "autoHeight": 713,
       "boxBorderRadius": 14,
-      "boxShadow": "0 6px 20px rgba(15, 35, 65, 0.06)"
+      "boxShadow": "0 6px 20px rgba(15, 35, 65, 0.06)",
+      "parentId": "container_8806fb1e-8995-4148-95f6-8f6a1ecc1747"
     },
     {
       "id": "richText_47e32380-29da-41ae-a00e-322d0b22f0f6",
@@ -1648,7 +1745,8 @@
       "embeds": [],
       "autoHeight": 661,
       "boxBorderRadius": 14,
-      "boxShadow": "0 6px 20px rgba(15, 35, 65, 0.06)"
+      "boxShadow": "0 6px 20px rgba(15, 35, 65, 0.06)",
+      "parentId": "container_8806fb1e-8995-4148-95f6-8f6a1ecc1747"
     },
     {
       "id": "richText_8975217e-81a2-466d-adc3-e9b15c9ba786",
@@ -1679,7 +1777,8 @@
       "embeds": [],
       "autoHeight": 661,
       "boxBorderRadius": 14,
-      "boxShadow": "0 6px 20px rgba(15, 35, 65, 0.06)"
+      "boxShadow": "0 6px 20px rgba(15, 35, 65, 0.06)",
+      "parentId": "container_8806fb1e-8995-4148-95f6-8f6a1ecc1747"
     },
     {
       "id": "text_55318a68-ec9f-4331-b465-e4fed831fdcc",
@@ -1714,7 +1813,8 @@
       "fontWeight": 800,
       "lineHeight": 1.35,
       "letterSpacing": 0.5,
-      "boxBorderRadius": 12
+      "boxBorderRadius": 12,
+      "parentId": "container_8806fb1e-8995-4148-95f6-8f6a1ecc1747"
     },
     {
       "id": "mindMap_71702201-150d-4af5-bb3a-b5e0df10f4b5",
@@ -2009,7 +2109,8 @@
       "fitToBox": true,
       "branchLineStyle": "curve",
       "boxBorderRadius": 14,
-      "boxShadow": "0 6px 20px rgba(15, 35, 65, 0.06)"
+      "boxShadow": "0 6px 20px rgba(15, 35, 65, 0.06)",
+      "parentId": "container_8806fb1e-8995-4148-95f6-8f6a1ecc1747"
     },
     {
       "id": "richText_206cb28a-2358-432c-a343-86985ab47eae",
@@ -2040,7 +2141,8 @@
       "embeds": [],
       "autoHeight": 349,
       "boxBorderRadius": 14,
-      "boxShadow": "0 6px 20px rgba(15, 35, 65, 0.06)"
+      "boxShadow": "0 6px 20px rgba(15, 35, 65, 0.06)",
+      "parentId": "container_8806fb1e-8995-4148-95f6-8f6a1ecc1747"
     },
     {
       "id": "richText_c47c96f4-1029-4c92-9e1d-9c4b72ca1bae",
@@ -2071,7 +2173,8 @@
       "embeds": [],
       "autoHeight": 349,
       "boxBorderRadius": 14,
-      "boxShadow": "0 6px 20px rgba(15, 35, 65, 0.06)"
+      "boxShadow": "0 6px 20px rgba(15, 35, 65, 0.06)",
+      "parentId": "container_8806fb1e-8995-4148-95f6-8f6a1ecc1747"
     },
     {
       "id": "text_b48c3853-d51a-4143-a4dd-309349afa250",
@@ -2106,7 +2209,8 @@
       "fontWeight": 800,
       "lineHeight": 1.35,
       "letterSpacing": 0.5,
-      "boxBorderRadius": 12
+      "boxBorderRadius": 12,
+      "parentId": "container_8806fb1e-8995-4148-95f6-8f6a1ecc1747"
     },
     {
       "id": "richText_1fc5d41b-52c9-4e37-a4fc-75998ccf3a1c",
@@ -2137,7 +2241,8 @@
       "embeds": [],
       "autoHeight": 544,
       "boxBorderRadius": 14,
-      "boxShadow": "0 6px 20px rgba(15, 35, 65, 0.06)"
+      "boxShadow": "0 6px 20px rgba(15, 35, 65, 0.06)",
+      "parentId": "container_8806fb1e-8995-4148-95f6-8f6a1ecc1747"
     },
     {
       "id": "text_2013ed60-8b83-47b4-992f-e21c6cb74597",
@@ -2172,7 +2277,8 @@
       "fontWeight": 800,
       "lineHeight": 1.55,
       "textAlign": "left",
-      "letterSpacing": 0
+      "letterSpacing": 0,
+      "parentId": "container_8806fb1e-8995-4148-95f6-8f6a1ecc1747"
     },
     {
       "id": "richText_8af35bc9-00e3-4bfe-ad62-341899272fef",
@@ -2203,7 +2309,8 @@
       "embeds": [],
       "autoHeight": 420,
       "boxBorderRadius": 14,
-      "boxShadow": "0 6px 20px rgba(15, 35, 65, 0.06)"
+      "boxShadow": "0 6px 20px rgba(15, 35, 65, 0.06)",
+      "parentId": "container_8806fb1e-8995-4148-95f6-8f6a1ecc1747"
     },
     {
       "id": "richText_c388b1a5-7c16-4dde-8202-b274c263a924",
@@ -2234,7 +2341,8 @@
       "embeds": [],
       "autoHeight": 420,
       "boxBorderRadius": 14,
-      "boxShadow": "0 6px 20px rgba(15, 35, 65, 0.06)"
+      "boxShadow": "0 6px 20px rgba(15, 35, 65, 0.06)",
+      "parentId": "container_8806fb1e-8995-4148-95f6-8f6a1ecc1747"
     },
     {
       "id": "qrcode_e4422e0d-fca1-478d-a0c6-47de218748d4",
@@ -2267,7 +2375,8 @@
       "color": "#102A43",
       "bgColor": "#FFFFFF",
       "borderRadius": 8,
-      "boxBorderRadius": 14
+      "boxBorderRadius": 14,
+      "parentId": "container_8806fb1e-8995-4148-95f6-8f6a1ecc1747"
     },
     {
       "id": "richText_7c8fef08-5839-4fc8-99cb-7995f41b32ec",
@@ -2298,7 +2407,8 @@
       "embeds": [],
       "autoHeight": 204,
       "boxBorderRadius": 14,
-      "boxShadow": "0 6px 20px rgba(15, 35, 65, 0.06)"
+      "boxShadow": "0 6px 20px rgba(15, 35, 65, 0.06)",
+      "parentId": "container_8806fb1e-8995-4148-95f6-8f6a1ecc1747"
     }
   ]
 }

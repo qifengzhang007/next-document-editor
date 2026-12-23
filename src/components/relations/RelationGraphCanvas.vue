@@ -22,6 +22,14 @@ const props = defineProps<{
   lineStylePatch?: Partial<JsonLine> | null;
   /** 是否展示缩略图（MiniView） */
   miniView?: boolean;
+  /** 是否显示缩放控件（默认 true） */
+  showControls?: boolean;
+  /** 自适应缩放上限倍数（默认 1，只缩不放） */
+  maxFitScale?: number;
+  /** 是否自动缩放适配组件宽高（默认 true） */
+  fitToBox?: boolean;
+  /** 画布无障碍说明标签 */
+  ariaLabel?: string;
 }>();
 
 const emit = defineEmits<{
@@ -70,12 +78,130 @@ function handleWheelCapture(event: WheelEvent): void {
   event.stopPropagation();
 }
 
+type GraphViewportInstance = RelationGraphInstance & {
+  getOptions?: () => {
+    canvasZoom?: number;
+    canvasOffset?: { x: number; y: number };
+    viewSize?: { width: number; height: number };
+  };
+  getNodesRectBox?: () => { width: number; height: number };
+  setZoom?: (finalZoom: number) => void;
+  setCanvasOffset?: (x: number, y: number) => void;
+};
+
+const KEY_PAN_STEP = 40;
+
+/**
+ * relation-graph 的 zoomToFit 内部固定 Math.min(scaleX, scaleY, 1) 只缩不放。
+ * 当 maxFitScale > 1 时，在 fitView 之后读取当前缩放与节点包围盒，
+ * 若内容允许放得更大（且不超出可视区域），则放大到 min(maxFitScale, 适配比例)。
+ */
+function applyMaxFitScale(): void {
+  const maxFitScale = props.maxFitScale && props.maxFitScale > 0 ? props.maxFitScale : 1;
+  if (!instance || maxFitScale <= 1 || props.fitToBox === false) {
+    return;
+  }
+  const graph = instance as GraphViewportInstance;
+  if (typeof graph.getOptions !== 'function' || typeof graph.setZoom !== 'function') {
+    return;
+  }
+  const opts = graph.getOptions();
+  const box = typeof graph.getNodesRectBox === 'function' ? graph.getNodesRectBox() : null;
+  if (!opts || !box || box.width <= 0 || box.height <= 0) {
+    return;
+  }
+  const viewWidth = opts.viewSize?.width || rootRef.value?.clientWidth || 0;
+  const viewHeight = opts.viewSize?.height || rootRef.value?.clientHeight || 0;
+  if (viewWidth <= 0 || viewHeight <= 0) {
+    return;
+  }
+  const currentScale = (opts.canvasZoom ?? 100) / 100;
+  // 与 zoomToFit 一致的单侧 50px 留白，确保放大后内容仍完整可见
+  const padding = 50;
+  const fitRatio = Math.min(
+    viewWidth / (box.width + padding * 2),
+    viewHeight / (box.height + padding * 2),
+  );
+  const target = Math.min(maxFitScale, fitRatio);
+  if (target > currentScale + 0.001) {
+    graph.setZoom(target * 100);
+  }
+}
+
 function fitView(): void {
   if (!instance) {
     return;
   }
   instance.moveToCenter();
+  if (props.fitToBox === false) {
+    return;
+  }
   instance.zoomToFit();
+  applyMaxFitScale();
+}
+
+function panBy(dx: number, dy: number): void {
+  if (!instance) return;
+  const graph = instance as GraphViewportInstance;
+  if (typeof graph.getOptions !== 'function' || typeof graph.setCanvasOffset !== 'function') {
+    return;
+  }
+  const offset = graph.getOptions()?.canvasOffset ?? { x: 0, y: 0 };
+  graph.setCanvasOffset(offset.x + dx, offset.y + dy);
+}
+
+function handleKeydown(event: KeyboardEvent): void {
+  if (event.ctrlKey || event.metaKey || event.altKey) {
+    return;
+  }
+  const target = event.target as HTMLElement | null;
+  if (
+    target &&
+    (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)
+  ) {
+    return;
+  }
+
+  switch (event.key) {
+    case 'ArrowUp':
+      event.preventDefault();
+      panBy(0, KEY_PAN_STEP);
+      break;
+    case 'ArrowDown':
+      event.preventDefault();
+      panBy(0, -KEY_PAN_STEP);
+      break;
+    case 'ArrowLeft':
+      event.preventDefault();
+      panBy(KEY_PAN_STEP, 0);
+      break;
+    case 'ArrowRight':
+      event.preventDefault();
+      panBy(-KEY_PAN_STEP, 0);
+      break;
+    case '+':
+    case '=':
+      event.preventDefault();
+      zoomBy(20);
+      break;
+    case '-':
+    case '_':
+      event.preventDefault();
+      zoomBy(-20);
+      break;
+    case '0':
+      event.preventDefault();
+      fitView();
+      break;
+    default:
+      break;
+  }
+}
+
+function handleMouseDownFocus(event: MouseEvent): void {
+  const target = event.target as HTMLElement | null;
+  if (target?.closest('button')) return;
+  rootRef.value?.focus({ preventScroll: true });
 }
 
 /** 读取当前所有运行时节点的实际坐标（用于力导向布局后固化坐标） */
@@ -297,6 +423,15 @@ watch(
   { deep: true, flush: 'post' },
 );
 
+watch(
+  () => [props.maxFitScale, props.fitToBox],
+  () => {
+    if (ready) {
+      fitView();
+    }
+  },
+);
+
 watch(hasData, (value) => {
   if (!value) {
     ready = false;
@@ -342,7 +477,12 @@ defineExpose({
     ref="rootRef"
     class="relation-graph-canvas relation-no-drag"
     :class="{ 'is-readonly': readonly }"
+    role="application"
+    :aria-label="ariaLabel || '关系图画布'"
+    tabindex="0"
     @wheel.capture="handleWheelCapture"
+    @keydown="handleKeydown"
+    @mousedown="handleMouseDownFocus"
   >
     <div v-if="!hasData" class="relation-graph-empty">
       {{ emptyText || '暂无关系图数据，请在右侧属性面板添加节点或恢复示例数据' }}
@@ -374,7 +514,7 @@ defineExpose({
       </template>
     </RelationGraph>
     <div
-      v-if="hasData"
+      v-if="hasData && showControls !== false"
       class="relation-zoom-controls relation-no-drag"
       @mousedown.stop
       @click.stop
@@ -410,6 +550,15 @@ defineExpose({
   box-sizing: border-box;
 }
 
+.relation-graph-canvas:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.relation-graph-canvas:focus-visible {
+  outline: 2px solid var(--article-accent, #409eff);
+  outline-offset: -2px;
+}
+
 .relation-graph-canvas :deep(.relation-graph) {
   width: 100%;
   height: 100%;
@@ -438,15 +587,15 @@ defineExpose({
   color: #303133;
   cursor: pointer;
   background-color: rgba(255, 255, 255, 0.96);
-  border: 1px solid #dcdfe6;
+  border: 1px solid var(--article-line, #dcdfe6);
   border-radius: 4px;
   box-shadow: 0 2px 6px rgba(31, 42, 68, 0.12);
   transition: color 0.2s, border-color 0.2s;
 }
 
 .relation-zoom-btn:hover {
-  color: #409eff;
-  border-color: #409eff;
+  color: var(--article-accent, #409eff);
+  border-color: var(--article-accent, #409eff);
 }
 
 .relation-graph-empty {

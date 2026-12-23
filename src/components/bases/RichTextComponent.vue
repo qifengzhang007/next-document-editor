@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { Close } from '@element-plus/icons-vue';
 import { ElMessage } from 'element-plus';
 import { v4 as uuidv4 } from 'uuid';
@@ -8,6 +8,7 @@ import {
   createDefaultConnectionLineProps,
   createDefaultIconAggregationProps,
   createDefaultImageProps,
+  createDefaultQuoteCardProps,
   createDefaultQRCodeProps,
   createDefaultTimelineProps,
   createDefaultVideoProps,
@@ -17,11 +18,16 @@ import type {
   ConnectionLineProps,
   IconAggregationProps,
   ImageProps,
+  QuoteCardProps,
   QRCodeProps,
   RichTextProps,
+  SourceType,
+  SourceItem,
   TimelineProps,
+  VerificationStatus,
   VideoProps,
 } from '../../types/article';
+import { CITATION_HOST_KEY, collectArticleSources } from '../../utils/citations';
 import {
   applyBlockAlignment,
   applyBlockLineHeight,
@@ -43,6 +49,7 @@ import TimelineComponent from './TimelineComponent.vue';
 import ConnectionLineComponent from './ConnectionLineComponent.vue';
 import QRCodeComponent from './QRCodeComponent.vue';
 import IconAggregationComponent from './IconAggregationComponent.vue';
+import QuoteCardComponent from './QuoteCardComponent.vue';
 
 interface OverlayRect {
   left: number;
@@ -55,6 +62,7 @@ const props = defineProps<{
   component: RichTextProps;
   readonly?: boolean;
   selectedId?: string;
+  allComponents?: ComponentProps[];
 }>();
 
 const emit = defineEmits<{
@@ -62,6 +70,8 @@ const emit = defineEmits<{
   select: [id: string];
   autoHeight: [height: number];
 }>();
+
+const citationHost = inject(CITATION_HOST_KEY, null);
 
 const rootRef = ref<HTMLElement | null>(null);
 const bodyRef = ref<HTMLElement | null>(null);
@@ -272,22 +282,133 @@ function measureAutoHeightEmbeds(): void {
   }
 }
 
-/** 测量富文本整体高度，回写 autoHeight 供容器扩展与预览使用 */
+/** 测量富文本正文高度（不含浮层工具栏与嵌入浮层），编辑与预览同一口径 */
 function scheduleAutoHeight(): void {
-  if (props.readonly || unmounted || autoHeightRaf !== null) {
+  if (unmounted || autoHeightRaf !== null) {
     return;
   }
   autoHeightRaf = requestAnimationFrame(() => {
     autoHeightRaf = null;
-    const root = rootRef.value;
-    if (!root) {
+    const body = bodyRef.value;
+    if (!body) {
       return;
     }
-    const height = Math.ceil(root.getBoundingClientRect().height);
+    const height = Math.ceil(body.getBoundingClientRect().height);
     if (height > 0 && height !== (props.component.autoHeight ?? 0)) {
       emit('autoHeight', height);
     }
   });
+}
+
+/** 插入引用弹窗状态 */
+const citeDialogVisible = ref(false);
+const citeMode = ref<'existing' | 'new'>('existing');
+const citeSelectedId = ref('');
+const citeDraft = ref<{
+  title: string;
+  publisher: string;
+  date: string;
+  url: string;
+  type: SourceType;
+  verificationStatus: VerificationStatus;
+  note: string;
+}>({
+  title: '',
+  publisher: '',
+  date: '',
+  url: '',
+  type: 'media',
+  verificationStatus: 'reported',
+  note: '',
+});
+
+const availableSources = computed<SourceItem[]>(() => {
+  if (citationHost) {
+    return citationHost.getSources();
+  }
+  return collectArticleSources(props.allComponents ?? []).map((entry) => entry.source);
+});
+
+function openCitationDialog(): void {
+  if (props.readonly) return;
+  const editor = editorRef.value;
+  if (editor) {
+    const currentRange = saveSelection(editor);
+    if (currentRange) {
+      savedRange = currentRange;
+    }
+  }
+  clearCustomSelectionHighlight();
+  keepSelectionHighlight = false;
+  if (availableSources.value.length > 0) {
+    citeMode.value = 'existing';
+    if (!citeSelectedId.value || !availableSources.value.some((s) => s.id === citeSelectedId.value)) {
+      citeSelectedId.value = availableSources.value[0].id;
+    }
+  } else {
+    citeMode.value = 'new';
+  }
+  citeDialogVisible.value = true;
+}
+
+function buildCitationSupElement(sourceId: string, number: number): HTMLElement {
+  const sup = document.createElement('sup');
+  sup.className = 'rich-text-cite';
+  sup.dataset.citeId = sourceId;
+  sup.setAttribute('contenteditable', 'false');
+  sup.textContent = `[${number}]`;
+  return sup;
+}
+
+function confirmInsertCitation(): void {
+  if (props.readonly) return;
+  const editor = editorRef.value;
+  if (!editor) return;
+
+  let sourceId = '';
+  if (citeMode.value === 'existing' && citeSelectedId.value) {
+    sourceId = citeSelectedId.value;
+  } else {
+    if (!citeDraft.value.title.trim()) {
+      ElMessage.warning('请填写信源标题');
+      return;
+    }
+    if (citationHost) {
+      sourceId = citationHost.ensureSource({ ...citeDraft.value });
+    } else {
+      ElMessage.warning('当前环境不支持新增信源');
+      return;
+    }
+  }
+
+  const sources = citationHost
+    ? citationHost.getSources()
+    : collectArticleSources(props.allComponents ?? []).map((entry) => entry.source);
+  const number = Math.max(1, sources.findIndex((s) => s.id === sourceId) + 1);
+  const sup = buildCitationSupElement(sourceId, number);
+
+  let range: Range;
+  if (isRangeWithinEditor(editor, savedRange)) {
+    range = savedRange.cloneRange();
+    range.collapse(false);
+  } else {
+    range = document.createRange();
+    range.selectNodeContents(editor);
+    range.collapse(false);
+  }
+  range.insertNode(sup);
+
+  const afterRange = document.createRange();
+  afterRange.setStartAfter(sup);
+  afterRange.collapse(true);
+  savedRange = afterRange.cloneRange();
+  restoreEditorSelection(afterRange);
+
+  citeDialogVisible.value = false;
+  emitUpdate();
+  applyAllAnchorStyles();
+  scheduleOverlayUpdate();
+  scheduleAutoHeight();
 }
 
 function handleWindowResize(): void {
@@ -732,6 +853,10 @@ function createEmbedComponent(type: ComponentType): ComponentProps | null {
     case ComponentType.IconAggregation:
       component = createDefaultIconAggregationProps(id);
       break;
+    case ComponentType.QuoteCard:
+      component = createDefaultQuoteCardProps(id);
+      component.width = 460;
+      break;
     default:
       return null;
   }
@@ -905,6 +1030,17 @@ function asQRCodeProps(component: ComponentProps): QRCodeProps {
 function asIconAggregationProps(component: ComponentProps): IconAggregationProps {
   return component as IconAggregationProps;
 }
+function asQuoteCardProps(component: ComponentProps): QuoteCardProps {
+  return component as QuoteCardProps;
+}
+
+function handleEmbedAutoHeight(embedId: string, height: number): void {
+  if (height <= 0) return;
+  if (embedMeasuredHeights.value[embedId] === Math.ceil(height)) return;
+  embedMeasuredHeights.value = { ...embedMeasuredHeights.value, [embedId]: Math.ceil(height) };
+  applyAllAnchorStyles();
+  scheduleAutoHeight();
+}
 
 watch(
   () => props.component.content,
@@ -956,10 +1092,14 @@ onMounted(() => {
     if (rootRef.value) {
       rootResizeObserver.observe(rootRef.value);
     }
+    if (bodyRef.value) {
+      rootResizeObserver.observe(bodyRef.value);
+    }
+    if (editorRef.value) {
+      rootResizeObserver.observe(editorRef.value);
+    }
   }
-  if (!props.readonly) {
-    scheduleAutoHeight();
-  }
+  scheduleAutoHeight();
   nextTick(() => {
     renderEditorContent();
     updateOverlayRects();
@@ -998,9 +1138,12 @@ onBeforeUnmount(() => {
   <div
     ref="rootRef"
     class="rich-text-component"
-    :class="{ 'is-fixed-height': !readonly && component.height > 0 }"
+    :class="{
+      'is-fixed-height': !readonly && component.height > 0,
+      'is-toolbar-open': !readonly && selectedId === component.id,
+    }"
   >
-    <!-- 文本样式工具栏（仅编辑态显示；除具体控件外，整条顶栏可拖动组件） -->
+    <!-- 文本样式工具栏（浮层绝对定位，不占正文高度；选中或焦点进入时显示） -->
     <div v-if="!readonly" class="rich-text-toolbar">
       <span class="rich-text-drag-handle" title="按住拖动富文本组件">⋮⋮</span>
       <div class="rich-text-toolbar-controls">
@@ -1181,6 +1324,15 @@ onBeforeUnmount(() => {
               </svg>
             </button>
           </span>
+          <button
+            type="button"
+            class="rt-cite-btn rich-text-no-drag"
+            title="插入信源引用上标"
+            @mousedown.stop.prevent
+            @click.stop="openCitationDialog"
+          >
+            引用 [n]
+          </button>
         </span>
       </div>
     </div>
@@ -1251,6 +1403,7 @@ onBeforeUnmount(() => {
           <TimelineComponent
             v-else-if="embed.type === ComponentType.Timeline"
             :component="asTimelineProps(embed)"
+            :all-components="allComponents"
             :readonly="readonly"
           />
           <ConnectionLineComponent
@@ -1268,9 +1421,79 @@ onBeforeUnmount(() => {
             :component="asIconAggregationProps(embed)"
             :readonly="readonly"
           />
+          <QuoteCardComponent
+            v-else-if="embed.type === ComponentType.QuoteCard"
+            :component="asQuoteCardProps(embed)"
+            :readonly="readonly"
+            @autoHeight="handleEmbedAutoHeight(embed.id, $event)"
+          />
         </div>
       </div>
     </div>
+
+    <!-- 插入信源引用弹窗 -->
+    <el-dialog
+      v-model="citeDialogVisible"
+      title="插入信源引用"
+      width="520px"
+      append-to-body
+      class="rich-text-no-drag"
+    >
+      <el-radio-group v-model="citeMode" class="cite-mode-switch">
+        <el-radio-button value="existing" :disabled="availableSources.length === 0">
+          选择已有信源（{{ availableSources.length }}）
+        </el-radio-button>
+        <el-radio-button value="new">新建信源</el-radio-button>
+      </el-radio-group>
+
+      <div v-if="citeMode === 'existing'" class="cite-existing-list">
+        <el-select v-model="citeSelectedId" placeholder="选择要引用的信源" filterable class="cite-source-select">
+          <el-option
+            v-for="(item, index) in availableSources"
+            :key="item.id"
+            :label="`[${index + 1}] ${item.title}${item.publisher ? ' — ' + item.publisher : ''}`"
+            :value="item.id"
+          />
+        </el-select>
+      </div>
+
+      <el-form v-else label-width="80px" size="default">
+        <el-form-item label="标题" required>
+          <el-input v-model="citeDraft.title" placeholder="报道/文章/文件标题" />
+        </el-form-item>
+        <el-form-item label="发布机构">
+          <el-input v-model="citeDraft.publisher" placeholder="媒体/机构名称" />
+        </el-form-item>
+        <el-form-item label="发布日期">
+          <el-input v-model="citeDraft.date" placeholder="如 2026-12-23" />
+        </el-form-item>
+        <el-form-item label="链接 URL">
+          <el-input v-model="citeDraft.url" placeholder="https://..." />
+        </el-form-item>
+        <el-form-item label="类型">
+          <el-select v-model="citeDraft.type">
+            <el-option label="媒体报道" value="media" />
+            <el-option label="官方发布" value="official" />
+            <el-option label="工商登记" value="registry" />
+            <el-option label="财经披露" value="financial" />
+            <el-option label="其他" value="other" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="可信度">
+          <el-select v-model="citeDraft.verificationStatus">
+            <el-option label="已核实" value="confirmed" />
+            <el-option label="已报道" value="reported" />
+            <el-option label="有争议" value="disputed" />
+            <el-option label="未核实" value="unverified" />
+          </el-select>
+        </el-form-item>
+      </el-form>
+
+      <template #footer>
+        <el-button @click="citeDialogVisible = false">取消</el-button>
+        <el-button type="primary" @click="confirmInsertCitation">插入引用</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -1292,17 +1515,53 @@ onBeforeUnmount(() => {
 }
 
 .rich-text-toolbar {
-  display: flex;
-  flex-shrink: 0;
+  position: absolute;
+  top: -40px;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  display: none;
   align-items: center;
   gap: 6px;
-  min-height: 36px;
+  height: 38px;
   padding: 4px 86px 4px 6px;
   cursor: move;
   user-select: none;
-  background-color: #fafcff;
-  border-bottom: 1px solid #eef1f7;
+  background-color: rgba(250, 252, 255, 0.98);
+  border: 1px solid #e4e9f2;
+  border-radius: 6px;
+  box-shadow: 0 4px 14px rgba(31, 42, 68, 0.12);
   box-sizing: border-box;
+}
+
+.rich-text-component.is-toolbar-open .rich-text-toolbar,
+.rich-text-component:focus-within .rich-text-toolbar {
+  display: flex;
+}
+
+.rt-cite-btn {
+  flex-shrink: 0;
+  height: 24px;
+  padding: 0 8px;
+  font-size: 12px;
+  color: #303133;
+  background-color: #ffffff;
+  border: 1px solid #dcdfe6;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.rt-cite-btn:hover {
+  color: #2f6bff;
+  border-color: #2f6bff;
+}
+
+.cite-mode-switch {
+  margin-bottom: 14px;
+}
+
+.cite-source-select {
+  width: 100%;
 }
 
 .rich-text-drag-handle {
@@ -1317,11 +1576,17 @@ onBeforeUnmount(() => {
 
 .rich-text-toolbar-controls {
   display: flex;
-  flex: 0 1 auto;
-  flex-wrap: wrap;
+  flex: 1 1 auto;
+  flex-wrap: nowrap;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
   min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.rich-text-toolbar-controls > * {
+  flex-shrink: 0;
 }
 
 .rich-text-toolbar-item {
@@ -1453,6 +1718,21 @@ onBeforeUnmount(() => {
 
 .rich-text-editor :deep(p) {
   margin: 0 0 0.5em;
+}
+
+.rich-text-editor :deep(a) {
+  color: var(--article-accent, #2563eb);
+}
+
+.rich-text-editor :deep(sup.rich-text-cite) {
+  color: var(--article-accent, #2563eb);
+  cursor: pointer;
+  font-weight: 600;
+  margin: 0 1px;
+}
+
+.rich-text-editor :deep(sup.rich-text-cite.is-dangling) {
+  color: var(--article-danger, #dc2626);
 }
 
 .rich-text-editor :deep(.rich-text-embed-anchor) {

@@ -8,12 +8,20 @@ import {
   DEFAULT_TIMELINE_MEDIA_HEIGHT,
   DEFAULT_TIMELINE_MEDIA_WIDTH,
 } from '../../types/article';
-import type { TimelineMediaPosition, TimelineNode, TimelineProps } from '../../types/article';
+import type {
+  ComponentProps,
+  TimelineMediaPosition,
+  TimelineNode,
+  TimelineNodeStatus,
+  TimelineProps,
+} from '../../types/article';
+import { getSourceNumberMap } from '../../utils/citations';
 import { sortTimelineNodes } from '../../utils/timeline';
 
 const props = defineProps<{
   component: TimelineProps;
   readonly?: boolean;
+  allComponents?: ComponentProps[];
 }>();
 
 const emit = defineEmits<{
@@ -53,6 +61,38 @@ type NodePosition = NonNullable<TimelineNode['position']>;
 const sortedNodes = computed(() =>
   sortTimelineNodes(props.component.nodes ?? [], localSortOrder.value),
 );
+
+const expandedIds = ref<Set<string>>(new Set());
+const sourceNumberMap = computed(() => getSourceNumberMap(props.allComponents ?? []));
+const isCardMode = computed(() => (props.component.cardMode ?? 'plain') !== 'plain');
+
+function resolveSourceNumber(sourceId: string): number {
+  return sourceNumberMap.value.get(sourceId) || 0;
+}
+
+function isUncertainStatus(status?: TimelineNodeStatus): boolean {
+  return status === 'rumor' || status === 'unverified';
+}
+
+function getStatusLabel(status: TimelineNodeStatus): string {
+  if (status === 'confirmed') return '已确认';
+  if (status === 'rumor') return '传闻';
+  return '待核实';
+}
+
+function isExpanded(id: string): boolean {
+  return expandedIds.value.has(id);
+}
+
+function toggleDetail(id: string): void {
+  const next = new Set(expandedIds.value);
+  if (next.has(id)) {
+    next.delete(id);
+  } else {
+    next.add(id);
+  }
+  expandedIds.value = next;
+}
 
 function getNodePosition(node: TimelineNode, index = 0): NodePosition {
   const pos = node.position;
@@ -459,7 +499,12 @@ onBeforeUnmount(() => {
 
         <div
           class="timeline-node-content"
-          :class="{ 'has-card': hasCardStyle(node) }"
+          :class="{
+            'has-card': hasCardStyle(node),
+            'is-uncertain': isUncertainStatus(node.status),
+            'is-card-mode': isCardMode,
+            'is-plain-mode': !isCardMode,
+          }"
           :style="getNodeContentStyle(node)"
         >
           <!-- 卡片顶部时间 -->
@@ -513,6 +558,18 @@ onBeforeUnmount(() => {
                     fontWeight: component.titleFontWeight ?? undefined,
                   }"
                 >{{ node.title }}</span>
+                <span
+                  v-if="node.sourceId"
+                  class="timeline-source-cite rich-text-cite"
+                  :data-cite-id="node.sourceId"
+                  :class="{ 'is-dangling': !resolveSourceNumber(node.sourceId) }"
+                  @mousedown.stop
+                >{{ resolveSourceNumber(node.sourceId) ? '[' + resolveSourceNumber(node.sourceId) + ']' : '[!]' }}</span>
+                <span
+                  v-if="component.showStatusLabel !== false && node.status"
+                  class="timeline-status-label"
+                  :class="`is-${node.status}`"
+                >{{ getStatusLabel(node.status) }}</span>
               </div>
               <div
                 v-if="node.description"
@@ -522,6 +579,18 @@ onBeforeUnmount(() => {
                   fontSize: component.descFontSize ? `${component.descFontSize}px` : undefined,
                 }"
               >{{ node.description }}</div>
+              <button
+                v-if="component.expandable !== false && node.detail?.trim()"
+                type="button"
+                class="tl-detail-toggle export-hide rich-text-no-drag"
+                @mousedown.stop
+                @click.stop="toggleDetail(node.id)"
+              >{{ isExpanded(node.id) ? '收起详情' : '详情' }}</button>
+              <div
+                v-if="node.detail?.trim()"
+                class="tl-detail"
+                :class="{ 'is-collapsed': !isExpanded(node.id) }"
+              >{{ node.detail }}</div>
             </div>
             <img
               v-if="node.mediaUrl && getNodeMediaPosition(node) === 'right'"
@@ -881,6 +950,7 @@ function getDotBorderRadius(shape: string): string {
 .timeline-title-row {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 4px;
 }
@@ -907,11 +977,94 @@ function getDotBorderRadius(shape: string): string {
   white-space: pre-line;
 }
 
+.timeline-source-cite {
+  flex-shrink: 0;
+  color: var(--article-accent, #2f6bff);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.timeline-source-cite.is-dangling {
+  color: var(--article-danger, #dc2626);
+}
+
+.timeline-status-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  height: 20px;
+  padding: 0 6px;
+  font-size: 11px;
+  line-height: 1;
+  border: 1px solid currentColor;
+  border-radius: 10px;
+  box-sizing: border-box;
+}
+
+.timeline-status-label.is-confirmed {
+  color: var(--article-success, #15803d);
+  background-color: rgba(21, 128, 61, 0.08);
+}
+
+.timeline-status-label.is-rumor {
+  color: var(--article-warning, #b45309);
+  background-color: rgba(180, 83, 9, 0.08);
+}
+
+.timeline-status-label.is-unverified {
+  color: var(--article-muted, #6b7280);
+  background-color: rgba(107, 114, 128, 0.08);
+}
+
+.timeline-node-content.is-uncertain.is-card-mode {
+  border-style: dashed !important;
+}
+
+.timeline-node-content.is-uncertain.is-plain-mode {
+  padding: 6px 10px;
+  border: 1px dashed var(--article-warning, #b45309);
+  border-radius: 8px;
+}
+
+.tl-detail-toggle {
+  display: block;
+  margin-bottom: 6px;
+  padding: 0;
+  color: var(--article-accent, #2f6bff);
+  font-size: 12px;
+  line-height: 1.5;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.tl-detail {
+  margin-top: 6px;
+  margin-bottom: 6px;
+  padding: 8px 10px;
+  color: var(--article-ink, #4b5563);
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre-line;
+  word-break: break-word;
+  background-color: rgba(127, 127, 127, 0.06);
+  border-left: 2px solid var(--article-accent, #2f6bff);
+  border-radius: 4px;
+}
+
+.tl-detail.is-collapsed {
+  display: none;
+}
+
 .timeline-node-content.has-card {
   box-sizing: border-box;
 }
 
-.timeline-node-content.has-card .timeline-desc:last-child {
+.timeline-node-content.has-card .timeline-desc:last-child,
+.timeline-node-content.has-card .tl-detail-toggle:last-child,
+.timeline-node-content.has-card .tl-detail:last-child {
   margin-bottom: 0;
 }
 

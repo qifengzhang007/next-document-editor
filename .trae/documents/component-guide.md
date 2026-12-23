@@ -1,6 +1,6 @@
 # 组件功能介绍（Component Guide）
 
-> 本文件按「基础组件 / 关系图」分类介绍项目已集成的 23 种组件，并给出每类组件的功能说明、源码目录与全部属性的代码位置，供 AI 与开发者快速定位。
+> 本文件按「基础组件 / 关系图」分类介绍项目已集成的 **29 种组件**（基础组件 19 种 + 关系图 10 种，已含 P0 档案卡/章节标题/目录/信源列表与 P1 数字看板/引文卡片），并给出每类组件的功能说明、源码目录与全部属性的代码位置，供 AI 与开发者快速定位。
 >
 > 所有组件属性均以 `src/types/article.ts` 为唯一数据契约；右侧属性编辑面板位于 `src/components/bases/PropertyPanel.vue`；外壳交互与渲染分发位于 `src/components/bases/ComponentRenderer.vue`。
 
@@ -8,25 +8,27 @@
 
 | 内容 | 代码位置 |
 | --- | --- |
-| 组件类型枚举 `ComponentType`（23 种） | [src/types/article.ts#L24-L50](../../src/types/article.ts#L24-L50) |
-| 公共属性 `BaseComponentProps`（id/type/name/x/y/width/height/zIndex/margin/padding/border/backgroundColor/content/richTextLayout） | [src/types/article.ts#L68-L85](../../src/types/article.ts#L68-L85) |
-| 组件属性联合类型 `ComponentProps` | [src/types/article.ts#L653-L676](../../src/types/article.ts#L653-L676) |
-| 外壳渲染与交互 `ComponentRenderer.vue` | [src/components/bases/ComponentRenderer.vue](../../src/components/bases/ComponentRenderer.vue) |
+| 组件类型常量 `ComponentType`（29 种） | [src/types/article.ts](../../src/types/article.ts) |
+| 公共属性 `BaseComponentProps`（含 `parentId`、`flowPlacement`、`flowFullBleed`、`flowSticky`/`flowStickyTop`） | [src/types/article.ts](../../src/types/article.ts) |
+| 组件属性联合类型 `ComponentProps` | [src/types/article.ts](../../src/types/article.ts) |
+| 外壳渲染、流式/绝对定位分发 `ComponentRenderer.vue` | [src/components/bases/ComponentRenderer.vue](../../src/components/bases/ComponentRenderer.vue) |
 | 属性面板 `PropertyPanel.vue`（手风琴分组） | [src/components/bases/PropertyPanel.vue](../../src/components/bases/PropertyPanel.vue) |
-| 公共属性分组：基础属性 / 间距属性 / 边框属性 | [PropertyPanel.vue#L1389-L1534](../../src/components/bases/PropertyPanel.vue#L1389-L1534) |
-| 富文本嵌入混排属性（仅嵌入富文本的组件显示） | [PropertyPanel.vue#L1539-L1576](../../src/components/bases/PropertyPanel.vue#L1539-L1576) |
-| 布局/父子判定工具 `layout.ts` | [src/utils/layout.ts](../../src/utils/layout.ts) |
-| 自动高度布局口径（`AUTO_HEIGHT_COMPONENT_TYPES` / `getComponentLayoutHeight`） | [layout.ts#L5-L35](../../src/utils/layout.ts#L5-L35) |
-| 组件库入口与默认属性工厂注册 | [ArticleEditor.vue#L153-L218](../../src/views/ArticleEditor.vue#L153-L218) |
+| 公共属性分组：基础属性（含流内顺序/局部悬浮/通栏/吸顶） / 间距属性 / 边框属性 | [PropertyPanel.vue](../../src/components/bases/PropertyPanel.vue) |
+| 显式 `parentId` 父子归属、流式重排辅助、标题收集 `layout.ts` | [src/utils/layout.ts](../../src/utils/layout.ts) |
+| 引用编号与断链同步、引用宿主 `citations.ts` | [src/utils/citations.ts](../../src/utils/citations.ts) |
+| 自动高度布局口径（`AUTO_HEIGHT_COMPONENT_TYPES` / `getComponentLayoutHeight`） | [src/utils/layout.ts](../../src/utils/layout.ts) |
+| 组件库入口与默认属性工厂注册 | [ArticleEditor.vue](../../src/views/ArticleEditor.vue) |
 | 组件库预览图映射 | [src/config/componentPreviews.ts](../../src/config/componentPreviews.ts) |
 
 ---
 
-## 一、基础组件（13 种）
+## 一、基础组件（19 种）
 
 ### 1、页面容器组件（Container）
 
-- **基本功能**：作为文章页面的画布容器与布局载体，支持 PC / 移动端终端配置、宽高与最小高度、背景颜色/背景图片及缩放模式；组件内部可递归嵌套渲染直接子组件（`<slot />`），并支持子组件溢出时自动扩展高度（底部保留 50px）。
+- **基本功能**：作为文章页面的画布容器与布局载体，支持 `layoutMode`（`flow` 流式长文 / `absolute` 绝对定位海报，默认 `flow`）、横向/纵向流方向（`flowDirection`）、流间距（`flowGap`）、横向流窄屏（内容宽 <640px）自动纵向堆叠（`flowStackOnNarrow`）、8 个主题令牌 `theme`（ink/paper/accent/muted/line/success/warning/danger，通过 CSS 变量 `--article-*` 级联）。子组件统一按显式 `parentId` 归属并嵌套渲染（`<slot />`）；absolute 模式保留溢出扩展，flow 模式按文档流自然撑高（横向流内子项 flex 均分宽度，子项 `flowFullBleed` 通栏可抵消左右内边距至容器内边缘，`flowSticky` 吸顶保留占位）。
+  - 布局/主题属性位置：[ContainerProps / ContainerThemeTokens #L105-L146](../../src/types/article.ts#L105-L146)、[createDefaultContainerProps](../../src/types/article.ts)（`layoutMode:'flow'`）
+  - 属性面板：`容器属性`（布局模式切换互转、流方向/间距/窄屏堆叠、快捷插入章节标题/横向分栏行、主题配色预设与 8 个取色器）
 - **所在目录**：[src/components/bases/ContainerComponent.vue](../../src/components/bases/ContainerComponent.vue)
 - **查看全部属性的代码位置**：
   - 类型定义：[src/types/article.ts#L88-L100](../../src/types/article.ts#L88-L100)（背景模式 `ContainerBackgroundImageMode` 在 L88）
@@ -49,7 +51,7 @@
 
 ### 3、富文本组件（RichText）
 
-- **基本功能**：提供所见即所得的富文本正文编辑（`contenteditable`），顶部工具栏支持字体、字号、文本颜色、背景色、段落行间距、加粗、删除线、清除格式与左/中/右/两端对齐；支持从左侧组件库直接拖入图片、视频、时间线、连接线、二维码、图标聚合等组件作为**嵌入组件**与正文混排，可设置「自动避让 / 文本环绕」、环绕方向与水平对齐；支持测量正文高度并回写 `autoHeight`，只读态禁用编辑与拖拽。
+- **基本功能**：提供所见即所得的富文本正文编辑（`contenteditable`），顶部**浮层工具栏**（绝对定位于组件上方 `top:-40px`，不占正文高度、不遮挡正文首行；选中组件或 `:focus-within` 时显示，控件单行不换行可横向滚动）支持字体、字号、文本颜色、背景色、段落行间距、加粗、删除线、清除格式与左/中/右/两端对齐，以及「引用 [n]」插入信源上标按钮；支持从左侧组件库直接拖入图片、视频、时间线、连接线、二维码、图标聚合、引文卡片（P1 新增白名单）等组件作为**嵌入组件**与正文混排；高度统一测量正文容器 `bodyRef.getBoundingClientRect().height`（编辑态与只读态同一口径，嵌入浮层不参与测量），固定高 `is-fixed-height` 仅在 `!readonly && height>0` 生效，只读态禁用编辑与拖拽。
 - **所在目录**：[src/components/bases/RichTextComponent.vue](../../src/components/bases/RichTextComponent.vue)
 - **查看全部属性的代码位置**：
   - 类型定义：[src/types/article.ts#L238-L242](../../src/types/article.ts#L238-L242)；混排配置 `RichTextEmbedLayout` 在 [L61-L65](../../src/types/article.ts#L61-L65)
@@ -61,18 +63,18 @@
 
 ### 4、表格组件（Table）
 
-- **基本功能**：展示多列多行数据表格，支持表头高度/背景色/文字色、正文行高/文字色/副标题颜色、单元格主副标题颜色覆盖；编辑态支持表头与单元格内联输入、单元格图片/图标 URL 浮层设置、右侧添加列 / 底部添加行以及删除选中列/行；点击表头或单元格会向属性面板上报选中态以编辑该单元格颜色；支持测量表格高度并回写 `autoHeight`。
+- **基本功能**：展示多列多行数据表格（P1 增强后支持财务/参数表）。在原有内联编辑、图标浮层与颜色覆盖基础上新增：**列宽权重 `col.width`**（`<colgroup>` 百分比分配）、**列对齐 `col.align`**（数字列默认右对齐）、**数字格式化 `col.type='number'` + `decimals` 小数位 + `thousandSeparator` 千分位**（只读显示格式化值，编辑态 input 保留原值）、**斑马纹 `zebra`**、**密度 `density`**（compact/normal/loose 缩放行高与内边距）、**单元格备注 `note` 与来源 `source`/`sourceUrl`**（有 URL 时来源可点击新窗口打开；编辑态选中单元格内可直接输入或在面板编辑，组件级 `showCellNote`/`showCellSource` 开关）、**表体最大高 `maxBodyHeight` + 表头吸顶 `stickyHeader`**（吸顶仅在 `maxBodyHeight>0` 时生效）、**窄屏横向滚动**（表格设最小内容宽，在 `.table-scroll-box` 内部横滚而不撑破外层页面）。测量高度回写 `autoHeight`。不做 `mergeCells`。
 - **所在目录**：[src/components/bases/TableComponent.vue](../../src/components/bases/TableComponent.vue)
 - **查看全部属性的代码位置**：
-  - 类型定义：[src/types/article.ts#L244-L277](../../src/types/article.ts#L244-L277)（`TableCell` / `TableColumn` / `TableRow` / `TableProps`）；选中态 `TableSelection` 在 [L282-L285](../../src/types/article.ts#L282-L285)；行高默认值 L279
-  - 默认属性：[createDefaultTableProps #L1080-L1102](../../src/types/article.ts#L1080-L1102)
-  - 属性面板：[表格属性 #L2268-L2344](../../src/components/bases/PropertyPanel.vue#L2268-L2344)
+  - 类型定义：`TableCell` / `TableColumn` / `TableRow` / `TableProps`（[src/types/article.ts](../../src/types/article.ts)）
+  - 默认属性：`createDefaultTableProps`（内置数值列示例，同文件搜索）
+  - 属性面板：`表格属性`（全局样式/列设置列表（增删列同步行 cells）/选中单元格备注与来源）与选中单元格编辑态输入框
   - 渲染组件：[TableComponent.vue](../../src/components/bases/TableComponent.vue)
-  - 组件库入口 / 工厂：[ArticleEditor.vue#L157](../../src/views/ArticleEditor.vue#L157) / [L204](../../src/views/ArticleEditor.vue#L204)
+  - 组件库入口 / 工厂：[ArticleEditor.vue](../../src/views/ArticleEditor.vue)
 
 ### 5、图片组件（Image）
 
-- **基本功能**：展示图片，支持图片 URL、百分比圆角（0-100，50 即为圆形）与展示方式（完整显示 / 裁剪填充 / 拉伸填充 / 原始尺寸 / 缩小适应）；未设置 URL 时显示占位块。
+- **基本功能**：展示图片，支持图片 URL、百分比圆角（0-100，50 即为圆形）与展示方式（完整显示 / 裁剪填充 / 拉伸填充 / 原始尺寸 / 缩小适应）；未设置 URL 时显示占位块。**P2-1 增强**：新增图注 `caption`、版权信息 `credit`、来源链接 `sourceUrl` 与图注对齐 `captionAlign`（left/center/right，默认 center）；`caption`/`credit`/`sourceUrl` 任一非空时在图片下方显示图注栏（含「原文链接 ↗」可点击来源链接），图片在剩余区域自适应缩放；全部为空时不渲染图注栏，纯图片占满原尺寸盒。
 - **所在目录**：[src/components/bases/ImageComponent.vue](../../src/components/bases/ImageComponent.vue)
 - **查看全部属性的代码位置**：
   - 类型定义：[src/types/article.ts#L113-L118](../../src/types/article.ts#L113-L118)
@@ -94,12 +96,12 @@
 
 ### 7、时间线组件（Timeline）
 
-- **基本功能**：以时间轴展示节点列表，节点包含时间、标题、描述与标题 logo（logo 展示在标题前方，可设置宽高与百分比圆角）；支持按时间升序/降序排序（属性面板保持原始添加顺序）、垂直/水平排列、每个节点独立设置位置（垂直：左侧/右侧，水平：上方/下方）、`alternate` 左右/上下交替布局与内容对齐（居左/居中/居右），时间固定显示在图标正下方 5px 并可附带徽标；节点形状支持圆形、空心圆、时钟、雨滴、菱形、方形、箭头，并可配置节点颜色/大小/间距与连接线颜色/宽度；新增节点配图（`mediaUrl`，位置支持上/下/左/右，可配宽高与圆角）、内容卡片样式（`cardMode`：plain/card，可配背景色/边框色/圆角/内边距）以及节点级时间/标题/描述颜色覆盖。
+- **基本功能**：以时间轴展示节点列表，节点包含时间、标题、描述与标题 logo（logo 展示在标题前方，可设置宽高与百分比圆角）；支持按时间升序/降序排序（属性面板保持原始添加顺序）、垂直/水平排列、每个节点独立设置位置（垂直：左侧/右侧，水平：上方/下方）、`alternate` 左右/上下交替布局与内容对齐（居左/居中/居右），时间固定显示在图标正下方 5px 并可附带徽标；节点形状支持圆形、空心圆、时钟、雨滴、菱形、方形、箭头，并可配置节点颜色/大小/间距与连接线颜色/宽度；新增节点配图（`mediaUrl`，位置支持上/下/左/右，可配宽高与圆角）、内容卡片样式（`cardMode`：plain/card，可配背景色/边框色/圆角/内边距）以及节点级时间/标题/描述颜色覆盖。**P1-4 节点级增强**（不含延后观察池的 `tracks[]` 多轨）：节点关联信源 `sourceId`（标题旁渲染 `span.rich-text-cite[data-cite-id]` 编号 `[n]`，断链 `[!]` 标红，点击平滑跳转并闪烁对应信源条目）、可信状态 `status`（`confirmed`/`rumor`/`unverified`，非确定态卡片显示虚线边框，标签文案「已确认/传闻/待核实」，组件级 `showStatusLabel` 可关）、节点折叠详情 `detail`（`expandable !== false` 时显示「详情/收起详情」按钮，详情 DOM 常驻并在导出/打印时强制展开）。接收 `allComponents` 计算信源全局编号。
 - **所在目录**：[src/components/bases/TimelineComponent.vue](../../src/components/bases/TimelineComponent.vue)
 - **查看全部属性的代码位置**：
-  - 类型定义：[src/types/article.ts#L152-L193](../../src/types/article.ts#L152-L193)（`TimelineNode` L152-L174、`TimelineProps` L176-L193）；logo 与配图默认值常量 L128-L149（`DEFAULT_TIMELINE_MEDIA_*`、`TimelineMediaPosition`、`TimelineCardMode`）
-  - 默认属性：[createDefaultTimelineProps #L781-L801](../../src/types/article.ts#L781-L801)
-  - 属性面板：[时间线属性 #L1749-L2044](../../src/components/bases/PropertyPanel.vue#L1749-L2044)
+  - 类型定义：`TimelineNode` / `TimelineProps` / `TimelineNodeStatus`（[src/types/article.ts](../../src/types/article.ts)）
+  - 默认属性：`createDefaultTimelineProps`
+  - 属性面板：`时间线属性`（显示状态标签/允许展开详情开关 + 每节点可信状态下拉/来源信源下拉/折叠详情文本域）
   - 排序工具：[src/utils/timeline.ts](../../src/utils/timeline.ts)
   - 渲染组件：[TimelineComponent.vue](../../src/components/bases/TimelineComponent.vue)
   - 组件库入口 / 工厂：[ArticleEditor.vue#L160](../../src/views/ArticleEditor.vue#L160) / [L199](../../src/views/ArticleEditor.vue#L199)
@@ -117,7 +119,7 @@
 
 ### 9、二维码组件（QRCode）
 
-- **基本功能**：根据链接地址生成二维码，支持尺寸、二维码颜色、背景色与百分比圆角；链接或样式变化时自动重新生成，未填写地址时显示占位块。
+- **基本功能**：根据链接地址生成二维码，支持尺寸、二维码颜色、背景色与百分比圆角；链接或样式变化时自动重新生成，未填写地址时显示占位块。**P2-3 增强**：新增底部说明 `caption`、中心 Logo `logo`（叠加在二维码正中央白底圆角框内，图片加载失败自动隐藏，支持 `MediaUrlPicker` 本地素材/上传）、下载按钮开关 `downloadable`（默认 false，开启后二维码下方显示「下载二维码」按钮，点击导出 `qrcode.png`；按钮带 `.export-hide` 在导出长图与打印时自动排除）。
 - **所在目录**：[src/components/bases/QRCodeComponent.vue](../../src/components/bases/QRCodeComponent.vue)
 - **查看全部属性的代码位置**：
   - 类型定义：[src/types/article.ts#L205-L212](../../src/types/article.ts#L205-L212)
@@ -128,7 +130,7 @@
 
 ### 10、图标聚合组件（IconAggregation）
 
-- **基本功能**：将多个圆形图标按重叠比例从左到右层叠展示，支持图标列表增删与上移/下移、重叠比例与图标大小；图标项可配置名称、图标 URL、跳转链接、背景色与文字颜色，无图标 URL 时显示带背景色/文字色的首字占位圆。支持角标文字/数字、角标颜色与五种角标位置（右上/左上/右下/左下/正下方）、悬停提示 `hoverText`；配置 `link` 的图标点击时在新窗口打开（仅配置链接时阻止拖拽/选中事件冒泡，无链接不影响组件拖拽与选中）。
+- **基本功能**：展示图标组合，支持图标列表增删与上移/下移、重叠比例与图标大小（**默认工厂初始 `icons` 为空数组，需先点击「添加图标」或手动配置 `icons` 才会显示图标**）；图标项可配置名称 `name`、图标 URL、跳转链接、背景色与文字颜色，无图标 URL 时显示带背景色/文字色的占位图标。支持角标文字/数字、角标颜色与五种角标位置（右上/左上/右下/左下/正下方）、悬停提示 `hoverText`；配置 `link` 的图标点击时在新窗口打开（仅配置链接时阻止拖拽/选中事件冒泡，无链接不影响组件拖拽与选中）。**P2-2 增强**：新增 `shape` 图标形状（circle 圆形 50% / rounded 圆角方形 / rect 方形）、`showLabel` 名称常显开关（默认 false；开启时切换为非重叠 flex-wrap 排布并自动把 `height` 置 0 自适应高度，显示图标 `name` 标签）、`labelPosition` 名称位置（bottom 图标下方 / right 图标右侧，仅 `showLabel=true` 时显示）；`showLabel=false` 时保持原有层叠展示。
 - **所在目录**：[src/components/bases/IconAggregationComponent.vue](../../src/components/bases/IconAggregationComponent.vue)
 - **查看全部属性的代码位置**：
   - 类型定义：[src/types/article.ts#L214-L236](../../src/types/article.ts#L214-L236)（`IconBadgePosition` L214、`IconItem` L217-L229、`IconAggregationProps` L231-L236）
@@ -139,29 +141,29 @@
 
 ### 11、事件流组件（EventStream）
 
-- **基本功能**：以聚合信息流展示事件条目，顶部支持分类筛选 Tab（含各分类数量统计）、时间正/倒序提示、当前分类切换；条目包含时间、标题、描述、徽标（如「新」）、配图与引用来源卡片（来源头像/名称/正文）；支持配置节点圆点颜色、时间轴连线颜色、时间/标题/描述文字颜色与来源卡片背景色；测量实际高度并回写 `autoHeight`。
+- **基本功能**：以聚合信息流展示事件条目，顶部支持分类筛选 Tab（含数量统计）、时间正/倒序、强调色 `accentColor`（经 `--es-accent` 控制 Tab 激活色/下划线与排序提示，留空跟随主题 `--article-accent`）；条目包含时间/标题/描述/徽标/配图与来源卡片。**P1-5 增强**：条目 `detail` 可折叠详情（`expandable !== false` 时显示展开/收起按钮，详情 DOM 常驻供导出展开）、`sourceUrl`（配置后来源卡片整体变为新窗口可点击 `<a>` 并附外链符）、`anchorId`（条目根 `id` 支持深链锚点，并显示 `#` 复制/定位锚点按钮）；分类筛选支持 **URL query 同步**（`syncCategoryQuery !== false` 时点击 Tab 用 `history.replaceState` 写入 `?es_<componentId>=<categoryId>`，首次挂载从 URL query 恢复有效分类）。
 - **所在目录**：[src/components/bases/EventStreamComponent.vue](../../src/components/bases/EventStreamComponent.vue)
 - **查看全部属性的代码位置**：
-  - 类型定义：[src/types/article.ts#L287-L329](../../src/types/article.ts#L287-L329)（`EventStreamCategory` / `EventStreamItem` / `EventStreamProps`）
-  - 默认属性：[createDefaultEventStreamProps #L1104-L1235](../../src/types/article.ts#L1104-L1235)（内置示例分类与事件）
-  - 属性面板：[事件流属性 #L2346-L2566](../../src/components/bases/PropertyPanel.vue#L2346-L2566)（展示配置、分类列表、事件列表）
+  - 类型定义：`EventStreamCategory` / `EventStreamItem` / `EventStreamProps`（[src/types/article.ts](../../src/types/article.ts)）
+  - 默认属性：`createDefaultEventStreamProps`
+  - 属性面板：`事件流属性`（允许详情展开/同步分类URL开关 + 条目来源链接/展开详情/条目锚点ID）
   - 渲染组件：[EventStreamComponent.vue](../../src/components/bases/EventStreamComponent.vue)
   - 组件库入口 / 工厂：[ArticleEditor.vue#L164](../../src/views/ArticleEditor.vue#L164) / [L214](../../src/views/ArticleEditor.vue#L214)
 
 ### 12、对照板组件（ComparisonBoard）
 
-- **基本功能**：以左右对照表呈现同一主题下两列内容的用词/描述差异，支持顶部主副标题、左右列标题与日期、左右列头色/单元格底色/文字颜色、分区丝带标题、每行左右主副文本与媒体标识列表、底部署名与说明；测量实际高度并回写 `autoHeight`。
+- **基本功能（P1-6 重构：`columns[]` 2–4 列模型，不做旧 left/right 兼容镜像）**：支持 **2–4 个对照列** `columns`（每列含 `title/date/width 列宽权重/color 列头底色/bgColor 单元格底色/textColor 字色`，列头文字色按列头底色亮度自动取深/浅保证对比度），列头网格与每行 `row.cells[col.id]` 使用相同 `gridTemplateColumns` 对齐；**差异高亮 `row.highlightColumnId`**（具体列 ID 或 `'all'`，用描边高亮对应列单元格）；**行级来源 `row.source`**（行底部跨列小字「来源：…」）；单元格支持主文本 `title`、副文本 `subtitle` 与媒体标识 `logos`；分区丝带颜色优先级 `section.color > component.accentColor > var(--article-accent)`；`columnHeaderPlacement` 控制列头出现位置；**窄屏适配 `mobileLayout`**（实测内容宽 <640px 时默认 `'stack'` 纵向堆叠为带小列标签的卡片组，`'scroll'` 则横向滚动不撑破外层）；内置列增删面板（2 列起删、4 列封顶，增删列自动同步全部行的 `cells`）。测量高度回写 `autoHeight`。
 - **所在目录**：[src/components/bases/ComparisonBoardComponent.vue](../../src/components/bases/ComparisonBoardComponent.vue)
 - **查看全部属性的代码位置**：
-  - 类型定义：[src/types/article.ts#L331-L367](../../src/types/article.ts#L331-L367)（`ComparisonRow` / `ComparisonSection` / `ComparisonBoardProps`）
-  - 默认属性：[createDefaultComparisonBoardProps #L1237-L1296](../../src/types/article.ts#L1237-L1296)
-  - 属性面板：[对照板属性 #L2568-L2762](../../src/components/bases/PropertyPanel.vue#L2568-L2762)（标题配置、对照列配置、对照分区）
+  - 类型定义：`ComparisonColumn` / `ComparisonCellData` / `ComparisonRow` / `ComparisonSection` / `ComparisonBoardProps`（[src/types/article.ts](../../src/types/article.ts)）
+  - 默认属性：`createDefaultComparisonBoardProps`
+  - 属性面板：`对照板属性`（全局样式、对照列增删改、分区与行内按列编辑/差异高亮/行级来源）
   - 渲染组件：[ComparisonBoardComponent.vue](../../src/components/bases/ComparisonBoardComponent.vue)
   - 组件库入口 / 工厂：[ArticleEditor.vue#L165](../../src/views/ArticleEditor.vue#L165) / [L215](../../src/views/ArticleEditor.vue#L215)
 
 ### 13、社媒帖子卡片组件（SocialPostCard）
 
-- **基本功能**：模拟社交媒体帖子卡片，支持浅色/深色主题、平台名称、强调色、作者名称/账号/头像/认证标识、发布时间与来源标识、正文内容（复用基础 `content`）、图片网格（最多展示 9 张，按数量自动 1/2/3 列）、视频封面、互动数据行（转发/评论/点赞/浏览）与底部备注；测量实际高度并回写 `autoHeight`。
+- **基本功能**：模拟社交媒体帖子卡片，支持浅色/深色主题、平台名称、强调色、作者名称/账号/头像/认证标识、发布时间与来源标识、正文内容（复用基础 `content`）、图片网格（最多展示 9 张，按数量自动 1/2/3 列）、视频封面、互动数据行（转发/评论/点赞/浏览）与底部备注；测量实际高度并回写 `autoHeight`。**P2-4 增强**：新增卡片变体 `variant?: 'post' | 'quote'`（默认 `'post'` 完整帖子）；设为 `'quote'` 引文变体时自动隐藏平台角标栏、媒体图片网格/视频封面与互动数据行，正文加粗并加左侧主题色竖条突出金句内容，仅保留作者署名信息（作者名称/账号/认证/时间）与正文。
 - **所在目录**：[src/components/bases/SocialPostCardComponent.vue](../../src/components/bases/SocialPostCardComponent.vue)
 - **查看全部属性的代码位置**：
   - 类型定义：[src/types/article.ts#L369-L394](../../src/types/article.ts#L369-L394)（`SocialPostMetrics` / `SocialPostCardProps`）
@@ -170,6 +172,74 @@
   - 渲染组件：[SocialPostCardComponent.vue](../../src/components/bases/SocialPostCardComponent.vue)
   - 组件库入口 / 工厂：[ArticleEditor.vue#L166](../../src/views/ArticleEditor.vue#L166) / [L216](../../src/views/ArticleEditor.vue#L216)
 
+### 14、主体档案卡组件（ProfileCard）
+
+- **基本功能**：通用人物/机构/产品档案卡。支持头像（或名称首字占位，英文首字母大写）、名称、拉丁别名、身份副标、一句话简介、字段列表（`fields`：label/value/icon，自动按宽度 ≥860px 3 列、≥560px 2 列、窄屏 1 列排布，也可固定 2/3 列）、标签 `tags`（`withColorAlpha` 浅底 + 强调色描边）、来源备注；3 种卡片主题（light/dark/paper）与 3 种布局（horizontal/vertical/compact，窄屏横向自动转纵向）。强调色优先 `accentColor`，留空跟随 `--article-accent`。通过 ResizeObserver 测量高度回写 `autoHeight`。
+- **所在目录**：[src/components/bases/ProfileCardComponent.vue](../../src/components/bases/ProfileCardComponent.vue)
+- **查看全部属性的代码位置**：
+  - 类型定义：`ProfileCardProps` / `ProfileFieldItem`（[src/types/article.ts#L482-L506](../../src/types/article.ts#L482-L506)）
+  - 默认属性：`createDefaultProfileCardProps`（[src/types/article.ts#L1605](../../src/types/article.ts#L1605)）
+  - 属性面板：`档案卡属性`（[PropertyPanel.vue#L4066-L4186](../../src/components/bases/PropertyPanel.vue#L4066-L4186)）
+  - 渲染组件：[ProfileCardComponent.vue](../../src/components/bases/ProfileCardComponent.vue)
+  - 组件库入口 / 工厂：[ArticleEditor.vue#L190](../../src/views/ArticleEditor.vue#L190) / `componentFactories`
+
+### 15、章节标题组件（SectionHeading）
+
+- **基本功能**：文档流章节标题块，包含序号徽标（`index`）、英文小标（`englishLabel`）、H2/H3 标题（`level`）、导语（`intro`）与可选强调色分隔线（`divider`）；容器根 `id = anchorId`（属性面板过滤非法字符）并设 `scroll-margin-top`，供目录锚点跳转与 hash 定位。强调色留空跟随 `--article-accent`。测量高度回写 `autoHeight`。
+- **所在目录**：[src/components/bases/SectionHeadingComponent.vue](../../src/components/bases/SectionHeadingComponent.vue)
+- **查看全部属性的代码位置**：
+  - 类型定义：`SectionHeadingProps`（[src/types/article.ts#L508-L519](../../src/types/article.ts#L508-L519)）
+  - 默认属性：`createDefaultSectionHeadingProps`（[src/types/article.ts#L1635](../../src/types/article.ts#L1635)）
+  - 属性面板：`章节标题属性`（[PropertyPanel.vue#L4188-L4248](../../src/components/bases/PropertyPanel.vue#L4188-L4248)）
+  - 渲染组件：[SectionHeadingComponent.vue](../../src/components/bases/SectionHeadingComponent.vue)
+  - 组件库入口 / 工厂：[ArticleEditor.vue#L191](../../src/views/ArticleEditor.vue#L191) / `componentFactories`
+
+### 16、目录组件（Toc）
+
+- **基本功能**：从全文章自动收集章节标题生成目录（`collectSectionHeadings(allComponents, maxLevel)`：递归按文档流顺序遍历，absolute 容器与顶层按 `y,x` 排序，flow 容器保持数组流顺序）。支持收录层级 `maxLevel`（2/3）、阅读进度条（`showProgress`，基于根容器 rect 计算并随滚动更新）与当前阅读节高亮（rAF 节流 + 捕获阶段 window scroll 监听）；点击目录项平滑滚动到锚点并 `history.replaceState` 写入 hash。可选 `sticky` 吸顶。预览首屏带 `#hash` 访问时自动定位。
+- **所在目录**：[src/components/bases/TocComponent.vue](../../src/components/bases/TocComponent.vue)
+- **查看全部属性的代码位置**：
+  - 类型定义：`TocProps`（[src/types/article.ts#L521-L530](../../src/types/article.ts#L521-L530)）
+  - 默认属性：`createDefaultTocProps`（[src/types/article.ts#L1651](../../src/types/article.ts#L1651)）
+  - 属性面板：`目录属性`（[PropertyPanel.vue#L4250-L4289](../../src/components/bases/PropertyPanel.vue#L4250-L4289)）
+  - 渲染组件：[TocComponent.vue](../../src/components/bases/TocComponent.vue)
+  - 组件库入口 / 工厂：[ArticleEditor.vue#L192](../../src/views/ArticleEditor.vue#L192) / `componentFactories`
+
+### 17、信源列表组件（SourceList）
+
+- **基本功能**：集中管理文章引用与参考文献。`items`（`id/title/publisher/date/url/type/verificationStatus/note`）支持增删改与上下排序；URL 以新标签页打开，展示类型徽标（媒体报道/官方发布/工商登记/财经披露/其他）与可信度状态徽标（已核实绿/已报道主题色/有争议琥珀/未核实虚线灰，分别吃 `--article-success`/`--article-accent`/`--article-warning`/`--article-muted`），关闭 `showType`/`showPublisher`/`showVerificationStatus` 后即普通参考链接列表。标题支持前置图标（`titleIcon` 及 `titleIconWidth`/`titleIconHeight`/`titleIconBorderRadius`）和独立字体/字号/颜色（`titleFontFamily`/`titleFontSize`/`titleColor`）；每条信源支持前置图标（`listIcon` 及 `listIconWidth`/`listIconHeight`/`listIconBorderRadius`）、序号显隐 `showNumber`（默认 true）与独立字体/字号/颜色（`listFontFamily`/`listFontSize`/`listColor`，颜色覆盖带链接条目的默认强调色）。编号按全文章所有 SourceList 在数组顺序中的位置跨组件全局编号（`getSourceNumberMap`）；每条带「正文定位」按钮（`.export-hide`），点击跳到正文第一个对应引用上标并高亮闪烁。富文本工具栏「引用 [n]」按钮可弹窗选择已有信源或新建信源（无 SourceList 时自动在主 flow 容器末尾或顶层创建并追加到第一个 SourceList），插入 `<sup class="rich-text-cite" data-cite-id="...">` 上标；点击上标平滑跳转并闪烁信源条目，删除信源或断链时上标同步标红为 `[!]` 并在保存时规整写入 `content`。
+- **所在目录**：[src/components/bases/SourceListComponent.vue](../../src/components/bases/SourceListComponent.vue)
+- **查看全部属性的代码位置**：
+  - 类型定义：`SourceListProps` / `SourceItem` / `SourceType` / `VerificationStatus`（[src/types/article.ts#L531-L556](../../src/types/article.ts#L531-L556)）
+  - 默认属性：`createDefaultSourceListProps`（[src/types/article.ts#L1664](../../src/types/article.ts#L1664)）
+  - 属性面板：`信源列表属性`（[PropertyPanel.vue#L4291-L4375](../../src/components/bases/PropertyPanel.vue#L4291-L4375)）
+  - 引用工具函数与宿主接口：[src/utils/citations.ts](../../src/utils/citations.ts)、富文本插入弹窗 [RichTextComponent.vue](../../src/components/bases/RichTextComponent.vue)
+  - 渲染组件：[SourceListComponent.vue](../../src/components/bases/SourceListComponent.vue)
+  - 组件库入口 / 工厂：[ArticleEditor.vue](../../src/views/ArticleEditor.vue) / `componentFactories`
+
+### 18、数字看板组件（StatGrid）（P1-1 新增）
+
+- **基本功能**：展示关键数字指标阵列（替代手写 HTML 数字 grid 富文本）。条目 `items: StatItem[]` 支持数值 `value`（数字或纯数字字符串自动千分位 `thousandSeparator` 与小数位 `decimals` 格式化，非数字文本原样显示）、前缀 `prefix`（如 ¥）、单位 `unit`（与数字 `inline-flex` **基线对齐**，单位字号约为数字的 0.42 倍）、指标名称 `label`、趋势文字 `trend` 与方向 `trendDirection`（up 绿 `--article-success` / down 红 `--article-danger` / flat 灰 `--article-muted` 胶囊）、备注 `note`、数字颜色 `color` 覆盖。支持列数 `columns`（`'auto'` 按实测宽度 4/3/2/1 响应，或固定 2/3/4 且同样受窄屏宽度封顶）、3 种变体 `variant`（`plain` 简洁细线 / `card` 浅底卡片 / `dark` 深底高对比）、数字字体风格 `numberFont`（sans/serif/mono）与对齐 `align`。强调色 `accentColor` 留空跟随主题 `--article-accent`；ResizeObserver 测量高度回写 `autoHeight`（`height:0` 自适应）。仅作顶层/流内组件使用（未加入富文本嵌入白名单）。
+- **所在目录**：[src/components/bases/StatGridComponent.vue](../../src/components/bases/StatGridComponent.vue)
+- **查看全部属性的代码位置**：
+  - 类型定义：`StatItem` / `StatGridProps`（[src/types/article.ts](../../src/types/article.ts)，搜索 `StatGridProps`）
+  - 默认属性：`createDefaultStatGridProps`（4 个内置示例指标）
+  - 属性面板：`数字看板属性`（标题/变体/列数/数字字体/对齐/小数位/千分位/强调色 + 指标增删改）
+  - 渲染组件：[StatGridComponent.vue](../../src/components/bases/StatGridComponent.vue)
+  - 组件库入口 / 工厂：[ArticleEditor.vue](../../src/views/ArticleEditor.vue)（`数字看板` / `componentFactories`）
+
+### 19、引文卡片组件（QuoteCard）（P1-2 新增，已进富文本混排白名单）
+
+- **基本功能**：展示金句/采访引文卡（替代手写深色引用卡）。包含引文正文 `quote`（保留换行，**超长自动降字号**：>220 字减 2px、>360 字再减 2px，下限 14px，行高随档位）、作者 `author`、职务/头衔 `role`、来源 `source` 与来源链接 `sourceUrl`（配置后来源以新窗口链接渲染，阻止拖拽冒泡）、头像 `avatar`（空或加载失败回退 accent 底 author 首字圆头像）。支持 3 主题 `theme`（`light` 浅色 / `dark` 深色 / `paper` 纸色）、3 字号档位 `size`（sm/md/lg → 16/20/24px）、装饰大引号开关 `showQuoteMark`、作者与来源独立显隐 `showAuthor`/`showSource`。强调色 `accentColor` 留空跟随 `--article-accent`。ResizeObserver 测量高度回写 `autoHeight`；已加入 `EMBEDDABLE_RICH_TEXT_TYPES`（支持从组件库拖入富文本作为嵌入组件混排），也可放入横向 flow 子容器实现双栏并排。
+- **所在目录**：[src/components/bases/QuoteCardComponent.vue](../../src/components/bases/QuoteCardComponent.vue)
+- **查看全部属性的代码位置**：
+  - 类型定义：`QuoteCardProps`（[src/types/article.ts](../../src/types/article.ts)，搜索 `QuoteCardProps`）
+  - 默认属性：`createDefaultQuoteCardProps`
+  - 属性面板：`引文卡属性`（引文/作者/职务/头像 `MediaUrlPicker`/来源/来源链接/主题/字号/三个显隐开关/强调色）
+  - 富文本嵌入三处接入：`src/utils/richText.ts`（白名单）、[RichTextComponent.vue](../../src/components/bases/RichTextComponent.vue)（`createEmbedComponent` 宽度 460 + 浮层 `<QuoteCardComponent>` 分支与 `@autoHeight` 回写锚点高度）
+  - 渲染组件：[QuoteCardComponent.vue](../../src/components/bases/QuoteCardComponent.vue)
+  - 组件库入口 / 工厂：[ArticleEditor.vue](../../src/views/ArticleEditor.vue)（`引文卡片` / `componentFactories`）
+
 ---
 
 ## 二、关系图组件（10 种）
@@ -177,6 +247,8 @@
 > 关系图组件统一位于 `src/components/relations/`，共用关系图数据结构（`RelationGraphNode` / `RelationGraphLine` / `RelationGraphGroup` / `RelationGraphBaseProps`，见 [src/types/article.ts#L396-L469](../../src/types/article.ts#L396-L469)）与公共属性面板「关系图属性」（[PropertyPanel.vue#L2929-L4164](../../src/components/bases/PropertyPanel.vue#L2929-L4164)）。  
 > 公共节点/连线/分组编辑区：[PropertyPanel.vue#L2932-L3394](../../src/components/bases/PropertyPanel.vue#L2932-L3394)；恢复示例数据位于 [PropertyPanel.vue#L1015](../../src/components/bases/PropertyPanel.vue#L1015)。  
 > 通用运行时与节点渲染：[RelationGraphCanvas.vue](../../src/components/relations/RelationGraphCanvas.vue)、[RelationLayoutCanvas.vue](../../src/components/relations/RelationLayoutCanvas.vue)、[RelationNodeView.vue](../../src/components/relations/RelationNodeView.vue)、[relationGraphOptions.ts](../../src/components/relations/relationGraphOptions.ts)。
+>
+> **P1-8 关系图可读性与只读交互（10 种关系图统一支持）**：`showControls`（缩放控件显隐——编辑态默认显示、只读态默认隐藏，属性面板开启后只读也显示）；`maxFitScale`（自适应缩放上限倍数，默认 `1` 只缩不放，调大如 1.5–1.8 可在小画布放大提高字号可读性；`RelationGraphCanvas` 在 fitView 后基于 `canvasZoom`/`setZoom` 二次放大，`RelationLayoutCanvas` 在 `baseScale` 上限中应用）；`clickZoom`（只读态右上角「⛶ 大图」入口按钮，`.export-hide` 不随长图导出，点击弹出大尺寸 `el-dialog` 渲染放大后的组件深拷贝副本并强制开启缩放控件，`ComponentRenderer.vue` 统一实现覆盖全部 10 种关系图）；画布根带 `role="application"`、`aria-label` 与 `tabindex="0"` 支持键盘（方向键平移、`+/-` 缩放、`0` 重置/适配），节点视图带 `aria-label`。
 
 ### 1、人物关系图（PersonRelationGraph）
 
@@ -292,3 +364,15 @@
   - 布局算法：[relationLayouts.ts#L1146](../../src/utils/relationLayouts.ts#L1146)（`computeEventOpinionLayout`）
   - 渲染组件：[EventOpinionGraph.vue](../../src/components/relations/EventOpinionGraph.vue)
   - 组件库入口 / 工厂：[ArticleEditor.vue#L180](../../src/views/ArticleEditor.vue#L180) / [L217](../../src/views/ArticleEditor.vue#L217)
+
+## 三、编辑器辅助能力（P2）
+
+- **撤销 / 重做（Undo/Redo，P2-5）**：
+  - 编辑器右上角提供撤销（`↶`）与重做（`↷`）图标按钮（无可撤销/重做步骤时禁用）。
+  - 快捷键：`Ctrl/Cmd + Z` 撤销，`Ctrl/Cmd + Shift + Z` 或 `Ctrl/Cmd + Y` 重做；光标位于输入框、文本域或富文本可编辑区（`contenteditable`）内时不拦截，保留浏览器原生文本撤销。
+  - 覆盖范围：拖入新组件、拖拽移动、缩放手柄（一次拖拽/缩放会话合并为一步）、删除组件（含容器及后代）、流内子项重排、容器布局模式互转、快捷插入、属性面板与内联编辑（同源 600ms 内连续修改自动合并为一步）；上限 50 步，自动高度回写不产生历史记录。
+- **自动保存（P2-6 用户定制）**：
+  - 位置：文档编辑器右上角「预览」按钮左侧。
+  - 控件：勾选框「自动保存」+ 间隔设置「每 `[10]` 秒」+ 开启状态提示（如「已存 14:30:05」）。
+  - 规则：**默认不勾选**（每次进入编辑器都重置为不勾选，不记住上次的勾选状态）；**默认间隔 10 秒**（可在 5–3600 秒之间调整）；**只有勾选时才自动保存**——定时静默把当前文章（含标题与组件内容）直接保存到文章库（刷新或点击预览即可看到最新数据），取消勾选或离开编辑器立即停止定时器；文章标题为空时自动保存不会写入并提示「标题为空未保存」。
+- **按计划延后的 P2 项（未开发，非遗漏）**：多选、对齐与等距分布（P2-5 延后观察池）、多版本快照历史与差异对比（P2-6 延后观察池）。

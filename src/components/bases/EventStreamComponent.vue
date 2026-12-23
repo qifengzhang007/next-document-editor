@@ -16,15 +16,10 @@ const rootRef = ref<HTMLElement | null>(null);
 let resizeObserver: ResizeObserver | null = null;
 let lastHeight = 0;
 
-const localActiveCategoryId = ref(props.component.activeCategoryId ?? '');
+const localActiveCategory = ref<string | null>(null);
+const activeCategoryId = computed(() => localActiveCategory.value ?? props.component.activeCategoryId ?? '');
 const localSortOrder = ref<'asc' | 'desc'>(props.component.sortOrder === 'asc' ? 'asc' : 'desc');
-
-watch(
-  () => props.component.activeCategoryId,
-  (value) => {
-    localActiveCategoryId.value = value ?? '';
-  },
-);
+const expandedIds = ref<Set<string>>(new Set());
 
 watch(
   () => props.component.sortOrder,
@@ -46,7 +41,65 @@ const categoryCountMap = computed(() => {
 });
 
 function selectCategory(categoryId: string): void {
-  localActiveCategoryId.value = categoryId;
+  localActiveCategory.value = categoryId;
+  if (props.component.syncCategoryQuery === false) return;
+
+  const params = new URLSearchParams(window.location.search);
+  const key = `es_${props.component.id}`;
+  if (categoryId === '') {
+    params.delete(key);
+  } else {
+    params.set(key, categoryId);
+  }
+  const paramsStr = params.toString();
+  window.history.replaceState(
+    null,
+    '',
+    window.location.pathname + (paramsStr ? '?' + paramsStr : '') + window.location.hash,
+  );
+}
+
+function initCategoryFromQuery(): void {
+  if (props.component.syncCategoryQuery === false || props.component.showCategories === false) return;
+  const queryCategory = new URLSearchParams(window.location.search).get(`es_${props.component.id}`);
+  if (queryCategory !== null && categories.value.some((category) => category.id === queryCategory)) {
+    localActiveCategory.value = queryCategory;
+  }
+}
+
+function isExpanded(id: string): boolean {
+  return expandedIds.value.has(id);
+}
+
+function toggleDetail(id: string): void {
+  const next = new Set(expandedIds.value);
+  if (next.has(id)) {
+    next.delete(id);
+  } else {
+    next.add(id);
+  }
+  expandedIds.value = next;
+}
+
+function handleAnchorClick(item: EventStreamItem): void {
+  const anchorId = item.anchorId;
+  if (!anchorId) return;
+
+  const hash = `#${encodeURIComponent(anchorId)}`;
+  window.history.replaceState(
+    null,
+    '',
+    window.location.pathname + window.location.search + hash,
+  );
+  document.getElementById(anchorId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  try {
+    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+      void navigator.clipboard.writeText(window.location.href).catch(() => {});
+    }
+  } catch {
+    // 剪贴板权限受限时静默忽略
+  }
 }
 
 function toggleSortOrder(): void {
@@ -55,7 +108,7 @@ function toggleSortOrder(): void {
 
 const visibleItems = computed(() => {
   const allItems = props.component.items ?? [];
-  const activeId = localActiveCategoryId.value;
+  const activeId = activeCategoryId.value;
   const filtered = activeId ? allItems.filter((item) => item.categoryId === activeId) : allItems;
   return [...filtered].sort((a, b) =>
     compareTimelineSortKeys(a.time ?? '', b.time ?? '', a.sortTime, b.sortTime, localSortOrder.value),
@@ -116,6 +169,7 @@ function measureHeight(): void {
 }
 
 onMounted(() => {
+  initCategoryFromQuery();
   measureHeight();
   if (rootRef.value && typeof ResizeObserver !== 'undefined') {
     resizeObserver = new ResizeObserver(() => measureHeight());
@@ -130,7 +184,13 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div ref="rootRef" class="event-stream-component">
+  <div
+    ref="rootRef"
+    class="event-stream-component"
+    :style="{
+      '--es-accent': component.accentColor || 'var(--article-accent, #2f6bff)',
+    } as Record<string, string>"
+  >
     <!-- 分类筛选 -->
     <div
       v-if="component.showCategories && categories.length > 0"
@@ -140,7 +200,7 @@ onBeforeUnmount(() => {
       <button
         type="button"
         class="es-tab"
-        :class="{ active: localActiveCategoryId === '' }"
+        :class="{ active: activeCategoryId === '' }"
         @mousedown.stop
         @click.stop="selectCategory('')"
       >
@@ -152,7 +212,7 @@ onBeforeUnmount(() => {
         :key="category.id"
         type="button"
         class="es-tab"
-        :class="{ active: localActiveCategoryId === category.id }"
+        :class="{ active: activeCategoryId === category.id }"
         @mousedown.stop
         @click.stop="selectCategory(category.id)"
       >
@@ -195,6 +255,7 @@ onBeforeUnmount(() => {
       <div
         v-for="item in visibleItems"
         :key="item.id"
+        :id="item.anchorId ? item.anchorId : undefined"
         class="es-item"
       >
         <span
@@ -214,6 +275,14 @@ onBeforeUnmount(() => {
               class="es-badge"
               :style="getBadgeStyle(item)"
             >{{ item.badge }}</span>
+            <button
+              v-if="item.anchorId"
+              type="button"
+              class="es-anchor-btn export-hide rich-text-no-drag"
+              title="复制/定位到该条目锚点"
+              @mousedown.stop
+              @click.stop="handleAnchorClick(item)"
+            >#</button>
           </div>
 
           <div
@@ -226,6 +295,19 @@ onBeforeUnmount(() => {
             class="es-desc"
             :style="{ color: item.descriptionColor || component.descriptionColor || '#606266' }"
           >{{ item.description }}</div>
+
+          <button
+            v-if="component.expandable !== false && item.detail?.trim()"
+            type="button"
+            class="es-detail-toggle export-hide rich-text-no-drag"
+            @mousedown.stop
+            @click.stop="toggleDetail(item.id)"
+          >{{ isExpanded(item.id) ? '收起详情' : '展开详情' }}</button>
+          <div
+            v-if="item.detail?.trim()"
+            class="es-detail"
+            :class="{ 'is-collapsed': !isExpanded(item.id) }"
+          >{{ item.detail }}</div>
 
           <!-- 左图右文布局 -->
           <div
@@ -240,8 +322,32 @@ onBeforeUnmount(() => {
               draggable="false"
             />
             <div class="es-source-wrap">
+              <a
+                v-if="(item.sourceName || item.sourceAvatar || item.sourceText) && item.sourceUrl?.trim()"
+                class="es-source es-source-link rich-text-no-drag"
+                :href="item.sourceUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+                :style="{ backgroundColor: component.cardBackgroundColor || '#f5f6f8' }"
+                @mousedown.stop
+                @click.stop
+              >
+                <span class="es-source-avatar">
+                  <img
+                    v-if="item.sourceAvatar"
+                    :src="item.sourceAvatar"
+                    :alt="item.sourceName || '来源'"
+                    draggable="false"
+                  />
+                  <template v-else>{{ getSourceInitial(item.sourceName) }}</template>
+                </span>
+                <div class="es-source-content">
+                  <span v-if="item.sourceName" class="es-source-name">{{ item.sourceName }}<span class="es-source-external">↗</span>：</span>
+                  <span class="es-source-text">{{ item.sourceText }}</span>
+                </div>
+              </a>
               <div
-                v-if="item.sourceName || item.sourceAvatar || item.sourceText"
+                v-else-if="item.sourceName || item.sourceAvatar || item.sourceText"
                 class="es-source"
                 :style="{ backgroundColor: component.cardBackgroundColor || '#f5f6f8' }"
               >
@@ -272,8 +378,32 @@ onBeforeUnmount(() => {
             />
           </div>
 
+          <a
+            v-if="(item.sourceName || item.sourceAvatar || item.sourceText) && (!item.imageUrl || resolveMediaPosition(item) !== 'left') && item.sourceUrl?.trim()"
+            class="es-source es-source-link rich-text-no-drag"
+            :href="item.sourceUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            :style="{ backgroundColor: component.cardBackgroundColor || '#f5f6f8' }"
+            @mousedown.stop
+            @click.stop
+          >
+            <span class="es-source-avatar">
+              <img
+                v-if="item.sourceAvatar"
+                :src="item.sourceAvatar"
+                :alt="item.sourceName || '来源'"
+                draggable="false"
+              />
+              <template v-else>{{ getSourceInitial(item.sourceName) }}</template>
+            </span>
+            <div class="es-source-content">
+              <span v-if="item.sourceName" class="es-source-name">{{ item.sourceName }}<span class="es-source-external">↗</span>：</span>
+              <span class="es-source-text">{{ item.sourceText }}</span>
+            </div>
+          </a>
           <div
-            v-if="(item.sourceName || item.sourceAvatar || item.sourceText) && (!item.imageUrl || resolveMediaPosition(item) !== 'left')"
+            v-else-if="(item.sourceName || item.sourceAvatar || item.sourceText) && (!item.imageUrl || resolveMediaPosition(item) !== 'left')"
             class="es-source"
             :style="{ backgroundColor: component.cardBackgroundColor || '#f5f6f8' }"
           >
@@ -333,18 +463,18 @@ onBeforeUnmount(() => {
 }
 
 .es-tab:hover {
-  color: #2f6bff;
+  color: var(--es-accent);
 }
 
 .es-tab.active {
-  color: #2f6bff;
-  background-color: #eaf0ff;
-  border-color: #c3d4ff;
+  color: var(--es-accent);
+  background-color: rgba(127, 127, 127, 0.08);
+  border-color: var(--es-accent);
 }
 
 .es-tabs.is-plain {
   gap: 18px;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid var(--article-line, #e5e7eb);
 }
 
 .es-tabs.is-plain .es-tab {
@@ -356,8 +486,9 @@ onBeforeUnmount(() => {
 }
 
 .es-tabs.is-plain .es-tab.active {
-  color: #2f6bff;
-  border-bottom-color: #2f6bff;
+  color: var(--es-accent);
+  background-color: transparent;
+  border-bottom-color: var(--es-accent);
 }
 
 .es-tab-count {
@@ -370,7 +501,7 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   margin-bottom: 12px;
-  color: #3b6fd8;
+  color: var(--es-accent);
   font-size: 12px;
   cursor: pointer;
 }
@@ -412,6 +543,7 @@ onBeforeUnmount(() => {
 .es-item {
   position: relative;
   min-width: 0;
+  scroll-margin-top: 80px;
 }
 
 .es-list.has-line .es-item {
@@ -475,6 +607,51 @@ onBeforeUnmount(() => {
   line-height: 1.6;
   white-space: pre-line;
   word-break: break-word;
+}
+
+.es-anchor-btn {
+  padding: 0 4px;
+  color: var(--es-accent, var(--article-accent, #2f6bff));
+  font-size: 12px;
+  line-height: 1.4;
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  opacity: 0.65;
+}
+
+.es-anchor-btn:hover {
+  opacity: 1;
+}
+
+.es-detail-toggle {
+  display: block;
+  margin-top: 4px;
+  padding: 0;
+  color: var(--es-accent, var(--article-accent, #2f6bff));
+  font-size: 12px;
+  line-height: 1.5;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.es-detail {
+  margin-top: 6px;
+  padding: 8px 10px;
+  color: var(--article-ink, #4b5563);
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre-line;
+  word-break: break-word;
+  background-color: rgba(127, 127, 127, 0.06);
+  border-left: 2px solid var(--es-accent, var(--article-accent, #2f6bff));
+  border-radius: 4px;
+}
+
+.es-detail.is-collapsed {
+  display: none;
 }
 
 .es-media {
@@ -552,9 +729,22 @@ onBeforeUnmount(() => {
   -webkit-line-clamp: 2;
 }
 
+.es-source-link {
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
 .es-source-name {
   color: #4b5563;
   font-weight: 600;
+}
+
+.es-source-external {
+  margin-left: 2px;
+  font-size: 10px;
+  font-weight: 400;
+  opacity: 0.75;
 }
 
 .es-source-text {

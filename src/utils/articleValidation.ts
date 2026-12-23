@@ -1,0 +1,1576 @@
+import { v4 as uuidv4 } from 'uuid';
+import DOMPurify from 'dompurify';
+import {
+  ArticleStatus,
+  CURRENT_ARTICLE_SCHEMA_VERSION,
+  DEFAULT_ARTICLE_PAGE_CHROME,
+  DEFAULT_CONTAINER_THEME,
+  PagePaperPreset,
+  ComponentType,
+} from '../types/article';
+import type {
+  Article,
+  ArticlePage,
+  ArticlePageChrome,
+  BoxSpacing,
+  ComponentProps,
+  ContainerProps,
+  PageOrientation,
+  PagePaperPreset as PagePaperPresetType,
+  RichTextProps,
+  SectionHeadingProps,
+  SourceItem,
+  SourceListProps,
+} from '../types/article';
+import {
+  createDefaultPropsForComponentType,
+  createRootContainerForPaper,
+  inferPagePaperPreset,
+} from './articlePages';
+import { getTopLevelComponents } from './layout';
+import { getSourceNumberMap, normalizeCitationHtml } from './citations';
+
+export { DEFAULT_ARTICLE_PAGE_CHROME, CURRENT_ARTICLE_SCHEMA_VERSION } from '../types/article';
+
+export const SUPPORTED_ARTICLE_SCHEMA_VERSION = CURRENT_ARTICLE_SCHEMA_VERSION;
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function deepClone<T>(value: T): T {
+  return value === undefined ? value : (JSON.parse(JSON.stringify(value)) as T);
+}
+
+function isValidPagePaperPreset(value: unknown): value is PagePaperPreset {
+  return (
+    typeof value === 'string' &&
+    (Object.values(PagePaperPreset) as string[]).includes(value)
+  );
+}
+
+function isValidArticleStatus(value: unknown): value is ArticleStatus {
+  return (
+    typeof value === 'string' &&
+    (Object.values(ArticleStatus) as string[]).includes(value)
+  );
+}
+
+function normalizeOptionalDateString(value: unknown): string | undefined {
+  return typeof value === 'string' && value ? value : undefined;
+}
+
+function normalizePageChrome(raw: unknown): ArticlePageChrome {
+  const record = isPlainObject(raw) ? raw : {};
+  return {
+    showHeader:
+      typeof record.showHeader === 'boolean'
+        ? record.showHeader
+        : DEFAULT_ARTICLE_PAGE_CHROME.showHeader,
+    headerText:
+      typeof record.headerText === 'string'
+        ? record.headerText
+        : DEFAULT_ARTICLE_PAGE_CHROME.headerText,
+    showFooter:
+      typeof record.showFooter === 'boolean'
+        ? record.showFooter
+        : DEFAULT_ARTICLE_PAGE_CHROME.showFooter,
+    showPageNumber:
+      typeof record.showPageNumber === 'boolean'
+        ? record.showPageNumber
+        : DEFAULT_ARTICLE_PAGE_CHROME.showPageNumber,
+  };
+}
+
+function mergeDefaultSpacing(defaults: BoxSpacing, raw: unknown): BoxSpacing {
+  const record = isPlainObject(raw) ? raw : {};
+  const pick = (key: keyof BoxSpacing): number =>
+    typeof record[key] === 'number' && Number.isFinite(record[key])
+      ? (record[key] as number)
+      : defaults[key];
+  return { top: pick('top'), right: pick('right'), bottom: pick('bottom'), left: pick('left') };
+}
+
+function hydrateComponentDefaults(rawItem: unknown): ComponentProps | null {
+  if (!isPlainObject(rawItem)) return null;
+  const raw = deepClone(rawItem) as Record<string, unknown>;
+  if (typeof raw.type !== 'string' || !(Object.values(ComponentType) as string[]).includes(raw.type)) {
+    return raw as unknown as ComponentProps;
+  }
+  const type = raw.type as ComponentType;
+  const id = typeof raw.id === 'string' && raw.id ? raw.id : `${type}_${uuidv4()}`;
+  const defaults = createDefaultPropsForComponentType(type, id);
+  const merged = { ...defaults, ...raw, id } as ComponentProps;
+  merged.margin = mergeDefaultSpacing(defaults.margin, raw.margin);
+  merged.padding = mergeDefaultSpacing(defaults.padding, raw.padding);
+  if (type === ComponentType.RichText && Array.isArray((merged as RichTextProps).embeds)) {
+    (merged as RichTextProps).embeds = (merged as RichTextProps)
+      .embeds.map((embed) => hydrateComponentDefaults(embed))
+      .filter((embed): embed is ComponentProps => Boolean(embed))
+      .map((embed) => {
+        delete embed.parentId;
+        return embed;
+      });
+  }
+  return merged;
+}
+
+function sanitizeComponentList(raw: unknown): ComponentProps[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .map((item) => hydrateComponentDefaults(item))
+    .filter((item): item is ComponentProps => Boolean(item));
+}
+
+function findFirstTopLevelRoot(components: ComponentProps[]): ContainerProps | undefined {
+  return getTopLevelComponents(components).find(
+    (item): item is ContainerProps => item.type === ComponentType.Container,
+  );
+}
+
+function normalizePageOrientation(value: unknown): PageOrientation {
+  return value === 'landscape' ? 'landscape' : 'portrait';
+}
+
+/**
+ * 无顶层根容器时，基于原 containerConfig 与纸张默认属性合并生成 containerConfig。
+ * 不会向 components 中插入新组件，保持原组件数组兼容旧数据。
+ */
+function buildFallbackContainerConfig(
+  rawContainerConfig: unknown,
+  paperPreset: PagePaperPreset,
+  orientation: PageOrientation,
+): ContainerProps {
+  const rawCc = isPlainObject(rawContainerConfig)
+    ? (rawContainerConfig as unknown as Partial<ContainerProps>)
+    : undefined;
+  const id = rawCc?.id ? rawCc.id : `container_${uuidv4()}`;
+
+  const base = createRootContainerForPaper(id, paperPreset, orientation, {
+    width: typeof rawCc?.width === 'number' ? rawCc.width : undefined,
+    minHeight: typeof rawCc?.minHeight === 'number' ? rawCc.minHeight : undefined,
+    sourceContainer: rawCc as ContainerProps | undefined,
+  });
+
+  const merged: ContainerProps = {
+    ...base,
+    ...(deepClone(rawCc ?? {}) as Partial<ContainerProps>),
+    id,
+    type: ComponentType.Container,
+    name: typeof rawCc?.name === 'string' && rawCc.name ? rawCc.name : base.name,
+    padding: {
+      ...base.padding,
+      ...(rawCc?.padding && isPlainObject(rawCc.padding) ? deepClone(rawCc.padding) : {}),
+    },
+    margin: {
+      ...base.margin,
+      ...(rawCc?.margin && isPlainObject(rawCc.margin) ? deepClone(rawCc.margin) : {}),
+    },
+  };
+
+  if (rawCc?.theme || base.theme) {
+    merged.theme = {
+      ...DEFAULT_CONTAINER_THEME,
+      ...(base.theme ?? {}),
+      ...(rawCc?.theme && isPlainObject(rawCc.theme) ? deepClone(rawCc.theme) : {}),
+    };
+  }
+
+  if (typeof merged.width !== 'number' || !Number.isFinite(merged.width)) merged.width = base.width;
+  if (typeof merged.minWidth !== 'number' || !Number.isFinite(merged.minWidth)) {
+    merged.minWidth = base.minWidth;
+  }
+  if (typeof merged.minHeight !== 'number' || !Number.isFinite(merged.minHeight)) {
+    merged.minHeight = base.minHeight;
+  }
+  if (typeof merged.height !== 'number' || !Number.isFinite(merged.height)) merged.height = base.height;
+  if (merged.layoutMode !== 'flow' && merged.layoutMode !== 'absolute') {
+    merged.layoutMode = base.layoutMode;
+  }
+  if (merged.terminal !== 'pc' && merged.terminal !== 'mobile') {
+    merged.terminal = paperPreset === PagePaperPreset.Mobile ? 'mobile' : 'pc';
+  }
+
+  return merged;
+}
+
+/** 规范化显式 pages 数组中的单页：补齐页基础字段并同步 containerConfig */
+function normalizeExplicitPage(rawPage: unknown): ArticlePage {
+  const record = isPlainObject(rawPage) ? rawPage : {};
+  const components = sanitizeComponentList(record.components);
+  const root = findFirstTopLevelRoot(components);
+  const rawCc = isPlainObject(record.containerConfig)
+    ? (record.containerConfig as unknown as ContainerProps)
+    : undefined;
+
+  const paperPreset = isValidPagePaperPreset(record.paperPreset)
+    ? record.paperPreset
+    : inferPagePaperPreset(
+        root ?? rawCc,
+        root?.width ?? rawCc?.width,
+        root?.minHeight ?? rawCc?.minHeight,
+      );
+  const orientation = normalizePageOrientation(record.orientation);
+
+  return {
+    id: typeof record.id === 'string' && record.id ? record.id : `page_${uuidv4()}`,
+    title: typeof record.title === 'string' ? record.title : '',
+    paperPreset,
+    orientation,
+    containerConfig: root
+      ? deepClone(root)
+      : buildFallbackContainerConfig(record.containerConfig, paperPreset, orientation),
+    components,
+  };
+}
+
+/** 将旧版单页 components + containerConfig 包装为单页（无组件时补默认根容器） */
+function wrapLegacySinglePage(
+  record: Record<string, unknown>,
+  articleTitle: string,
+): ArticlePage[] {
+  const components = sanitizeComponentList(record.components);
+  const rawCc = isPlainObject(record.containerConfig)
+    ? (record.containerConfig as unknown as ContainerProps)
+    : undefined;
+  const legacyTopRoot = findFirstTopLevelRoot(components);
+  const inferSource = legacyTopRoot ?? rawCc;
+  const paperPreset = inferPagePaperPreset(
+    inferSource,
+    inferSource?.width,
+    inferSource?.minHeight,
+  );
+  const orientation: PageOrientation = 'portrait';
+
+  if (components.length === 0) {
+    const root = createRootContainerForPaper(`container_${uuidv4()}`, paperPreset, orientation, {
+      width: typeof rawCc?.width === 'number' ? rawCc.width : undefined,
+      minHeight: typeof rawCc?.minHeight === 'number' ? rawCc.minHeight : undefined,
+      sourceContainer: rawCc,
+    });
+    if (rawCc?.layoutMode === 'absolute') {
+      root.layoutMode = 'absolute';
+    }
+    return [
+      {
+        id: `page_${uuidv4()}`,
+        title: articleTitle,
+        paperPreset,
+        orientation,
+        containerConfig: deepClone(root),
+        components: [root],
+      },
+    ];
+  }
+
+  return [
+    {
+      id: `page_${uuidv4()}`,
+      title: articleTitle,
+      paperPreset,
+      orientation,
+      containerConfig: legacyTopRoot
+        ? deepClone(legacyTopRoot)
+        : buildFallbackContainerConfig(record.containerConfig, paperPreset, orientation),
+      components,
+    },
+  ];
+}
+
+/**
+ * 将任意来源文章数据归一化为 canonical v2 结构。
+ * - 纯函数式深拷贝，绝不修改传入对象（含模块级预置 JSON）；
+ * - pages 为唯一组件数据源，返回值不包含顶层 components / containerConfig；
+ * - 严格导入校验与安全清洗在 Task 6 单独实现。
+ */
+export function normalizeArticle(raw: unknown): Article {
+  const record: Record<string, unknown> = isPlainObject(raw) ? raw : {};
+
+  if (
+    typeof record.schemaVersion === 'number' &&
+    Number.isFinite(record.schemaVersion) &&
+    record.schemaVersion > SUPPORTED_ARTICLE_SCHEMA_VERSION
+  ) {
+    throw new Error('不支持的文章 schemaVersion');
+  }
+
+  const title =
+    typeof record.title === 'string' && record.title.trim().length > 0
+      ? record.title
+      : '未命名文档';
+  const id = typeof record.id === 'string' && record.id ? record.id : uuidv4();
+  const creator = typeof record.creator === 'string' ? record.creator : '';
+  const nowIso = new Date().toISOString();
+  const createdAt = normalizeOptionalDateString(record.createdAt) ?? nowIso;
+  const updatedAt = normalizeOptionalDateString(record.updatedAt) ?? createdAt;
+  const status: ArticleStatus = isValidArticleStatus(record.status)
+    ? record.status
+    : ArticleStatus.Draft;
+  const reviewComment =
+    typeof record.reviewComment === 'string' ? record.reviewComment : '';
+  const submittedAt = normalizeOptionalDateString(record.submittedAt);
+  const reviewedAt = normalizeOptionalDateString(record.reviewedAt);
+  const publishedAt = normalizeOptionalDateString(record.publishedAt);
+  const origin = record.origin === 'ai' || record.origin === 'manual' ? record.origin : undefined;
+  const pageChrome = normalizePageChrome(record.pageChrome);
+
+  const pages: ArticlePage[] =
+    Array.isArray(record.pages) && record.pages.length > 0
+      ? record.pages.map((rawPage) => normalizeExplicitPage(rawPage))
+      : wrapLegacySinglePage(record, title);
+
+  // 通过解构排除旧顶层 components / containerConfig 与被规范化的顶层字段
+  const {
+    components: _legacyComponents,
+    containerConfig: _legacyContainerConfig,
+    pages: _rawPages,
+    schemaVersion: _rawSchemaVersion,
+    id: _rawId,
+    title: _rawTitle,
+    creator: _rawCreator,
+    createdAt: _rawCreatedAt,
+    updatedAt: _rawUpdatedAt,
+    status: _rawStatus,
+    reviewComment: _rawReviewComment,
+    submittedAt: _rawSubmittedAt,
+    reviewedAt: _rawReviewedAt,
+    publishedAt: _rawPublishedAt,
+    origin: _rawOrigin,
+    pageChrome: _rawPageChrome,
+    ...rest
+  } = record;
+
+  const result: Article = {
+    ...rest,
+    id,
+    title,
+    creator,
+    createdAt,
+    updatedAt,
+    schemaVersion: CURRENT_ARTICLE_SCHEMA_VERSION,
+    pages,
+    status,
+    reviewComment,
+    pageChrome,
+  };
+
+  if (submittedAt) result.submittedAt = submittedAt;
+  if (reviewedAt) result.reviewedAt = reviewedAt;
+  if (publishedAt) result.publishedAt = publishedAt;
+  if (origin) result.origin = origin;
+
+  return result;
+}
+
+/* ==========================================================================
+ * 严格导入校验、DOMPurify 安全清洗与规范化（不影响上方既有 normalizeArticle）
+ * ========================================================================== */
+
+export interface ImportIssue {
+  path: string;
+  message: string;
+  severity: 'error' | 'warning';
+}
+
+export interface ImportValidationResult {
+  ok: boolean;
+  errors: ImportIssue[];
+  warnings: ImportIssue[];
+  normalized: Article | null;
+  summary: {
+    title: string;
+    pageCount: number;
+    componentCount: number;
+    sourceCount: number;
+    typeCounts: Record<string, number>;
+    warningCount: number;
+    errorCount: number;
+  };
+}
+
+const VALID_COMPONENT_TYPE_SET = new Set<string>(Object.values(ComponentType));
+const NUMERIC_BASE_FIELDS = ['x', 'y', 'width', 'height', 'zIndex'] as const;
+const BOX_FIELD_NAMES = ['margin', 'padding'] as const;
+const SPACING_DIRECTIONS = ['top', 'right', 'bottom', 'left'] as const;
+const ANCHOR_ID_REGEX = /^[A-Za-z0-9_-]+$/;
+const DATA_CITE_ID_REGEX = /data-cite-id\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>"']+))/gi;
+
+const SOURCE_TYPE_VALUES = new Set(['media', 'official', 'registry', 'financial', 'other']);
+const VERIFICATION_STATUS_VALUES = new Set(['confirmed', 'reported', 'disputed', 'unverified']);
+
+const URL_FIELD_NAMES = new Set([
+  'src',
+  'url',
+  'link',
+  'sourceUrl',
+  'videoUrl',
+  'coverImage',
+  'backgroundImage',
+  'avatar',
+  'authorAvatar',
+  'imageUrl',
+  'mediaUrl',
+  'iconUrl',
+  'logo',
+  'titleIcon',
+  'listIcon',
+  'sourceAvatar',
+  'videoCover',
+]);
+
+const DOMPURIFY_CONFIG = {
+  FORBID_TAGS: ['script', 'style', 'iframe', 'object', 'embed', 'link', 'meta', 'form', 'base'],
+  FORBID_ATTR: ['srcdoc', 'formaction'],
+  ADD_ATTR: ['data-cite-id', 'data-embed-id', 'contenteditable', 'target'],
+  ALLOW_DATA_ATTR: true,
+};
+
+type DomPurifyInstance = typeof DOMPurify;
+
+function resolveDOMPurify(): DomPurifyInstance | null {
+  const candidate = DOMPurify as unknown as DomPurifyInstance & {
+    (win?: unknown): DomPurifyInstance;
+  };
+  if (candidate && typeof candidate.sanitize === 'function') {
+    return candidate;
+  }
+  if (typeof window !== 'undefined' && typeof candidate === 'function') {
+    try {
+      const instance = candidate(window);
+      if (instance && typeof instance.sanitize === 'function') return instance;
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}
+
+function isDangerousUrl(value: string): boolean {
+  const normalized = value.replace(/^[\s\u0000-\u0020]+/, '').toLowerCase();
+  return (
+    normalized.startsWith('javascript:') ||
+    normalized.startsWith('vbscript:') ||
+    normalized.startsWith('data:text/html')
+  );
+}
+
+function readTagAttr(tagHtml: string, attr: string): string | null {
+  const re = new RegExp(`${attr}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>"']+))`, 'i');
+  const match = tagHtml.match(re);
+  if (!match) return null;
+  return match[1] ?? match[2] ?? match[3] ?? '';
+}
+
+function removeTagAttr(tagHtml: string, attr: string): string {
+  const re = new RegExp(
+    `\\s+${attr}(?:\\s*=\\s*(?:"[^"]*"|'[^']*'|[^\\s>"']+))?`,
+    'gi',
+  );
+  return tagHtml.replace(re, '');
+}
+
+function setTagAttr(tagHtml: string, attr: string, value: string): string {
+  const stripped = removeTagAttr(tagHtml, attr);
+  return stripped.replace(/\/?>$/, (end) => ` ${attr}="${value}"${end}`);
+}
+
+/** 判断 rel 值是否已包含 noopener 与 noreferrer */
+function hasSafeRelTokens(rel: string | null): boolean {
+  if (!rel) return false;
+  const tokens = rel.toLowerCase().split(/\s+/);
+  return tokens.includes('noopener') && tokens.includes('noreferrer');
+}
+
+/** 正则后处理链接 target/rel 与危险 href/src（无 DOM 环境也执行） */
+function postProcessHtmlLinksByRegex(html: string): string {
+  let result = html.replace(/<a\b[^>]*>/gi, (tag) => {
+    let next = tag;
+    const href = readTagAttr(next, 'href');
+    if (href !== null && isDangerousUrl(href)) {
+      next = removeTagAttr(next, 'href');
+    }
+    if (href && !isDangerousUrl(href) && /^https?:\/\//i.test(href)) {
+      next = setTagAttr(next, 'target', '_blank');
+    }
+    const target = readTagAttr(next, 'target');
+    if (target && target.toLowerCase() === '_blank' && !hasSafeRelTokens(readTagAttr(next, 'rel'))) {
+      next = setTagAttr(next, 'rel', 'noopener noreferrer');
+    }
+    return next;
+  });
+
+  result = result.replace(/<(?:img|video|audio|source)\b[^>]*>/gi, (tag) => {
+    const src = readTagAttr(tag, 'src');
+    return src !== null && isDangerousUrl(src) ? removeTagAttr(tag, 'src') : tag;
+  });
+
+  return result;
+}
+
+/** 纯 Node（无 DOMPurify window）测试环境的降级清洗，仅兜底使用 */
+function fallbackSanitizeHtmlByRegex(html: string): string {
+  let result = html;
+  for (let i = 0; i < 4; i += 1) {
+    const next = result.replace(
+      /<(script|style|iframe|object|form)\b[^>]*>[\s\S]*?<\/\1\s*>/gi,
+      '',
+    );
+    if (next === result) break;
+    result = next;
+  }
+  result = result.replace(
+    /<\/?(?:script|style|iframe|object|embed|link|meta|form|base)\b[^>]*>/gi,
+    '',
+  );
+  result = result.replace(
+    /\s+(?:on[a-z0-9_-]+|srcdoc|formaction)(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>"']+))?(?=\s|\/?>)/gi,
+    '',
+  );
+  return result;
+}
+
+/**
+ * 富文本 HTML 安全清洗：DOMPurify 移除脚本/危险标签与 on* 属性，保留内联样式与引用/嵌入锚点属性；
+ * 后处理补全 target="_blank" 的 rel="noopener noreferrer" 并剔除危险协议链接。
+ */
+export function sanitizeRichTextHtml(html: string): { html: string; changed: boolean } {
+  const source = typeof html === 'string' ? html : '';
+  if (!source) return { html: source || '', changed: false };
+
+  const purifier = resolveDOMPurify();
+  let cleaned: string;
+
+  if (purifier) {
+    const sanitizedByPurify = String(purifier.sanitize(source, DOMPURIFY_CONFIG));
+    const purifyRemovedCount = Array.isArray(purifier.removed) ? purifier.removed.length : 0;
+    if (typeof document !== 'undefined') {
+      const baseline = document.createElement('div');
+      baseline.innerHTML = sanitizedByPurify;
+
+      const wrapper = document.createElement('div');
+      wrapper.innerHTML = sanitizedByPurify;
+      wrapper.querySelectorAll('a').forEach((anchor) => {
+        const href = anchor.getAttribute('href');
+        if (href && isDangerousUrl(href)) anchor.removeAttribute('href');
+        if (href && /^https?:\/\//i.test(href)) {
+          anchor.setAttribute('target', '_blank');
+        }
+        if (
+          (anchor.getAttribute('target') || '').toLowerCase() === '_blank' &&
+          !hasSafeRelTokens(anchor.getAttribute('rel'))
+        ) {
+          anchor.setAttribute('rel', 'noopener noreferrer');
+        }
+      });
+      wrapper.querySelectorAll('img, video, audio, source').forEach((media) => {
+        const src = media.getAttribute('src');
+        if (src && isDangerousUrl(src)) media.removeAttribute('src');
+      });
+      cleaned = wrapper.innerHTML;
+      return {
+        html: cleaned,
+        changed: purifyRemovedCount > 0 || cleaned !== baseline.innerHTML,
+      };
+    }
+    cleaned = postProcessHtmlLinksByRegex(sanitizedByPurify);
+    return {
+      html: cleaned,
+      changed: purifyRemovedCount > 0 || cleaned !== sanitizedByPurify,
+    };
+  } else {
+    cleaned = postProcessHtmlLinksByRegex(fallbackSanitizeHtmlByRegex(source));
+  }
+
+  return { html: cleaned, changed: cleaned !== source };
+}
+
+/** 无 DOM 环境下对 sup[data-cite-id] 做与 citations.ts 一致的编号/断链回写 */
+function normalizeCitationHtmlSafe(
+  html: string,
+  numberMap: Map<string, number>,
+  validIds: Set<string>,
+): string {
+  if (!html || !html.includes('data-cite-id')) return html || '';
+  if (typeof document !== 'undefined') {
+    return normalizeCitationHtml(html, numberMap, validIds);
+  }
+  return html.replace(
+    /<sup\b([^>]*)>([\s\S]*?)<\/sup\s*>/gi,
+    (fullMatch: string, attrs: string) => {
+      const openTag = `<sup${attrs}>`;
+      const citeId = readTagAttr(openTag, 'data-cite-id');
+      if (citeId === null) return fullMatch;
+      const num = numberMap.get(citeId);
+      const valid = Boolean(citeId && validIds.has(citeId) && num !== undefined);
+      const label = valid ? `[${num}]` : '[!]';
+      let nextTag = setTagAttr(openTag, 'contenteditable', 'false');
+      const cls = readTagAttr(nextTag, 'class') || '';
+      const classList = cls.split(/\s+/).filter(Boolean);
+      const hasCiteClass = classList.includes('rich-text-cite');
+      if (!hasCiteClass) classList.push('rich-text-cite');
+      const withoutDangling = classList.filter((c) => c !== 'is-dangling');
+      if (!valid) withoutDangling.push('is-dangling');
+      nextTag = setTagAttr(nextTag, 'class', withoutDangling.join(' '));
+      return `${nextTag}${label}</sup>`;
+    },
+  );
+}
+
+function pickFiniteNumber(value: unknown, fallback: number): number {
+  return typeof value === 'number' && Number.isFinite(value) ? value : fallback;
+}
+
+function normalizeBoxSpacing(raw: unknown, fallback: BoxSpacing): BoxSpacing {
+  const record = isPlainObject(raw) ? raw : {};
+  return {
+    top: pickFiniteNumber(record.top, fallback.top),
+    right: pickFiniteNumber(record.right, fallback.right),
+    bottom: pickFiniteNumber(record.bottom, fallback.bottom),
+    left: pickFiniteNumber(record.left, fallback.left),
+  };
+}
+
+/** 清理非 RichText HTML 字符串字段中的危险协议链接，返回清理条数 */
+function cleanDangerousUrlsInValue(value: unknown, keyName?: string): number {
+  if (keyName === 'content' || keyName === 'data') return 0;
+
+  if (typeof value === 'string') {
+    return 0;
+  }
+  if (Array.isArray(value)) {
+    let count = 0;
+    for (const item of value) {
+      if (isPlainObject(item)) {
+        count += cleanDangerousUrlsInObject(item);
+      } else if (Array.isArray(item)) {
+        count += cleanDangerousUrlsInValue(item, keyName);
+      }
+    }
+    return count;
+  }
+  if (isPlainObject(value)) {
+    return cleanDangerousUrlsInObject(value);
+  }
+  return 0;
+}
+
+function cleanDangerousUrlsInObject(obj: Record<string, unknown>): number {
+  let count = 0;
+  for (const [key, val] of Object.entries(obj)) {
+    if (key === 'content' || key === 'data') continue;
+    if (URL_FIELD_NAMES.has(key) && typeof val === 'string' && isDangerousUrl(val)) {
+      obj[key] = '';
+      count += 1;
+      continue;
+    }
+    count += cleanDangerousUrlsInValue(val, key);
+  }
+  return count;
+}
+
+interface RawPageWorkItem {
+  index: number;
+  path: string;
+  raw: Record<string, unknown>;
+  finalId: string;
+  rawComponents: unknown[];
+  draftPaperPreset: PagePaperPresetType;
+  orientation: PageOrientation;
+}
+
+function buildEmptyImportSummary(
+  warnings: ImportIssue[],
+  errors: ImportIssue[],
+): ImportValidationResult['summary'] {
+  return {
+    title: '',
+    pageCount: 0,
+    componentCount: 0,
+    sourceCount: 0,
+    typeCounts: {},
+    warningCount: warnings.length,
+    errorCount: errors.length,
+  };
+}
+
+/**
+ * 解析并严格校验外部导入的文章 JSON，执行 DOMPurify 安全清洗、默认字段补齐、
+ * 根容器收编、信源断链检测与全局引用编号规范化。
+ * 错误（errors 非空则 ok=false）阻止入库；警告（warnings）不阻止入库。
+ */
+export function parseAndValidateImport(input: string | unknown): ImportValidationResult {
+  const errors: ImportIssue[] = [];
+  const warnings: ImportIssue[] = [];
+  const addError = (path: string, message: string): void => {
+    errors.push({ path, message, severity: 'error' });
+  };
+  const addWarning = (path: string, message: string): void => {
+    warnings.push({ path, message, severity: 'warning' });
+  };
+
+  const returnEarlyFailure = (): ImportValidationResult => ({
+    ok: false,
+    errors,
+    warnings,
+    normalized: null,
+    summary: buildEmptyImportSummary(warnings, errors),
+  });
+
+  // 1. 解析字符串输入（兼容剥离 ```json / ``` 代码围栏）或深拷贝对象输入
+  let rawUnknown: unknown = input;
+  if (typeof input === 'string') {
+    let text = input.trim();
+    const fenceMatch = text.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);
+    if (fenceMatch) {
+      text = fenceMatch[1].trim();
+      addWarning('$', '已自动剥离 Markdown 代码围栏');
+    }
+    if (!text) {
+      addError('$', 'JSON 内容为空');
+      return returnEarlyFailure();
+    }
+    try {
+      rawUnknown = JSON.parse(text);
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : String(error);
+      addError('$', `JSON 语法错误：${detail}`);
+      return returnEarlyFailure();
+    }
+  } else {
+    try {
+      const serialized = JSON.stringify(input);
+      rawUnknown = serialized === undefined ? input : JSON.parse(serialized);
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : String(error);
+      addError('$', `输入数据无法深拷贝为纯 JSON：${detail}`);
+      return returnEarlyFailure();
+    }
+  }
+
+  // 2. 根节点必须是 plain object
+  if (!isPlainObject(rawUnknown)) {
+    addError('$', '根节点必须是 JSON 对象（不能是数组、null 或原始值）');
+    return returnEarlyFailure();
+  }
+  const root = rawUnknown;
+
+  // 3. schemaVersion 校验（在调用任何 normalize 前拦截高于当前版本的数据）
+  const rawSchemaVersion = root.schemaVersion;
+  const hasSchemaVersion =
+    rawSchemaVersion !== undefined && rawSchemaVersion !== null && rawSchemaVersion !== '';
+  if (hasSchemaVersion) {
+    if (typeof rawSchemaVersion !== 'number' || !Number.isFinite(rawSchemaVersion)) {
+      addError('schemaVersion', 'schemaVersion 必须是有限数字（当前支持版本：2）');
+      return returnEarlyFailure();
+    }
+    if (rawSchemaVersion > SUPPORTED_ARTICLE_SCHEMA_VERSION) {
+      addError(
+        'schemaVersion',
+        `不支持的文章 schemaVersion：${rawSchemaVersion}（当前最高支持 ${SUPPORTED_ARTICLE_SCHEMA_VERSION}）`,
+      );
+      return returnEarlyFailure();
+    }
+  }
+  const isLegacyVersion =
+    !hasSchemaVersion ||
+    (typeof rawSchemaVersion === 'number' && rawSchemaVersion < 2);
+
+  // 4. title 必须为非空字符串
+  const rawTitle = root.title;
+  const articleTitle = typeof rawTitle === 'string' ? rawTitle.trim() : '';
+  if (typeof rawTitle !== 'string' || !articleTitle) {
+    addError('title', '文档标题不能为空');
+  }
+
+  // 5. pages 校验与旧版单页迁移
+  let rawPagesInput: unknown[] = [];
+  if (root.pages !== undefined) {
+    if (!Array.isArray(root.pages)) {
+      addError('pages', 'pages 必须是数组且非空');
+    } else if (root.pages.length === 0) {
+      addError('pages', 'pages 数组不能为空（至少需要 1 个页面）');
+    } else {
+      rawPagesInput = root.pages;
+    }
+  } else if (isLegacyVersion) {
+    if (root.components !== undefined && !Array.isArray(root.components)) {
+      addError('components', '旧版 components 必须是数组');
+    }
+    rawPagesInput = [
+      {
+        title: articleTitle,
+        orientation: 'portrait',
+        components: Array.isArray(root.components) ? root.components : [],
+        containerConfig: root.containerConfig,
+      },
+    ];
+    addWarning('components', '旧版单页数据已自动转换为 1 个页面');
+  } else {
+    addError('pages', '缺少 pages 数组（v2 文章必须提供非空 pages 数组）');
+  }
+
+  // 6. 预收集全页原始 ID 所属页（用于精确识别跨页 parentId）
+  const globalRawIdPageIndex = new Map<string, number>();
+  const seenPageIds = new Set<string>();
+  const pageDrafts: RawPageWorkItem[] = [];
+
+  rawPagesInput.forEach((rawPage, index) => {
+    const pagePath = `pages[${index}]`;
+    if (!isPlainObject(rawPage)) {
+      addError(pagePath, '页面必须是 JSON 对象');
+      return;
+    }
+    if (Array.isArray(rawPage.components)) {
+      for (const item of rawPage.components) {
+        if (isPlainObject(item) && typeof item.id === 'string' && item.id) {
+          if (!globalRawIdPageIndex.has(item.id)) {
+            globalRawIdPageIndex.set(item.id, index);
+          }
+        }
+      }
+    }
+    pageDrafts.push({
+      index,
+      path: pagePath,
+      raw: rawPage,
+      finalId: '',
+      rawComponents: Array.isArray(rawPage.components) ? rawPage.components : [],
+      draftPaperPreset: PagePaperPreset.A4,
+      orientation: rawPage.orientation === 'landscape' ? 'landscape' : 'portrait',
+    });
+  });
+
+  // 计算页 finalId、paperPreset 初猜与页级结构错误
+  for (const draft of pageDrafts) {
+    const { raw, path } = draft;
+    let pageId = '';
+    if (raw.id === undefined || raw.id === null || raw.id === '') {
+      pageId = `page_${uuidv4()}`;
+      addWarning(`${path}.id`, '页面缺少 id，已自动补建唯一页面 ID');
+    } else if (typeof raw.id !== 'string') {
+      pageId = `page_${uuidv4()}`;
+      addError(`${path}.id`, '页面 id 必须是非空字符串');
+    } else {
+      pageId = raw.id;
+    }
+    if (seenPageIds.has(pageId)) {
+      addError(`${path}.id`, `页面 ID 重复：${pageId}（页 ID 全文档必须唯一）`);
+    }
+    seenPageIds.add(pageId);
+    draft.finalId = pageId;
+
+    if (
+      raw.components !== undefined &&
+      raw.components !== null &&
+      !Array.isArray(raw.components)
+    ) {
+      addError(`${path}.components`, 'components 必须是数组');
+    }
+
+    const rawItems = draft.rawComponents.filter(isPlainObject);
+    const rawFirstContainer = rawItems.find(
+      (item) => item.type === ComponentType.Container,
+    ) as unknown as ContainerProps | undefined;
+    const rawCc = isPlainObject(raw.containerConfig)
+      ? (raw.containerConfig as unknown as ContainerProps)
+      : undefined;
+    draft.draftPaperPreset = isValidPagePaperPreset(raw.paperPreset)
+      ? raw.paperPreset
+      : inferPagePaperPreset(
+          rawFirstContainer ?? rawCc,
+          rawFirstContainer?.width ?? rawCc?.width,
+          rawFirstContainer?.minHeight ?? rawCc?.minHeight,
+        );
+  }
+
+  // 7. 组件级严格校验（跨页共享组件 ID 集合、锚点集合、信源 ID 集合）
+  const seenComponentIds = new Set<string>();
+  const finalComponentIds = new Map<object, string>();
+  const anchorOverrides = new Map<object, string>();
+  const usedAnchors = new Set<string>();
+  const seenSourceIds = new Set<string>();
+  const validSourceIds = new Set<string>();
+  const sourceIdOverrides = new Map<object, string>();
+
+  const ensureComponentFinalId = (
+    comp: Record<string, unknown>,
+    compPath: string,
+  ): string => {
+    const rawId = comp.id;
+    const typePrefix =
+      typeof comp.type === 'string' && VALID_COMPONENT_TYPE_SET.has(comp.type)
+        ? comp.type
+        : 'component';
+    if (typeof rawId !== 'string' || rawId.trim() === '') {
+      let generated = `${typePrefix}_${uuidv4()}`;
+      while (seenComponentIds.has(generated)) {
+        generated = `${typePrefix}_${uuidv4()}`;
+      }
+      seenComponentIds.add(generated);
+      finalComponentIds.set(comp, generated);
+      addWarning(`${compPath}.id`, '组件缺少非空字符串 id，已自动补建唯一组件 ID');
+      return generated;
+    }
+    if (seenComponentIds.has(rawId)) {
+      addError(
+        `${compPath}.id`,
+        `组件 ID 全文档重复：${rawId}（包含富文本 embeds 内组件，所有组件 id 必须唯一）`,
+      );
+    } else {
+      seenComponentIds.add(rawId);
+    }
+    finalComponentIds.set(comp, rawId);
+    return rawId;
+  };
+
+  const validateNumericFields = (
+    comp: Record<string, unknown>,
+    compPath: string,
+  ): void => {
+    for (const field of NUMERIC_BASE_FIELDS) {
+      if (field in comp && comp[field] !== undefined) {
+        const value = comp[field];
+        if (typeof value !== 'number' || !Number.isFinite(value)) {
+          addError(`${compPath}.${field}`, `${field} 必须是有限数字`);
+        }
+      }
+    }
+    for (const boxKey of BOX_FIELD_NAMES) {
+      if (boxKey in comp && comp[boxKey] !== undefined) {
+        const box = comp[boxKey];
+        if (!isPlainObject(box)) {
+          addError(
+            `${compPath}.${boxKey}`,
+            `${boxKey} 必须是包含 top/right/bottom/left 有限数值的对象`,
+          );
+          continue;
+        }
+        for (const side of SPACING_DIRECTIONS) {
+          if (side in box && box[side] !== undefined) {
+            const v = box[side];
+            if (typeof v !== 'number' || !Number.isFinite(v)) {
+              addError(`${compPath}.${boxKey}.${side}`, `${boxKey}.${side} 必须是有限数字`);
+            }
+          }
+        }
+      }
+    }
+  };
+
+  const resolveExplicitAnchor = (rawAnchor: string, path: string): string => {
+    let candidate = rawAnchor;
+    if (!ANCHOR_ID_REGEX.test(candidate)) {
+      candidate = candidate.replace(/[^A-Za-z0-9_-]/g, '-');
+      if (!candidate) candidate = `anchor_${uuidv4().slice(0, 8)}`;
+      addWarning(
+        path,
+        `锚点 ID「${rawAnchor}」包含非法字符，已自动清洗为「${candidate}」（仅允许 [A-Za-z0-9_-]）`,
+      );
+    }
+    if (usedAnchors.has(candidate)) {
+      if (candidate === rawAnchor) {
+        addError(path, `锚点 ID 全文档重复：${rawAnchor}（anchorId 必须全局唯一）`);
+      } else {
+        addWarning(path, `锚点 ID「${candidate}」与已有锚点冲突，已自动追加后缀去重`);
+      }
+      let seq = 2;
+      let next = `${candidate}-${seq}`;
+      while (usedAnchors.has(next)) {
+        seq += 1;
+        next = `${candidate}-${seq}`;
+      }
+      candidate = next;
+    }
+    usedAnchors.add(candidate);
+    return candidate;
+  };
+
+  const validateComponentCommon = (
+    comp: Record<string, unknown>,
+    compPath: string,
+  ): boolean => {
+    if (typeof comp.type !== 'string' || !VALID_COMPONENT_TYPE_SET.has(comp.type)) {
+      addError(
+        `${compPath}.type`,
+        `未知组件类型：${String(comp.type)}（必须是 29 种合法 ComponentType 之一）`,
+      );
+    }
+    ensureComponentFinalId(comp, compPath);
+    validateNumericFields(comp, compPath);
+    return typeof comp.type === 'string' && VALID_COMPONENT_TYPE_SET.has(comp.type);
+  };
+
+  for (const draft of pageDrafts) {
+    const pageByRawId = new Map<string, Record<string, unknown>>();
+    for (const rawItem of draft.rawComponents) {
+      if (isPlainObject(rawItem) && typeof rawItem.id === 'string' && rawItem.id) {
+        if (!pageByRawId.has(rawItem.id)) pageByRawId.set(rawItem.id, rawItem);
+      }
+    }
+
+    const validateEmbeds = (rawEmbeds: unknown, embedsBasePath: string): void => {
+      if (rawEmbeds === undefined || rawEmbeds === null) return;
+      if (!Array.isArray(rawEmbeds)) {
+        addWarning(embedsBasePath, 'RichText.embeds 非数组，规范化时已按空数组处理');
+        return;
+      }
+      rawEmbeds.forEach((rawEmbed, k) => {
+        const embedPath = `${embedsBasePath}[${k}]`;
+        if (!isPlainObject(rawEmbed)) {
+          addError(embedPath, '富文本嵌入组件必须是 JSON 对象');
+          return;
+        }
+        const embedTypeOk = validateComponentCommon(rawEmbed, embedPath);
+        if (
+          rawEmbed.parentId !== undefined &&
+          rawEmbed.parentId !== null &&
+          rawEmbed.parentId !== ''
+        ) {
+          addWarning(
+            `${embedPath}.parentId`,
+            '富文本嵌入组件归属由 embeds 决定，已清空其 parentId',
+          );
+        }
+        if (typeof rawEmbed.anchorId === 'string' && rawEmbed.anchorId) {
+          anchorOverrides.set(rawEmbed, resolveExplicitAnchor(rawEmbed.anchorId, `${embedPath}.anchorId`));
+        }
+        if (embedTypeOk && rawEmbed.type === ComponentType.RichText) {
+          validateEmbeds(rawEmbed.embeds, `${embedPath}.embeds`);
+        }
+      });
+    };
+
+    draft.rawComponents.forEach((rawItem, j) => {
+      const compPath = `${draft.path}.components[${j}]`;
+      if (!isPlainObject(rawItem)) {
+        addError(compPath, '组件必须是 JSON 对象');
+        return;
+      }
+
+      const typeOk = validateComponentCommon(rawItem, compPath);
+      const finalId = finalComponentIds.get(rawItem)!;
+
+      // parentId 合法性（同页、容器类型、非自身）
+      if (rawItem.parentId !== undefined && rawItem.parentId !== null && rawItem.parentId !== '') {
+        const parentId = rawItem.parentId;
+        if (typeof parentId !== 'string') {
+          addError(`${compPath}.parentId`, 'parentId 必须是字符串');
+        } else if (parentId === rawItem.id || parentId === finalId) {
+          addError(`${compPath}.parentId`, 'parentId 不能指向组件自身（自引用）');
+        } else {
+          const directParent = pageByRawId.get(parentId);
+          if (!directParent) {
+            const otherPageIndex = globalRawIdPageIndex.get(parentId);
+            addError(
+              `${compPath}.parentId`,
+              otherPageIndex !== undefined && otherPageIndex !== draft.index
+                ? `父容器不在本页（parentId=${parentId} 指向 pages[${otherPageIndex}]，禁止跨页 parentId）`
+                : `父容器不存在（parentId=${parentId} 在本页 components 中找不到）`,
+            );
+          } else if (directParent.type !== ComponentType.Container) {
+            addError(
+              `${compPath}.parentId`,
+              `parentId 指向的组件不是容器（type=${String(directParent.type)}，必须为 container）`,
+            );
+          }
+
+          // 沿 parentId 链检测循环引用
+          const chain = new Set<string>([finalId]);
+          let cursor: string | undefined = parentId;
+          let cycleFound = false;
+          while (cursor) {
+            if (chain.has(cursor)) {
+              cycleFound = true;
+              break;
+            }
+            chain.add(cursor);
+            const nextParent = pageByRawId.get(cursor);
+            cursor =
+              nextParent && typeof nextParent.parentId === 'string' && nextParent.parentId
+                ? nextParent.parentId
+                : undefined;
+          }
+          if (cycleFound && parentId !== finalId) {
+            addError(
+              `${compPath}.parentId`,
+              `parentId 存在循环引用（沿父容器链形成闭环，涉及 ${parentId}）`,
+            );
+          }
+        }
+      }
+
+      if (!typeOk) return;
+      const componentType = rawItem.type as ComponentType;
+
+      // 锚点检查
+      if (componentType === ComponentType.SectionHeading) {
+        const rawAnchor = rawItem.anchorId;
+        if (typeof rawAnchor !== 'string' || !rawAnchor) {
+          const defaultAnchor = (
+            createDefaultPropsForComponentType(ComponentType.SectionHeading, finalId) as SectionHeadingProps
+          ).anchorId;
+          let uniqueAnchor = defaultAnchor || `sec-${uuidv4().slice(0, 8)}`;
+          while (usedAnchors.has(uniqueAnchor)) {
+            uniqueAnchor = `sec-${uuidv4().replace(/-/g, '').slice(0, 8)}`;
+          }
+          usedAnchors.add(uniqueAnchor);
+          anchorOverrides.set(rawItem, uniqueAnchor);
+          addWarning(
+            `${compPath}.anchorId`,
+            `sectionHeading 缺少合法 anchorId，已自动生成唯一锚点 ID「${uniqueAnchor}」`,
+          );
+        } else {
+          anchorOverrides.set(rawItem, resolveExplicitAnchor(rawAnchor, `${compPath}.anchorId`));
+        }
+      } else if (typeof rawItem.anchorId === 'string' && rawItem.anchorId) {
+        anchorOverrides.set(rawItem, resolveExplicitAnchor(rawItem.anchorId, `${compPath}.anchorId`));
+      }
+
+      // 富文本 embeds 检查
+      if (componentType === ComponentType.RichText) {
+        validateEmbeds(rawItem.embeds, `${compPath}.embeds`);
+      }
+
+      // 事件流条目显式 anchorId 检查
+      if (componentType === ComponentType.EventStream && Array.isArray(rawItem.items)) {
+        rawItem.items.forEach((eventItem, k) => {
+          if (isPlainObject(eventItem) && typeof eventItem.anchorId === 'string' && eventItem.anchorId) {
+            anchorOverrides.set(
+              eventItem,
+              resolveExplicitAnchor(eventItem.anchorId, `${compPath}.items[${k}].anchorId`),
+            );
+          }
+        });
+      }
+
+      // SourceList 信源条目 ID 检查
+      if (componentType === ComponentType.SourceList) {
+        if (rawItem.items !== undefined && !Array.isArray(rawItem.items)) {
+          addError(`${compPath}.items`, 'sourceList.items 必须是数组');
+        }
+        if (Array.isArray(rawItem.items)) {
+          rawItem.items.forEach((rawSource, k) => {
+            const sourcePath = `${compPath}.items[${k}]`;
+            if (!isPlainObject(rawSource)) {
+              addWarning(sourcePath, '信源条目不是 JSON 对象，规范化时已忽略该无效项');
+              return;
+            }
+            const rawSourceId = rawSource.id;
+            if (typeof rawSourceId !== 'string' || rawSourceId.trim() === '') {
+              let generated = `source_${uuidv4()}`;
+              while (seenSourceIds.has(generated)) generated = `source_${uuidv4()}`;
+              seenSourceIds.add(generated);
+              validSourceIds.add(generated);
+              sourceIdOverrides.set(rawSource, generated);
+              addWarning(`${sourcePath}.id`, 'SourceItem 缺少非空 id，已自动补建唯一信源 ID');
+            } else {
+              sourceIdOverrides.set(rawSource, rawSourceId);
+              validSourceIds.add(rawSourceId);
+              if (seenSourceIds.has(rawSourceId)) {
+                addError(`${sourcePath}.id`, `SourceItem.id 全文档重复：${rawSourceId}（跨 SourceList 也不允许重复）`);
+              } else {
+                seenSourceIds.add(rawSourceId);
+              }
+            }
+          });
+        }
+      }
+    });
+  }
+
+  // 8. 自动规范化（默认值补齐、embeds 递归规范化、根容器收编、DOMPurify 清洗）
+  let sanitizedRichTextCount = 0;
+  const normalizedPages: ArticlePage[] = [];
+  const mainRootByPageId = new Map<string, ContainerProps>();
+
+  const normalizeComponentTree = (
+    rawComp: Record<string, unknown>,
+    isEmbed: boolean,
+  ): ComponentProps | null => {
+    if (typeof rawComp.type !== 'string' || !VALID_COMPONENT_TYPE_SET.has(rawComp.type)) {
+      return null;
+    }
+    const type = rawComp.type as ComponentType;
+    const finalId = finalComponentIds.get(rawComp) ?? `${type}_${uuidv4()}`;
+    const defaults = createDefaultPropsForComponentType(type, finalId);
+    const defaultsRecord = defaults as unknown as Record<string, unknown>;
+
+    const merged: Record<string, unknown> = {
+      ...deepClone(defaultsRecord),
+      ...deepClone(rawComp),
+      id: finalId,
+      type,
+    };
+
+    for (const field of NUMERIC_BASE_FIELDS) {
+      merged[field] = pickFiniteNumber(
+        rawComp[field],
+        defaultsRecord[field] as number,
+      );
+    }
+    for (const boxKey of BOX_FIELD_NAMES) {
+      merged[boxKey] = normalizeBoxSpacing(
+        rawComp[boxKey],
+        defaultsRecord[boxKey] as BoxSpacing,
+      );
+    }
+
+    if (isPlainObject(rawComp.richTextLayout) || isPlainObject(defaultsRecord.richTextLayout)) {
+      merged.richTextLayout = {
+        wrapMode: 'avoid',
+        floatSide: 'left',
+        blockAlign: 'left',
+        ...(isPlainObject(defaultsRecord.richTextLayout) ? defaultsRecord.richTextLayout : {}),
+        ...(isPlainObject(rawComp.richTextLayout) ? rawComp.richTextLayout : {}),
+      };
+    }
+
+    if (type === ComponentType.Container) {
+      if (isPlainObject(rawComp.theme) || isPlainObject(defaultsRecord.theme)) {
+        merged.theme = {
+          ...DEFAULT_CONTAINER_THEME,
+          ...(isPlainObject(defaultsRecord.theme) ? defaultsRecord.theme : {}),
+          ...(isPlainObject(rawComp.theme) ? deepClone(rawComp.theme) : {}),
+        };
+      }
+      const layoutMode = merged.layoutMode;
+      if (layoutMode !== 'flow' && layoutMode !== 'absolute') {
+        merged.layoutMode = 'flow';
+      }
+      merged.flowDirection = merged.flowDirection === 'horizontal' ? 'horizontal' : 'vertical';
+      merged.flowGap = pickFiniteNumber(merged.flowGap, 22);
+    }
+
+    if (isEmbed) {
+      delete merged.parentId;
+    } else if (typeof rawComp.parentId === 'string' && rawComp.parentId) {
+      merged.parentId = rawComp.parentId;
+    } else {
+      delete merged.parentId;
+    }
+
+    if (anchorOverrides.has(rawComp)) {
+      merged.anchorId = anchorOverrides.get(rawComp)!;
+    } else if (type === ComponentType.SectionHeading && typeof merged.anchorId !== 'string') {
+      merged.anchorId = `sec-${uuidv4().slice(0, 8)}`;
+    }
+
+    if (type === ComponentType.RichText) {
+      const rawContent = typeof rawComp.content === 'string' ? rawComp.content : '';
+      const cleaned = sanitizeRichTextHtml(rawContent);
+      if (cleaned.changed) sanitizedRichTextCount += 1;
+      merged.content = cleaned.html;
+
+      const rawEmbeds = Array.isArray(rawComp.embeds) ? rawComp.embeds : [];
+      const nextEmbeds: ComponentProps[] = [];
+      for (const rawEmbed of rawEmbeds) {
+        if (!isPlainObject(rawEmbed)) continue;
+        const normalizedEmbed = normalizeComponentTree(rawEmbed, true);
+        if (normalizedEmbed) nextEmbeds.push(normalizedEmbed);
+      }
+      merged.embeds = nextEmbeds;
+    }
+
+    if (type === ComponentType.SourceList) {
+      const rawSources = Array.isArray(rawComp.items) ? rawComp.items : [];
+      const nextSources: SourceItem[] = [];
+      for (const rawSource of rawSources) {
+        if (!isPlainObject(rawSource)) continue;
+        const sid =
+          sourceIdOverrides.get(rawSource) ??
+          (typeof rawSource.id === 'string' && rawSource.id
+            ? rawSource.id
+            : `source_${uuidv4()}`);
+        const sType =
+          typeof rawSource.type === 'string' && SOURCE_TYPE_VALUES.has(rawSource.type)
+            ? (rawSource.type as SourceItem['type'])
+            : 'other';
+        const sStatus =
+          typeof rawSource.verificationStatus === 'string' &&
+          VERIFICATION_STATUS_VALUES.has(rawSource.verificationStatus)
+            ? (rawSource.verificationStatus as SourceItem['verificationStatus'])
+            : 'unverified';
+        const nextSource: SourceItem = {
+          ...deepClone(rawSource),
+          id: sid,
+          title: typeof rawSource.title === 'string' ? rawSource.title : '',
+          publisher: typeof rawSource.publisher === 'string' ? rawSource.publisher : '',
+          type: sType,
+          verificationStatus: sStatus,
+        };
+        if (typeof rawSource.date === 'string' && rawSource.date) {
+          nextSource.date = rawSource.date;
+        } else {
+          delete nextSource.date;
+        }
+        nextSources.push(nextSource);
+      }
+      merged.items = nextSources;
+    }
+
+    return merged as unknown as ComponentProps;
+  };
+
+  const adoptItemIntoRoot = (item: ComponentProps, root: ContainerProps): void => {
+    item.parentId = root.id;
+    if (root.layoutMode === 'flow') {
+      item.flowPlacement = 'flow';
+      item.margin.top = 0;
+      item.margin.bottom = 0;
+    } else {
+      delete item.flowPlacement;
+    }
+  };
+
+  for (const draft of pageDrafts) {
+    const rawPage = draft.raw;
+    const components: ComponentProps[] = [];
+    for (const rawComp of draft.rawComponents) {
+      if (!isPlainObject(rawComp)) continue;
+      const normalizedComp = normalizeComponentTree(rawComp, false);
+      if (normalizedComp) components.push(normalizedComp);
+    }
+
+    const topLevel = getTopLevelComponents(components);
+    const topContainers = topLevel.filter(
+      (item): item is ContainerProps => item.type === ComponentType.Container,
+    );
+
+    let mainRoot: ContainerProps;
+
+    if (topContainers.length >= 1) {
+      mainRoot = topContainers[0];
+      delete mainRoot.parentId;
+
+      if (topContainers.length > 1) {
+        for (const extraRoot of topContainers.slice(1)) {
+          adoptItemIntoRoot(extraRoot, mainRoot);
+        }
+        addWarning(`${draft.path}.components`, '页面存在多个顶层容器，已收编到主根容器下');
+      }
+
+      const scatteredItems = topLevel.filter(
+        (item) => item.type !== ComponentType.Container,
+      );
+      if (scatteredItems.length > 0) {
+        for (const item of scatteredItems) {
+          adoptItemIntoRoot(item, mainRoot);
+        }
+        addWarning(
+          `${draft.path}.components`,
+          '页面存在未归属的散落顶层组件，已收编到主根容器下',
+        );
+      }
+    } else {
+      const rawCc = isPlainObject(rawPage.containerConfig)
+        ? (rawPage.containerConfig as unknown as ContainerProps)
+        : undefined;
+      let newRootId = `container_${uuidv4()}`;
+      const pageIdSet = new Set(components.map((c) => c.id));
+      while (pageIdSet.has(newRootId)) newRootId = `container_${uuidv4()}`;
+
+      const newRoot = createRootContainerForPaper(
+        newRootId,
+        draft.draftPaperPreset,
+        draft.orientation,
+        {
+          width: rawCc && typeof rawCc.width === 'number' ? rawCc.width : undefined,
+          minHeight: rawCc && typeof rawCc.minHeight === 'number' ? rawCc.minHeight : undefined,
+          sourceContainer: rawCc,
+        },
+      );
+
+      if (rawCc?.layoutMode === 'absolute') {
+        newRoot.layoutMode = 'absolute';
+        newRoot.height =
+          typeof rawCc.height === 'number' && rawCc.height > 0
+            ? rawCc.height
+            : newRoot.height;
+        newRoot.minHeight =
+          typeof rawCc.minHeight === 'number' && rawCc.minHeight > 0
+            ? rawCc.minHeight
+            : newRoot.minHeight;
+        if (typeof rawCc.x === 'number' && Number.isFinite(rawCc.x)) newRoot.x = rawCc.x;
+        if (typeof rawCc.y === 'number' && Number.isFinite(rawCc.y)) newRoot.y = rawCc.y;
+      }
+      if (newRoot.theme) {
+        newRoot.theme = { ...DEFAULT_CONTAINER_THEME, ...newRoot.theme };
+      }
+
+      components.unshift(newRoot);
+      for (const item of topLevel) {
+        adoptItemIntoRoot(item, newRoot);
+      }
+      mainRoot = newRoot;
+      addWarning(`${draft.path}.components`, '已自动补建根容器并收纳顶层组件');
+    }
+
+    const pagePaperPreset: PagePaperPresetType = isValidPagePaperPreset(rawPage.paperPreset)
+      ? rawPage.paperPreset
+      : draft.draftPaperPreset;
+
+    const page: ArticlePage = {
+      id: draft.finalId,
+      title: typeof rawPage.title === 'string' ? rawPage.title : draft.index === 0 && root.pages === undefined ? articleTitle : '',
+      paperPreset: pagePaperPreset,
+      orientation: draft.orientation,
+      containerConfig: deepClone(mainRoot),
+      components,
+    };
+    normalizedPages.push(page);
+    mainRootByPageId.set(page.id, mainRoot);
+  }
+
+  // 9. 非富文本字段危险链接清理
+  let dangerousUrlCount = 0;
+  for (const page of normalizedPages) {
+    for (const comp of page.components) {
+      if (isPlainObject(comp)) {
+        dangerousUrlCount += cleanDangerousUrlsInObject(comp as unknown as Record<string, unknown>);
+      }
+    }
+  }
+
+  // 10. 全局信源编号与正文引用规范化（在 DOMPurify 之后执行）
+  const allPageComponents = normalizedPages.flatMap((page) => page.components);
+  const numberMap = getSourceNumberMap(allPageComponents);
+  const validNumberedIds = new Set<string>(numberMap.keys());
+
+  const applyCitationNormalization = (comp: ComponentProps): void => {
+    if (comp.type === ComponentType.RichText) {
+      const rt = comp as RichTextProps;
+      rt.content = normalizeCitationHtmlSafe(rt.content, numberMap, validNumberedIds);
+      if (Array.isArray(rt.embeds)) {
+        rt.embeds.forEach(applyCitationNormalization);
+      }
+    }
+  };
+
+  for (const page of normalizedPages) {
+    page.components.forEach(applyCitationNormalization);
+    // 最后同步 containerConfig 为主根容器深拷贝（吸收 URL 清理结果）
+    const root = mainRootByPageId.get(page.id);
+    if (root) page.containerConfig = deepClone(root);
+  }
+
+  // 11. 断链引用与清洗报告警告
+  let danglingCiteCount = 0;
+  const missingCiteIds = new Set<string>();
+  const collectCiteIdsFromHtml = (html: string): void => {
+    DATA_CITE_ID_REGEX.lastIndex = 0;
+    let match: RegExpExecArray | null;
+    while ((match = DATA_CITE_ID_REGEX.exec(html)) !== null) {
+      const citeId = match[1] ?? match[2] ?? match[3] ?? '';
+      if (citeId && !validSourceIds.has(citeId)) {
+        danglingCiteCount += 1;
+        missingCiteIds.add(citeId);
+      }
+    }
+  };
+  const scanRichTextCites = (comp: ComponentProps): void => {
+    if (comp.type === ComponentType.RichText) {
+      const rt = comp as RichTextProps;
+      collectCiteIdsFromHtml(rt.content || '');
+      if (Array.isArray(rt.embeds)) rt.embeds.forEach(scanRichTextCites);
+    }
+  };
+  normalizedPages.forEach((page) => page.components.forEach(scanRichTextCites));
+
+  if (sanitizedRichTextCount > 0) {
+    addWarning(
+      'pages',
+      `已对 ${sanitizedRichTextCount} 个富文本执行安全清洗，移除危险标签/属性/链接（共清洗 ${sanitizedRichTextCount} 处富文本）`,
+    );
+  }
+  if (dangerousUrlCount > 0) {
+    addWarning(
+      'pages',
+      `已清理 ${dangerousUrlCount} 个危险链接（javascript:/vbscript:/data:text/html 协议的 URL 字段已置空）`,
+    );
+  }
+  if (danglingCiteCount > 0) {
+    const sample = Array.from(missingCiteIds).slice(0, 5).join('、');
+    addWarning(
+      'pages',
+      `共有 ${danglingCiteCount} 处正文引用找不到对应信源（缺失 data-cite-id：${sample} 等），保存后将显示为 [!]，请补充信源或修正引用`,
+    );
+  }
+
+  // 12. 组装 canonical v2 Article（去除旧顶层 components / containerConfig）
+  const nowIso = new Date().toISOString();
+  const createdAt =
+    typeof root.createdAt === 'string' && root.createdAt ? root.createdAt : nowIso;
+  const updatedAt =
+    typeof root.updatedAt === 'string' && root.updatedAt ? root.updatedAt : nowIso;
+  const reviewComment = typeof root.reviewComment === 'string' ? root.reviewComment : '';
+
+  const {
+    components: _legacyComponents,
+    containerConfig: _legacyContainerConfig,
+    pages: _rawPages,
+    schemaVersion: _rawSchemaVersion,
+    id: _rawId,
+    title: _rawTitle,
+    creator: _rawCreator,
+    createdAt: _rawCreatedAt,
+    updatedAt: _rawUpdatedAt,
+    status: _rawStatus,
+    reviewComment: _rawReviewComment,
+    submittedAt: _rawSubmittedAt,
+    reviewedAt: _rawReviewedAt,
+    publishedAt: _rawPublishedAt,
+    origin: _rawOrigin,
+    pageChrome: _rawPageChrome,
+    ...rest
+  } = root;
+
+  const candidate: Article = {
+    ...rest,
+    id: typeof root.id === 'string' && root.id ? root.id : uuidv4(),
+    title: articleTitle,
+    creator: typeof root.creator === 'string' ? root.creator : '',
+    createdAt,
+    updatedAt,
+    schemaVersion: CURRENT_ARTICLE_SCHEMA_VERSION,
+    pages: normalizedPages,
+    status: isValidArticleStatus(root.status) ? root.status : ArticleStatus.Draft,
+    reviewComment,
+    pageChrome: normalizePageChrome(root.pageChrome),
+  };
+
+  if (typeof root.submittedAt === 'string' && root.submittedAt) candidate.submittedAt = root.submittedAt;
+  if (typeof root.reviewedAt === 'string' && root.reviewedAt) candidate.reviewedAt = root.reviewedAt;
+  if (typeof root.publishedAt === 'string' && root.publishedAt) candidate.publishedAt = root.publishedAt;
+  if (root.origin === 'ai' || root.origin === 'manual') candidate.origin = root.origin;
+
+  const normalized = JSON.parse(JSON.stringify(candidate)) as Article;
+
+  const typeCounts: Record<string, number> = {};
+  let componentCount = 0;
+  let sourceCount = 0;
+  for (const page of normalized.pages) {
+    for (const comp of page.components) {
+      componentCount += 1;
+      typeCounts[comp.type] = (typeCounts[comp.type] ?? 0) + 1;
+      if (comp.type === ComponentType.SourceList) {
+        sourceCount += (comp as SourceListProps).items?.length ?? 0;
+      }
+    }
+  }
+
+  return {
+    ok: errors.length === 0,
+    errors,
+    warnings,
+    normalized,
+    summary: {
+      title: normalized.title,
+      pageCount: normalized.pages.length,
+      componentCount,
+      sourceCount,
+      typeCounts,
+      warningCount: warnings.length,
+      errorCount: errors.length,
+    },
+  };
+}

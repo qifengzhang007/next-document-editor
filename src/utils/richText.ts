@@ -9,6 +9,7 @@ export const EMBEDDABLE_RICH_TEXT_TYPES: ComponentType[] = [
   ComponentType.ConnectionLine,
   ComponentType.QRCode,
   ComponentType.IconAggregation,
+  ComponentType.QuoteCard,
 ];
 
 /** 判断组件类型是否可嵌入富文本 */

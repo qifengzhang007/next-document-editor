@@ -34,4 +34,10 @@ export const COMPONENT_PREVIEW_MAP: Record<ComponentType, string> = {
   [ComponentType.ComparisonBoard]: '/component-previews/comparison-board.svg',
   [ComponentType.SocialPostCard]: '/component-previews/social-post-card.svg',
   [ComponentType.EventOpinionGraph]: '/component-previews/event-opinion-graph.svg',
+  [ComponentType.ProfileCard]: '/component-previews/profile-card.svg',
+  [ComponentType.SectionHeading]: '/component-previews/section-heading.svg',
+  [ComponentType.Toc]: '/component-previews/toc.svg',
+  [ComponentType.SourceList]: '/component-previews/source-list.svg',
+  [ComponentType.StatGrid]: '/component-previews/stat-grid.svg',
+  [ComponentType.QuoteCard]: '/component-previews/quote-card.svg',
 };

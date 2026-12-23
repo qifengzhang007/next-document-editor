@@ -3,7 +3,9 @@ import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { FolderOpened, Picture, Plus } from '@element-plus/icons-vue';
 import { v4 as uuidv4 } from 'uuid';
 import { DEFAULT_TABLE_BODY_ROW_HEIGHT } from '../../types/article';
-import type { TableCell, TableProps, TableSelection } from '../../types/article';
+import type { TableCell, TableColumn, TableProps, TableSelection } from '../../types/article';
+
+type CellTextField = 'title' | 'subtitle' | 'note' | 'source' | 'sourceUrl';
 import { LOCAL_DEMO_IMAGES, readImageFileAsDataUrl } from '../../utils/localMedia';
 
 const props = defineProps<{
@@ -182,8 +184,8 @@ function updateHeaderTitle(columnIndex: number, value: string): void {
   emitUpdate(draft);
 }
 
-/** 更新单元格主标题或副标题 */
-function updateCellText(rowIndex: number, columnIndex: number, field: 'title' | 'subtitle', value: string): void {
+/** 更新单元格主标题、副标题、备注或来源 */
+function updateCellText(rowIndex: number, columnIndex: number, field: CellTextField, value: string): void {
   const draft = cloneTable();
   const cell = draft.rows[rowIndex]?.cells[columnIndex];
   if (!cell) {
@@ -204,7 +206,7 @@ function handleHeaderInput(columnIndex: number, event: Event): void {
 function handleCellInput(
   rowIndex: number,
   columnIndex: number,
-  field: 'title' | 'subtitle',
+  field: CellTextField,
   event: Event,
 ): void {
   const target = event.target as HTMLInputElement | null;
@@ -320,21 +322,99 @@ function removeRow(): void {
   emitUpdate(draft);
 }
 
+/** 列宽权重：缺省为 1，最小 0.2 */
+function getColumnWeight(column: TableColumn): number {
+  return Math.max(0.2, column.width || 1);
+}
+
+/** 列宽百分比：该列权重占全部列权重总和的比例 */
+function colWidthPercent(column: TableColumn): number {
+  const totalWeight = props.component.columns.reduce(
+    (sum, col) => sum + getColumnWeight(col),
+    0,
+  );
+  if (totalWeight <= 0) {
+    return 0;
+  }
+  return (getColumnWeight(column) / totalWeight) * 100;
+}
+
+/** 表格最小可读宽度：普通列 110px、数字列 120px，且不小于 560px，超出时在横向滚动层内滚动 */
+function getTableMinWidth(): number {
+  const totalMinWidth = props.component.columns.reduce(
+    (sum, col) => sum + (col.type === 'number' ? 120 : 110),
+    0,
+  );
+  return Math.max(560, totalMinWidth);
+}
+
+/** 横向与纵向滚动统一容器样式：仅在 maxBodyHeight > 0 时限制最大高度 */
+function getScrollBoxStyle(): Record<string, string> {
+  const maxBodyHeight = props.component.maxBodyHeight ?? 0;
+  if (maxBodyHeight > 0) {
+    return { maxHeight: `${maxBodyHeight}px` };
+  }
+  return {};
+}
+
+/** 表头吸顶仅在开启 stickyHeader 且 maxBodyHeight > 0 时生效 */
+function isStickyHeaderEnabled(): boolean {
+  return Boolean(props.component.stickyHeader) && (props.component.maxBodyHeight ?? 0) > 0;
+}
+
+/** 列对齐：显式 align 优先，其次数字列默认右对齐，其余默认左对齐 */
+function getColumnAlign(column?: TableColumn): 'left' | 'center' | 'right' {
+  if (column?.align) {
+    return column.align;
+  }
+  return column?.type === 'number' ? 'right' : 'left';
+}
+
+/** 列对齐对应的 flex 主轴对齐方式 */
+function getColumnJustify(column?: TableColumn): string {
+  const align = getColumnAlign(column);
+  if (align === 'center') {
+    return 'center';
+  }
+  if (align === 'right') {
+    return 'flex-end';
+  }
+  return 'flex-start';
+}
+
 /** 表头单元格样式 */
-function getHeaderStyle(): Record<string, string> {
-  return {
+function getHeaderStyle(column: TableColumn): Record<string, string> {
+  const style: Record<string, string> = {
     height: `${props.component.headerHeight}px`,
     backgroundColor: props.component.headerBgColor || '#F5F7FA',
     color: props.component.headerTextColor || '#303133',
+    textAlign: getColumnAlign(column),
   };
+  if (isStickyHeaderEnabled()) {
+    style.position = 'sticky';
+    style.top = '0';
+    style.zIndex = '2';
+  }
+  return style;
 }
 
-/** 正文单元格样式：正文行高作为单元格最小高度，内容更高时自动撑开 */
-function getBodyCellStyle(): Record<string, string> {
-  const rowHeight = props.component.bodyRowHeight ?? DEFAULT_TABLE_BODY_ROW_HEIGHT;
-  return {
-    height: `${rowHeight}px`,
+/** 正文单元格样式：行高作为最小高度（CSS 表格行高自然撑高），按密度调整 padding */
+function getBodyCellStyle(column?: TableColumn): Record<string, string> {
+  const baseRowHeight = props.component.bodyRowHeight ?? DEFAULT_TABLE_BODY_ROW_HEIGHT;
+  const density = props.component.density || 'normal';
+  const style: Record<string, string> = {
+    textAlign: getColumnAlign(column),
   };
+  if (density === 'compact') {
+    style.height = `${Math.max(32, baseRowHeight * 0.72)}px`;
+    style.padding = '4px 8px';
+  } else if (density === 'loose') {
+    style.height = `${baseRowHeight * 1.25}px`;
+    style.padding = '14px';
+  } else {
+    style.height = `${baseRowHeight}px`;
+  }
+  return style;
 }
 
 /** 单元格内图片尺寸：高度 = 单元格高度 * 98%，宽度 = 高度 */
@@ -353,14 +433,56 @@ function getCellIconStyle(rowId: string): Record<string, string> {
   };
 }
 
-/** 单元格内容左内边距：为左侧绝对定位的图片预留空间，避免文字重叠 */
-function getCellContentStyle(rowId: string, iconUrl: string): Record<string, string> {
-  if (!iconUrl) {
-    return {};
-  }
-  return {
-    paddingLeft: `${getCellIconSize(rowId)}px`,
+/** 单元格内容布局：按列对齐映射 justify-content，并为左侧图片预留左内边距 */
+function getCellContentStyle(
+  rowId: string,
+  iconUrl: string,
+  column?: TableColumn,
+): Record<string, string> {
+  const style: Record<string, string> = {
+    justifyContent: getColumnJustify(column),
+    textAlign: getColumnAlign(column),
   };
+  if (iconUrl) {
+    style.paddingLeft = `${getCellIconSize(rowId)}px`;
+  }
+  return style;
+}
+
+/** 只读态主标题展示文本：数字列可解析为数字时做千分位与小数位格式化，其余原样显示 */
+function formatCellTitle(cell: TableCell, column?: TableColumn): string {
+  if (column?.type !== 'number') {
+    return cell.title;
+  }
+  const normalized = (cell.title || '').replace(/,/g, '').trim();
+  if (!normalized) {
+    return cell.title;
+  }
+  const value = Number(normalized);
+  if (!Number.isFinite(value)) {
+    return cell.title;
+  }
+  const options: Intl.NumberFormatOptions = {
+    useGrouping: column.thousandSeparator !== false,
+  };
+  if (typeof column.decimals === 'number' && Number.isFinite(column.decimals)) {
+    const decimals = Math.min(6, Math.max(0, Math.round(column.decimals)));
+    options.minimumFractionDigits = decimals;
+    options.maximumFractionDigits = decimals;
+  } else {
+    options.maximumFractionDigits = 6;
+  }
+  return value.toLocaleString('en-US', options);
+}
+
+/** 只读态是否显示单元格备注 */
+function shouldShowNote(cell: TableCell): boolean {
+  return props.component.showCellNote !== false && Boolean(cell.note);
+}
+
+/** 只读态是否显示单元格来源 */
+function shouldShowSource(cell: TableCell): boolean {
+  return props.component.showCellSource !== false && Boolean(cell.source);
 }
 
 /** 单元格主标题颜色：单元格覆盖优先，否则沿用全局 */
@@ -380,194 +502,269 @@ function getSubtitleColor(cell: TableCell): string {
     class="table-component"
     :class="{ 'is-readonly': readonly }"
   >
-    <table class="table-element">
-      <thead>
-        <tr>
-          <th
-            v-for="(column, columnIndex) in component.columns"
-            :key="column.id"
-            :style="getHeaderStyle()"
-            :class="{ 'is-selected': isHeaderSelected(columnIndex) }"
-            @click.stop="selectHeader(columnIndex)"
+    <div
+      class="table-scroll-box"
+      :style="getScrollBoxStyle()"
+    >
+      <table
+        class="table-element"
+        :class="{ 'is-compact': component.density === 'compact' }"
+        :style="{ width: '100%', minWidth: getTableMinWidth() + 'px' }"
+      >
+        <colgroup>
+          <col
+            v-for="col in component.columns"
+            :key="col.id"
+            :style="{ width: colWidthPercent(col) + '%' }"
           >
-            <input
-              v-if="!readonly"
-              class="table-inline-input table-header-input"
-              :value="column.title"
-              placeholder="表头"
-              @mousedown.stop
-              @click.stop
-              @focus="selectHeader(columnIndex)"
-              @input="handleHeaderInput(columnIndex, $event)"
-            />
-            <template v-else>
-              {{ column.title }}
-            </template>
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr
-          v-for="(row, rowIndex) in component.rows"
-          :key="row.id"
-        >
-          <td
-            v-for="(cell, columnIndex) in row.cells"
-            :key="cell.id"
-            :style="getBodyCellStyle()"
-            :class="{ 'is-selected': isCellSelected(rowIndex, columnIndex) }"
-            @click.stop="selectCell(rowIndex, columnIndex)"
-          >
-            <div
-              class="table-cell-content"
-              :style="getCellContentStyle(row.id, cell.iconUrl)"
+        </colgroup>
+        <thead>
+          <tr>
+            <th
+              v-for="(column, columnIndex) in component.columns"
+              :key="column.id"
+              :style="getHeaderStyle(column)"
+              :class="{ 'is-selected': isHeaderSelected(columnIndex) }"
+              @click.stop="selectHeader(columnIndex)"
             >
-              <template v-if="!readonly">
-                <img
-                  v-if="cell.iconUrl"
-                  class="table-cell-icon"
-                  :style="getCellIconStyle(row.id)"
-                  :src="cell.iconUrl"
-                  alt=""
-                />
-                <div class="table-cell-text">
-                  <input
-                    class="table-inline-input table-cell-title-input"
-                    :style="{ color: getTitleColor(cell) }"
-                    :value="cell.title"
-                    placeholder="主标题"
-                    @mousedown.stop
-                    @click.stop
-                    @focus="selectCell(rowIndex, columnIndex)"
-                    @input="handleCellInput(rowIndex, columnIndex, 'title', $event)"
-                  />
-                  <input
-                    class="table-inline-input table-cell-subtitle-input"
-                    :style="{ color: getSubtitleColor(cell) }"
-                    :value="cell.subtitle"
-                    placeholder="副标题"
-                    @mousedown.stop
-                    @click.stop
-                    @focus="selectCell(rowIndex, columnIndex)"
-                    @input="handleCellInput(rowIndex, columnIndex, 'subtitle', $event)"
-                  />
-                </div>
-                <button
-                  type="button"
-                  class="table-icon-trigger"
-                  :class="{ 'has-icon': Boolean(cell.iconUrl) }"
-                  title="设置图片/图标链接"
-                  @mousedown.stop
-                  @click.stop="openIconEditor(rowIndex, columnIndex)"
-                >
-                  <el-icon><Picture /></el-icon>
-                </button>
-                <div
-                  v-if="isEditingIcon(rowIndex, columnIndex)"
-                  class="table-icon-popover"
-                  @mousedown.stop
-                  @click.stop
-                  @keydown.stop
-                >
-                  <input
-                    v-model="iconDraft"
-                    class="table-icon-popover-input"
-                    placeholder="请输入网络 URL，或点击下方选择本地图片"
-                    @keyup.enter="confirmIconEditor"
-                    @keyup.esc="cancelIconEditor"
-                  />
-                  <div class="table-icon-local-row">
-                    <button
-                      type="button"
-                      class="table-popover-btn"
-                      :disabled="iconUploading"
-                      @click="triggerLocalIconFile"
-                    >
-                      <el-icon><Plus /></el-icon>
-                      <span>本地图片</span>
-                    </button>
-                    <input
-                      ref="iconFileInputRef"
-                      type="file"
-                      accept="image/*"
-                      style="display: none"
-                      @change="handleLocalIconFileChange"
-                    >
-                    <el-popover
-                      placement="bottom-end"
-                      width="256"
-                      trigger="click"
-                    >
-                      <template #reference>
-                        <button type="button" class="table-popover-btn" title="从本地素材库选择">
-                          <el-icon><FolderOpened /></el-icon>
-                          <span>素材库</span>
-                        </button>
-                      </template>
-                      <div class="table-demo-grid">
-                        <img
-                          v-for="asset in LOCAL_DEMO_IMAGES"
-                          :key="asset.url"
-                          :src="asset.url"
-                          :alt="asset.name"
-                          :title="asset.name"
-                          class="table-demo-thumb"
-                          @click="pickDemoIcon(asset.url)"
-                        />
-                      </div>
-                    </el-popover>
-                  </div>
-                  <div class="table-icon-popover-actions">
-                    <button
-                      type="button"
-                      class="table-popover-btn is-primary"
-                      @click="confirmIconEditor"
-                    >
-                      确定
-                    </button>
-                    <button
-                      type="button"
-                      class="table-popover-btn"
-                      @click="cancelIconEditor"
-                    >
-                      取消
-                    </button>
-                  </div>
-                </div>
-              </template>
+              <input
+                v-if="!readonly"
+                class="table-inline-input table-header-input"
+                :value="column.title"
+                placeholder="表头"
+                @mousedown.stop
+                @click.stop
+                @focus="selectHeader(columnIndex)"
+                @input="handleHeaderInput(columnIndex, $event)"
+              />
               <template v-else>
-                <img
-                  v-if="cell.iconUrl"
-                  class="table-cell-icon"
-                  :style="getCellIconStyle(row.id)"
-                  :src="cell.iconUrl"
-                  alt=""
-                />
-                <div
-                  v-if="cell.title || cell.subtitle"
-                  class="table-cell-text"
-                >
-                  <span
-                    v-if="cell.title"
-                    class="table-cell-title"
-                    :style="{ color: getTitleColor(cell) }"
-                  >
-                    {{ cell.title }}
-                  </span>
-                  <span
-                    v-if="cell.subtitle"
-                    class="table-cell-subtitle"
-                    :style="{ color: getSubtitleColor(cell) }"
-                  >
-                    {{ cell.subtitle }}
-                  </span>
-                </div>
+                {{ column.title }}
               </template>
-            </div>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            v-for="(row, rowIndex) in component.rows"
+            :key="row.id"
+          >
+            <td
+              v-for="(cell, columnIndex) in row.cells"
+              :key="cell.id"
+              :style="getBodyCellStyle(component.columns[columnIndex])"
+              :class="{
+                'is-selected': isCellSelected(rowIndex, columnIndex),
+                'is-zebra': component.zebra === true && rowIndex % 2 === 1,
+              }"
+              @click.stop="selectCell(rowIndex, columnIndex)"
+            >
+              <div
+                class="table-cell-content"
+                :style="getCellContentStyle(row.id, cell.iconUrl, component.columns[columnIndex])"
+              >
+                <template v-if="!readonly">
+                  <img
+                    v-if="cell.iconUrl"
+                    class="table-cell-icon"
+                    :style="getCellIconStyle(row.id)"
+                    :src="cell.iconUrl"
+                    alt=""
+                  />
+                  <div class="table-cell-text">
+                    <input
+                      class="table-inline-input table-cell-title-input"
+                      :style="{ color: getTitleColor(cell) }"
+                      :value="cell.title"
+                      placeholder="主标题"
+                      @mousedown.stop
+                      @click.stop
+                      @focus="selectCell(rowIndex, columnIndex)"
+                      @input="handleCellInput(rowIndex, columnIndex, 'title', $event)"
+                    />
+                    <input
+                      class="table-inline-input table-cell-subtitle-input"
+                      :style="{ color: getSubtitleColor(cell) }"
+                      :value="cell.subtitle"
+                      placeholder="副标题"
+                      @mousedown.stop
+                      @click.stop
+                      @focus="selectCell(rowIndex, columnIndex)"
+                      @input="handleCellInput(rowIndex, columnIndex, 'subtitle', $event)"
+                    />
+                    <div
+                      v-if="isCellSelected(rowIndex, columnIndex)"
+                      class="table-cell-meta-editor"
+                      @mousedown.stop
+                      @click.stop
+                    >
+                      <input
+                        class="table-inline-input table-cell-meta-input"
+                        :value="cell.note || ''"
+                        placeholder="备注"
+                        @mousedown.stop
+                        @click.stop
+                        @keydown.stop
+                        @focus="selectCell(rowIndex, columnIndex)"
+                        @input="handleCellInput(rowIndex, columnIndex, 'note', $event)"
+                      />
+                      <input
+                        class="table-inline-input table-cell-meta-input"
+                        :value="cell.source || ''"
+                        placeholder="来源文字"
+                        @mousedown.stop
+                        @click.stop
+                        @keydown.stop
+                        @focus="selectCell(rowIndex, columnIndex)"
+                        @input="handleCellInput(rowIndex, columnIndex, 'source', $event)"
+                      />
+                      <input
+                        class="table-inline-input table-cell-meta-input"
+                        :value="cell.sourceUrl || ''"
+                        placeholder="来源链接"
+                        @mousedown.stop
+                        @click.stop
+                        @keydown.stop
+                        @focus="selectCell(rowIndex, columnIndex)"
+                        @input="handleCellInput(rowIndex, columnIndex, 'sourceUrl', $event)"
+                      />
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    class="table-icon-trigger"
+                    :class="{ 'has-icon': Boolean(cell.iconUrl) }"
+                    title="设置图片/图标链接"
+                    @mousedown.stop
+                    @click.stop="openIconEditor(rowIndex, columnIndex)"
+                  >
+                    <el-icon><Picture /></el-icon>
+                  </button>
+                  <div
+                    v-if="isEditingIcon(rowIndex, columnIndex)"
+                    class="table-icon-popover"
+                    @mousedown.stop
+                    @click.stop
+                    @keydown.stop
+                  >
+                    <input
+                      v-model="iconDraft"
+                      class="table-icon-popover-input"
+                      placeholder="请输入网络 URL，或点击下方选择本地图片"
+                      @keyup.enter="confirmIconEditor"
+                      @keyup.esc="cancelIconEditor"
+                    />
+                    <div class="table-icon-local-row">
+                      <button
+                        type="button"
+                        class="table-popover-btn"
+                        :disabled="iconUploading"
+                        @click="triggerLocalIconFile"
+                      >
+                        <el-icon><Plus /></el-icon>
+                        <span>本地图片</span>
+                      </button>
+                      <input
+                        ref="iconFileInputRef"
+                        type="file"
+                        accept="image/*"
+                        style="display: none"
+                        @change="handleLocalIconFileChange"
+                      >
+                      <el-popover
+                        placement="bottom-end"
+                        width="256"
+                        trigger="click"
+                      >
+                        <template #reference>
+                          <button type="button" class="table-popover-btn" title="从本地素材库选择">
+                            <el-icon><FolderOpened /></el-icon>
+                            <span>素材库</span>
+                          </button>
+                        </template>
+                        <div class="table-demo-grid">
+                          <img
+                            v-for="asset in LOCAL_DEMO_IMAGES"
+                            :key="asset.url"
+                            :src="asset.url"
+                            :alt="asset.name"
+                            :title="asset.name"
+                            class="table-demo-thumb"
+                            @click="pickDemoIcon(asset.url)"
+                          />
+                        </div>
+                      </el-popover>
+                    </div>
+                    <div class="table-icon-popover-actions">
+                      <button
+                        type="button"
+                        class="table-popover-btn is-primary"
+                        @click="confirmIconEditor"
+                      >
+                        确定
+                      </button>
+                      <button
+                        type="button"
+                        class="table-popover-btn"
+                        @click="cancelIconEditor"
+                      >
+                        取消
+                      </button>
+                    </div>
+                  </div>
+                </template>
+                <template v-else>
+                  <img
+                    v-if="cell.iconUrl"
+                    class="table-cell-icon"
+                    :style="getCellIconStyle(row.id)"
+                    :src="cell.iconUrl"
+                    alt=""
+                  />
+                  <div
+                    v-if="cell.title || cell.subtitle || shouldShowNote(cell) || shouldShowSource(cell)"
+                    class="table-cell-text"
+                  >
+                    <span
+                      v-if="cell.title"
+                      class="table-cell-title"
+                      :style="{ color: getTitleColor(cell) }"
+                    >
+                      {{ formatCellTitle(cell, component.columns[columnIndex]) }}
+                    </span>
+                    <span
+                      v-if="cell.subtitle"
+                      class="table-cell-subtitle"
+                      :style="{ color: getSubtitleColor(cell) }"
+                    >
+                      {{ cell.subtitle }}
+                    </span>
+                    <div
+                      v-if="shouldShowNote(cell)"
+                      class="table-cell-note"
+                    >
+                      {{ cell.note }}
+                    </div>
+                    <a
+                      v-if="shouldShowSource(cell) && cell.sourceUrl"
+                      :href="cell.sourceUrl"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="table-cell-source table-cell-source-link rich-text-no-drag"
+                      @click.stop
+                      @mousedown.stop
+                    >{{ cell.source }}</a>
+                    <div
+                      v-else-if="shouldShowSource(cell)"
+                      class="table-cell-source"
+                    >{{ cell.source }}</div>
+                  </div>
+                </template>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
 
     <template v-if="!readonly">
       <div class="table-side-actions">
@@ -620,7 +817,14 @@ function getSubtitleColor(cell: TableCell): string {
 .table-component {
   position: relative;
   width: 100%;
+  max-width: 100%;
   box-sizing: border-box;
+}
+
+.table-scroll-box {
+  width: 100%;
+  max-width: 100%;
+  overflow: auto;
 }
 
 .table-element {
@@ -634,6 +838,7 @@ function getSubtitleColor(cell: TableCell): string {
   padding: 8px 12px;
   vertical-align: middle;
   text-align: left;
+  overflow-wrap: break-word;
   word-break: break-word;
   border: 1px solid #ebeef5;
   box-sizing: border-box;
@@ -649,6 +854,10 @@ function getSubtitleColor(cell: TableCell): string {
   line-height: 1.5;
 }
 
+.table-element td.is-zebra {
+  background-color: rgba(15, 23, 42, 0.03);
+}
+
 .table-element th.is-selected,
 .table-element td.is-selected {
   box-shadow: inset 0 0 0 2px #2f6bff;
@@ -660,6 +869,12 @@ function getSubtitleColor(cell: TableCell): string {
   gap: 8px;
   min-width: 0;
   min-height: 38px;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.table-element.is-compact .table-cell-content {
+  min-height: 0;
 }
 
 .table-cell-icon {
@@ -677,12 +892,16 @@ function getSubtitleColor(cell: TableCell): string {
   flex: 1;
   flex-direction: column;
   min-width: 0;
+  text-align: inherit;
+  overflow-wrap: break-word;
+  word-break: break-word;
 }
 
 .table-cell-title {
   display: block;
   font-size: 14px;
   line-height: 1.5;
+  overflow-wrap: break-word;
   word-break: break-word;
 }
 
@@ -691,14 +910,75 @@ function getSubtitleColor(cell: TableCell): string {
   margin-top: 2px;
   font-size: 12px;
   line-height: 1.4;
+  overflow-wrap: break-word;
   word-break: break-word;
+}
+
+.table-cell-note {
+  display: block;
+  margin-top: 3px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--article-muted, #909399);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.table-cell-source {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--article-muted, #909399);
+  text-align: inherit;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.table-cell-source-link {
+  color: var(--article-accent, #2f6bff);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.table-cell-source-link:hover {
+  text-decoration: underline;
+}
+
+.table-cell-meta-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px dashed #e4e7ed;
+}
+
+.table-cell-meta-input {
+  height: 22px;
+  padding: 0 4px;
+  font-size: 11px;
+  line-height: 22px;
+  color: #606266;
+  text-align: left;
+  background-color: rgba(255, 255, 255, 0.85);
+  border: 1px solid #e4e7ed;
+  border-radius: 3px;
+}
+
+.table-cell-meta-input:focus {
+  box-shadow: none;
+  border-color: #2f6bff;
 }
 
 .table-inline-input {
   display: block;
   width: 100%;
+  min-width: 0;
   padding: 0;
   font-family: inherit;
+  text-align: inherit;
   background-color: transparent;
   border: none;
   outline: none;

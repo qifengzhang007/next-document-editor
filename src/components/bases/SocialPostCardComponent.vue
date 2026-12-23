@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import type { SocialPostCardProps } from '../../types/article';
 
 const props = defineProps<{
@@ -8,6 +8,7 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
+  update: [component: SocialPostCardProps];
   autoHeight: [height: number];
 }>();
 
@@ -16,6 +17,7 @@ let resizeObserver: ResizeObserver | null = null;
 let lastHeight = 0;
 
 const isDark = computed(() => props.component.theme === 'dark');
+const isQuote = computed(() => (props.component.variant ?? 'post') === 'quote');
 
 /** 卡片主题样式（通过 CSS 变量统一控制浅色/深色配色） */
 const rootStyle = computed<Record<string, string>>(() => ({
@@ -24,6 +26,14 @@ const rootStyle = computed<Record<string, string>>(() => ({
   '--spc-muted': isDark.value ? '#8b98a5' : '#8a919c',
   '--spc-border': isDark.value ? '#2f3b47' : '#e8eaed',
   '--spc-accent': props.component.accentColor || '#1d9bf0',
+  height: props.component.height > 0 ? '100%' : 'auto',
+}));
+
+const quoteContentStyle = computed<Record<string, string>>(() => ({
+  fontSize: '16px',
+  lineHeight: '1.7',
+  borderLeft: '3px solid var(--spc-accent)',
+  paddingLeft: '12px',
 }));
 
 /** 作者名称首字占位 */
@@ -78,6 +88,10 @@ onMounted(() => {
   }
 });
 
+watch(isQuote, () => {
+  void nextTick(measureHeight);
+});
+
 onBeforeUnmount(() => {
   resizeObserver?.disconnect();
   resizeObserver = null;
@@ -88,7 +102,7 @@ onBeforeUnmount(() => {
   <div
     ref="rootRef"
     class="social-post-card"
-    :class="{ 'is-dark': isDark }"
+    :class="{ 'is-dark': isDark, 'is-quote': isQuote }"
     :style="rootStyle"
   >
     <!-- 作者信息 -->
@@ -106,7 +120,7 @@ onBeforeUnmount(() => {
         <div class="spc-author-line">
           <span class="spc-author-name">{{ component.authorName || '未命名作者' }}</span>
           <span v-if="component.verified" class="spc-verified" title="已认证">✓</span>
-          <span v-if="component.platformLabel" class="spc-platform">
+          <span v-if="component.platformLabel && !isQuote" class="spc-platform">
             {{ component.platformLabel }}
           </span>
         </div>
@@ -120,12 +134,17 @@ onBeforeUnmount(() => {
     </div>
 
     <!-- 帖子正文 -->
-    <div v-if="component.content" class="spc-content">
+    <div
+      v-if="component.content"
+      class="spc-content"
+      :class="{ 'is-quote': isQuote }"
+      :style="isQuote ? quoteContentStyle : undefined"
+    >
       {{ component.content }}
     </div>
 
     <!-- 视频封面 -->
-    <div v-if="component.videoCover" class="spc-video-cover">
+    <div v-if="component.videoCover && !isQuote" class="spc-video-cover">
       <img
         :src="component.videoCover"
         :alt="component.content || '视频封面'"
@@ -136,7 +155,7 @@ onBeforeUnmount(() => {
 
     <!-- 图片网格 -->
     <div
-      v-else-if="visibleImages.length > 0"
+      v-else-if="visibleImages.length > 0 && !isQuote"
       class="spc-images"
       :class="imageGridClass"
     >
@@ -154,7 +173,7 @@ onBeforeUnmount(() => {
     </div>
 
     <!-- 互动数据 -->
-    <div v-if="component.showMetrics" class="spc-metrics">
+    <div v-if="component.showMetrics && !isQuote" class="spc-metrics">
       <span class="spc-metric" title="转发">
         <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M17 2l4 4-4 4" />
@@ -297,6 +316,13 @@ onBeforeUnmount(() => {
   line-height: 1.65;
   white-space: pre-line;
   overflow-wrap: anywhere;
+}
+
+.spc-content.is-quote {
+  padding-left: 12px;
+  font-size: 16px;
+  line-height: 1.7;
+  border-left: 3px solid var(--spc-accent);
 }
 
 .spc-video-cover {

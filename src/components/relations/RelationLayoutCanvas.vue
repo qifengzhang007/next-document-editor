@@ -17,6 +17,14 @@ const props = defineProps<{
   markerPrefix: string;
   /** 连线标签颜色 */
   labelColor?: string;
+  /** 是否显示缩放控件（默认 true） */
+  showControls?: boolean;
+  /** 自适应缩放上限倍数（默认 1，只缩不放；不影响手动放大） */
+  maxFitScale?: number;
+  /** 是否为只读预览态 */
+  readonly?: boolean;
+  /** 画布无障碍说明标签 */
+  ariaLabel?: string;
 }>();
 
 const CANVAS_PADDING = 8;
@@ -24,6 +32,7 @@ const ZOOM_STEP = 1.2;
 const MIN_USER_ZOOM = 0.2;
 const MAX_USER_ZOOM = 5;
 
+const rootRef = ref<HTMLElement | null>(null);
 const userZoom = ref(1);
 const panOffset = ref({ x: 0, y: 0 });
 const isPanning = ref(false);
@@ -31,6 +40,7 @@ let panStart = { x: 0, y: 0, ox: 0, oy: 0 };
 
 function startPan(event: MouseEvent): void {
   if (event.button !== 0) return;
+  rootRef.value?.focus({ preventScroll: true });
   isPanning.value = true;
   panStart = {
     x: event.clientX,
@@ -77,15 +87,21 @@ const availableHeight = computed(() => {
   return props.layout.height || 1;
 });
 
+const fitScaleCap = computed(() =>
+  props.maxFitScale && props.maxFitScale > 0 ? props.maxFitScale : 1,
+);
+
 const baseScale = computed(() => {
   if (props.fitToBox === false) {
     return 1;
   }
-  const width = props.layout.width > 0 ? Math.min(1, availableWidth.value / props.layout.width) : 1;
+  const cap = fitScaleCap.value;
+  const width =
+    props.layout.width > 0 ? Math.min(cap, availableWidth.value / props.layout.width) : cap;
   const height =
     props.boxHeight && props.boxHeight > 0 && props.layout.height > 0
-      ? Math.min(1, availableHeight.value / props.layout.height)
-      : 1;
+      ? Math.min(cap, availableHeight.value / props.layout.height)
+      : cap;
   return Math.max(0.15, Math.min(width, height));
 });
 
@@ -107,6 +123,56 @@ function zoomOut(): void {
 function resetView(): void {
   userZoom.value = 1;
   panOffset.value = { x: 0, y: 0 };
+}
+
+const KEY_PAN_STEP = 40;
+
+function handleKeydown(event: KeyboardEvent): void {
+  if (event.ctrlKey || event.metaKey || event.altKey) {
+    return;
+  }
+  const target = event.target as HTMLElement | null;
+  if (
+    target &&
+    (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)
+  ) {
+    return;
+  }
+
+  switch (event.key) {
+    case 'ArrowUp':
+      event.preventDefault();
+      panOffset.value = { x: panOffset.value.x, y: panOffset.value.y + KEY_PAN_STEP };
+      break;
+    case 'ArrowDown':
+      event.preventDefault();
+      panOffset.value = { x: panOffset.value.x, y: panOffset.value.y - KEY_PAN_STEP };
+      break;
+    case 'ArrowLeft':
+      event.preventDefault();
+      panOffset.value = { x: panOffset.value.x + KEY_PAN_STEP, y: panOffset.value.y };
+      break;
+    case 'ArrowRight':
+      event.preventDefault();
+      panOffset.value = { x: panOffset.value.x - KEY_PAN_STEP, y: panOffset.value.y };
+      break;
+    case '+':
+    case '=':
+      event.preventDefault();
+      zoomIn();
+      break;
+    case '-':
+    case '_':
+      event.preventDefault();
+      zoomOut();
+      break;
+    case '0':
+      event.preventDefault();
+      resetView();
+      break;
+    default:
+      break;
+  }
 }
 
 const stageWidth = computed(() => props.layout.width * scale.value);
@@ -160,9 +226,14 @@ function labelAngle(line: RelationLayoutLine): number {
 
 <template>
   <div
+    ref="rootRef"
     class="relation-layout-canvas relation-no-drag"
-    :class="{ 'is-panning': isPanning }"
+    :class="{ 'is-panning': isPanning, 'is-readonly': readonly }"
+    role="application"
+    :aria-label="ariaLabel || '关系图布局画布'"
+    tabindex="0"
     @mousedown="startPan"
+    @keydown="handleKeydown"
   >
     <div
       class="layout-stage"
@@ -304,6 +375,7 @@ function labelAngle(line: RelationLayoutLine): number {
       </div>
     </div>
     <div
+      v-if="showControls !== false"
       class="relation-zoom-controls relation-no-drag"
       @mousedown.stop
       @click.stop
@@ -357,6 +429,15 @@ function labelAngle(line: RelationLayoutLine): number {
   cursor: grabbing;
 }
 
+.relation-layout-canvas:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.relation-layout-canvas:focus-visible {
+  outline: 2px solid var(--article-accent, #409eff);
+  outline-offset: -2px;
+}
+
 .relation-zoom-controls {
   position: absolute;
   top: 8px;
@@ -378,15 +459,15 @@ function labelAngle(line: RelationLayoutLine): number {
   color: #303133;
   cursor: pointer;
   background-color: rgba(255, 255, 255, 0.96);
-  border: 1px solid #dcdfe6;
+  border: 1px solid var(--article-line, #dcdfe6);
   border-radius: 4px;
   box-shadow: 0 2px 6px rgba(31, 42, 68, 0.12);
   transition: color 0.2s, border-color 0.2s;
 }
 
 .relation-zoom-btn:hover {
-  color: #409eff;
-  border-color: #409eff;
+  color: var(--article-accent, #409eff);
+  border-color: var(--article-accent, #409eff);
 }
 
 .layout-stage {

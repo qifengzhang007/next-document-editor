@@ -32,6 +32,12 @@ const badges = computed(() => (props.node.badges ?? []).filter((b) => b && b.tex
 const fields = computed(() => (props.node.fields ?? []).filter((f) => f && f.text));
 const hasDescription = computed(() => Boolean(props.node.description?.trim()));
 const hasSubtitle = computed(() => Boolean(props.node.subtitle?.trim()));
+const ariaLabel = computed(() => {
+  const title = props.node.text?.trim() || '';
+  const desc = (props.node.description || props.node.subtitle || '').trim();
+  if (title && desc) return `${title}：${desc}`;
+  return title || desc || '关系节点';
+});
 
 const isCircleLike = computed(() => resolvedShape.value === 'circle' || resolvedShape.value === 'photoRect');
 const labelPosition = computed(() => {
@@ -200,6 +206,7 @@ const stickerStyle = computed(() => ({
     class="relation-node-view"
     :class="rootClasses"
     :style="{ '--node-accent': accent }"
+    :aria-label="ariaLabel"
   >
     <!-- 圆形头像 / 矩形照片 + 可配置方位标签 -->
     <template v-if="isCircleLike">

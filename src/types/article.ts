@@ -45,6 +45,12 @@ export const ComponentType = {
   ComparisonBoard: 'comparisonBoard',
   SocialPostCard: 'socialPostCard',
   EventOpinionGraph: 'eventOpinionGraph',
+  ProfileCard: 'profileCard',
+  SectionHeading: 'sectionHeading',
+  Toc: 'toc',
+  SourceList: 'sourceList',
+  StatGrid: 'statGrid',
+  QuoteCard: 'quoteCard',
 } as const;
 
 export type ComponentType = (typeof ComponentType)[keyof typeof ComponentType];
@@ -84,10 +90,42 @@ export interface BaseComponentProps {
   boxBorderRadius?: number;      // 外壳圆角 px（与图片/二维码百分比 borderRadius 区分）
   boxShadow?: string;            // 外壳 CSS 阴影（如 0 4px 16px rgba(0,0,0,0.08)）
   richTextLayout?: RichTextEmbedLayout; // 仅作为富文本嵌入组件时存在的混排布局配置
+  parentId?: string;                    // 父级容器组件ID（显式父子归属；顶层组件不设）
+  flowPlacement?: 'flow' | 'absolute';  // 流式父容器内的排列方式（默认 flow；absolute 为局部悬浮破格块）
+  flowFullBleed?: boolean;              // 流内通栏：抵消所属 flow 容器左右内边距至容器内边缘
+  flowSticky?: boolean;                 // 流内吸顶：保留文档流占位并 position: sticky
+  flowStickyTop?: number;               // 吸顶顶部偏移 px（默认 16）
 }
 
 /** 页面容器背景图片缩放模式：正常 / 平铺 / 拉伸 / 等比填充 / 等比适应 */
 export type ContainerBackgroundImageMode = 'normal' | 'tile' | 'stretch' | 'cover' | 'contain';
+
+/** 容器布局模式：flow 流式长文（默认）/ absolute 绝对定位海报 */
+export type ContainerLayoutMode = 'flow' | 'absolute';
+
+/** 文章/容器主题令牌（通过 CSS 变量沿 DOM 级联） */
+export interface ContainerThemeTokens {
+  ink: string;
+  paper: string;
+  accent: string;
+  muted: string;
+  line: string;
+  success: string;
+  warning: string;
+  danger: string;
+}
+
+/** 默认主题令牌 */
+export const DEFAULT_CONTAINER_THEME: ContainerThemeTokens = {
+  ink: '#1F2937',
+  paper: '#FFFFFF',
+  accent: '#2F6BFF',
+  muted: '#6B7280',
+  line: '#E5E7EB',
+  success: '#15803D',
+  warning: '#B45309',
+  danger: '#DC2626',
+};
 
 /** 页面容器组件 */
 export interface ContainerProps extends BaseComponentProps {
@@ -98,6 +136,11 @@ export interface ContainerProps extends BaseComponentProps {
   autoHeight?: number;                     // 高度不设置（height=0）时自动扩展后的高度 px
   backgroundImage?: string;                // 背景图片URL
   backgroundImageMode?: ContainerBackgroundImageMode; // 背景图片缩放模式（默认 normal）
+  layoutMode: ContainerLayoutMode;         // 布局模式（默认 flow）
+  flowDirection?: 'vertical' | 'horizontal'; // 流方向（默认 vertical）
+  flowGap?: number;                        // 流间距 px（默认 24）
+  flowStackOnNarrow?: boolean;             // 横向流在内容宽 <640px 时自动纵向堆叠（默认 true）
+  theme?: ContainerThemeTokens;            // 主题令牌（CSS 变量级联）
 }
 
 /** 文本组件 */
@@ -118,6 +161,10 @@ export interface ImageProps extends BaseComponentProps {
   src: string;                             // 图片URL
   borderRadius: number;                    // 圆角百分比（0-100，50 即为圆形）
   objectFit: 'contain' | 'cover' | 'fill' | 'none' | 'scale-down';  // 展示方式
+  caption?: string;                        // 图注说明文字（显示在图片下方）
+  credit?: string;                         // 版权信息（如 摄影/图：视觉中国）
+  sourceUrl?: string;                      // 来源跳转链接（配置后来源文字/图标可点击新窗口打开）
+  captionAlign?: 'left' | 'center' | 'right'; // 图注对齐方式（默认 center）
 }
 
 /** 视频组件 */
@@ -181,7 +228,13 @@ export interface TimelineNode {
   cardBorderRadius?: number;     // 节点级卡片圆角 px
   cardBorderWidth?: number;      // 节点级卡片边框宽度 px
   nodeColor?: string;            // 节点级圆点/图标颜色覆盖
+  sourceId?: string;             // 节点关联信源 ID（对应 SourceList.items[].id，展示编号徽标可点击跳转）
+  status?: TimelineNodeStatus;   // 节点可信状态（confirmed 确定 / rumor 传闻 / unverified 待核实；非 confirmed 显示虚线卡片与状态徽标）
+  detail?: string;               // 可折叠详情补充说明
 }
+
+/** 时间线节点可信状态 */
+export type TimelineNodeStatus = 'confirmed' | 'rumor' | 'unverified';
 
 /** 时间线组件 */
 export interface TimelineProps extends BaseComponentProps {
@@ -215,6 +268,8 @@ export interface TimelineProps extends BaseComponentProps {
   headerTitle?: string;          // 时间线顶部大标题（可选，如“融资历程”）
   headerSubtitle?: string;       // 时间线顶部副标题（可选）
   showSortToggle?: boolean;      // 是否显示正/倒序切换按钮（编辑与预览均可点击切换）
+  showStatusLabel?: boolean;     // 是否显示节点状态标签（默认 true）
+  expandable?: boolean;          // 是否允许展开/收起节点详情（默认 true）
 }
 
 /** 连接线组件 */
@@ -241,6 +296,9 @@ export interface QRCodeProps extends BaseComponentProps {
   color: string;                 // 二维码颜色
   bgColor: string;               // 二维码背景色
   borderRadius?: number;         // 圆角百分比（0-100，50 即为圆形）
+  caption?: string;              // 底部说明文字（可选，居中显示在二维码下方）
+  logo?: string;                 // 二维码中心 logo 图片地址（白底圆角衬底叠加，不污染 canvas）
+  downloadable?: boolean;        // 是否显示「下载二维码」按钮（默认 false，导出长图/打印时自动隐藏）
 }
 
 /** 图标角标位置 */
@@ -265,6 +323,10 @@ export interface IconAggregationProps extends BaseComponentProps {
   icons: IconItem[];             // 图标列表
   overlapRatio: number;          // 重叠比例 0-1（默认0.5）
   iconSize: number;              // 图标大小 px
+  shape?: 'circle' | 'rounded' | 'rect'; // 图标外形：circle 圆形（默认）/ rounded 圆角方形 / rect 方形直角
+  showLabel?: boolean;           // 是否常显图标名称标签（默认 false，仅保留悬停提示）
+  labelPosition?: 'bottom' | 'right'; // 名称标签位置：bottom 图标下方（默认）/ right 图标右侧
+  autoHeight?: number;           // height=0 时测量回写的实际高度（仅在 showLabel 开启时回写）
 }
 
 /** 富文本组件 */
@@ -281,12 +343,20 @@ export interface TableCell {
   iconUrl: string;               // 图片/图标链接地址
   titleColor: string;            // 主标题颜色覆盖，空字符串沿用全局
   subtitleColor: string;         // 副标题颜色覆盖，空字符串沿用全局
+  note?: string;                 // 单元格备注小字
+  source?: string;               // 单元格来源文字
+  sourceUrl?: string;            // 来源跳转链接（配置后来源文字可点击新窗口打开）
 }
 
 /** 表格列（表头） */
 export interface TableColumn {
   id: string;                    // 列ID（column_UUID）
   title: string;                 // 表头文字（仅主标题）
+  width?: number;                // 列宽权重（默认 1 均分；如 2 表示其他列 2 倍宽）
+  align?: 'left' | 'center' | 'right'; // 列对齐方式（默认：数字列 right、文本列 left）
+  type?: 'text' | 'number';      // 数据类型（number 时自动做数字格式化与右对齐）
+  decimals?: number | null;      // 小数位数（number 类型使用；null/undefined 不强制保留位数）
+  thousandSeparator?: boolean;   // 千分位分隔符（number 类型默认 true）
 }
 
 /** 表格正文行 */
@@ -306,6 +376,12 @@ export interface TableProps extends BaseComponentProps {
   textColor: string;             // 正文主标题全局颜色
   subtitleColor: string;         // 正文副标题全局颜色
   autoHeight?: number;           // height=0 时测量得到的实际高度 px
+  zebra?: boolean;               // 斑马纹行背景（默认 false）
+  density?: 'compact' | 'normal' | 'loose'; // 表格密度（默认 normal；compact/loose 缩放行高与内边距）
+  maxBodyHeight?: number;        // 表体最大高度 px（默认 0 不限制；>0 时表体纵向滚动）
+  stickyHeader?: boolean;        // 表头吸顶（仅当 maxBodyHeight > 0 时生效）
+  showCellNote?: boolean;        // 显示单元格备注（默认 true）
+  showCellSource?: boolean;      // 显示单元格来源（默认 true）
 }
 
 /** 表格正文行高默认值 px */
@@ -343,6 +419,9 @@ export interface EventStreamItem {
   sortTime?: string | number;    // 排序键（可选，优先于 time 参与排序）
   mediaPosition?: 'left' | 'bottom'; // 配图位置（默认 bottom）
   imageBorderRadius?: number;    // 配图圆角 px（默认 8）
+  detail?: string;               // 可展开详情正文（折叠默认收起）
+  sourceUrl?: string;            // 来源链接（来源卡片可点击在新窗口打开）
+  anchorId?: string;             // 条目锚点 ID（渲染为条目根元素 id，支持深链定位）
 }
 
 /** 事件流/信息流聚合组件 */
@@ -366,46 +445,57 @@ export interface EventStreamProps extends BaseComponentProps {
   tabVariant?: 'card' | 'plain'; // 顶部分类页签样式（色块卡片 / 简洁文字下划线）
   lineDashed?: boolean;         // 时间轴线是否虚线
   mediaPosition?: 'left' | 'bottom'; // 全局配图位置默认（条目可覆盖）
+  accentColor?: string;         // 分类页签/排序提示强调色（留空沿用主题令牌 --article-accent）
+  expandable?: boolean;         // 允许展开条目 detail 详情（默认 true）
+  syncCategoryQuery?: boolean;  // 分类筛选状态同步到 URL query（默认 true，预览页生效）
 }
 
-/** 对照板单元格 */
+/** 对照板列定义（2–4 列） */
+export interface ComparisonColumn {
+  id: string;                    // 列ID（col_UUID）
+  title: string;                 // 列头标题
+  date?: string;                 // 列头日期/说明
+  width?: number;                // 列宽权重（默认 1 等分）
+  color?: string;                // 列头背景色与高亮强调色
+  bgColor?: string;              // 单元格背景色
+  textColor?: string;            // 单元格文字颜色
+}
+
+/** 对照板单元格数据（按 column.id 键控存储在 ComparisonRow.cells 中） */
+export interface ComparisonCellData {
+  title: string;
+  subtitle?: string;
+  logos?: string[];
+}
+
+/** 对照板对照行 */
 export interface ComparisonRow {
   id: string;                    // 行ID（row_UUID）
-  leftTitle: string;             // 左侧主文本
-  leftSubtitle?: string;         // 左侧副文本
-  leftLogos?: string[];          // 左侧来源媒体标识
-  rightTitle: string;            // 右侧主文本
-  rightSubtitle?: string;        // 右侧副文本
-  rightLogos?: string[];         // 右侧来源媒体标识
+  cells: Record<string, ComparisonCellData>; // 键为 column.id 的各列单元格数据
+  source?: string;               // 行级来源说明（显示在行下方小字）
+  highlightColumnId?: string;    // 差异高亮：列 ID 或 'all'（空表示不高亮）
 }
 
 /** 对照板分区 */
 export interface ComparisonSection {
   id: string;                    // 分区ID（section_UUID）
   title: string;                 // 分区标题
-  color?: string;                // 分区丝带颜色覆盖（留空沿用右侧主题色）
+  color?: string;                // 分区丝带颜色覆盖（留空沿用组件 accentColor 或主题色）
   rows: ComparisonRow[];         // 分区对照行
 }
 
-/** 对照板/对比表组件 */
+/** 对照板/对比表组件（columns[] 2–4 列模型） */
 export interface ComparisonBoardProps extends BaseComponentProps {
   title: string;                 // 顶部标题
   subtitle: string;              // 顶部副标题
-  leftTitle: string;             // 左侧列头标题
-  rightTitle: string;            // 右侧列头标题
-  leftDate?: string;             // 左侧列头日期/说明
-  rightDate?: string;            // 右侧列头日期/说明
-  leftColor: string;             // 左侧列头背景色
-  rightColor: string;            // 右侧列头背景色（也作为分区标题丝带色）
-  leftBgColor: string;           // 左侧单元格背景色
-  rightBgColor: string;          // 右侧单元格背景色
-  leftTextColor: string;         // 左侧文字颜色
-  rightTextColor: string;        // 右侧文字颜色
+  columns: ComparisonColumn[];   // 2–4 列定义
   sections: ComparisonSection[]; // 对照分区列表
+  accentColor?: string;          // 分区丝带与高亮默认强调色（留空沿用 --article-accent）
+  mobileLayout?: 'stack' | 'scroll'; // 窄屏布局：stack 纵向堆叠（默认）/ scroll 横向滚动
   footerName?: string;           // 底部来源/作者
   footerNote?: string;           // 底部说明
   autoHeight?: number;           // height=0 时测量得到的实际内容高度 px
-  columnHeaderPlacement?: 'top' | 'afterFirstSection' | 'eachSection'; // 左右列头位置
+  columnHeaderPlacement?: 'top' | 'afterFirstSection' | 'eachSection'; // 列头位置
   titleColor?: string;           // 顶部标题颜色覆盖
   rowBorderRadius?: number;      // 对照单元格圆角 px（默认 0）
 }
@@ -433,8 +523,145 @@ export interface SocialPostCardProps extends BaseComponentProps {
   videoCover: string;            // 视频封面 URL（优先于图片列表展示）
   metrics: SocialPostMetrics;    // 互动数据
   showMetrics: boolean;          // 是否显示互动数据
+  variant?: 'post' | 'quote';    // 卡片变体：post 标准帖子（默认）/ quote 引文变体（隐藏平台栏/媒体区与互动数据）
   footerNote: string;            // 底部备注文字
   autoHeight?: number;           // height=0 时测量得到的实际内容高度 px
+}
+
+/** 主体档案卡字段项 */
+export interface ProfileFieldItem {
+  id: string;
+  label: string;
+  value: string;
+  icon?: string;
+}
+
+/** 通用主体档案卡（人物/机构/产品） */
+export interface ProfileCardProps extends BaseComponentProps {
+  avatar: string;
+  name: string;
+  latinName?: string;
+  title: string;
+  subtitle?: string;
+  fields: ProfileFieldItem[];
+  tags?: string[];
+  accentColor: string;           // 留空时沿用 --article-accent
+  theme: 'light' | 'dark' | 'paper';
+  layout: 'horizontal' | 'vertical' | 'compact';
+  sourceNote?: string;
+  fieldColumns?: 'auto' | 2 | 3;
+  autoHeight?: number;
+}
+
+/** 章节标题组件 */
+export interface SectionHeadingProps extends BaseComponentProps {
+  index?: string;
+  title: string;
+  englishLabel?: string;
+  intro?: string;
+  level: 2 | 3;
+  anchorId: string;
+  divider?: boolean;
+  accentColor?: string;
+  autoHeight?: number;
+}
+
+/** 目录/锚点导航组件 */
+export interface TocProps extends BaseComponentProps {
+  title?: string;
+  maxLevel?: 2 | 3;
+  showProgress?: boolean;
+  sticky?: boolean;
+  accentColor?: string;
+  autoHeight?: number;
+}
+
+/** 统计看板数字项 */
+export interface StatItem {
+  id: string;                    // 条目ID（stat_UUID）
+  value: number | string;        // 数值（数字时支持千分位与小数位格式化，字符串原样展示）
+  unit?: string;                 // 单位（如 亿 / % / 万转，与数字基线对齐）
+  prefix?: string;               // 前缀符号（如 ¥ / +）
+  label: string;                 // 指标名称
+  note?: string;                 // 补充说明小字
+  trend?: string;                // 趋势文字（如 +38% / 同比提升）
+  trendDirection?: 'up' | 'down' | 'flat'; // 趋势方向（决定箭头与颜色：up 绿 success / down 红 danger / flat 灰 muted）
+  color?: string;                // 数字颜色覆盖（留空沿用强调色或文字色）
+}
+
+/** 数字看板组件 */
+export interface StatGridProps extends BaseComponentProps {
+  title?: string;                // 看板标题（可选）
+  items: StatItem[];
+  columns?: number | 'auto';     // 列数：'auto'（默认按宽度 4/3/2/1 响应）或 2/3/4
+  variant?: 'plain' | 'card' | 'dark'; // 视觉变体
+  numberFont?: 'sans' | 'serif' | 'mono'; // 数字字体风格
+  decimals?: number | null;      // 默认小数位数（条目为数字时生效）
+  thousandSeparator?: boolean;   // 默认千分位开关（默认 true）
+  accentColor?: string;          // 强调色（留空沿用 --article-accent）
+  align?: 'left' | 'center' | 'right'; // 对齐方式（默认 center）
+  autoHeight?: number;
+}
+
+/** 引文/金句卡组件 */
+export interface QuoteCardProps extends BaseComponentProps {
+  quote: string;                 // 引文正文
+  author?: string;               // 作者/发言人
+  role?: string;                 // 作者职务/头衔
+  source?: string;               // 来源名称
+  sourceUrl?: string;            // 来源链接（可点击新窗口打开）
+  avatar?: string;               // 作者头像（空则取 author 首字占位）
+  theme: 'dark' | 'light' | 'paper'; // 主题变体
+  size: 'sm' | 'md' | 'lg';      // 字号档位（超长引文会自动降字号）
+  accentColor?: string;          // 强调色（留空沿用 --article-accent）
+  showAuthor?: boolean;          // 显示作者信息（默认 true）
+  showSource?: boolean;          // 显示来源（默认 true）
+  showQuoteMark?: boolean;       // 显示装饰大引号（默认 true）
+  autoHeight?: number;
+}
+
+/** 信源类型 */
+export type SourceType = 'media' | 'official' | 'registry' | 'financial' | 'other';
+
+/** 信源可信度状态 */
+export type VerificationStatus = 'confirmed' | 'reported' | 'disputed' | 'unverified';
+
+/** 信源条目 */
+export interface SourceItem {
+  id: string;
+  title: string;
+  publisher: string;
+  date?: string;
+  url?: string;
+  type: SourceType;
+  verificationStatus: VerificationStatus;
+  note?: string;
+}
+
+/** 引用与参考文献列表组件（关闭类型/机构/可信度开关后即为普通参考链接列表） */
+export interface SourceListProps extends BaseComponentProps {
+  title?: string;
+  items: SourceItem[];
+  showType?: boolean;
+  showPublisher?: boolean;
+  showVerificationStatus?: boolean;
+  showNumber?: boolean;            // 显示条目序号（默认 true）
+  titleIcon?: string;              // 标题前置图标 URL（留空不显示）
+  titleIconWidth?: number;         // 标题图标宽度 px（默认 20）
+  titleIconHeight?: number;        // 标题图标高度 px（默认 20）
+  titleIconBorderRadius?: number;  // 标题图标圆角百分比 0-100（默认 0）
+  listIcon?: string;               // 列表项前置图标 URL（留空不显示）
+  listIconWidth?: number;          // 列表项图标宽度 px（默认 16）
+  listIconHeight?: number;         // 列表项图标高度 px（默认 16）
+  listIconBorderRadius?: number;   // 列表项图标圆角百分比 0-100（默认 0）
+  titleFontFamily?: string;        // 标题字体（留空跟随主题）
+  titleFontSize?: number;          // 标题字号 px（默认 14）
+  titleColor?: string;             // 标题颜色（留空跟随主题文字色）
+  listFontFamily?: string;         // 列表条目标题字体（留空跟随主题）
+  listFontSize?: number;           // 列表条目标题字号 px（默认 13）
+  listColor?: string;              // 列表条目标题颜色（留空跟随主题文字色）
+  accentColor?: string;            // 兼容旧数据；仅用于定位按钮等非条目文字强调
+  autoHeight?: number;
 }
 
 /** 关系图节点形态（auto 表示使用组件默认形态） */
@@ -567,6 +794,9 @@ export interface RelationGraphBaseProps extends BaseComponentProps {
   lineDashed?: boolean;                 // 连线默认虚线
   layoutMode?: 'auto' | 'fixed';        // 布局方式（auto 自动布局 / fixed 按节点坐标固定布局）
   fitToBox?: boolean;                   // 是否自动缩放适配组件宽高
+  showControls?: boolean;               // 缩放控件显示：编辑态默认显示；只读态默认隐藏（显式 true 才显示）
+  maxFitScale?: number;                 // 自适应缩放上限倍数（默认 1 只缩不放；调大可放大提高小屏可读性）
+  clickZoom?: boolean;                  // 只读态提供「查看大图」弹窗按钮（默认 true）
 }
 
 /** 人物关系图组件 */
@@ -781,17 +1011,89 @@ export type ComponentProps =
   | FamilyTreeProps
   | ProfileGroupGraphProps
   | MindMapProps
-  | EventOpinionGraphProps;
+  | EventOpinionGraphProps
+  | ProfileCardProps
+  | SectionHeadingProps
+  | TocProps
+  | SourceListProps
+  | StatGridProps
+  | QuoteCardProps;
 
-/** 文章数据结构 */
+/** 当前文章数据结构版本 */
+export const CURRENT_ARTICLE_SCHEMA_VERSION = 2;
+
+/** 纸张预设 key 常量对象（与 PagePaperPreset 类型同名） */
+export const PagePaperPreset = {
+  A4: 'a4',
+  Letter: 'letter',
+  Slide16x9: 'slide16x9',
+  Slide4x3: 'slide4x3',
+  Mobile: 'mobile',
+  Custom: 'custom',
+} as const;
+
+export type PagePaperPreset = (typeof PagePaperPreset)[keyof typeof PagePaperPreset];
+
+/** PagePaperPreset 常量别名（兼容不同命名引用习惯） */
+export const PagePaperPresetKey = PagePaperPreset;
+export const PagePaperPresetOption = PagePaperPreset;
+
+/** 页面方向：纵向 / 横向 */
+export type PageOrientation = 'portrait' | 'landscape';
+
+/** 文章审核发布状态常量对象 */
+export const ArticleStatus = {
+  Draft: 'draft',
+  PendingReview: 'pending_review',
+  Published: 'published',
+} as const;
+
+export type ArticleStatus = (typeof ArticleStatus)[keyof typeof ArticleStatus];
+
+/** 单个页面结构（pages 为 canonical v2 唯一组件数据源） */
+export interface ArticlePage {
+  id: string;                    // 页唯一 ID（page_UUID）
+  title: string;                 // 页标题（留空时目录可回退章节标题）
+  paperPreset: PagePaperPreset;  // 纸张预设
+  orientation: PageOrientation;  // 页面方向（A4/Letter 支持横向交换宽高）
+  containerConfig: ContainerProps; // 页根容器配置（同步为顶层根容器深拷贝）
+  components: ComponentProps[];  // 本页组件列表（含根容器与嵌套后代，扁平存放）
+}
+
+/** 文档级页眉页脚与页码显示配置 */
+export interface ArticlePageChrome {
+  showHeader: boolean;
+  headerText: string;            // 页眉文字（留空使用文档标题）
+  showFooter: boolean;
+  showPageNumber: boolean;
+}
+
+/** 默认页眉页脚配置 */
+export const DEFAULT_ARTICLE_PAGE_CHROME: ArticlePageChrome = {
+  showHeader: false,
+  headerText: '',
+  showFooter: true,
+  showPageNumber: true,
+};
+
+/** 文章数据结构（v2 以 pages 为唯一数据源） */
 export interface Article {
   id: string;                    // 文章唯一ID
   title: string;                 // 文章标题
   creator: string;               // 创建者
   createdAt: string;             // 创建时间 ISO字符串
   updatedAt: string;             // 更新时间 ISO字符串
-  containerConfig: ContainerProps;  // 页面容器配置
-  components: ComponentProps[];  // 组件列表（有序）
+  schemaVersion: number;         // 数据结构版本（当前为 2）
+  pages: ArticlePage[];          // 页面列表（canonical 唯一组件数据源）
+  status: ArticleStatus;         // 本地审核发布状态（缺省迁移为 draft）
+  reviewComment: string;         // 审核意见（驳回原因等，默认 ''）
+  submittedAt?: string;          // 提交送审时间 ISO 字符串
+  reviewedAt?: string;           // 审核时间 ISO 字符串
+  publishedAt?: string;          // 发布时间 ISO 字符串
+  origin?: 'manual' | 'ai';      // 文档来源（手动创建 / AI 生成）
+  pageChrome?: ArticlePageChrome; // 文档级页眉页脚配置
+  containerConfig?: ContainerProps; // 仅旧数据/导入兼容输入，canonical v2 不再写入
+  components?: ComponentProps[];    // 仅旧数据/导入兼容输入，canonical v2 不再写入
 }
 
 /** 文章列表项（列表页展示用，不含组件详情） */
@@ -801,6 +1103,10 @@ export interface ArticleListItem {
   creator: string;
   createdAt: string;
   updatedAt: string;
+  status: ArticleStatus;
+  pageCount: number;
+  source?: 'manual' | 'ai';
+  reviewComment?: string;
 }
 
 /** 基础属性默认值 */
@@ -847,6 +1153,10 @@ export function createDefaultContainerProps(id: string): ContainerProps {
     autoHeight: 0,
     backgroundImage: '',
     backgroundImageMode: 'normal',
+    layoutMode: 'flow',
+    flowDirection: 'vertical',
+    flowGap: 24,
+    flowStackOnNarrow: true,
   };
 }
 
@@ -871,6 +1181,10 @@ export function createDefaultImageProps(id: string): ImageProps {
     src: '',
     borderRadius: 0,
     objectFit: 'contain',
+    caption: '',
+    credit: '',
+    sourceUrl: '',
+    captionAlign: 'center',
   };
 }
 
@@ -915,6 +1229,8 @@ export function createDefaultTimelineProps(id: string): TimelineProps {
     headerTitle: '',
     headerSubtitle: '',
     showSortToggle: false,
+    showStatusLabel: true,
+    expandable: true,
   };
 }
 
@@ -947,6 +1263,9 @@ export function createDefaultQRCodeProps(id: string): QRCodeProps {
     color: '#000000',
     bgColor: '#FFFFFF',
     borderRadius: 0,
+    caption: '',
+    logo: '',
+    downloadable: false,
   };
 }
 
@@ -957,6 +1276,9 @@ export function createDefaultIconAggregationProps(id: string): IconAggregationPr
     icons: [],
     overlapRatio: 0.5,
     iconSize: 48,
+    shape: 'circle',
+    showLabel: false,
+    labelPosition: 'bottom',
   };
 }
 
@@ -1204,13 +1526,32 @@ function createDefaultTableCell(): TableCell {
 
 /** 表格组件默认属性 */
 export function createDefaultTableProps(id: string): TableProps {
-  const columns: TableColumn[] = ['列 1', '列 2', '列 3'].map((title) => ({
+  const columnDefs = [
+    { title: '指标', width: 2, align: 'left' as const, type: 'text' as const },
+    { title: '数值', width: 1, align: 'right' as const, type: 'number' as const },
+    { title: '说明', width: 2, align: 'left' as const, type: 'text' as const },
+  ];
+  const columns: TableColumn[] = columnDefs.map((col) => ({
     id: `column_${uuidv4()}`,
-    title,
+    title: col.title,
+    width: col.width,
+    align: col.align,
+    type: col.type,
+    decimals: col.type === 'number' ? 0 : null,
+    thousandSeparator: col.type === 'number',
   }));
-  const rows: TableRow[] = Array.from({ length: 2 }, () => ({
+  const sampleRows = [
+    ['营业收入', '1285000', '示例数据：金额列支持千分位与小数位'],
+    ['同比增长', '0.325', '可设置小数位 1 并在数值列以比例展示'],
+  ];
+  const rows: TableRow[] = sampleRows.map((vals) => ({
     id: `row_${uuidv4()}`,
-    cells: columns.map(() => createDefaultTableCell()),
+    cells: vals.map((val, idx) => ({
+      ...createDefaultTableCell(),
+      title: val,
+      note: idx === 0 && val === '1285000' ? '示例备注' : '',
+      source: idx === 0 && val === '1285000' ? '示例来源' : '',
+    })),
   }));
   return {
     ...createBaseProps(id, ComponentType.Table, '表格', 640, 0),
@@ -1222,6 +1563,12 @@ export function createDefaultTableProps(id: string): TableProps {
     headerTextColor: '#303133',
     textColor: '#606266',
     subtitleColor: '#909399',
+    zebra: true,
+    density: 'normal',
+    maxBodyHeight: 0,
+    stickyHeader: false,
+    showCellNote: true,
+    showCellSource: true,
     autoHeight: 0,
   };
 }
@@ -1240,6 +1587,7 @@ export function createDefaultEventStreamProps(id: string): EventStreamProps {
       time: '11分钟前',
       title: '又有美国议员乘美军机窜访中国台湾',
       description: '',
+      detail: '示例详情：点击「展开详情」查看背景说明、核查要点或补充时间线。',
       categoryId: pelosi.id,
       badge: '新',
       badgeColor: '#e8475b',
@@ -1311,6 +1659,7 @@ export function createDefaultEventStreamProps(id: string): EventStreamProps {
       imageUrl: '',
       sourceName: '台海网',
       sourceAvatar: '',
+      sourceUrl: 'https://example.com',
       sourceText: '【#台军方称今天解放军21架次军机6艘次军舰在台海周边活动#】据台军方最新发布的统计，截至今天（11日）下午5时，共侦获解放军军机21架次、军舰6艘次，持续在台海周边活动。',
     },
     {
@@ -1356,11 +1705,35 @@ export function createDefaultEventStreamProps(id: string): EventStreamProps {
     descriptionColor: '#606266',
     cardBackgroundColor: '#f5f6f8',
     autoHeight: 0,
+    expandable: true,
+    syncCategoryQuery: true,
   };
 }
 
 /** 对照板组件默认属性 */
 export function createDefaultComparisonBoardProps(id: string): ComparisonBoardProps {
+  const colLeftId = `col_${uuidv4()}`;
+  const colRightId = `col_${uuidv4()}`;
+  const columns: ComparisonColumn[] = [
+    {
+      id: colLeftId,
+      title: '昆明事件',
+      date: '2014年3月1日',
+      width: 1,
+      color: '#1f1f1f',
+      bgColor: '#f6f7f9',
+      textColor: '#1f2937',
+    },
+    {
+      id: colRightId,
+      title: '伦敦事件',
+      date: '2017年3月22日',
+      width: 1,
+      color: '#009a6f',
+      bgColor: '#f2faf7',
+      textColor: '#1f2937',
+    },
+  ];
   const buildRow = (
     leftTitle: string,
     leftSubtitle: string,
@@ -1368,21 +1741,22 @@ export function createDefaultComparisonBoardProps(id: string): ComparisonBoardPr
     rightTitle: string,
     rightSubtitle: string,
     rightLogos: string[],
+    highlightColumnId = '',
   ): ComparisonRow => ({
     id: `row_${uuidv4()}`,
-    leftTitle,
-    leftSubtitle,
-    leftLogos,
-    rightTitle,
-    rightSubtitle,
-    rightLogos,
+    cells: {
+      [colLeftId]: { title: leftTitle, subtitle: leftSubtitle, logos: leftLogos },
+      [colRightId]: { title: rightTitle, subtitle: rightSubtitle, logos: rightLogos },
+    },
+    source: '',
+    highlightColumnId,
   });
   const sections: ComparisonSection[] = [
     {
       id: `section_${uuidv4()}`,
       title: '定性用词',
       rows: [
-        buildRow('持刀袭击', 'Knife attack', ['CNN', 'AP'], '恐怖袭击', 'Terror attack', ['BBC', 'Reuters']),
+        buildRow('持刀袭击', 'Knife attack', ['CNN', 'AP'], '恐怖袭击', 'Terror attack', ['BBC', 'Reuters'], colRightId),
         buildRow('暴力', 'Violence', ['The Guardian', 'Al Jazeera'], '恐怖主义', 'Terrorism', ['The Guardian', 'Al Jazeera']),
         buildRow('持刀砍杀', 'Knife-wielding', ['CCTV'], '恐怖袭击', 'Terrorist attack', ['CNN']),
         buildRow('维汉冲突', 'Uighur-Han conflicts', ['CNN'], '恐怖袭击', 'Terrorist attack', ['CNN']),
@@ -1403,16 +1777,9 @@ export function createDefaultComparisonBoardProps(id: string): ComparisonBoardPr
     ...createBaseProps(id, ComponentType.ComparisonBoard, '对照板', 760, 0),
     title: '外媒对中外两起恐怖事件的新闻用词对比',
     subtitle: '同一类事件，不同视角：从措辞差异看媒体叙事',
-    leftTitle: '昆明事件',
-    rightTitle: '伦敦事件',
-    leftDate: '2014年3月1日',
-    rightDate: '2017年3月22日',
-    leftColor: '#1f1f1f',
-    rightColor: '#009a6f',
-    leftBgColor: '#232323',
-    rightBgColor: '#009a6f',
-    leftTextColor: '#ffffff',
-    rightTextColor: '#ffffff',
+    columns,
+    accentColor: '',
+    mobileLayout: 'stack',
     sections,
     footerName: '资料来源：BBC、CNN、卫报等公开报道',
     footerNote: '示例内容仅用于演示对照排版效果',
@@ -1444,6 +1811,7 @@ export function createDefaultSocialPostCardProps(id: string): SocialPostCardProp
       views: 1280000,
     },
     showMetrics: true,
+    variant: 'post',
     footerNote: '',
     autoHeight: 0,
   };
@@ -1471,5 +1839,166 @@ export function createDefaultEventOpinionGraphProps(id: string): EventOpinionGra
     lineDashed: false,
     layoutMode: 'fixed',
     fitToBox: true,
+  };
+}
+
+/** 通用主体档案卡默认属性 */
+export function createDefaultProfileCardProps(id: string): ProfileCardProps {
+  return {
+    ...createBaseProps(id, ComponentType.ProfileCard, '主体档案卡', 620, 0),
+    padding: { top: 20, right: 24, bottom: 20, left: 24 },
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    backgroundColor: '#FFFFFF',
+    boxBorderRadius: 16,
+    avatar: '',
+    name: '主体名称',
+    latinName: 'Subject Name',
+    title: '身份 / 定位 / 核心标签',
+    subtitle: '一句话简介：适用于人物档案、企业名片、产品摘要与项目档案。',
+    fields: [
+      { id: `field_${uuidv4()}`, label: '成立/出生', value: '2017 年 · 中国苏州' },
+      { id: `field_${uuidv4()}`, label: '总部/所在地', value: '江苏省苏州市' },
+      { id: `field_${uuidv4()}`, label: '核心领域', value: '智能清洁与机器人技术' },
+      { id: `field_${uuidv4()}`, label: '代表产品', value: '高速数字马达、扫地机器人' },
+    ],
+    tags: ['示例标签', '公开资料整理'],
+    accentColor: '',
+    theme: 'light',
+    layout: 'horizontal',
+    sourceNote: '',
+    fieldColumns: 'auto',
+    autoHeight: 0,
+  };
+}
+
+/** 章节标题默认属性 */
+export function createDefaultSectionHeadingProps(id: string): SectionHeadingProps {
+  return {
+    ...createBaseProps(id, ComponentType.SectionHeading, '章节标题', 800, 0),
+    index: '01',
+    title: '新章节标题',
+    englishLabel: 'SECTION 01',
+    intro: '',
+    level: 2,
+    anchorId: `sec-${uuidv4().replace(/-/g, '').slice(0, 8)}`,
+    divider: true,
+    accentColor: '',
+    autoHeight: 0,
+  };
+}
+
+/** 目录组件默认属性 */
+export function createDefaultTocProps(id: string): TocProps {
+  return {
+    ...createBaseProps(id, ComponentType.Toc, '目录', 800, 0),
+    title: '本文目录',
+    maxLevel: 3,
+    showProgress: true,
+    sticky: false,
+    accentColor: '',
+    autoHeight: 0,
+  };
+}
+
+/** 信源/参考文献列表默认属性 */
+export function createDefaultSourceListProps(id: string): SourceListProps {
+  return {
+    ...createBaseProps(id, ComponentType.SourceList, '信源列表', 800, 0),
+    title: '参考来源',
+    items: [
+      {
+        id: `source_${uuidv4()}`,
+        title: '示例来源：行业研究报告摘要',
+        publisher: '示例研究机构',
+        date: '2026-01-15',
+        url: 'https://example.com/report-1',
+        type: 'media',
+        verificationStatus: 'reported',
+        note: '',
+      },
+      {
+        id: `source_${uuidv4()}`,
+        title: '示例来源：官方新闻稿与产品说明',
+        publisher: '示例企业官网',
+        date: '2026-03-20',
+        url: 'https://example.com/press-2',
+        type: 'official',
+        verificationStatus: 'confirmed',
+        note: '',
+      },
+      {
+        id: `source_${uuidv4()}`,
+        title: '示例来源：企业工商登记公开信息',
+        publisher: '公开工商登记平台',
+        date: '2026-06-01',
+        url: '',
+        type: 'registry',
+        verificationStatus: 'reported',
+        note: '',
+      },
+    ],
+    showType: true,
+    showPublisher: true,
+    showVerificationStatus: true,
+    showNumber: true,
+    titleIcon: '',
+    titleIconWidth: 20,
+    titleIconHeight: 20,
+    titleIconBorderRadius: 0,
+    listIcon: '',
+    listIconWidth: 16,
+    listIconHeight: 16,
+    listIconBorderRadius: 0,
+    titleFontFamily: '',
+    titleFontSize: 14,
+    titleColor: '',
+    listFontFamily: '',
+    listFontSize: 13,
+    listColor: '',
+    accentColor: '',
+    autoHeight: 0,
+  };
+}
+
+/** 数字看板组件默认属性 */
+export function createDefaultStatGridProps(id: string): StatGridProps {
+  return {
+    ...createBaseProps(id, ComponentType.StatGrid, '数字看板', 900, 0),
+    title: '',
+    items: [
+      { id: `stat_${uuidv4()}`, value: 1987, unit: '年', prefix: '', label: '创立起点', note: '', trend: '', trendDirection: 'flat', color: '' },
+      { id: `stat_${uuidv4()}`, value: 100000, unit: '转/分', prefix: '', label: '高速马达转速', note: '示例数据', trend: '+25%', trendDirection: 'up', color: '' },
+      { id: `stat_${uuidv4()}`, value: 400, unit: '亿', prefix: '¥', label: '营收规模', note: '示例数据', trend: '+32.5%', trendDirection: 'up', color: '' },
+      { id: `stat_${uuidv4()}`, value: 6000, unit: '人', prefix: '', label: '研发团队规模', note: '', trend: '', trendDirection: 'flat', color: '' },
+    ],
+    columns: 'auto',
+    variant: 'card',
+    numberFont: 'sans',
+    decimals: 0,
+    thousandSeparator: true,
+    accentColor: '',
+    align: 'center',
+    autoHeight: 0,
+  };
+}
+
+/** 引文/金句卡组件默认属性 */
+export function createDefaultQuoteCardProps(id: string): QuoteCardProps {
+  return {
+    ...createBaseProps(id, ComponentType.QuoteCard, '引文卡片', 640, 0),
+    quote: '真正伟大的产品，是把别人认为做不到的事情做成日常。创新不是一句口号，而是每一天对细节的极致追问。',
+    author: '示例人物',
+    role: '企业创始人 / 首席执行官',
+    source: '公开访谈摘录（示例）',
+    sourceUrl: '',
+    avatar: '',
+    theme: 'light',
+    size: 'md',
+    accentColor: '',
+    showAuthor: true,
+    showSource: true,
+    showQuoteMark: true,
+    autoHeight: 0,
   };
 }

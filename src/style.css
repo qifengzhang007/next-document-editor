@@ -167,6 +167,38 @@ code {
   box-sizing: border-box;
 }
 
+/* 引用/信源双向跳转高亮提示（全局类，跨 scoped 样式生效） */
+@keyframes citeFlashPulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(138, 106, 36, 0);
+  }
+  20%,
+  60% {
+    box-shadow: 0 0 0 4px rgba(138, 106, 36, 0.28);
+  }
+}
+
+.cite-flash-highlight {
+  scroll-margin-top: 90px;
+  border-radius: 4px;
+  outline: 2px solid var(--article-accent, #8a6a24);
+  outline-offset: 2px;
+  animation: citeFlashPulse 1.5s ease-in-out;
+}
+
+sup.rich-text-cite {
+  color: var(--article-accent, #2563eb);
+  font-weight: 600;
+  margin: 0 1px;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+sup.rich-text-cite.is-dangling {
+  color: var(--article-danger, #dc2626) !important;
+}
+
 #center {
   display: flex;
   flex-direction: column;
@@ -291,5 +323,166 @@ code {
   &::after {
     right: 0;
     border-right-color: var(--border);
+  }
+}
+
+/* 全局导出/打印通用规则：隐藏交互控件并展开折叠详情 */
+.relation-zoom-open-btn,
+.es-detail-toggle.export-hide,
+.tl-detail-toggle.export-hide {
+  user-select: none;
+}
+
+/* 打印 / 导出 PDF（window.print） */
+@page {
+  margin: 0;
+}
+
+@media print {
+  html,
+  body,
+  #app {
+    background: #ffffff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: auto !important;
+    height: auto !important;
+    min-height: auto !important;
+    overflow: visible !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .preview-header,
+  .preview-workspace,
+  .preview-navigator,
+  .preview-nav-drawer-mask,
+  .preview-review-bar,
+  .preview-review-banner,
+  .preview-print-mask,
+  .image-export-stage,
+  .image-export-mask,
+  .export-hide,
+  .relation-zoom-controls,
+  .relation-zoom-open-btn,
+  .component-toolbar,
+  .rich-text-toolbar,
+  .rich-text-embed-toolbar,
+  .resize-handle,
+  .el-overlay,
+  .el-message,
+  .el-select__popper,
+  .el-popper {
+    display: none !important;
+  }
+
+  .article-preview {
+    display: block !important;
+    position: static !important;
+    height: auto !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    min-height: 0 !important;
+  }
+
+  .print-all-pages {
+    display: block !important;
+    position: static !important;
+    left: auto !important;
+    top: auto !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    z-index: auto !important;
+    width: auto !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+  }
+
+  .print-all-pages .preview-page-sheet {
+    break-after: page;
+    page-break-after: always;
+    box-shadow: none !important;
+    border: none !important;
+    margin: 0 !important;
+    transform: none !important;
+    max-width: none !important;
+    border-radius: 0 !important;
+    overflow: visible !important;
+  }
+
+  .print-all-pages .preview-page-sheet:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+
+  .preview-content {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    overflow: visible !important;
+  }
+
+  .preview-content .component-wrapper,
+  .print-all-pages .component-wrapper {
+    box-shadow: none;
+  }
+
+  .preview-content .component-wrapper[style*='sticky'],
+  .preview-content .toc-card,
+  .print-all-pages .component-wrapper[style*='sticky'],
+  .print-all-pages .toc-card {
+    position: relative !important;
+    top: auto !important;
+  }
+
+  .preview-content .container-component,
+  .preview-content .rich-text-body,
+  .preview-content .rich-text-editor,
+  .preview-content .table-scroll-box,
+  .print-all-pages .container-component,
+  .print-all-pages .rich-text-body,
+  .print-all-pages .rich-text-editor,
+  .print-all-pages .table-scroll-box {
+    overflow: visible !important;
+    max-height: none !important;
+  }
+
+  .preview-content .container-component:not(.is-flow),
+  .preview-content .rich-text-body,
+  .preview-content .table-scroll-box,
+  .print-all-pages .container-component:not(.is-flow),
+  .print-all-pages .rich-text-body,
+  .print-all-pages .table-scroll-box {
+    height: auto !important;
+  }
+
+  .print-all-pages .is-root-flow-container {
+    margin-left: 0 !important;
+  }
+
+  .es-detail.is-collapsed,
+  .tl-detail.is-collapsed {
+    display: block !important;
+  }
+
+  .profile-card-root,
+  .quote-card,
+  .stat-grid-item,
+  .sl-item,
+  tr,
+  .section-heading {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  a {
+    text-decoration: none;
   }
 }

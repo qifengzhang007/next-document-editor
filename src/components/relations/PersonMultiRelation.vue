@@ -151,6 +151,10 @@ function handleNodeDragEnd(node: RGNode): void {
       :data="graphData"
       :line-style-patch="lineStylePatch"
       :readonly="readonly"
+      :show-controls="readonly ? component.showControls === true : component.showControls !== false"
+      :max-fit-scale="component.maxFitScale"
+      :fit-to-box="component.fitToBox ?? true"
+      :aria-label="component.name"
       empty-text="暂无人物节点，请在右侧属性面板添加节点或恢复示例数据"
       @node-drag-end="handleNodeDragEnd"
     >

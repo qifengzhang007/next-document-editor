@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import type { CSSProperties } from 'vue';
 import { Close } from '@element-plus/icons-vue';
 import { ElMessageBox } from 'element-plus';
 import type {
@@ -19,18 +20,25 @@ import type {
   OrgRelationGraphProps,
   PersonMultiRelationProps,
   PersonRelationGraphProps,
+  ProfileCardProps,
+  QuoteCardProps,
   QRCodeProps,
+  StatGridProps,
   RichTextProps,
+  SectionHeadingProps,
   SocialPostCardProps,
+  SourceListProps,
   TableProps,
   TableSelection,
   TextProps,
   TimelineProps,
+  TocProps,
   TreeRelationProps,
   VideoProps,
 } from '../../types/article';
-import { ComponentType } from '../../types/article';
+import { ComponentType, RELATION_GRAPH_TYPES } from '../../types/article';
 import {
+  AUTO_HEIGHT_COMPONENT_TYPES,
   getContainedComponents,
   getContainerEffectiveHeight,
   getDirectContainerChildren,
@@ -58,22 +66,38 @@ import EventOpinionGraph from '../relations/EventOpinionGraph.vue';
 import EventStreamComponent from './EventStreamComponent.vue';
 import ComparisonBoardComponent from './ComparisonBoardComponent.vue';
 import SocialPostCardComponent from './SocialPostCardComponent.vue';
+import ProfileCardComponent from './ProfileCardComponent.vue';
+import SectionHeadingComponent from './SectionHeadingComponent.vue';
+import TocComponent from './TocComponent.vue';
+import SourceListComponent from './SourceListComponent.vue';
+import StatGridComponent from './StatGridComponent.vue';
+import QuoteCardComponent from './QuoteCardComponent.vue';
 
-const props = defineProps<{
-  component: ComponentProps;
-  selectedId?: string;
-  readonly?: boolean;
-  /** 同画布中所有组件（用于检测子组件） */
-  allComponents?: ComponentProps[];
-  /** 父级容器的坐标原点（画布绝对坐标），用于嵌套渲染时换算相对定位 */
-  origin?: { x: number; y: number };
-  /** 祖先组件ID，防止异常数据导致嵌套渲染死循环 */
-  ancestorIds?: string[];
-  /** 正在被拖拽的组件ID（由编辑器统一维护，保证组件跨容器重挂载后拖拽不中断） */
-  draggingId?: string;
-  /** 表格组件当前选中的表头或单元格（由编辑器统一维护） */
-  tableSelection?: TableSelection | null;
-}>();
+const props = withDefaults(
+  defineProps<{
+    component: ComponentProps;
+    selectedId?: string;
+    readonly?: boolean;
+    /** 同画布中所有组件（用于检测子组件） */
+    allComponents?: ComponentProps[];
+    /** 父级容器的坐标原点（画布绝对坐标），用于嵌套渲染时换算相对定位 */
+    origin?: { x: number; y: number };
+    /** 祖先组件ID，防止异常数据导致嵌套渲染死循环 */
+    ancestorIds?: string[];
+    /** 正在被拖拽的组件ID（由编辑器统一维护，保证组件跨容器重挂载后拖拽不中断） */
+    draggingId?: string;
+    /** 表格组件当前选中的表头或单元格（由编辑器统一维护） */
+    tableSelection?: TableSelection | null;
+    /** 父级容器布局模式（顶层组件按 absolute 摆放自身） */
+    parentLayoutMode?: 'absolute' | 'flow';
+    /** 父级流式容器的流方向 */
+    parentFlowDirection?: 'vertical' | 'horizontal';
+  }>(),
+  {
+    parentLayoutMode: 'absolute',
+    parentFlowDirection: 'vertical',
+  },
+);
 
 const emit = defineEmits<{
   select: [id: string];
@@ -89,8 +113,10 @@ const emit = defineEmits<{
   resizeEnd: [];
 }>();
 
-/** 组件外壳 DOM 引用（用于自适应高度组件缩放时读取实际渲染高度） */
+/** 组件外壳 DOM 引用（用于自适应高度组件缩放时读取实际渲染尺寸） */
 const wrapperRef = ref<HTMLElement | null>(null);
+/** flow 容器内部 flex 内容层 */
+const flowContentRef = ref<HTMLElement | null>(null);
 
 /** 当前组件是否正在拖拽中 */
 const isDragging = computed(() => props.draggingId === props.component.id);
@@ -127,13 +153,69 @@ const eventStreamProps = computed(() => props.component as EventStreamProps);
 const comparisonBoardProps = computed(() => props.component as ComparisonBoardProps);
 const socialPostCardProps = computed(() => props.component as SocialPostCardProps);
 const eventOpinionGraphProps = computed(() => props.component as EventOpinionGraphProps);
+const profileCardProps = computed(() => props.component as ProfileCardProps);
+const sectionHeadingProps = computed(() => props.component as SectionHeadingProps);
+const tocProps = computed(() => props.component as TocProps);
+const sourceListProps = computed(() => props.component as SourceListProps);
+const statGridProps = computed(() => props.component as StatGridProps);
+const quoteCardProps = computed(() => props.component as QuoteCardProps);
+
+/** 关系图只读态「查看大图」弹窗（统一覆盖全部 10 种关系图组件） */
+const isRelationGraphType = computed(() => RELATION_GRAPH_TYPES.includes(props.component.type));
+const isRelationGraphZoomEnabled = computed(() => {
+  const raw = (props.component as { clickZoom?: boolean }).clickZoom;
+  return raw ?? true;
+});
+const relationZoomVisible = ref(false);
+const relationZoomComponent = ref<ComponentProps | null>(null);
+const relationZoomStageSize = ref({ width: 1200, height: 640 });
+
+function openRelationZoomDialog(): void {
+  const dialogWidth = Math.min(1400, Math.max(860, Math.floor(window.innerWidth * 0.92) - 64));
+  const dialogHeight = Math.max(420, Math.min(860, Math.floor(window.innerHeight * 0.72)));
+  const copy = JSON.parse(JSON.stringify(props.component)) as ComponentProps & {
+    showControls?: boolean;
+    clickZoom?: boolean;
+  };
+  copy.x = 0;
+  copy.y = 0;
+  copy.width = dialogWidth;
+  copy.height = dialogHeight;
+  copy.margin = { top: 0, right: 0, bottom: 0, left: 0 };
+  copy.padding = { top: 0, right: 0, bottom: 0, left: 0 };
+  copy.borderWidth = 0;
+  copy.boxShadow = 'none';
+  copy.showControls = true;
+  copy.clickZoom = false;
+  relationZoomStageSize.value = { width: dialogWidth, height: dialogHeight };
+  relationZoomComponent.value = copy;
+  relationZoomVisible.value = true;
+}
 
 /** 当前组件是否选中 */
 const isSelected = computed(() => props.selectedId === props.component.id);
+const isContainer = computed(() => componentType.value === ComponentType.Container);
+const isFlowContainer = computed(
+  () => isContainer.value && containerProps.value.layoutMode === 'flow',
+);
+/** 根级 flow 容器：以普通文档流参与画布/预览高度撑开 */
+const isRootFlowContainer = computed(
+  () => isFlowContainer.value && props.parentLayoutMode !== 'flow',
+);
+/** 当前组件是否作为流内子项排列 */
+const isFlowItem = computed(
+  () => props.parentLayoutMode === 'flow' && (props.component.flowPlacement ?? 'flow') !== 'absolute',
+);
+const isFlowLocalAbsolute = computed(
+  () => props.parentLayoutMode === 'flow' && props.component.flowPlacement === 'absolute',
+);
+const isAutoHeightType = computed(() => AUTO_HEIGHT_COMPONENT_TYPES.includes(props.component.type));
+const flowDirection = computed(() => containerProps.value.flowDirection ?? 'vertical');
+const isNarrowStacked = ref(false);
 
-/** 页面容器背景图片样式（设置了背景图时生效，按缩放模式映射为 CSS background 属性） */
+/** 页面容器背景图片样式 */
 const containerBackgroundStyle = computed<Record<string, string>>(() => {
-  if (componentType.value !== ComponentType.Container) {
+  if (!isContainer.value) {
     return {};
   }
   const imageUrl = containerProps.value.backgroundImage?.trim();
@@ -160,26 +242,163 @@ const containerBackgroundStyle = computed<Record<string, string>>(() => {
   }
 });
 
-/** 当前渲染原点（画布绝对坐标），顶层组件为 (0, 0) */
+/** 容器主题令牌 → CSS 变量（沿 DOM 树自然级联到嵌套子组件与富文本 v-html） */
+const themeCssVars = computed<Record<string, string>>(() => {
+  if (!isContainer.value || !containerProps.value.theme) {
+    return {};
+  }
+  const theme = containerProps.value.theme;
+  const map: Record<string, string> = {
+    '--article-ink': theme.ink,
+    '--article-paper': theme.paper,
+    '--article-accent': theme.accent,
+    '--article-muted': theme.muted,
+    '--article-line': theme.line,
+    '--article-success': theme.success,
+    '--article-warning': theme.warning,
+    '--article-danger': theme.danger,
+  };
+  return Object.fromEntries(Object.entries(map).filter(([, value]) => Boolean(value)));
+});
+
 const originX = computed(() => props.origin?.x ?? 0);
 const originY = computed(() => props.origin?.y ?? 0);
 
-/** 组件实际渲染高度：容器按高度/最小高度/自动扩展高度计算 */
 const renderHeight = computed(() => {
-  if (componentType.value === ComponentType.Container) {
-    return getContainerEffectiveHeight(containerProps.value);
+  if (isContainer.value) {
+    return isFlowContainer.value ? 0 : getContainerEffectiveHeight(containerProps.value);
+  }
+  if (isFlowItem.value && isAutoHeightType.value) {
+    return 0;
   }
   return props.component.height;
 });
 
-/** 检测位于当前组件边界范围内的子组件（用于拖拽同步移动、删除确认） */
+/** 组件流内/绝对定位外壳样式 */
+const wrapperStyle = computed<CSSProperties>(() => {
+  const c = props.component;
+  const m = c.margin;
+  const base: CSSProperties = {
+    width: c.width > 0 ? `${c.width}px` : 'auto',
+    padding: `${c.padding.top}px ${c.padding.right}px ${c.padding.bottom}px ${c.padding.left}px`,
+    border: `${c.borderWidth}px ${c.borderStyle} ${c.borderColor}`,
+    borderRadius: c.boxBorderRadius ? `${c.boxBorderRadius}px` : undefined,
+    boxShadow: c.boxShadow || undefined,
+    backgroundColor: c.backgroundColor !== 'transparent' ? c.backgroundColor : undefined,
+    ...containerBackgroundStyle.value,
+    ...themeCssVars.value,
+    zIndex: c.zIndex,
+    boxSizing: 'border-box',
+    cursor: props.readonly ? 'default' : 'move',
+  };
+
+  if (isRootFlowContainer.value) {
+    return {
+      ...base,
+      position: 'relative',
+      left: 'auto',
+      top: 'auto',
+      width: c.width > 0 ? `${c.width}px` : '100%',
+      maxWidth: '100%',
+      height: 'auto',
+      minHeight: containerProps.value.minHeight > 0 ? `${containerProps.value.minHeight}px` : undefined,
+      margin: `${m.top}px 0 ${m.bottom}px ${Math.max(0, c.x)}px`,
+      cursor: props.readonly ? 'default' : 'default',
+    };
+  }
+
+  if (isFlowItem.value) {
+    const stickyTop = c.flowSticky ? `${c.flowStickyTop ?? 16}px` : 'auto';
+    const heightStyle = isContainer.value
+      ? 'auto'
+      : isAutoHeightType.value
+        ? 'auto'
+        : c.height > 0
+          ? `${c.height}px`
+          : 'auto';
+    if (props.parentFlowDirection === 'horizontal') {
+      return {
+        ...base,
+        position: c.flowSticky ? 'sticky' : 'relative',
+        top: stickyTop,
+        left: 'auto',
+        flex: `${Math.max(1, c.width || 100)} 1 0px`,
+        width: 'auto',
+        minWidth: '0px',
+        maxWidth: '100%',
+        height: heightStyle,
+        minHeight:
+          isContainer.value && containerProps.value.minHeight > 0
+            ? `${containerProps.value.minHeight}px`
+            : undefined,
+        margin: `${m.top}px ${m.right}px ${m.bottom}px ${m.left}px`,
+        alignSelf: c.flowSticky ? 'flex-start' : undefined,
+      };
+    }
+    const marginLeft = c.flowFullBleed
+      ? `calc(${m.left}px - var(--flow-inset-x, 0px))`
+      : `${m.left}px`;
+    const marginRight = c.flowFullBleed
+      ? `calc(${m.right}px - var(--flow-inset-x, 0px))`
+      : `${m.right}px`;
+    return {
+      ...base,
+      position: c.flowSticky ? 'sticky' : 'relative',
+      top: stickyTop,
+      left: 'auto',
+      width: c.flowFullBleed ? 'auto' : c.width > 0 ? `${c.width}px` : '100%',
+      maxWidth: c.flowFullBleed ? undefined : `calc(100% - ${m.left + m.right}px)`,
+      height: heightStyle,
+      minHeight:
+        isContainer.value && containerProps.value.minHeight > 0
+          ? `${containerProps.value.minHeight}px`
+          : undefined,
+      margin: `${m.top}px ${marginRight} ${m.bottom}px ${marginLeft}`,
+      alignSelf: 'stretch',
+    };
+  }
+
+  if (isFlowLocalAbsolute.value) {
+    return {
+      ...base,
+      position: 'absolute',
+      left: `${c.x}px`,
+      top: `${c.y}px`,
+      height: renderHeight.value > 0 ? `${renderHeight.value}px` : 'auto',
+      margin: `${m.top}px ${m.right}px ${m.bottom}px ${m.left}px`,
+    };
+  }
+
+  return {
+    ...base,
+    position: 'absolute',
+    left: `${c.x - originX.value}px`,
+    top: `${c.y - originY.value}px`,
+    height: renderHeight.value > 0 ? `${renderHeight.value}px` : 'auto',
+    margin: `${m.top}px ${m.right}px ${m.bottom}px ${m.left}px`,
+  };
+});
+
+/** flow 内容层 flex 样式与通栏偏移变量 */
+const flowContentStyle = computed(() => {
+  const c = containerProps.value;
+  const insetX = Math.max(c.padding.left, c.padding.right) + c.borderWidth;
+  return {
+    display: 'flex',
+    flexDirection:
+      isNarrowStacked.value || flowDirection.value !== 'horizontal' ? 'column' : 'row',
+    flexWrap: 'nowrap',
+    gap: `${c.flowGap ?? 24}px`,
+    '--flow-inset-x': `${insetX}px`,
+  } as CSSProperties;
+});
+
 const childComponents = computed(() =>
   getContainedComponents(props.component, props.allComponents ?? []),
 );
 
-/** 容器的直接子组件（用于嵌套渲染） */
 const directChildComponents = computed(() => {
-  if (componentType.value !== ComponentType.Container || !props.allComponents) {
+  if (!isContainer.value || !props.allComponents) {
     return [];
   }
   const ancestors = props.ancestorIds ?? [];
@@ -188,7 +407,7 @@ const directChildComponents = computed(() => {
   );
 });
 
-/** 容器内部坐标原点（画布绝对坐标），子组件据此换算相对定位 */
+/** 容器内部坐标原点（仅 absolute 子项用于换算 left/top） */
 const containerInnerOrigin = computed(() => ({
   x:
     props.component.x +
@@ -202,25 +421,79 @@ const containerInnerOrigin = computed(() => ({
     props.component.padding.top,
 }));
 
+/** 传递给子组件的渲染原点 */
+const childOrigin = computed(() =>
+  isFlowContainer.value ? { x: 0, y: 0 } : containerInnerOrigin.value,
+);
+
+let flowResizeObserver: ResizeObserver | null = null;
+let lastEmittedContainerHeight = -1;
+
+function measureFlowContainer(): void {
+  if (!isFlowContainer.value) return;
+  const content = flowContentRef.value;
+  if (content) {
+    const narrow =
+      flowDirection.value === 'horizontal' &&
+      (containerProps.value.flowStackOnNarrow ?? true) &&
+      content.clientWidth < 640;
+    isNarrowStacked.value = narrow;
+    const verticalExtra =
+      containerProps.value.padding.top +
+      containerProps.value.padding.bottom +
+      containerProps.value.borderWidth * 2;
+    const totalHeight = Math.ceil(content.getBoundingClientRect().height + verticalExtra);
+    if (totalHeight > 0 && Math.abs(totalHeight - lastEmittedContainerHeight) >= 1) {
+      lastEmittedContainerHeight = totalHeight;
+      emit('autoHeight', props.component.id, totalHeight);
+    }
+  }
+}
+
+function setupFlowObserver(): void {
+  flowResizeObserver?.disconnect();
+  flowResizeObserver = null;
+  if (!isFlowContainer.value || typeof ResizeObserver === 'undefined') return;
+  flowResizeObserver = new ResizeObserver(() => measureFlowContainer());
+  if (flowContentRef.value) {
+    flowResizeObserver.observe(flowContentRef.value);
+  }
+  if (wrapperRef.value) {
+    flowResizeObserver.observe(wrapperRef.value);
+  }
+  measureFlowContainer();
+}
+
+onMounted(() => {
+  setupFlowObserver();
+});
+
+watch(
+  () => [isFlowContainer.value, flowDirection.value, flowContentRef.value],
+  () => {
+    setupFlowObserver();
+  },
+);
+
+onBeforeUnmount(() => {
+  flowResizeObserver?.disconnect();
+  flowResizeObserver = null;
+});
+
 function handleClick(): void {
   if (!props.readonly) {
     emit('select', props.component.id);
   }
 }
 
-/**
- * 开始拖拽移动组件：
- * 仅通知编辑器拖拽起点，后续 mousemove / mouseup 由编辑器统一监听并更新位置，
- * 避免拖动过程中组件跨容器切换渲染归属（实例销毁重建）导致拖拽中断。
- */
 function onDragStart(event: MouseEvent): void {
-  if (props.readonly) return;
+  if (props.readonly || isRootFlowContainer.value) return;
   const target = event.target as HTMLElement | null;
-  // 点击删除按钮、富文本或关系图内部交互区时，不触发拖拽；组件名称标签栏可拖动
   if (
     target?.closest('.component-delete-btn') ||
     target?.closest('.rich-text-no-drag') ||
-    target?.closest('.relation-no-drag')
+    target?.closest('.relation-no-drag') ||
+    target?.closest('.profile-no-drag')
   ) {
     return;
   }
@@ -230,13 +503,11 @@ function onDragStart(event: MouseEvent): void {
   event.stopPropagation();
 }
 
-/** 开始拖拽调整尺寸 */
 function onResizeStart(event: MouseEvent): void {
   if (props.readonly) return;
   isResizing.value = true;
   resizeStartX.value = event.clientX;
   resizeStartY.value = event.clientY;
-  // height/width 为 0 表示自适应，缩放起点应以当前实际渲染尺寸为准，避免从 0 开始导致高度骤减
   const renderedWidth = wrapperRef.value?.offsetWidth ?? 0;
   const renderedHeight = wrapperRef.value?.offsetHeight ?? 0;
   resizeStartWidth.value =
@@ -251,7 +522,6 @@ function onResizeStart(event: MouseEvent): void {
   event.stopPropagation();
 }
 
-/** 拖拽调整尺寸中 */
 function onResizeMove(event: MouseEvent): void {
   if (!isResizing.value) return;
   const dx = event.clientX - resizeStartX.value;
@@ -261,7 +531,6 @@ function onResizeMove(event: MouseEvent): void {
   emit('resize', props.component.id, newWidth, newHeight);
 }
 
-/** 结束拖拽调整尺寸 */
 function onResizeEnd(): void {
   isResizing.value = false;
   document.removeEventListener('mousemove', onResizeMove);
@@ -269,7 +538,6 @@ function onResizeEnd(): void {
   emit('resizeEnd');
 }
 
-/** 向父级转发嵌套子组件的事件 */
 function forwardSelect(id: string): void {
   emit('select', id);
 }
@@ -314,7 +582,6 @@ function handleTableAutoHeight(height: number): void {
   emit('autoHeight', props.component.id, height);
 }
 
-/** 通用内部组件自动高度回写 */
 function handleInnerAutoHeight(height: number): void {
   emit('autoHeight', props.component.id, height);
 }
@@ -346,16 +613,10 @@ async function handleDelete(): Promise<void> {
         },
       );
     } catch {
-      return; // 用户取消
+      return;
     }
-    const childIds = children.map((c) => c.id);
-    emit('delete', props.component.id);
-    for (const childId of childIds) {
-      emit('delete', childId);
-    }
-  } else {
-    emit('delete', props.component.id);
   }
+  emit('delete', props.component.id);
 }
 </script>
 
@@ -368,29 +629,18 @@ async function handleDelete(): Promise<void> {
       'is-dragging': isDragging,
       'has-border': !readonly && componentType !== ComponentType.Container,
       'has-container-border': !readonly && componentType === ComponentType.Container,
+      'is-flow-item': isFlowItem,
+      'is-root-flow-container': isRootFlowContainer,
+      'is-readonly': readonly,
     }"
-    :style="{
-      position: 'absolute',
-      left: `${component.x - originX}px`,
-      top: `${component.y - originY}px`,
-      width: component.width > 0 ? `${component.width}px` : 'auto',
-      height: renderHeight > 0 ? `${renderHeight}px` : 'auto',
-      margin: `${component.margin.top}px ${component.margin.right}px ${component.margin.bottom}px ${component.margin.left}px`,
-      padding: `${component.padding.top}px ${component.padding.right}px ${component.padding.bottom}px ${component.padding.left}px`,
-      border: `${component.borderWidth}px ${component.borderStyle} ${component.borderColor}`,
-      borderRadius: component.boxBorderRadius ? `${component.boxBorderRadius}px` : undefined,
-      boxShadow: component.boxShadow || undefined,
-      backgroundColor: component.backgroundColor !== 'transparent' ? component.backgroundColor : undefined,
-      ...containerBackgroundStyle,
-      zIndex: component.zIndex,
-      boxSizing: 'border-box',
-      cursor: readonly ? 'default' : 'move',
-    }"
+    :style="wrapperStyle"
+    :data-component-id="component.id"
+    :data-container-flow="isFlowContainer ? 'flow' : undefined"
     @mousedown.stop="onDragStart"
     @click.stop="handleClick"
   >
     <!-- 组件名称标签 + 删除按钮（非预览模式） -->
-    <div v-if="!readonly" class="component-toolbar">
+    <div v-if="!readonly" class="component-toolbar export-hide">
       <span class="component-name-label">{{ component.name }}</span>
       <el-icon class="component-delete-btn" @click.stop="handleDelete">
         <Close />
@@ -400,7 +650,7 @@ async function handleDelete(): Promise<void> {
     <!-- 右下角尺寸调整手柄（非预览模式） -->
     <div
       v-if="!readonly"
-      class="resize-handle"
+      class="resize-handle export-hide"
       @mousedown.stop="onResizeStart"
     />
 
@@ -409,42 +659,80 @@ async function handleDelete(): Promise<void> {
       :component="containerProps"
       :readonly="readonly"
     >
-      <ComponentRenderer
-        v-for="child in directChildComponents"
-        :key="child.id"
-        :component="child"
-        :selected-id="selectedId"
-        :readonly="readonly"
-        :all-components="allComponents"
-        :origin="containerInnerOrigin"
-        :ancestor-ids="[...(ancestorIds ?? []), component.id]"
-        :dragging-id="draggingId"
-        :table-selection="tableSelection"
-        @select="forwardSelect"
-        @delete="forwardDelete"
-        @move="forwardMove"
-        @moveBatch="forwardMoveBatch"
-        @resize="forwardResize"
-        @update="forwardUpdate"
-        @selectTableTarget="forwardSelectTableTarget"
-        @autoHeight="forwardAutoHeight"
-        @dragStart="forwardDragStart"
-        @resizeStart="forwardResizeStart"
-        @resizeEnd="forwardResizeEnd"
-      />
+      <div
+        v-if="isFlowContainer"
+        ref="flowContentRef"
+        class="flow-content"
+        :class="{ 'is-narrow-stacked': isNarrowStacked }"
+        :style="flowContentStyle"
+      >
+        <ComponentRenderer
+          v-for="child in directChildComponents"
+          :key="child.id"
+          :component="child"
+          :selected-id="selectedId"
+          :readonly="readonly"
+          :all-components="allComponents"
+          :origin="childOrigin"
+          :ancestor-ids="[...(ancestorIds ?? []), component.id]"
+          :dragging-id="draggingId"
+          :table-selection="tableSelection"
+          parent-layout-mode="flow"
+          :parent-flow-direction="flowDirection"
+          @select="forwardSelect"
+          @delete="forwardDelete"
+          @move="forwardMove"
+          @moveBatch="forwardMoveBatch"
+          @resize="forwardResize"
+          @update="forwardUpdate"
+          @selectTableTarget="forwardSelectTableTarget"
+          @autoHeight="forwardAutoHeight"
+          @dragStart="forwardDragStart"
+          @resizeStart="forwardResizeStart"
+          @resizeEnd="forwardResizeEnd"
+        />
+      </div>
+      <template v-else>
+        <ComponentRenderer
+          v-for="child in directChildComponents"
+          :key="child.id"
+          :component="child"
+          :selected-id="selectedId"
+          :readonly="readonly"
+          :all-components="allComponents"
+          :origin="childOrigin"
+          :ancestor-ids="[...(ancestorIds ?? []), component.id]"
+          :dragging-id="draggingId"
+          :table-selection="tableSelection"
+          parent-layout-mode="absolute"
+          parent-flow-direction="vertical"
+          @select="forwardSelect"
+          @delete="forwardDelete"
+          @move="forwardMove"
+          @moveBatch="forwardMoveBatch"
+          @resize="forwardResize"
+          @update="forwardUpdate"
+          @selectTableTarget="forwardSelectTableTarget"
+          @autoHeight="forwardAutoHeight"
+          @dragStart="forwardDragStart"
+          @resizeStart="forwardResizeStart"
+          @resizeEnd="forwardResizeEnd"
+        />
+      </template>
     </ContainerComponent>
     <TextComponent v-else-if="componentType === ComponentType.Text" :component="textProps" :readonly="readonly" />
     <ImageComponent v-else-if="componentType === ComponentType.Image" :component="imageProps" :readonly="readonly" />
     <VideoComponent v-else-if="componentType === ComponentType.Video" :component="videoProps" :readonly="readonly" />
-    <TimelineComponent v-else-if="componentType === ComponentType.Timeline" :component="timelineProps" :readonly="readonly" @autoHeight="handleInnerAutoHeight" />
+    <TimelineComponent v-else-if="componentType === ComponentType.Timeline" :component="timelineProps" :all-components="allComponents" :readonly="readonly" @autoHeight="handleInnerAutoHeight" />
     <ConnectionLineComponent v-else-if="componentType === ComponentType.ConnectionLine" :component="connectionLineProps" :readonly="readonly" />
     <QRCodeComponent v-else-if="componentType === ComponentType.QRCode" :component="qrCodeProps" :readonly="readonly" />
-    <IconAggregationComponent v-else-if="componentType === ComponentType.IconAggregation" :component="iconAggregationProps" :readonly="readonly" />
+    <IconAggregationComponent v-else-if="componentType === ComponentType.IconAggregation" :component="iconAggregationProps" :readonly="readonly" @autoHeight="handleInnerAutoHeight" />
     <RichTextComponent
       v-else-if="componentType === ComponentType.RichText"
       :component="richTextProps"
       :readonly="readonly"
       :selected-id="selectedId"
+      :all-components="allComponents"
       @update="forwardUpdate"
       @select="forwardSelect"
       @autoHeight="handleRichTextAutoHeight"
@@ -473,6 +761,44 @@ async function handleDelete(): Promise<void> {
     <SocialPostCardComponent
       v-else-if="componentType === ComponentType.SocialPostCard"
       :component="socialPostCardProps"
+      :readonly="readonly"
+      @autoHeight="handleInnerAutoHeight"
+    />
+    <ProfileCardComponent
+      v-else-if="componentType === ComponentType.ProfileCard"
+      :component="profileCardProps"
+      :readonly="readonly"
+      @autoHeight="handleInnerAutoHeight"
+    />
+    <SectionHeadingComponent
+      v-else-if="componentType === ComponentType.SectionHeading"
+      :component="sectionHeadingProps"
+      :readonly="readonly"
+      @autoHeight="handleInnerAutoHeight"
+    />
+    <TocComponent
+      v-else-if="componentType === ComponentType.Toc"
+      :component="tocProps"
+      :readonly="readonly"
+      :all-components="allComponents"
+      @autoHeight="handleInnerAutoHeight"
+    />
+    <SourceListComponent
+      v-else-if="componentType === ComponentType.SourceList"
+      :component="sourceListProps"
+      :readonly="readonly"
+      :all-components="allComponents"
+      @autoHeight="handleInnerAutoHeight"
+    />
+    <StatGridComponent
+      v-else-if="componentType === ComponentType.StatGrid"
+      :component="statGridProps"
+      :readonly="readonly"
+      @autoHeight="handleInnerAutoHeight"
+    />
+    <QuoteCardComponent
+      v-else-if="componentType === ComponentType.QuoteCard"
+      :component="quoteCardProps"
       :readonly="readonly"
       @autoHeight="handleInnerAutoHeight"
     />
@@ -528,12 +854,59 @@ async function handleDelete(): Promise<void> {
       :component="eventOpinionGraphProps"
       :readonly="readonly"
     />
+
+    <!-- 关系图只读态大图入口与弹窗 -->
+    <button
+      v-if="readonly && isRelationGraphType && (isRelationGraphZoomEnabled)"
+      type="button"
+      class="relation-zoom-open-btn export-hide relation-no-drag"
+      title="放大查看关系图"
+      aria-label="放大查看关系图"
+      @mousedown.stop
+      @click.stop="openRelationZoomDialog"
+    >
+      ⛶ 大图
+    </button>
+    <el-dialog
+      v-model="relationZoomVisible"
+      :title="`${component.name || '关系图'} · 大图查看`"
+      width="min(1440px, 94vw)"
+      top="3vh"
+      append-to-body
+      destroy-on-close
+      class="relation-zoom-dialog"
+    >
+      <div
+        class="relation-zoom-stage"
+        :style="{
+          position: 'relative',
+          width: `${relationZoomStageSize.width}px`,
+          height: `${relationZoomStageSize.height}px`,
+          maxWidth: '100%',
+          margin: '0 auto',
+        }"
+      >
+        <ComponentRenderer
+          v-if="relationZoomComponent"
+          :component="relationZoomComponent"
+          :readonly="true"
+          :all-components="allComponents"
+          :origin="{ x: 0, y: 0 }"
+        />
+      </div>
+    </el-dialog>
   </div>
 </template>
 
 <style scoped>
 .component-wrapper {
   box-sizing: border-box;
+}
+
+.flow-content.is-narrow-stacked > .component-wrapper {
+  flex: none !important;
+  width: 100% !important;
+  max-width: 100% !important;
 }
 
 /* 非容器组件默认显示蓝色虚线边框 */
@@ -548,7 +921,7 @@ async function handleDelete(): Promise<void> {
   outline-offset: 1px;
 }
 
-.component-wrapper:not(.readonly):hover {
+.component-wrapper:not(.is-readonly):hover {
   outline: 1px dashed #409eff;
   outline-offset: 1px;
 }
@@ -565,6 +938,17 @@ async function handleDelete(): Promise<void> {
   z-index: 9999 !important;
 }
 
+/* 流内重排拖拽时组件实时跟随鼠标位移（不占用布局空间，松手后一次性落位） */
+.component-wrapper.is-dragging.is-flow-item {
+  transform: translate(var(--flow-drag-dx, 0px), var(--flow-drag-dy, 0px));
+  opacity: 0.85;
+  box-shadow: 0 8px 24px rgba(31, 42, 68, 0.18);
+}
+
+.component-wrapper.is-root-flow-container {
+  z-index: auto;
+}
+
 .component-toolbar {
   position: absolute;
   top: 0;
@@ -573,21 +957,31 @@ async function handleDelete(): Promise<void> {
   align-items: center;
   gap: 4px;
   padding: 2px 6px;
-  background-color: rgba(255, 255, 255, 0.9);
+  background-color: rgba(255, 255, 255, 0.92);
   border-bottom-left-radius: 4px;
-  z-index: 9999;
+  z-index: 60;
   pointer-events: auto;
 }
 
 .component-name-label {
   font-size: 11px;
   color: #909399;
-  line-height: 1;
+  line-height: 1.4;
   user-select: none;
+  cursor: grab;
+}
+
+.component-name-label:active {
+  cursor: grabbing;
 }
 
 .component-delete-btn {
-  font-size: 14px;
+  width: 16px;
+  height: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
   color: #909399;
   cursor: pointer;
   line-height: 1;
@@ -621,5 +1015,36 @@ async function handleDelete(): Promise<void> {
 
 .resize-handle:hover::before {
   border-color: #409eff;
+}
+
+.relation-zoom-open-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 25;
+  padding: 4px 10px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--article-ink, #1f2937);
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid var(--article-line, #dcdfe6);
+  border-radius: 6px;
+  cursor: pointer;
+  opacity: 0.78;
+  transition: opacity 0.2s, border-color 0.2s;
+  backdrop-filter: blur(4px);
+}
+
+.relation-zoom-open-btn:hover {
+  opacity: 1;
+  border-color: var(--article-accent, #409eff);
+}
+</style>
+
+<style>
+.relation-zoom-dialog .el-dialog__body {
+  padding-top: 8px;
+  padding-bottom: 16px;
+  overflow: hidden;
 }
 </style>

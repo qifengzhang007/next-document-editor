@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed, h, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, h, nextTick, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue';
 import type { Component } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { v4 as uuidv4 } from 'uuid';
-import { ElMessage } from 'element-plus';
+import { ElMessage, ElMessageBox } from 'element-plus';
 import {
+  ArrowDown,
   Avatar,
   Box,
   Brush,
@@ -15,8 +16,12 @@ import {
   EditPen,
   Folder,
   Grid,
+  MagicStick,
+  MoreFilled,
   OfficeBuilding,
   Picture,
+  RefreshLeft,
+  RefreshRight,
   Share,
   Timer,
   User,
@@ -24,7 +29,11 @@ import {
   View,
 } from '@element-plus/icons-vue';
 import {
+  ArticleStatus,
+  CURRENT_ARTICLE_SCHEMA_VERSION,
   ComponentType,
+  DEFAULT_ARTICLE_PAGE_CHROME,
+  PagePaperPreset,
   createDefaultComparisonBoardProps,
   createDefaultConnectionLineProps,
   createDefaultContainerProps,
@@ -37,37 +46,101 @@ import {
   createDefaultImageProps,
   createDefaultMindMapProps,
   createDefaultOrgRelationGraphProps,
+  createDefaultProfileCardProps,
   createDefaultProfileGroupGraphProps,
   createDefaultPersonMultiRelationProps,
   createDefaultPersonRelationGraphProps,
   createDefaultQRCodeProps,
   createDefaultRichTextProps,
+  createDefaultSectionHeadingProps,
   createDefaultSocialPostCardProps,
+  createDefaultSourceListProps,
+  createDefaultStatGridProps,
+  createDefaultQuoteCardProps,
   createDefaultTableProps,
   createDefaultTextProps,
   createDefaultTimelineProps,
+  createDefaultTocProps,
   createDefaultTreeRelationProps,
   createDefaultVideoProps,
 } from '../types/article';
 import type {
   Article,
+  ArticlePage,
+  ArticlePageChrome,
   ComponentProps,
   ContainerProps,
+  EventStreamProps,
   RichTextProps,
+  SectionHeadingProps,
+  SourceItem,
+  SourceListProps,
   TableProps,
   TableSelection,
 } from '../types/article';
-import { generateArticleId, getArticleById, saveArticle } from '../utils/storage';
+import { StorageQuotaError, generateArticleId, getArticleById, saveArticle } from '../utils/storage';
+import { normalizeArticle } from '../utils/articleValidation';
 import {
+  clonePageWithNewIds,
+  createArticlePage,
+  flattenPageComponents,
+  getPageContentMinHeight,
+  getPagePreviewWidth,
+  resolvePaperDimensions,
+} from '../utils/articlePages';
+import { buildStatusTransition, getArticleStatusMeta } from '../utils/articleWorkflow';
+import type { WorkflowAction } from '../utils/articleWorkflow';
+import { downloadJsonFile } from '../utils/fileDownload';
+import {
+  ARTICLE_DOCUMENT_COMPONENTS_KEY,
+  ARTICLE_DOCUMENT_PAGES_KEY,
+  ARTICLE_NAVIGATOR_KEY,
+} from '../utils/articleContext';
+import type { ArticleNavigationHost } from '../utils/articleContext';
+import {
+  ARTICLE_ROOT_KEY,
+  AUTO_HEIGHT_COMPONENT_TYPES,
   computeAutoHeightUpdates,
-  findParentComponent,
+  escapeSelectorValue,
+  findContainerAtPoint,
+  findContainerParent,
+  getComponentLayoutHeight,
   getContainedComponents,
   getContainerEffectiveHeight,
+  getDirectContainerChildren,
   getTopLevelComponents,
+  isAutoHeightComponentType,
+  isFlowPlacedChild,
   normalizeContainerHeight,
 } from '../utils/layout';
+import {
+  CITATION_HOST_KEY,
+  collectArticleSources,
+  getSourceNumberMap,
+  scrollAndFlash,
+  syncCitationDom,
+} from '../utils/citations';
+import type { CitationHost } from '../utils/citations';
 import ComponentRenderer from '../components/bases/ComponentRenderer.vue';
 import PropertyPanel from '../components/bases/PropertyPanel.vue';
+import PageTabStrip from '../components/editor/PageTabStrip.vue';
+import PageSettingsDialog from '../components/dialogs/PageSettingsDialog.vue';
+import AiCreateImportDialog from '../components/dialogs/AiCreateImportDialog.vue';
+import {
+  buildNormalizedPagesForSave,
+  collectAllAnchorIds,
+  copyComponentSubtreeToPage,
+  getDirectFlowChildren,
+  getPageRootContainer,
+  moveComponentSubtreeToPage,
+  paginateAfterComponent,
+  resolveDirectFlowTarget,
+  splitPageByMeasuredGroups,
+} from '../utils/editorPagination';
+import type {
+  FlowChildRectMeasurement,
+  PageSettingsApplyPayload,
+} from '../utils/editorPagination';
 import { COMPONENT_PREVIEW_MAP } from '../config/componentPreviews';
 
 /** 新建文章时的默认创建者 */
@@ -164,6 +237,12 @@ const componentLibrary: ComponentLibraryItem[] = [
   { type: ComponentType.EventStream, label: '事件流', icon: Timer },
   { type: ComponentType.ComparisonBoard, label: '对照板', icon: TableIcon },
   { type: ComponentType.SocialPostCard, label: '社媒帖子卡片', icon: Document },
+  { type: ComponentType.ProfileCard, label: '主体档案卡', icon: User },
+  { type: ComponentType.SectionHeading, label: '章节标题', icon: Document },
+  { type: ComponentType.Toc, label: '目录', icon: Collection },
+  { type: ComponentType.SourceList, label: '信源列表', icon: Collection },
+  { type: ComponentType.StatGrid, label: '数字看板', icon: Grid },
+  { type: ComponentType.QuoteCard, label: '引文卡片', icon: Document },
 ];
 
 /** 关系图组件库 */
@@ -215,6 +294,12 @@ const componentFactories: Record<ComponentType, (id: string) => ComponentProps> 
   [ComponentType.ComparisonBoard]: createDefaultComparisonBoardProps,
   [ComponentType.SocialPostCard]: createDefaultSocialPostCardProps,
   [ComponentType.EventOpinionGraph]: createDefaultEventOpinionGraphProps,
+  [ComponentType.ProfileCard]: createDefaultProfileCardProps,
+  [ComponentType.SectionHeading]: createDefaultSectionHeadingProps,
+  [ComponentType.Toc]: createDefaultTocProps,
+  [ComponentType.SourceList]: createDefaultSourceListProps,
+  [ComponentType.StatGrid]: createDefaultStatGridProps,
+  [ComponentType.QuoteCard]: createDefaultQuoteCardProps,
 };
 
 /** 在顶层组件与富文本嵌入组件中递归查找指定组件 */
@@ -301,20 +386,57 @@ if (routeId && !existingArticle) {
   ElMessage.warning('未找到对应的文章，已按新建文章处理');
 }
 
-const articleTitle = ref(existingArticle?.title ?? '');
-const articleId = ref(existingArticle?.id ?? '');
-const components = ref<ComponentProps[]>(
-  (existingArticle?.components ?? []).map((component) => {
-    normalizeContainerHeight(component);
-    return component;
-  }),
+/** 初始化归一化文章（深拷贝 pages，避免污染预置对象与 localStorage 原对象） */
+const normalizedExisting = existingArticle ? normalizeArticle(existingArticle) : null;
+const initialPages: ArticlePage[] = normalizedExisting
+  ? (JSON.parse(JSON.stringify(normalizedExisting.pages)) as ArticlePage[])
+  : [createArticlePage({ paperPreset: PagePaperPreset.A4, title: '' })];
+if (initialPages.length === 0) {
+  initialPages.push(createArticlePage({ paperPreset: PagePaperPreset.A4, title: '' }));
+}
+for (const initialPage of initialPages) {
+  initialPage.components.forEach((component) => normalizeContainerHeight(component));
+}
+
+const pages = ref<ArticlePage[]>(initialPages);
+const activePageId = ref<string>(initialPages[0].id);
+const activePage = computed<ArticlePage>(
+  () => pages.value.find((page) => page.id === activePageId.value) ?? pages.value[0],
 );
+const activePageIndex = computed(() => {
+  const index = pages.value.findIndex((page) => page.id === activePage.value?.id);
+  return index >= 0 ? index : 0;
+});
+const components = computed<ComponentProps[]>({
+  get: () => activePage.value.components,
+  set: (value) => {
+    activePage.value.components = value;
+  },
+});
+const containerConfig = computed<ContainerProps>({
+  get: () => activePage.value.containerConfig,
+  set: (value) => {
+    activePage.value.containerConfig = value;
+  },
+});
+
+const articleTitle = ref(normalizedExisting?.title ?? '');
+const articleId = ref(normalizedExisting?.id ?? '');
+const creator = ref(normalizedExisting?.creator ?? DEFAULT_CREATOR);
+const createdAt = ref(normalizedExisting?.createdAt ?? new Date().toISOString());
+const articleStatus = ref<ArticleStatus>(normalizedExisting?.status ?? ArticleStatus.Draft);
+const reviewComment = ref(normalizedExisting?.reviewComment ?? '');
+const submittedAt = ref<string | undefined>(normalizedExisting?.submittedAt);
+const reviewedAt = ref<string | undefined>(normalizedExisting?.reviewedAt);
+const publishedAt = ref<string | undefined>(normalizedExisting?.publishedAt);
+const articleOrigin = ref<'manual' | 'ai' | undefined>(normalizedExisting?.origin);
+const pageChrome = ref<ArticlePageChrome>({
+  ...DEFAULT_ARTICLE_PAGE_CHROME,
+  ...(normalizedExisting?.pageChrome ?? {}),
+});
+
 const selectedComponentId = ref('');
 const tableSelection = ref<TableSelection | null>(null);
-const containerConfig = ref<ContainerProps>(
-  existingArticle?.containerConfig ??
-    createDefaultContainerProps(generateComponentId(ComponentType.Container)),
-);
 
 /** 画布 DOM 引用 */
 /** 编辑区主体 DOM 引用（用于计算分割线拖拽时的可用宽度） */
@@ -355,8 +477,38 @@ const scrollTop = ref(0);
 const canvasSize = ref({ width: 0, height: 0 });
 /** 画布相对滚动容器内容区原点的偏移 */
 const canvasOffset = ref({ left: 0, top: 0 });
+/** flow 根容器实测内容超出纸面 minHeight 的像素值 */
+const flowOverflowPx = ref(0);
 
 let canvasResizeObserver: ResizeObserver | null = null;
+
+/** 当前页纸面基准高度（预设解析后的 minHeight） */
+const paperBaseMinHeight = computed(() => {
+  const paper = resolvePaperDimensions(
+    activePage.value.paperPreset,
+    activePage.value.orientation,
+    {
+      width: containerConfig.value?.width,
+      minHeight: containerConfig.value?.minHeight,
+    },
+  );
+  return paper.minHeight > 0 ? paper.minHeight : containerConfig.value?.minHeight || 1123;
+});
+
+/** 测量 flow 根容器高度是否超出纸面高度 */
+function measureFlowOverflow(): void {
+  const root = getPageRootContainer(activePage.value);
+  if (!root || root.layoutMode !== 'flow') {
+    flowOverflowPx.value = 0;
+    return;
+  }
+  const wrapper = canvasRef.value?.querySelector<HTMLElement>(
+    `[data-component-id="${escapeSelectorValue(root.id)}"]`,
+  );
+  const domHeight = wrapper ? wrapper.getBoundingClientRect().height : 0;
+  const effectiveHeight = Math.max(domHeight, root.autoHeight ?? 0, paperBaseMinHeight.value);
+  flowOverflowPx.value = Math.max(0, Math.round(effectiveHeight - paperBaseMinHeight.value));
+}
 
 /** 同步画布尺寸与偏移，用于标尺刻度与画布坐标对齐 */
 function updateCanvasMetrics(): void {
@@ -374,6 +526,7 @@ function updateCanvasMetrics(): void {
       top: canvasRect.top - scrollRect.top + scrollEl.scrollTop,
     };
   }
+  measureFlowOverflow();
 }
 
 /** 顶部水平标尺刻度 */
@@ -426,8 +579,8 @@ const DIVIDER_TOTAL_WIDTH = 12;
 
 /** 左侧工具区宽度 */
 const leftPanelWidth = ref(264);
-/** 右侧属性区宽度（原 300px 基础上增加 30px） */
-const rightPanelWidth = ref(330);
+/** 右侧属性区宽度 */
+const rightPanelWidth = ref(300);
 /** 正在拖拽的分割线 */
 const draggingDivider = ref<'' | 'left' | 'right'>('');
 
@@ -591,39 +744,30 @@ function handleGuideKeydown(event: KeyboardEvent): void {
   selectedGuideId.value = '';
 }
 
-/** 新建文章时默认在中间画布区域放置一个铺满的页面容器 */
+/** 初始化画布尺寸观察、历史快捷键与自动高度/引用同步（新页默认根容器已在 pages 初始化时创建） */
 onMounted(() => {
   updateCanvasMetrics();
-  if (canvasRef.value) {
+  if (typeof ResizeObserver !== 'undefined') {
     canvasResizeObserver = new ResizeObserver(() => updateCanvasMetrics());
-    canvasResizeObserver.observe(canvasRef.value);
+    if (canvasRef.value) canvasResizeObserver.observe(canvasRef.value);
+    if (canvasScrollRef.value) canvasResizeObserver.observe(canvasScrollRef.value);
   }
   window.addEventListener('keydown', handleGuideKeydown);
+  window.addEventListener('keydown', handleUndoRedoKeydown);
 
-  if (existingArticle || components.value.length > 0) {
-    return;
-  }
-  const canvas = canvasRef.value;
-  if (!canvas) {
-    return;
-  }
-  const canvasWidth = Math.round(canvas.clientWidth);
-  const canvasHeight = Math.round(canvas.clientHeight);
-  const container = createDefaultContainerProps(generateComponentId(ComponentType.Container));
-  container.x = 0;
-  container.y = 0;
-  container.width = canvasWidth;
-  container.height = 0;
-  container.minWidth = canvasWidth;
-  container.minHeight = canvasHeight;
-  container.autoHeight = 0;
-  components.value.push(container);
+  applyAutoHeightExpansions();
+  nextTick(() => {
+    applyAutoHeightExpansions();
+    updateCanvasMetrics();
+    syncAllCitations();
+  });
 });
 
 onBeforeUnmount(() => {
   canvasResizeObserver?.disconnect();
   canvasResizeObserver = null;
   window.removeEventListener('keydown', handleGuideKeydown);
+  window.removeEventListener('keydown', handleUndoRedoKeydown);
   document.removeEventListener('mousemove', handleDragMove);
   document.removeEventListener('mouseup', handleDragEnd);
 });
@@ -635,6 +779,62 @@ const selectedComponent = computed(() =>
 
 /** 顶层渲染组件（子组件由容器组件内部嵌套渲染） */
 const topLevelComponents = computed(() => getTopLevelComponents(components.value));
+
+/** 是否存在顶层流式根容器（决定画布高度是否随文档流自然撑开） */
+const hasFlowRoot = computed(() =>
+  topLevelComponents.value.some(
+    (item) => item.type === ComponentType.Container && (item as ContainerProps).layoutMode === 'flow',
+  ),
+);
+
+/** 当前页顶层根容器 */
+const activeRootContainer = computed<ContainerProps | undefined>(() =>
+  getPageRootContainer(activePage.value),
+);
+
+const isActiveFlowRoot = computed(
+  () => (activeRootContainer.value?.layoutMode ?? 'flow') === 'flow',
+);
+
+const activePaperMinHeight = computed(() =>
+  Math.max(1, getPageContentMinHeight(activePage.value)),
+);
+
+const activePaperWidth = computed(() =>
+  Math.max(1, getPagePreviewWidth(activePage.value)),
+);
+
+const paperGuideTopPx = computed(() =>
+  isActiveFlowRoot.value ? 16 + paperBaseMinHeight.value : paperBaseMinHeight.value,
+);
+
+const activePaperBackground = computed(() => {
+  const root = activeRootContainer.value;
+  if (root?.backgroundColor && root.backgroundColor !== 'transparent') {
+    return root.backgroundColor;
+  }
+  if (root?.theme?.paper) return root.theme.paper;
+  return '#ffffff';
+});
+
+const pageHeaderPreviewText = computed(
+  () => pageChrome.value.headerText.trim() || articleTitle.value.trim() || '未命名文档',
+);
+
+/** absolute 根页面超出纸高 minHeight 的非流内组件数量（粗略按数据几何提示，不修改坐标） */
+const absoluteOverflowCount = computed(() => {
+  const root = activeRootContainer.value;
+  if (!root || root.layoutMode === 'flow') return 0;
+  let count = 0;
+  for (const item of components.value) {
+    if (item.id === root.id) continue;
+    if (isFlowPlacedChild(item, components.value)) continue;
+    if (item.y + getComponentLayoutHeight(item) > paperBaseMinHeight.value + 4) {
+      count++;
+    }
+  }
+  return count;
+});
 
 /** 拖拽/缩放开始时的容器有效高度快照，避免过程中重复累加自动扩展高度 */
 let containerBaseline: Map<string, number> | null = null;
@@ -674,66 +874,421 @@ function applyAutoHeightExpansions(baseline?: Map<string, number> | null): void 
 /** 拖拽/缩放开始 */
 function handleInteractionStart(): void {
   captureContainerBaseline();
+  interactionSnapshot = takeHistorySnapshot();
 }
 
 /** 拖拽/缩放结束 */
 function handleInteractionEnd(): void {
   containerBaseline = null;
+  if (interactionSnapshot !== null) {
+    const sessionStartSnapshot = interactionSnapshot;
+    interactionSnapshot = null;
+    pushHistorySnapshot(sessionStartSnapshot);
+  }
+}
+
+/* ===== P2-5 Undo/Redo 撤销/重做（快照历史栈，上限 50 步） ===== */
+const HISTORY_LIMIT = 50;
+const pastSnapshots = ref<string[]>([]);
+const futureSnapshots = ref<string[]>([]);
+const canUndo = computed(() => pastSnapshots.value.length > 0);
+const canRedo = computed(() => futureSnapshots.value.length > 0);
+let interactionSnapshot: string | null = null;
+let lastCoalesceKey = '';
+let lastCoalesceTime = 0;
+
+function takeHistorySnapshot(includeTitle = false): string {
+  return JSON.stringify(
+    includeTitle
+      ? { pages: pages.value, activePageId: activePageId.value, articleTitle: articleTitle.value }
+      : { pages: pages.value, activePageId: activePageId.value },
+  );
+}
+
+function snapshotHasTitle(json: string): boolean {
+  try {
+    const data = JSON.parse(json) as { articleTitle?: unknown };
+    return typeof data?.articleTitle === 'string';
+  } catch {
+    return false;
+  }
+}
+
+function pushHistorySnapshot(snapshot?: string): void {
+  interactionSnapshot = null;
+  const current = takeHistorySnapshot();
+  if (snapshot !== undefined) {
+    if (snapshot === current) return;
+    pastSnapshots.value.push(snapshot);
+  } else {
+    if (pastSnapshots.value[pastSnapshots.value.length - 1] === current) {
+      futureSnapshots.value = [];
+      return;
+    }
+    pastSnapshots.value.push(current);
+  }
+  if (pastSnapshots.value.length > HISTORY_LIMIT) {
+    pastSnapshots.value.shift();
+  }
+  futureSnapshots.value = [];
+  lastCoalesceKey = '';
+}
+
+/** 连续属性修改/打字合并历史点（默认 600ms 内同一来源合并为一步） */
+function pushCoalescedHistory(key: string, windowMs = 600): void {
+  const now = Date.now();
+  if (key === lastCoalesceKey && now - lastCoalesceTime < windowMs) {
+    lastCoalesceTime = now;
+    return;
+  }
+  pushHistorySnapshot();
+  lastCoalesceKey = key;
+  lastCoalesceTime = Date.now();
+}
+
+function restoreSnapshot(json: string): void {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(json) as unknown;
+  } catch {
+    return;
+  }
+
+  let nextPages: ArticlePage[] = [];
+  let nextActiveId = '';
+  if (Array.isArray(parsed)) {
+    // 兼容历史遗留的纯组件数组快照
+    const basePage = createArticlePage({
+      sourcePage: activePage.value,
+      title: activePage.value.title,
+    });
+    basePage.components = parsed as ComponentProps[];
+    const root = getPageRootContainer(basePage);
+    if (root) basePage.containerConfig = JSON.parse(JSON.stringify(root)) as ContainerProps;
+    nextPages = [basePage];
+    nextActiveId = basePage.id;
+  } else if (parsed && typeof parsed === 'object') {
+    const record = parsed as { pages?: ArticlePage[]; activePageId?: string; articleTitle?: string };
+    if (Array.isArray(record.pages)) {
+      nextPages = record.pages;
+    }
+    nextActiveId = typeof record.activePageId === 'string' ? record.activePageId : '';
+    if (typeof record.articleTitle === 'string') {
+      articleTitle.value = record.articleTitle;
+    }
+  }
+
+  if (nextPages.length === 0) {
+    nextPages = [createArticlePage({ paperPreset: PagePaperPreset.A4, title: '' })];
+  }
+
+  pages.value = nextPages;
+  activePageId.value = nextPages.some((page) => page.id === nextActiveId)
+    ? nextActiveId
+    : nextPages[0].id;
+
+  interactionSnapshot = null;
+  lastCoalesceKey = '';
+  lastCoalesceTime = 0;
+  containerBaseline = null;
+  selectedGuideId.value = '';
+  draftGuide.value = null;
+  if (
+    selectedComponentId.value &&
+    !findComponentDeep(components.value, selectedComponentId.value)
+  ) {
+    selectedComponentId.value = '';
+    tableSelection.value = null;
+  }
+  applyAutoHeightExpansions();
+  scheduleCitationSync();
+  nextTick(() => updateCanvasMetrics());
+}
+
+function handleUndo(): void {
+  if (!canUndo.value) return;
+  const prev = pastSnapshots.value.pop() as string;
+  futureSnapshots.value.push(takeHistorySnapshot(snapshotHasTitle(prev)));
+  restoreSnapshot(prev);
+}
+
+function handleRedo(): void {
+  if (!canRedo.value) return;
+  const next = futureSnapshots.value.pop() as string;
+  pastSnapshots.value.push(takeHistorySnapshot(snapshotHasTitle(next)));
+  restoreSnapshot(next);
+}
+
+/** 快捷键撤销/重做；在文本输入框与富文本可编辑区内保留浏览器原生撤销 */
+function handleUndoRedoKeydown(event: KeyboardEvent): void {
+  if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+  const key = event.key.toLowerCase();
+  if (key !== 'z' && key !== 'y') return;
+  const target = event.target as HTMLElement | null;
+  if (
+    target &&
+    (target.tagName === 'INPUT' ||
+      target.tagName === 'TEXTAREA' ||
+      target.isContentEditable ||
+      Boolean(target.closest('[contenteditable="true"]')))
+  ) {
+    return;
+  }
+  event.preventDefault();
+  if (key === 'y' || (key === 'z' && event.shiftKey)) {
+    handleRedo();
+  } else {
+    handleUndo();
+  }
 }
 
 /** 正在拖拽的组件ID（传递给组件渲染器用于拖拽态样式） */
 const draggingComponentId = ref('');
 
+/** 流内拖拽重排时的插入指示线（fixed 视口坐标，不改动布局） */
+const flowInsertLine = ref<{ left: number; top: number; width: number; height: number } | null>(null);
+/** 流内拖拽时组件相对初始位置的鼠标位移（通过 CSS 变量让被拖组件实时跟手） */
+const flowDragDelta = ref({ dx: 0, dy: 0 });
+let flowReorderTargetIndex = -1;
+
 /** 拖拽会话信息 */
+/** 流内/画布拖拽开始阈值（小于该位移视为纯点击，不触发移动或重排） */
+const DRAG_START_THRESHOLD = 5;
+
 interface DragSession {
   id: string;
+  kind: 'absolute' | 'flowReorder';
   startClientX: number;
   startClientY: number;
   startX: number;
   startY: number;
+  moved: boolean;
+  startFlowIndex: number;
 }
 
 let dragSession: DragSession | null = null;
 
-/**
- * 开始拖拽组件：
- * 拖拽的鼠标移动/松开由编辑器统一监听并更新组件位置，
- * 这样拖动过程中组件跨容器切换渲染归属（实例销毁重建）时拖拽也不会中断。
- */
+function getWrapperRectById(id: string): DOMRect | null {
+  const root = canvasRef.value;
+  if (!root) return null;
+  const el = root.querySelector<HTMLElement>(`[data-component-id="${escapeSelectorValue(id)}"]`);
+  return el ? el.getBoundingClientRect() : null;
+}
+
+/** 计算组件在全局 components 数组中对应指定父容器流内插入位置的数组下标 */
+function computeFlowDropArrayIndex(
+  container: ContainerProps,
+  clientX: number,
+  clientY: number,
+  excludeIds?: Set<string>,
+): { arrayIndex: number; flowIndex: number; flowSiblingIds: string[] } {
+  const allSiblings = getDirectContainerChildren(container, components.value);
+  const flowSiblings = allSiblings.filter(
+    (item) => !excludeIds?.has(item.id) && (item.flowPlacement ?? 'flow') !== 'absolute',
+  );
+  const isHorizontal = (container.flowDirection ?? 'vertical') === 'horizontal';
+  const pos = isHorizontal ? clientX : clientY;
+  let flowIndex = flowSiblings.length;
+  for (let i = 0; i < flowSiblings.length; i++) {
+    const rect = getWrapperRectById(flowSiblings[i].id);
+    if (!rect) continue;
+    const mid = isHorizontal ? rect.left + rect.width / 2 : rect.top + rect.height / 2;
+    if (pos < mid) {
+      flowIndex = i;
+      break;
+    }
+  }
+
+  const arr = components.value;
+  let arrayIndex = arr.length;
+  if (flowIndex < flowSiblings.length) {
+    const nextIdx = arr.findIndex((item) => item.id === flowSiblings[flowIndex].id);
+    if (nextIdx >= 0) arrayIndex = nextIdx;
+  } else if (flowSiblings.length > 0) {
+    const lastIdx = arr.findIndex((item) => item.id === flowSiblings[flowSiblings.length - 1].id);
+    if (lastIdx >= 0) arrayIndex = lastIdx + 1;
+  } else if (allSiblings.length > 0) {
+    const indices = allSiblings
+      .map((item) => arr.findIndex((entry) => entry.id === item.id))
+      .filter((idx) => idx >= 0);
+    arrayIndex = indices.length > 0 ? Math.max(...indices) + 1 : arr.length;
+  } else {
+    const containerIdx = arr.findIndex((item) => item.id === container.id);
+    arrayIndex = containerIdx >= 0 ? containerIdx + 1 : arr.length;
+  }
+
+  return { arrayIndex, flowIndex, flowSiblingIds: flowSiblings.map((item) => item.id) };
+}
+
 function handleDragStart(id: string, clientX: number, clientY: number): void {
   const component = components.value.find((item) => item.id === id);
   if (!component) {
     return;
   }
+  const parent = findContainerParent(component, components.value);
+  if (component.type === ComponentType.Container && (component as ContainerProps).layoutMode === 'flow' && !parent) {
+    return; // 根级流式容器通过文档流定位，不直接拖动
+  }
+  const kind: DragSession['kind'] =
+    parent && parent.layoutMode === 'flow' && (component.flowPlacement ?? 'flow') !== 'absolute'
+      ? 'flowReorder'
+      : 'absolute';
+  const flowSiblings =
+    kind === 'flowReorder' && parent
+      ? getDirectContainerChildren(parent, components.value).filter(
+          (item) => (item.flowPlacement ?? 'flow') !== 'absolute',
+        )
+      : [];
   handleInteractionStart();
-  draggingComponentId.value = id;
   if (selectedComponentId.value !== id) {
     selectedComponentId.value = id;
     selectedGuideId.value = '';
     tableSelection.value = null;
   }
+  flowReorderTargetIndex = -1;
+  flowInsertLine.value = null;
+  flowDragDelta.value = { dx: 0, dy: 0 };
   dragSession = {
     id,
+    kind,
     startClientX: clientX,
     startClientY: clientY,
     startX: component.x,
     startY: component.y,
+    moved: false,
+    startFlowIndex: Math.max(
+      0,
+      flowSiblings.findIndex((item) => item.id === id),
+    ),
   };
   document.addEventListener('mousemove', handleDragMove);
   document.addEventListener('mouseup', handleDragEnd);
 }
 
-/** 拖拽移动中：父组件与包含的子组件同步移动 */
+/** 流内拖拽移动：组件实时跟随鼠标偏移，同时更新插入指示线与目标位置 */
+function updateFlowReorderIndicator(clientX: number, clientY: number): void {
+  if (!dragSession) return;
+  flowDragDelta.value = {
+    dx: clientX - dragSession.startClientX,
+    dy: clientY - dragSession.startClientY,
+  };
+  if (!canvasRef.value) return;
+  const component = components.value.find((item) => item.id === dragSession?.id);
+  const parent = component ? findContainerParent(component, components.value) : null;
+  if (!component || !parent || parent.layoutMode !== 'flow') return;
+
+  const flowSiblingsAll = getDirectContainerChildren(parent, components.value).filter(
+    (item) => (item.flowPlacement ?? 'flow') !== 'absolute',
+  );
+  const originalOrderMap = new Map(flowSiblingsAll.map((item, index) => [item.id, index]));
+  const startOrderIndex = originalOrderMap.get(component.id) ?? 0;
+  const siblings = flowSiblingsAll.filter((item) => item.id !== component.id);
+  const isHorizontal = (parent.flowDirection ?? 'vertical') === 'horizontal';
+  const pos = isHorizontal ? clientX : clientY;
+  const gap = parent.flowGap ?? 24;
+  const draggedRect = getWrapperRectById(component.id);
+  const draggedEl = canvasRef.value.querySelector<HTMLElement>(
+    `[data-component-id="${escapeSelectorValue(component.id)}"]`,
+  );
+  // 流式重排松手前仍保留原 DOM 占位：按“已移除被拖组件”的虚拟位置比较中点，避免高组件形成拖拽死区
+  const draggedSize = isHorizontal
+    ? (draggedEl?.offsetWidth || draggedRect?.width || 0)
+    : (draggedEl?.offsetHeight || draggedRect?.height || 0);
+  const shiftSize = draggedSize + gap;
+
+  interface VirtualRect {
+    left: number;
+    right: number;
+    top: number;
+    bottom: number;
+    width: number;
+    height: number;
+    mid: number;
+  }
+
+  const virtualRects: VirtualRect[] = [];
+  for (let i = 0; i < siblings.length; i++) {
+    const rect = getWrapperRectById(siblings[i].id);
+    if (!rect) continue;
+    const originalIndex = originalOrderMap.get(siblings[i].id) ?? 0;
+    const shift = originalIndex > startOrderIndex ? shiftSize : 0;
+    const left = rect.left - (isHorizontal ? shift : 0);
+    const top = rect.top - (isHorizontal ? 0 : shift);
+    const width = rect.width;
+    const height = rect.height;
+    virtualRects.push({
+      left,
+      right: left + width,
+      top,
+      bottom: top + height,
+      width,
+      height,
+      mid: isHorizontal ? left + width / 2 : top + height / 2,
+    });
+  }
+  let insertIdx = virtualRects.length;
+  for (let i = 0; i < virtualRects.length; i++) {
+    if (pos < virtualRects[i].mid) {
+      insertIdx = i;
+      break;
+    }
+  }
+  flowReorderTargetIndex = insertIdx;
+
+  if (virtualRects.length === 0) {
+    const containerEl = canvasRef.value.querySelector<HTMLElement>(
+      `[data-component-id="${escapeSelectorValue(parent.id)}"]`,
+    );
+    const containerRect = containerEl?.getBoundingClientRect();
+    const left = (containerRect?.left ?? clientX) + (parent.padding.left || 12);
+    const top = (containerRect?.top ?? clientY) + (parent.padding.top || 12);
+    const width = Math.max(80, (containerRect?.width ?? 300) - parent.padding.left - parent.padding.right - 24);
+    flowInsertLine.value = isHorizontal
+      ? { left, top, width: 4, height: 60 }
+      : { left, top, width, height: 4 };
+    return;
+  }
+
+  if (insertIdx === 0) {
+    const first = virtualRects[0];
+    flowInsertLine.value = isHorizontal
+      ? { left: first.left - gap / 2 - 2, top: first.top, width: 4, height: first.height }
+      : { left: first.left, top: first.top - gap / 2 - 2, width: first.width, height: 4 };
+  } else {
+    const prev = virtualRects[insertIdx - 1];
+    const next = virtualRects[insertIdx];
+    if (isHorizontal) {
+      const lineLeft = next ? (prev.right + next.left) / 2 - 2 : prev.right + gap / 2 - 2;
+      flowInsertLine.value = { left: lineLeft, top: prev.top, width: 4, height: prev.height };
+    } else {
+      const lineTop = next ? (prev.bottom + next.top) / 2 - 2 : prev.bottom + gap / 2 - 2;
+      flowInsertLine.value = { left: prev.left, top: lineTop, width: prev.width, height: 4 };
+    }
+  }
+}
+
 function handleDragMove(event: MouseEvent): void {
   if (!dragSession) {
     return;
   }
+  const dx = event.clientX - dragSession.startClientX;
+  const dy = event.clientY - dragSession.startClientY;
+  if (!dragSession.moved) {
+    if (Math.hypot(dx, dy) < DRAG_START_THRESHOLD) {
+      return;
+    }
+    dragSession.moved = true;
+    draggingComponentId.value = dragSession.id;
+  }
+  if (dragSession.kind === 'flowReorder') {
+    updateFlowReorderIndicator(event.clientX, event.clientY);
+    return;
+  }
+
   const component = components.value.find((item) => item.id === dragSession?.id);
   if (!component) {
     return;
   }
-  const dx = event.clientX - dragSession.startClientX;
-  const dy = event.clientY - dragSession.startClientY;
   const newX = Math.max(0, dragSession.startX + dx);
   const newY = Math.max(0, dragSession.startY + dy);
   const actualDx = newX - component.x;
@@ -743,6 +1298,7 @@ function handleDragMove(event: MouseEvent): void {
     { id: component.id, x: newX, y: newY },
   ];
   for (const child of getContainedComponents(component, components.value)) {
+    if (isFlowPlacedChild(child, components.value)) continue;
     moves.push({
       id: child.id,
       x: Math.max(0, child.x + actualDx),
@@ -752,13 +1308,74 @@ function handleDragMove(event: MouseEvent): void {
   handleMoveBatch(moves);
 }
 
-/** 结束拖拽 */
-function handleDragEnd(): void {
+function handleDragEnd(event: MouseEvent): void {
   document.removeEventListener('mousemove', handleDragMove);
   document.removeEventListener('mouseup', handleDragEnd);
-  dragSession = null;
-  draggingComponentId.value = '';
-  handleInteractionEnd();
+
+  try {
+    if (!dragSession || !dragSession.moved) return;
+    handleDragMove(event);
+    const component = components.value.find((item) => item.id === dragSession?.id);
+    if (component && dragSession.kind === 'flowReorder') {
+      const parent = findContainerParent(component, components.value);
+      if (parent) {
+        const flowSiblingsAll = getDirectContainerChildren(parent, components.value).filter(
+          (item) => (item.flowPlacement ?? 'flow') !== 'absolute',
+        );
+        const remaining = flowSiblingsAll.filter((item) => item.id !== component.id);
+        const originalIndex = flowSiblingsAll.findIndex((item) => item.id === component.id);
+        const fallbackIndex =
+          originalIndex >= 0
+            ? Math.min(originalIndex, remaining.length)
+            : Math.min(dragSession.startFlowIndex, remaining.length);
+        const insertIndex =
+          flowReorderTargetIndex >= 0
+            ? Math.min(Math.max(0, flowReorderTargetIndex), remaining.length)
+            : fallbackIndex;
+        remaining.splice(insertIndex, 0, component);
+
+        const slots = flowSiblingsAll
+          .map((item) => components.value.findIndex((entry) => entry.id === item.id))
+          .filter((idx) => idx >= 0)
+          .sort((a, b) => a - b);
+        const next = [...components.value];
+        slots.forEach((slot, index) => {
+          if (remaining[index]) next[slot] = remaining[index];
+        });
+        if (next.some((entry, index) => entry !== components.value[index])) {
+          components.value = next;
+        }
+      }
+    } else if (component) {
+      const excludeIds = new Set<string>([
+        component.id,
+        ...getContainedComponents(component, components.value).map((child) => child.id),
+      ]);
+      const targetParent = findContainerAtPoint(
+        { x: event.clientX, y: event.clientY },
+        components.value,
+        { excludeIds, rootElement: canvasRef.value },
+      );
+      if (targetParent) {
+        component.parentId = targetParent.id;
+        if (targetParent.layoutMode === 'flow' && component.flowPlacement === 'absolute') {
+          // 保持局部悬浮属性；坐标相对局部内容盒由拖拽增量同步维护
+        }
+        component.zIndex = targetParent.zIndex + 1;
+      } else {
+        delete component.parentId;
+        component.zIndex = 1;
+      }
+      applyAutoHeightExpansions();
+    }
+  } finally {
+    flowInsertLine.value = null;
+    flowDragDelta.value = { dx: 0, dy: 0 };
+    flowReorderTargetIndex = -1;
+    dragSession = null;
+    draggingComponentId.value = '';
+    handleInteractionEnd();
+  }
 }
 
 /** 开始拖拽组件库项 */
@@ -771,7 +1388,7 @@ function onDragStart(event: DragEvent, componentType: ComponentType): void {
   dataTransfer.effectAllowed = 'copy';
 }
 
-/** 放置组件到画布（按鼠标坐标定位） */
+/** 放置组件到画布（按鼠标落点命中容器并写入 parentId） */
 function onDrop(event: DragEvent): void {
   const componentType = event.dataTransfer?.getData('componentType') as ComponentType | undefined;
   if (!componentType) {
@@ -782,38 +1399,301 @@ function onDrop(event: DragEvent): void {
     return;
   }
 
+  pushHistorySnapshot();
   const newComponent = factory(generateComponentId(componentType));
+  const targetContainer = findContainerAtPoint(
+    { x: event.clientX, y: event.clientY },
+    components.value,
+    { rootElement: canvasRef.value },
+  );
 
-  // 计算鼠标在画布中的相对坐标
   if (canvasRef.value) {
     const rect = canvasRef.value.getBoundingClientRect();
     const canvasPadding = 16;
-    let x = event.clientX - rect.left - canvasPadding;
-    let y = event.clientY - rect.top - canvasPadding;
-    // 将组件中心对准鼠标位置
-    x = Math.max(0, x - newComponent.width / 2);
-    y = Math.max(0, y - 20); // 减去工具栏高度
+    let x = event.clientX - rect.left - canvasPadding - newComponent.width / 2;
+    let y = event.clientY - rect.top - canvasPadding - 20;
+    x = Math.max(0, x);
+    y = Math.max(0, y);
     newComponent.x = Math.round(x);
     newComponent.y = Math.round(y);
   }
 
-  // z-index = 父组件的 z-index + 1（如果没有父组件则为 1）
-  const parent = findParentComponent(newComponent, components.value);
-  newComponent.zIndex = parent ? parent.zIndex + 1 : 1;
+  if (targetContainer) {
+    newComponent.parentId = targetContainer.id;
+    newComponent.zIndex = targetContainer.zIndex + 1;
+    if (targetContainer.layoutMode === 'flow') {
+      newComponent.flowPlacement = 'flow';
+      newComponent.margin = { top: 0, right: 0, bottom: 0, left: 0 };
+      if (isAutoHeightComponentType(newComponent.type) || newComponent.type === ComponentType.Container) {
+        newComponent.height = 0;
+      }
+      const { arrayIndex } = computeFlowDropArrayIndex(
+        targetContainer,
+        event.clientX,
+        event.clientY,
+      );
+      const next = [...components.value];
+      next.splice(arrayIndex, 0, newComponent);
+      components.value = next;
+    } else {
+      components.value.push(newComponent);
+    }
+  } else {
+    delete newComponent.parentId;
+    newComponent.zIndex = 1;
+    components.value.push(newComponent);
+  }
 
-  components.value.push(newComponent);
   applyAutoHeightExpansions();
   selectedComponentId.value = newComponent.id;
   tableSelection.value = null;
 }
 
+/** 重排 flow 父容器内直接流内子组件顺序（仅替换同组槽位，不影响无关组件索引） */
+function reorderFlowChild(id: string, action: 'up' | 'down' | 'top' | 'bottom'): void {
+  const component = components.value.find((item) => item.id === id);
+  const parent = component ? findContainerParent(component, components.value) : null;
+  if (!component || !parent || parent.layoutMode !== 'flow') return;
+
+  const flowSiblings = getDirectContainerChildren(parent, components.value).filter(
+    (item) => (item.flowPlacement ?? 'flow') !== 'absolute',
+  );
+  const currentIndex = flowSiblings.findIndex((item) => item.id === id);
+  if (currentIndex < 0) return;
+  let targetIndex = currentIndex;
+  if (action === 'up') targetIndex = Math.max(0, currentIndex - 1);
+  else if (action === 'down') targetIndex = Math.min(flowSiblings.length - 1, currentIndex + 1);
+  else if (action === 'top') targetIndex = 0;
+  else if (action === 'bottom') targetIndex = flowSiblings.length - 1;
+  if (targetIndex === currentIndex) return;
+  pushHistorySnapshot();
+
+  const reordered = [...flowSiblings];
+  const [moved] = reordered.splice(currentIndex, 1);
+  reordered.splice(targetIndex, 0, moved);
+
+  const slots = flowSiblings
+    .map((item) => components.value.findIndex((entry) => entry.id === item.id))
+    .sort((a, b) => a - b);
+  const next = [...components.value];
+  slots.forEach((slot, index) => {
+    next[slot] = reordered[index];
+  });
+  components.value = next;
+}
+
+/** 容器在 absolute 与 flow 之间互转 */
+function convertContainerLayout(containerId: string, mode: 'absolute' | 'flow'): void {
+  const container = components.value.find(
+    (item) => item.id === containerId && item.type === ComponentType.Container,
+  ) as ContainerProps | undefined;
+  if (!container || (container.layoutMode ?? 'flow') === mode) return;
+  pushHistorySnapshot();
+
+  if (mode === 'flow') {
+    const convertToFlow = (target: ContainerProps): void => {
+      const children = [...getDirectContainerChildren(target, components.value)].sort(
+        (a, b) => a.y - b.y || a.x - b.x,
+      );
+      target.layoutMode = 'flow';
+      target.flowDirection = 'vertical';
+      target.flowGap = target.flowGap ?? 24;
+      target.flowStackOnNarrow = target.flowStackOnNarrow ?? true;
+      target.height = 0;
+      target.autoHeight = 0;
+
+      for (const child of children) {
+        child.parentId = target.id;
+        child.flowPlacement = 'flow';
+        child.margin = { ...child.margin, top: 0, bottom: 0 };
+        if (isAutoHeightComponentType(child.type) || child.type === ComponentType.Container) {
+          child.height = 0;
+        }
+      }
+      // 将按视觉位置排好的子组件顺序写回原数组槽位
+      const slots = children
+        .map((child) => components.value.findIndex((entry) => entry.id === child.id))
+        .filter((idx) => idx >= 0)
+        .sort((a, b) => a - b);
+      slots.forEach((slot, idx) => {
+        components.value[slot] = children[idx];
+      });
+
+      for (const child of children) {
+        if (child.type === ComponentType.Container) {
+          convertToFlow(child as ContainerProps);
+        }
+      }
+    };
+    convertToFlow(container);
+    components.value = [...components.value];
+  } else {
+    // 先一次性测量 DOM 再改数据，避免中途重排导致读数失真
+    const allRelated = [container, ...getContainedComponents(container, components.value)];
+    const rectMap = new Map<string, DOMRect>();
+    const innerMap = new Map<string, DOMRect>();
+    for (const item of allRelated) {
+      const wrapper = canvasRef.value?.querySelector<HTMLElement>(
+        `[data-component-id="${escapeSelectorValue(item.id)}"]`,
+      );
+      if (!wrapper) continue;
+      rectMap.set(item.id, wrapper.getBoundingClientRect());
+      if (item.type === ComponentType.Container) {
+        const inner = Array.from(wrapper.children).find((el) =>
+          el.classList.contains('container-component'),
+        ) as HTMLElement | undefined;
+        innerMap.set(item.id, (inner ?? wrapper).getBoundingClientRect());
+      }
+    }
+
+    const convertToAbsolute = (target: ContainerProps): void => {
+      const targetRect = rectMap.get(target.id);
+      const innerRect = innerMap.get(target.id);
+      target.layoutMode = 'absolute';
+      const originGlobalX =
+        target.x + target.margin.left + target.borderWidth + target.padding.left;
+      const originGlobalY =
+        target.y + target.margin.top + target.borderWidth + target.padding.top;
+
+      for (const child of getDirectContainerChildren(target, components.value)) {
+        const childRect = rectMap.get(child.id);
+        child.parentId = target.id;
+        delete child.flowPlacement;
+        delete child.flowFullBleed;
+        delete child.flowSticky;
+        delete child.flowStickyTop;
+
+        if (childRect) {
+          // 优先按内容盒内偏移换算；若拿不到内容盒则退回相对画布左上角口径
+          if (innerRect) {
+            child.x = Math.round(originGlobalX + (childRect.left - innerRect.left));
+            child.y = Math.round(originGlobalY + (childRect.top - innerRect.top));
+          }
+          if (isAutoHeightComponentType(child.type)) {
+            (child as ComponentProps & { autoHeight?: number }).autoHeight = Math.max(
+              20,
+              Math.round(childRect.height),
+            );
+            child.height = 0;
+          } else {
+            child.height = Math.max(20, Math.round(childRect.height));
+          }
+        }
+        if (child.type === ComponentType.Container) {
+          convertToAbsolute(child as ContainerProps);
+        }
+      }
+
+      target.height = targetRect
+        ? Math.max(target.minHeight, Math.round(targetRect.height))
+        : target.height > 0
+          ? target.height
+          : 600;
+      normalizeContainerHeight(target);
+    };
+    convertToAbsolute(container);
+    components.value = [...components.value];
+  }
+  applyAutoHeightExpansions();
+  handleInteractionEnd();
+}
+
+/** 容器属性面板快捷插入流式预设（章节标题 / 横向分栏行） */
+function appendFlowPreset(containerId: string, preset: 'sectionHeading' | 'flowRow'): void {
+  const container = components.value.find(
+    (item) => item.id === containerId && item.type === ComponentType.Container,
+  ) as ContainerProps | undefined;
+  if (!container) return;
+
+  pushHistorySnapshot();
+  let created: ComponentProps;
+  if (preset === 'sectionHeading') {
+    const heading = createDefaultSectionHeadingProps(generateComponentId(ComponentType.SectionHeading));
+    const count = components.value.filter(
+      (item) =>
+        item.type === ComponentType.SectionHeading &&
+        item.parentId === container.id,
+    ).length;
+    heading.index = String(count + 1).padStart(2, '0');
+    heading.englishLabel = `SECTION ${heading.index}`;
+    heading.title = `新章节 ${heading.index}`;
+    const usedAnchors = collectAllAnchorIds(pages.value);
+    let uniqueAnchor = `sec-${activePageIndex.value + 1}-${uuidv4().replace(/-/g, '').slice(0, 8)}`;
+    while (usedAnchors.has(uniqueAnchor)) {
+      uniqueAnchor = `sec-${activePageIndex.value + 1}-${uuidv4().replace(/-/g, '').slice(0, 8)}`;
+    }
+    heading.anchorId = uniqueAnchor;
+    heading.parentId = container.id;
+    heading.flowPlacement = 'flow';
+    heading.height = 0;
+    heading.width = container.width > 0 ? container.width : 800;
+    created = heading;
+  } else {
+    const row = createDefaultContainerProps(generateComponentId(ComponentType.Container));
+    row.name = '横向分栏行';
+    row.layoutMode = 'flow';
+    row.flowDirection = 'horizontal';
+    row.flowGap = 24;
+    row.flowStackOnNarrow = true;
+    row.parentId = container.id;
+    row.flowPlacement = 'flow';
+    row.height = 0;
+    row.minHeight = 120;
+    row.minWidth = 0;
+    row.width = 100;
+    row.padding = { top: 0, right: 0, bottom: 0, left: 0 };
+    row.borderWidth = 0;
+    row.backgroundColor = 'transparent';
+    created = row;
+  }
+
+  const siblings = getDirectContainerChildren(container, components.value);
+  const arr = components.value;
+  if (siblings.length > 0) {
+    const indices = siblings.map((item) => arr.findIndex((entry) => entry.id === item.id)).filter((i) => i >= 0);
+    const insertAt = Math.max(...indices) + 1;
+    arr.splice(insertAt, 0, created);
+  } else {
+    const containerIndex = arr.findIndex((item) => item.id === container.id);
+    arr.splice(containerIndex >= 0 ? containerIndex + 1 : arr.length, 0, created);
+  }
+  selectedComponentId.value = created.id;
+  tableSelection.value = null;
+}
+
 /** 选中画布中的组件 */
+/** 选中后横向微调滚动，确保靠右的工具条（名称标签与删除按钮）位于画布可视区内 */
+function ensureComponentToolbarHorizontallyVisible(id: string): void {
+  nextTick(() => {
+    window.setTimeout(() => {
+      if (dragSession) return;
+      const scroller = canvasScrollRef.value;
+      const root = canvasRef.value;
+      if (!scroller || !root) return;
+      const wrap = root.querySelector<HTMLElement>(
+        `[data-component-id="${escapeSelectorValue(id)}"]`,
+      );
+      const toolbar = wrap?.querySelector<HTMLElement>(':scope > .component-toolbar');
+      if (!toolbar) return;
+      const sRect = scroller.getBoundingClientRect();
+      const tRect = toolbar.getBoundingClientRect();
+      const margin = 12;
+      if (tRect.right > sRect.right - margin) {
+        scroller.scrollLeft += tRect.right - (sRect.right - margin);
+      } else if (tRect.left < sRect.left + margin) {
+        scroller.scrollLeft -= sRect.left + margin - tRect.left;
+      }
+    }, 0);
+  });
+}
+
 function selectComponent(id: string): void {
   if (selectedComponentId.value !== id) {
     tableSelection.value = null;
   }
   selectedComponentId.value = id;
   selectedGuideId.value = '';
+  ensureComponentToolbarHorizontallyVisible(id);
 }
 
 /** 表格选中表头或单元格 */
@@ -821,6 +1701,7 @@ function handleTableSelectTarget(id: string, target: TableSelection): void {
   selectedComponentId.value = id;
   selectedGuideId.value = '';
   tableSelection.value = target;
+  ensureComponentToolbarHorizontallyVisible(id);
 }
 
 /** 表格行列变化后校正选中目标，避免索引越界 */
@@ -845,18 +1726,28 @@ function normalizeTableSelection(table: TableProps): void {
   tableSelection.value = { kind: 'header', columnIndex };
 }
 
-/** 删除组件 */
+/** 删除组件（容器连同 parentId 后代一次性删除） */
 function handleDeleteComponent(id: string): void {
-  const index = components.value.findIndex((c) => c.id === id);
-  if (index >= 0) {
-    components.value = components.value.filter((c) => c.id !== id);
+  pushHistorySnapshot();
+  const target = components.value.find((c) => c.id === id);
+  if (target) {
+    const idsToDelete = new Set<string>([
+      id,
+      ...getContainedComponents(target, components.value).map((child) => child.id),
+    ]);
+    components.value = components.value.filter((c) => !idsToDelete.has(c.id));
   } else {
     removeEmbedComponentDeep(components.value, id);
   }
-  if (selectedComponentId.value === id) {
+  if (
+    selectedComponentId.value &&
+    !findComponentDeep(components.value, selectedComponentId.value)
+  ) {
     selectedComponentId.value = '';
     tableSelection.value = null;
   }
+  applyAutoHeightExpansions();
+  scheduleCitationSync();
 }
 
 /** 移动组件位置 */
@@ -886,14 +1777,26 @@ function handleResizeComponent(id: string, width: number, height: number): void 
   const component = components.value.find((c) => c.id === id);
   if (component) {
     component.width = width;
-    component.height = height;
-    normalizeContainerHeight(component);
+    const isFlowContainerChild =
+      findContainerParent(component, components.value)?.layoutMode === 'flow';
+    if (component.type === ComponentType.Container) {
+      if ((component as ContainerProps).layoutMode !== 'flow') {
+        component.height = height;
+        normalizeContainerHeight(component);
+      } else {
+        component.height = 0;
+        (component as ContainerProps).minHeight = height;
+      }
+    } else if (!isFlowContainerChild || !isAutoHeightComponentType(component.type)) {
+      component.height = height;
+    }
     applyAutoHeightExpansions(containerBaseline);
   }
 }
 
 /** 属性面板/富文本内部变更组件属性（支持顶层组件与富文本嵌入组件） */
 function handleComponentUpdate(updated: ComponentProps): void {
+  pushCoalescedHistory(`update:${updated.id}`);
   normalizeContainerHeight(updated);
   if (replaceComponentDeep(components.value, updated)) {
     applyAutoHeightExpansions();
@@ -907,23 +1810,24 @@ function handleComponentUpdate(updated: ComponentProps): void {
     if (selectedComponentId.value === updated.id && updated.type === ComponentType.Table) {
       normalizeTableSelection(updated as TableProps);
     }
+    scheduleCitationSync();
   }
 }
 
-/** 支持自动高度的组件类型（测量结果回写 autoHeight） */
-const AUTO_HEIGHT_TYPES: ComponentType[] = [
-  ComponentType.RichText,
-  ComponentType.Table,
-  ComponentType.EventStream,
-  ComponentType.ComparisonBoard,
-  ComponentType.SocialPostCard,
-  ComponentType.Timeline,
-];
-
-/** 自动高度组件内容高度变化，回写 autoHeight 供容器扩展与预览高度计算使用 */
+/** 自动高度组件内容高度变化，回写 autoHeight（flow 容器同步回写实测高度） */
 function handleAutoHeight(id: string, height: number): void {
   const component = findComponentDeep(components.value, id);
-  if (!component || !AUTO_HEIGHT_TYPES.includes(component.type)) {
+  if (!component) {
+    return;
+  }
+  if (component.type === ComponentType.Container) {
+    const container = component as ContainerProps;
+    if (container.layoutMode === 'flow' && Math.abs((container.autoHeight ?? 0) - height) >= 1) {
+      container.autoHeight = height;
+    }
+    return;
+  }
+  if (!AUTO_HEIGHT_COMPONENT_TYPES.includes(component.type)) {
     return;
   }
   const autoHeightComponent = component as ComponentProps & { autoHeight?: number };
@@ -932,6 +1836,292 @@ function handleAutoHeight(id: string, height: number): void {
     applyAutoHeightExpansions();
   }
 }
+
+/** 文章根 DOM（目录/引用跳转作用域） */
+const articleRootRef = ref<HTMLElement | null>(null);
+provide(ARTICLE_ROOT_KEY, articleRootRef);
+
+/** 同步已渲染 DOM 中的引用编号与断链状态（按全篇页序计算信源编号） */
+function syncAllCitations(): void {
+  const numberMap = getSourceNumberMap(flattenPageComponents(pages.value));
+  const validIds = new Set(numberMap.keys());
+  syncCitationDom(articleRootRef.value, numberMap, validIds);
+}
+
+function scheduleCitationSync(): void {
+  nextTick(() => syncAllCitations());
+}
+
+function clearEditorTransientState(): void {
+  selectedComponentId.value = '';
+  tableSelection.value = null;
+  selectedGuideId.value = '';
+  draftGuide.value = null;
+  guides.value = [];
+  lastCoalesceKey = '';
+  lastCoalesceTime = 0;
+  containerBaseline = null;
+  interactionSnapshot = null;
+  flowInsertLine.value = null;
+  flowDragDelta.value = { dx: 0, dy: 0 };
+}
+
+/** 内部切页（不压入历史，清理跨页交互残留并回滚到画布顶部） */
+function performPageSwitch(id: string, options?: { force?: boolean }): void {
+  if (!pages.value.some((page) => page.id === id)) return;
+  if (!options?.force && id === activePageId.value) return;
+  clearEditorTransientState();
+  activePageId.value = id;
+  nextTick(() => {
+    const scrollEl = canvasScrollRef.value;
+    if (scrollEl) {
+      scrollEl.scrollTo({ top: 0, left: 0 });
+    }
+    scrollLeft.value = 0;
+    scrollTop.value = 0;
+    updateCanvasMetrics();
+    applyAutoHeightExpansions();
+    scheduleCitationSync();
+  });
+}
+
+/** 页签点击切页（拖拽过程中忽略切页） */
+function switchActivePage(id: string): void {
+  if (draggingComponentId.value) return;
+  performPageSwitch(id);
+}
+
+function waitForDoubleRaf(): Promise<void> {
+  if (typeof requestAnimationFrame !== 'function') {
+    return Promise.resolve();
+  }
+  return new Promise((resolve) => {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => resolve());
+    });
+  });
+}
+
+async function switchPageForNavigation(pageId: string): Promise<void> {
+  if (activePageId.value !== pageId) {
+    performPageSwitch(pageId);
+  }
+  await nextTick();
+  await waitForDoubleRaf();
+}
+
+function querySourceElement(sourceId: string): HTMLElement | null {
+  return (
+    articleRootRef.value?.querySelector<HTMLElement>(
+      `[data-source-id="${escapeSelectorValue(sourceId)}"]`,
+    ) ?? null
+  );
+}
+
+async function navigateToSourceImpl(sourceId: string): Promise<void> {
+  if (!sourceId) return;
+  const localEl = querySourceElement(sourceId);
+  if (localEl) {
+    scrollAndFlash(localEl, { block: 'center' });
+    return;
+  }
+  const targetPage = pages.value.find((page) =>
+    page.components.some(
+      (item) =>
+        item.type === ComponentType.SourceList &&
+        ((item as SourceListProps).items ?? []).some((source) => source.id === sourceId),
+    ),
+  );
+  if (!targetPage) return;
+  await switchPageForNavigation(targetPage.id);
+  const targetEl = querySourceElement(sourceId);
+  if (targetEl) {
+    scrollAndFlash(targetEl, { block: 'center' });
+  }
+}
+
+function findAnchorPageIndex(anchorId: string): number {
+  if (!anchorId) return -1;
+  return pages.value.findIndex((page) =>
+    page.components.some((item) => {
+      if (item.type === ComponentType.SectionHeading) {
+        return (item as SectionHeadingProps).anchorId === anchorId;
+      }
+      if (item.type === ComponentType.EventStream) {
+        return ((item as EventStreamProps).items ?? []).some(
+          (entry) => entry.anchorId === anchorId,
+        );
+      }
+      if (item.type === ComponentType.RichText) {
+        const html = (item as RichTextProps).content || '';
+        return html.includes(`id="${anchorId}"`) || html.includes(`id='${anchorId}'`);
+      }
+      return false;
+    }),
+  );
+}
+
+async function navigateToAnchorImpl(anchorId: string): Promise<void> {
+  if (!anchorId) return;
+  const pageIndex = findAnchorPageIndex(anchorId);
+  if (pageIndex >= 0 && pages.value[pageIndex].id !== activePageId.value) {
+    await switchPageForNavigation(pages.value[pageIndex].id);
+  } else {
+    await nextTick();
+    await waitForDoubleRaf();
+  }
+  const target = articleRootRef.value?.querySelector<HTMLElement>(
+    `#${escapeSelectorValue(anchorId)}`,
+  );
+  if (target) {
+    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+async function navigateToCitationImpl(sourceId: string): Promise<void> {
+  if (!sourceId) return;
+  const escapedPattern = sourceId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const citePattern = new RegExp(`data-cite-id\\s*=\\s*["']${escapedPattern}["']`, 'i');
+  const pageIndex = pages.value.findIndex((page) =>
+    page.components.some(
+      (item) =>
+        item.type === ComponentType.RichText &&
+        citePattern.test((item as RichTextProps).content || ''),
+    ),
+  );
+  if (pageIndex >= 0 && pages.value[pageIndex].id !== activePageId.value) {
+    await switchPageForNavigation(pages.value[pageIndex].id);
+  } else {
+    await nextTick();
+    await waitForDoubleRaf();
+  }
+  const target =
+    articleRootRef.value?.querySelector<HTMLElement>(
+      `sup[data-cite-id="${escapeSelectorValue(sourceId)}"]`,
+    ) ??
+    articleRootRef.value?.querySelector<HTMLElement>(
+      `[data-cite-id="${escapeSelectorValue(sourceId)}"]`,
+    );
+  if (target) {
+    scrollAndFlash(target, { block: 'center' });
+  } else {
+    ElMessage.info('未找到引用该信源的正文位置');
+  }
+}
+
+/** 捕获阶段处理引用上标点击（绕过富文本/外壳的 click.stop，支持跨页信源定位） */
+function handleRootCaptureClick(event: MouseEvent): void {
+  const target = event.target as HTMLElement | null;
+  const citeEl = target?.closest<HTMLElement>('sup[data-cite-id], .rich-text-cite[data-cite-id]');
+  if (!citeEl) return;
+  event.preventDefault();
+  event.stopPropagation();
+  const sourceId = citeEl.dataset.citeId ?? '';
+  if (!sourceId || citeEl.classList.contains('is-dangling')) return;
+  void navigateToSourceImpl(sourceId);
+}
+
+const citationHost: CitationHost = {
+  getSources(): SourceItem[] {
+    return collectArticleSources(flattenPageComponents(pages.value)).map((entry) => entry.source);
+  },
+  ensureSource(draft: Omit<SourceItem, 'id'> & { id?: string }): string {
+    const existing = draft.id
+      ? collectArticleSources(flattenPageComponents(pages.value)).find(
+          (entry) => entry.source.id === draft.id,
+        )
+      : undefined;
+    if (existing) {
+      return existing.source.id;
+    }
+    const newItem: SourceItem = {
+      id: `source_${uuidv4()}`,
+      title: draft.title,
+      publisher: draft.publisher,
+      date: draft.date,
+      url: draft.url,
+      type: draft.type,
+      verificationStatus: draft.verificationStatus,
+      note: draft.note ?? '',
+    };
+
+    let firstSourceList: SourceListProps | undefined;
+    for (const page of pages.value) {
+      const found = page.components.find(
+        (item) => item.type === ComponentType.SourceList,
+      ) as SourceListProps | undefined;
+      if (found) {
+        firstSourceList = found;
+        break;
+      }
+    }
+
+    if (firstSourceList) {
+      if (!Array.isArray(firstSourceList.items)) {
+        firstSourceList.items = [];
+      }
+      firstSourceList.items.push(newItem);
+      scheduleCitationSync();
+      return newItem.id;
+    }
+
+    // 全篇无信源列表时，在当前激活页根 flow 容器末尾创建并提示所在页
+    const created = createDefaultSourceListProps(generateComponentId(ComponentType.SourceList));
+    created.title = '参考来源';
+    created.items = [newItem];
+    created.height = 0;
+    created.autoHeight = 0;
+    const mainFlow = getTopLevelComponents(components.value).find(
+      (item): item is ContainerProps =>
+        item.type === ComponentType.Container && (item as ContainerProps).layoutMode === 'flow',
+    );
+    if (mainFlow) {
+      created.parentId = mainFlow.id;
+      created.flowPlacement = 'flow';
+      created.margin = { ...created.margin, top: 0, bottom: 0 };
+      const innerWidth = mainFlow.width - mainFlow.padding.left - mainFlow.padding.right;
+      created.width = innerWidth > 0 ? innerWidth : mainFlow.width;
+    } else {
+      const maxBottom = components.value.reduce(
+        (max, item) => Math.max(max, item.y + getComponentLayoutHeight(item)),
+        0,
+      );
+      created.x = 40;
+      created.y = maxBottom + 24;
+    }
+    components.value = [...components.value, created];
+    applyAutoHeightExpansions();
+    scheduleCitationSync();
+    ElMessage.info(`已在第 ${activePageIndex.value + 1} 页创建信源列表`);
+    return newItem.id;
+  },
+};
+provide(CITATION_HOST_KEY, citationHost);
+
+const documentComponents = computed(() => flattenPageComponents(pages.value));
+const documentPages = computed(() => pages.value);
+provide(ARTICLE_DOCUMENT_COMPONENTS_KEY, documentComponents);
+provide(ARTICLE_DOCUMENT_PAGES_KEY, documentPages);
+
+const navigationHost: ArticleNavigationHost = {
+  navigateToPage(pageId: string): void {
+    performPageSwitch(pageId);
+  },
+  navigateToAnchor(anchorId: string): Promise<void> {
+    return navigateToAnchorImpl(anchorId);
+  },
+  navigateToSource(sourceId: string): Promise<void> {
+    return navigateToSourceImpl(sourceId);
+  },
+  navigateToCitation(sourceId: string): Promise<void> {
+    return navigateToCitationImpl(sourceId);
+  },
+};
+provide(ARTICLE_NAVIGATOR_KEY, navigationHost);
+
+onMounted(() => {
+  nextTick(() => syncAllCitations());
+});
 
 /** 预览文章 */
 function handlePreview(): void {
@@ -942,36 +2132,772 @@ function handlePreview(): void {
   window.open(`/preview/${articleId.value}`, '_blank');
 }
 
-/** 保存文章（标题必填） */
-function handleSave(): void {
+function syncMetaFromArticle(article: Article): void {
+  articleId.value = article.id;
+  articleStatus.value = article.status;
+  reviewComment.value = article.reviewComment ?? '';
+  submittedAt.value = article.submittedAt;
+  reviewedAt.value = article.reviewedAt;
+  publishedAt.value = article.publishedAt;
+  articleOrigin.value = article.origin;
+  creator.value = article.creator || creator.value;
+  createdAt.value = article.createdAt || createdAt.value;
+}
+
+/** 构造规范 v2 文档草稿（纯构造、不持久化，遍历全部 pages 规整高度与全篇引用编号） */
+function buildCurrentArticleDraft(): Article {
+  const draftPages = buildNormalizedPagesForSave(pages.value);
+  const now = new Date().toISOString();
+  const draft: Article = {
+    schemaVersion: CURRENT_ARTICLE_SCHEMA_VERSION,
+    id: articleId.value || generateArticleId(),
+    title: articleTitle.value.trim(),
+    creator: creator.value || DEFAULT_CREATOR,
+    createdAt: createdAt.value || now,
+    updatedAt: now,
+    pages: draftPages,
+    status: articleStatus.value,
+    reviewComment: reviewComment.value,
+    pageChrome: { ...pageChrome.value },
+  };
+  if (submittedAt.value) draft.submittedAt = submittedAt.value;
+  if (reviewedAt.value) draft.reviewedAt = reviewedAt.value;
+  if (publishedAt.value) draft.publishedAt = publishedAt.value;
+  if (articleOrigin.value) draft.origin = articleOrigin.value;
+  return draft;
+}
+
+function buildCurrentArticleDraftSafe(): Article | null {
+  try {
+    return buildCurrentArticleDraft();
+  } catch {
+    return null;
+  }
+}
+
+/** 构造规范草稿并写入 localStorage；保存本身不改变工作流状态 */
+function buildAndPersistArticle(): Article {
+  const draft = buildCurrentArticleDraft();
+  saveArticle(draft);
+  syncMetaFromArticle(draft);
+  scheduleCitationSync();
+  return draft;
+}
+
+/** 导出当前文档为 v2 JSON（可传入指定草稿用于配额异常时备份待保存内容） */
+function handleExportJson(draftOverride?: Article): void {
+  const draft = draftOverride ?? buildCurrentArticleDraftSafe();
+  if (!draft) {
+    ElMessage.error('当前文档数据整理失败，无法导出');
+    return;
+  }
+  const baseName = (draft.title || 'article').replace(/[\\/:*?"<>|]/g, '_');
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\..+$/, '').replace('T', '-');
+  downloadJsonFile(draft, `${baseName}_${stamp}.json`);
+}
+
+/** 统一处理保存/状态流转异常；存储配额不足时提供一键导出 JSON 备份 */
+async function handleStorageSaveError(
+  error: unknown,
+  exportDraft?: Article,
+  actionLabel = '保存',
+): Promise<void> {
+  if (error instanceof StorageQuotaError) {
+    try {
+      await ElMessageBox.confirm(
+        '本地存储空间不足，建议先导出 JSON 备份。可点击「立即导出备份」下载当前文档。',
+        '本地存储空间不足',
+        {
+          confirmButtonText: '立即导出备份',
+          cancelButtonText: '稍后处理',
+          type: 'warning',
+        },
+      );
+      handleExportJson(exportDraft);
+    } catch {
+      // 用户取消导出备份
+    }
+    return;
+  }
+  const detail = error instanceof Error && error.message ? `：${error.message}` : '';
+  ElMessage.error(`${actionLabel}失败${detail}`);
+}
+
+/** 收集全篇重复的章节 anchorId（保存时提示，不拦截保存） */
+function collectDuplicateAnchorIds(): string[] {
+  const seen = new Set<string>();
+  const duplicates = new Set<string>();
+  for (const page of pages.value) {
+    for (const item of page.components) {
+      if (item.type !== ComponentType.SectionHeading) continue;
+      const anchor = (item as SectionHeadingProps).anchorId?.trim();
+      if (!anchor) continue;
+      if (seen.has(anchor)) duplicates.add(anchor);
+      else seen.add(anchor);
+    }
+  }
+  return [...duplicates];
+}
+
+/** 手动保存文章（标题必填） */
+async function handleSave(): Promise<void> {
   if (!articleTitle.value.trim()) {
     ElMessage.warning('请输入文章标题');
     return;
   }
   try {
-    components.value.forEach((component) => normalizeContainerHeight(component));
-    applyAutoHeightExpansions();
-    const now = new Date().toISOString();
-    const article: Article = {
-      id: articleId.value || generateArticleId(),
-      title: articleTitle.value.trim(),
-      creator: existingArticle?.creator ?? DEFAULT_CREATOR,
-      createdAt: existingArticle?.createdAt ?? now,
-      updatedAt: now,
-      containerConfig: containerConfig.value,
-      components: components.value,
-    };
-    saveArticle(article);
-    articleId.value = article.id;
-    ElMessage.success('保存成功');
-  } catch {
-    ElMessage.error('保存失败');
+    buildAndPersistArticle();
+    const duplicateAnchors = collectDuplicateAnchorIds();
+    if (duplicateAnchors.length > 0) {
+      ElMessage.success('保存成功');
+      ElMessage.warning(`存在重复的章节锚点 ID，可能影响目录跳转：${duplicateAnchors.slice(0, 3).join('、')}`);
+    } else {
+      ElMessage.success('保存成功');
+    }
+  } catch (error) {
+    await handleStorageSaveError(error, buildCurrentArticleDraftSafe() ?? undefined, '保存');
   }
 }
+
+/* ===== 本地审核发布工作流 ===== */
+const statusMeta = computed(() => getArticleStatusMeta(articleStatus.value));
+const PUBLISHED_LOCAL_NOTICE = '本地模式不做发布快照，保存修改会直接更新预览内容；如需重新送审请先撤回发布';
+const statusTagTitle = computed(() => {
+  if (articleStatus.value === ArticleStatus.Published) return PUBLISHED_LOCAL_NOTICE;
+  if (articleStatus.value === ArticleStatus.PendingReview) return '待审核：可通过并发布、驳回为草稿或撤回送审';
+  return reviewComment.value ? `草稿 · 上次审核意见：${reviewComment.value}` : '草稿：可提交审核';
+});
+
+const headerHintText = computed(() => {
+  if (articleStatus.value === ArticleStatus.Published) return PUBLISHED_LOCAL_NOTICE;
+  if (articleStatus.value === ArticleStatus.Draft && reviewComment.value.trim()) {
+    return `上次审核意见：${reviewComment.value.trim()}`;
+  }
+  return '';
+});
+
+const isReviewCommentHint = computed(
+  () => articleStatus.value === ArticleStatus.Draft && Boolean(reviewComment.value.trim()),
+);
+
+async function handleWorkflowAction(action: WorkflowAction): Promise<void> {
+  if (action === 'submit' && !articleTitle.value.trim()) {
+    ElMessage.warning('请输入文章标题后再提交审核');
+    return;
+  }
+
+  let reviewCommentInput: string | undefined;
+  if (action === 'reject') {
+    try {
+      const { value } = await ElMessageBox.prompt('请输入驳回意见（必填）', '驳回为草稿', {
+        confirmButtonText: '确认驳回',
+        cancelButtonText: '取消',
+        inputType: 'textarea',
+        inputPlaceholder: '请说明需要修改的内容',
+        inputValidator: (val: string) =>
+          Boolean(val && val.trim().length > 0) || '驳回意见不能为空',
+      });
+      reviewCommentInput = String(value ?? '').trim();
+    } catch {
+      return;
+    }
+  }
+
+  if (action === 'unpublish') {
+    try {
+      await ElMessageBox.confirm(
+        '撤回后文档将回到草稿状态，不再以「已发布」标识展示。确定撤回发布吗？',
+        '撤回发布',
+        {
+          confirmButtonText: '撤回发布',
+          cancelButtonText: '取消',
+          type: 'warning',
+        },
+      );
+    } catch {
+      return;
+    }
+  }
+
+  let draftForExport: Article | undefined;
+  try {
+    const draft = buildCurrentArticleDraft();
+    draftForExport = draft;
+    const next = buildStatusTransition(draft, action, reviewCommentInput);
+    saveArticle(next);
+    syncMetaFromArticle(next);
+    ElMessage.success(`操作成功，当前状态：${getArticleStatusMeta(next.status).label}`);
+  } catch (error) {
+    if (error instanceof StorageQuotaError) {
+      await handleStorageSaveError(error, draftForExport, '状态保存');
+    } else {
+      const message = error instanceof Error && error.message ? error.message : '状态操作失败';
+      ElMessage.error(message);
+    }
+  }
+}
+
+/* ===== AI 创作 / 导入集成 ===== */
+const aiDialogVisible = ref(false);
+const aiCurrentArticle = ref<Article | null>(null);
+
+function openAiDialog(): void {
+  aiCurrentArticle.value = buildCurrentArticleDraftSafe();
+  aiDialogVisible.value = true;
+}
+
+function handleAiImported(article: Article): void {
+  const label = getArticleStatusMeta(article?.status).label;
+  ElMessage.success(`新文档已导入并保存到列表（当前状态：${label}）`);
+}
+
+function handleAppliedToCanvas(payload: { title: string; pages: ArticlePage[] }): void {
+  if (!payload || !Array.isArray(payload.pages) || payload.pages.length === 0) {
+    ElMessage.warning('导入内容没有可用页面，未应用到画布');
+    return;
+  }
+  pushHistorySnapshot(takeHistorySnapshot(true));
+  const clonedPages = JSON.parse(JSON.stringify(payload.pages)) as ArticlePage[];
+  for (const page of clonedPages) {
+    page.components.forEach((item) => normalizeContainerHeight(item));
+    const root = getPageRootContainer(page);
+    if (root) page.containerConfig = JSON.parse(JSON.stringify(root)) as ContainerProps;
+  }
+  pages.value = clonedPages;
+  articleTitle.value = payload.title ?? '';
+  performPageSwitch(pages.value[0].id, { force: true });
+  applyAutoHeightExpansions();
+  scheduleCitationSync();
+  ElMessage.success('已应用到当前画布，点击保存后写入本地');
+}
+
+function handleMoreMenuCommand(command: string): void {
+  if (command === 'export-json') {
+    handleExportJson();
+  } else if (command === 'ai-import') {
+    openAiDialog();
+  }
+}
+
+/* ===== 页面管理（页签条交互） ===== */
+const pageSettingsVisible = ref(false);
+const settingsPageId = ref('');
+
+const settingsTargetPage = computed<ArticlePage>(
+  () =>
+    pages.value.find((page) => page.id === settingsPageId.value) ??
+    activePage.value,
+);
+
+function addPage(): void {
+  if (draggingComponentId.value) return;
+  pushHistorySnapshot();
+  const sourceRoot = activeRootContainer.value;
+  const sourcePage = sourceRoot
+    ? { ...activePage.value, containerConfig: sourceRoot }
+    : activePage.value;
+  const nextPage = createArticlePage({ sourcePage, title: '' });
+  const insertIndex = activePageIndex.value + 1;
+  const nextPages = pages.value.slice();
+  nextPages.splice(insertIndex, 0, nextPage);
+  pages.value = nextPages;
+  performPageSwitch(nextPage.id);
+  scheduleCitationSync();
+  ElMessage.success(`已新增第 ${insertIndex + 1} 页`);
+}
+
+function duplicatePage(pageId: string): void {
+  const index = pages.value.findIndex((page) => page.id === pageId);
+  if (index < 0) return;
+  pushHistorySnapshot();
+  const cloned = clonePageWithNewIds(pages.value[index], '');
+  const nextPages = pages.value.slice();
+  nextPages.splice(index + 1, 0, cloned);
+  pages.value = nextPages;
+  performPageSwitch(cloned.id, { force: cloned.id !== activePageId.value });
+  scheduleCitationSync();
+  ElMessage.success('已复制当前页');
+}
+
+function renamePage(pageId: string, title: string): void {
+  const target = pages.value.find((page) => page.id === pageId);
+  if (!target || target.title === title) return;
+  pushHistorySnapshot();
+  target.title = title;
+}
+
+function movePage(pageId: string, direction: -1 | 1): void {
+  const index = pages.value.findIndex((page) => page.id === pageId);
+  const targetIndex = index + direction;
+  if (index < 0 || targetIndex < 0 || targetIndex >= pages.value.length) return;
+  pushHistorySnapshot();
+  const nextPages = pages.value.slice();
+  const temp = nextPages[index];
+  nextPages[index] = nextPages[targetIndex];
+  nextPages[targetIndex] = temp;
+  pages.value = nextPages;
+  lastCoalesceKey = '';
+  lastCoalesceTime = 0;
+}
+
+function deletePage(pageId: string): void {
+  if (pages.value.length <= 1) {
+    ElMessage.warning('文档至少保留一页');
+    return;
+  }
+  const index = pages.value.findIndex((page) => page.id === pageId);
+  if (index < 0) return;
+  pushHistorySnapshot();
+  const wasActive = activePageId.value === pageId;
+  const nextPages = pages.value.filter((page) => page.id !== pageId);
+  pages.value = nextPages;
+  if (wasActive || !nextPages.some((page) => page.id === activePageId.value)) {
+    const neighbor = nextPages[Math.min(index, nextPages.length - 1)];
+    performPageSwitch(neighbor.id, { force: true });
+  }
+  scheduleCitationSync();
+}
+
+function openPageSettings(pageId?: string): void {
+  const targetId = pageId && pages.value.some((page) => page.id === pageId) ? pageId : activePageId.value;
+  if (targetId !== activePageId.value) {
+    switchActivePage(targetId);
+  }
+  settingsPageId.value = targetId;
+  pageSettingsVisible.value = true;
+}
+
+function deepCloneValue<T>(value: T): T {
+  return JSON.parse(JSON.stringify(value)) as T;
+}
+
+function handleApplyPageSettings(payload: PageSettingsApplyPayload): void {
+  pushHistorySnapshot();
+
+  const targetPageId = settingsTargetPage.value.id;
+  const dims = resolvePaperDimensions(payload.paperPreset, payload.orientation, {
+    width: payload.width,
+    minHeight: payload.minHeight,
+  });
+  const themeSourceRoot =
+    getPageRootContainer(settingsTargetPage.value) ?? activeRootContainer.value;
+  const themeCopy = themeSourceRoot?.theme ? deepCloneValue(themeSourceRoot.theme) : undefined;
+  const backgroundCopy = themeSourceRoot?.backgroundColor;
+  const chrome = {
+    showHeader: payload.chrome.showHeader,
+    headerText: payload.chrome.headerText ?? '',
+    showFooter: payload.chrome.showFooter,
+    showPageNumber: payload.chrome.showPageNumber,
+  };
+
+  const paperTargetIds = new Set<string>(
+    (payload.applyToAllPaper ? pages.value : pages.value.filter((p) => p.id === targetPageId)).map(
+      (page) => page.id,
+    ),
+  );
+  const touchedPageIds = new Set<string>([targetPageId]);
+
+  for (const page of pages.value) {
+    if (page.id === targetPageId) {
+      page.title = payload.title;
+    }
+    if (!paperTargetIds.has(page.id)) continue;
+    page.paperPreset = payload.paperPreset;
+    page.orientation = payload.orientation;
+    const root = getPageRootContainer(page);
+    if (root) {
+      root.width = dims.width;
+      root.minWidth = dims.width;
+      root.minHeight = dims.minHeight;
+      root.terminal = payload.paperPreset === PagePaperPreset.Mobile ? 'mobile' : 'pc';
+      normalizeContainerHeight(root);
+      touchedPageIds.add(page.id);
+    }
+  }
+
+  if (payload.applyThemeToAll) {
+    for (const page of pages.value) {
+      const root = getPageRootContainer(page);
+      if (!root) continue;
+      if (themeCopy) root.theme = deepCloneValue(themeCopy);
+      if (backgroundCopy && backgroundCopy !== 'transparent') {
+        root.backgroundColor = backgroundCopy;
+      }
+      touchedPageIds.add(page.id);
+    }
+  }
+
+  // 页眉页脚是文档级共享配置：同步文档 pageChrome，并在启用时为所有页保留安全上下内边距
+  pageChrome.value = { ...chrome };
+  if (chrome.showHeader || chrome.showFooter) {
+    for (const page of pages.value) {
+      const root = getPageRootContainer(page);
+      if (!root) continue;
+      if (chrome.showHeader) {
+        root.padding.top = Math.max(root.padding?.top ?? 0, 48);
+      }
+      if (chrome.showFooter) {
+        root.padding.bottom = Math.max(root.padding?.bottom ?? 0, 48);
+      }
+      touchedPageIds.add(page.id);
+    }
+  }
+
+  for (const page of pages.value) {
+    if (!touchedPageIds.has(page.id)) continue;
+    const root = getPageRootContainer(page);
+    if (root) {
+      normalizeContainerHeight(root);
+      page.containerConfig = deepCloneValue(root);
+    }
+  }
+
+  applyAutoHeightExpansions();
+  scheduleCitationSync();
+  nextTick(() => {
+    updateCanvasMetrics();
+    applyAutoHeightExpansions();
+  });
+  ElMessage.success('页面设置已应用');
+}
+
+/* ===== 分页辅助与跨页组件操作 ===== */
+const paginationTargetResolution = computed(() =>
+  resolveDirectFlowTarget(
+    selectedComponentId.value,
+    activeRootContainer.value,
+    components.value,
+  ),
+);
+
+const canPaginateAfterSelected = computed(
+  () =>
+    isActiveFlowRoot.value &&
+    Boolean(paginationTargetResolution.value.target) &&
+    paginationTargetResolution.value.hasNextFlowSibling,
+);
+
+const paginateButtonTip = computed(() => {
+  if (!isActiveFlowRoot.value) return '仅流式（flow）根容器支持此分页操作';
+  if (!paginationTargetResolution.value.target) {
+    return paginationTargetResolution.value.reason || '请先选中流式子组件';
+  }
+  if (!paginationTargetResolution.value.hasNextFlowSibling) {
+    return '当前组件之后没有其他流式子组件';
+  }
+  return '把当前组件之后的所有直接流内子组件迁移到新页';
+});
+
+const canAutoSplitCurrentPage = computed(() => {
+  const root = activeRootContainer.value;
+  if (!root || root.layoutMode !== 'flow') return false;
+  return getDirectFlowChildren(root, components.value).length >= 2;
+});
+
+function handlePaginateAfterSelected(): void {
+  if (!canPaginateAfterSelected.value) {
+    ElMessage.warning(paginateButtonTip.value);
+    return;
+  }
+  const result = paginateAfterComponent({
+    page: activePage.value,
+    selectedComponentId: selectedComponentId.value,
+  });
+  if (!result.ok) {
+    ElMessage.warning(result.reason);
+    return;
+  }
+
+  pushHistorySnapshot();
+  const index = activePageIndex.value;
+  const nextPages = pages.value.slice();
+  nextPages.splice(index, 1, result.updatedPage, result.newPage);
+  pages.value = nextPages;
+  performPageSwitch(result.newPage.id, { force: true });
+  applyAutoHeightExpansions();
+  scheduleCitationSync();
+
+  let message = `已在当前组件后分页，移动 ${result.movedRootCount} 个流式模块到新页`;
+  if (result.keptAbsoluteCount > 0) {
+    message += `；已保留 ${result.keptAbsoluteCount} 个局部悬浮组件在原页`;
+  }
+  ElMessage.success(message);
+}
+
+function collectActiveFlowChildMeasurements(rootId: string, root: ContainerProps): FlowChildRectMeasurement[] {
+  const canvas = canvasRef.value;
+  const flowChildren = getDirectFlowChildren(root, components.value);
+  if (!canvas) return [];
+
+  const flowIds = new Set(flowChildren.map((item) => item.id));
+  let orderedIds = flowChildren.map((item) => item.id);
+  const rootWrapper = canvas.querySelector<HTMLElement>(
+    `[data-component-id="${escapeSelectorValue(rootId)}"]`,
+  );
+  const flowContentEl = rootWrapper?.querySelector<HTMLElement>('.flow-content');
+  if (flowContentEl) {
+    const domIds = Array.from(flowContentEl.children)
+      .map((el) => el.getAttribute('data-component-id') ?? '')
+      .filter((id) => flowIds.has(id));
+    if (domIds.length === flowChildren.length) {
+      orderedIds = domIds;
+    }
+  }
+
+  return orderedIds.map((id) => {
+    const el = canvas.querySelector<HTMLElement>(
+      `[data-component-id="${escapeSelectorValue(id)}"]`,
+    );
+    if (el) {
+      const rect = el.getBoundingClientRect();
+      return { id, top: rect.top, bottom: rect.bottom };
+    }
+    const fallback = flowChildren.find((item) => item.id === id);
+    const top = fallback?.y ?? 0;
+    const height = fallback ? getComponentLayoutHeight(fallback) : 100;
+    return { id, top, bottom: top + height };
+  });
+}
+
+function handleAutoSplitCurrentPage(): void {
+  const root = activeRootContainer.value;
+  if (!root || root.layoutMode !== 'flow') {
+    ElMessage.warning('仅流式（flow）根容器支持按纸高自动拆分');
+    return;
+  }
+  if (getDirectFlowChildren(root, components.value).length < 2) {
+    ElMessage.warning('流式直接子组件不足 2 个，无法自动拆分本页');
+    return;
+  }
+  if (!canvasRef.value) {
+    ElMessage.warning('画布尚未渲染完成，请稍后重试');
+    return;
+  }
+
+  const paper = resolvePaperDimensions(
+    activePage.value.paperPreset,
+    activePage.value.orientation,
+    {
+      width: containerConfig.value?.width,
+      minHeight: containerConfig.value?.minHeight,
+    },
+  );
+  const paperMinHeight = paper.minHeight || containerConfig.value?.minHeight || 1123;
+  const usableHeight = Math.max(
+    100,
+    paperMinHeight - (root.padding?.top ?? 0) - (root.padding?.bottom ?? 0),
+  );
+  const measurements = collectActiveFlowChildMeasurements(root.id, root);
+
+  const result = splitPageByMeasuredGroups({
+    page: activePage.value,
+    measurements,
+    usableHeight,
+  });
+  if (!result.ok) {
+    if (result.code === 'no-split') {
+      ElMessage.info(result.reason);
+    } else {
+      ElMessage.warning(result.reason);
+    }
+    return;
+  }
+
+  const currentIndex = activePageIndex.value;
+  pushHistorySnapshot();
+  const nextPages = pages.value.slice();
+  nextPages.splice(currentIndex, 1, ...result.pages);
+  pages.value = nextPages;
+  performPageSwitch(result.pages[0].id, { force: true });
+  applyAutoHeightExpansions();
+  scheduleCitationSync();
+
+  let message = `已按纸高将本页拆分为 ${result.pages.length} 页`;
+  if (result.oversizedCount > 0) {
+    message += `，其中 ${result.oversizedCount} 个超高组件各自独占一页`;
+  }
+  if (result.keptAbsoluteCount > 0) {
+    message += `；已保留 ${result.keptAbsoluteCount} 个局部悬浮组件在原页`;
+  }
+  ElMessage.success(message);
+}
+
+const crossPageTargetId = ref('');
+
+watch(activePageId, () => {
+  crossPageTargetId.value = '';
+});
+
+const crossPageTargetOptions = computed(() =>
+  pages.value
+    .map((page, index) => ({ page, index }))
+    .filter((entry) => entry.page.id !== activePageId.value)
+    .map((entry) => ({
+      value: entry.page.id,
+      label: `第 ${entry.index + 1} 页 · ${entry.page.title || '未命名页面'}`,
+    })),
+);
+
+const crossPageBlockReason = computed(() => {
+  const selected = selectedComponent.value;
+  if (!selected || !selectedComponentId.value) {
+    return '选中非根组件后，可移动或复制到其他页面';
+  }
+  const inCurrentPageList = components.value.some((item) => item.id === selectedComponentId.value);
+  if (!inCurrentPageList) {
+    return '富文本内嵌组件不支持跨页移动 / 复制';
+  }
+  const root = activeRootContainer.value;
+  if (
+    (root && selected.id === root.id) ||
+    (containerConfig.value && selected.id === containerConfig.value.id)
+  ) {
+    return '页面根容器请使用页签菜单（如「复制当前页」）管理';
+  }
+  return '';
+});
+
+const canCrossPageSelected = computed(
+  () => crossPageBlockReason.value === '' && Boolean(selectedComponentId.value),
+);
+
+function findTargetPageById(targetId: string): { page: ArticlePage; index: number } | null {
+  const index = pages.value.findIndex((page) => page.id === targetId && page.id !== activePageId.value);
+  if (index < 0) return null;
+  return { page: pages.value[index], index };
+}
+
+function handleMoveSelectedToPage(): void {
+  const targetEntry = findTargetPageById(crossPageTargetId.value);
+  if (!canCrossPageSelected.value || !targetEntry) {
+    ElMessage.warning('请选择要移动到的目标页面');
+    return;
+  }
+  const result = moveComponentSubtreeToPage({
+    sourcePage: activePage.value,
+    targetPage: targetEntry.page,
+    componentId: selectedComponentId.value,
+  });
+  if (!result.ok) {
+    ElMessage.warning(result.reason);
+    return;
+  }
+
+  const sourceIndex = activePageIndex.value;
+  const movedId = selectedComponentId.value;
+  pushHistorySnapshot();
+  const nextPages = pages.value.slice();
+  nextPages[sourceIndex] = result.sourcePage;
+  nextPages[targetEntry.index] = result.targetPage;
+  pages.value = nextPages;
+  crossPageTargetId.value = '';
+  performPageSwitch(result.targetPage.id, { force: true });
+  selectedComponentId.value = movedId;
+  applyAutoHeightExpansions();
+  scheduleCitationSync();
+
+  void (async () => {
+    await nextTick();
+    await waitForDoubleRaf();
+    const wrapper = canvasRef.value?.querySelector<HTMLElement>(
+      `[data-component-id="${escapeSelectorValue(movedId)}"]`,
+    );
+    wrapper?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  })();
+
+  ElMessage.success(`已移动到第 ${targetEntry.index + 1} 页`);
+}
+
+function handleCopySelectedToPage(): void {
+  const targetEntry = findTargetPageById(crossPageTargetId.value);
+  if (!canCrossPageSelected.value || !targetEntry) {
+    ElMessage.warning('请选择要复制到的目标页面');
+    return;
+  }
+  const result = copyComponentSubtreeToPage({
+    sourcePage: activePage.value,
+    targetPage: targetEntry.page,
+    componentId: selectedComponentId.value,
+  });
+  if (!result.ok) {
+    ElMessage.warning(result.reason);
+    return;
+  }
+
+  pushHistorySnapshot();
+  const nextPages = pages.value.slice();
+  nextPages[targetEntry.index] = result.targetPage;
+  pages.value = nextPages;
+  scheduleCitationSync();
+  ElMessage.success(`已复制到第 ${targetEntry.index + 1} 页`);
+}
+
+/* ===== P2-6 自动保存（右上角勾选开启，默认不勾选，默认间隔 10 秒） ===== */
+const autoSaveEnabled = ref(false);
+const autoSaveSeconds = ref(10);
+const lastAutoSaveTime = ref('');
+const autoSaveError = ref(false);
+const autoSaveErrorText = ref('');
+let autoSaveTimer: ReturnType<typeof setInterval> | null = null;
+
+const autoSaveStatusText = computed(() => {
+  if (!autoSaveEnabled.value) return '';
+  if (autoSaveError.value) return autoSaveErrorText.value || '自动保存失败';
+  return lastAutoSaveTime.value ? `已存 ${lastAutoSaveTime.value}` : '自动保存中';
+});
+
+function performAutoSave(): void {
+  if (!autoSaveEnabled.value) return;
+  if (!articleTitle.value.trim()) {
+    autoSaveError.value = true;
+    autoSaveErrorText.value = '标题为空未保存';
+    return;
+  }
+  try {
+    buildAndPersistArticle();
+    autoSaveError.value = false;
+    autoSaveErrorText.value = '';
+    lastAutoSaveTime.value = new Date().toLocaleTimeString('zh-CN', { hour12: false });
+  } catch (error) {
+    autoSaveError.value = true;
+    autoSaveErrorText.value =
+      error instanceof StorageQuotaError ? '存储空间不足' : '自动保存失败';
+  }
+}
+
+function restartAutoSaveTimer(): void {
+  if (autoSaveTimer !== null) {
+    clearInterval(autoSaveTimer);
+    autoSaveTimer = null;
+  }
+  if (!autoSaveEnabled.value) {
+    return;
+  }
+  const seconds = Math.min(3600, Math.max(5, Number(autoSaveSeconds.value) || 10));
+  autoSaveTimer = setInterval(() => {
+    if (!document.hidden) {
+      performAutoSave();
+    }
+  }, seconds * 1000);
+}
+
+watch([autoSaveEnabled, autoSaveSeconds], () => {
+  if (autoSaveEnabled.value && (Number(autoSaveSeconds.value) < 5 || !autoSaveSeconds.value)) {
+    autoSaveSeconds.value = 10;
+  }
+  restartAutoSaveTimer();
+});
+
+onBeforeUnmount(() => {
+  if (autoSaveTimer !== null) {
+    clearInterval(autoSaveTimer);
+    autoSaveTimer = null;
+  }
+});
 </script>
 
 <template>
-  <div class="article-editor">
+  <div ref="articleRootRef" class="article-editor" @click.capture="handleRootCaptureClick">
     <header class="editor-header">
       <div class="header-brand" title="返回文章列表" @click="handleGoHome">
         <span class="brand-logo">N</span>
@@ -984,13 +2910,165 @@ function handleSave(): void {
         <el-input
           v-model="articleTitle"
           class="title-input"
+          size="small"
           placeholder="请输入文档标题"
           clearable
         />
+        <div
+          v-if="headerHintText"
+          class="header-hint"
+          :class="{ 'is-review-comment': isReviewCommentHint }"
+          :title="headerHintText"
+        >
+          {{ headerHintText }}
+        </div>
       </div>
       <div class="header-actions">
-        <el-button class="preview-button" :icon="View" @click="handlePreview">预览</el-button>
-        <el-button class="save-button" type="primary" :icon="Check" @click="handleSave">保存</el-button>
+        <div class="undo-redo-group" title="撤销/重做（快捷键 Ctrl+Z / Ctrl+Shift+Z）">
+          <el-button
+            class="undo-btn"
+            size="small"
+            :icon="RefreshLeft"
+            :disabled="!canUndo"
+            title="撤销 (Ctrl+Z)"
+            aria-label="撤销"
+            @click="handleUndo"
+          />
+          <el-button
+            class="redo-btn"
+            size="small"
+            :icon="RefreshRight"
+            :disabled="!canRedo"
+            title="重做 (Ctrl+Shift+Z)"
+            aria-label="重做"
+            @click="handleRedo"
+          />
+        </div>
+        <div class="autosave-control" title="勾选后按设定秒数间隔自动保存全部页面；默认不勾选">
+          <el-checkbox v-model="autoSaveEnabled" size="small" class="autosave-checkbox">
+            自动保存
+          </el-checkbox>
+          <span class="autosave-unit-label">每</span>
+          <el-input-number
+            v-model="autoSaveSeconds"
+            size="small"
+            :min="5"
+            :max="3600"
+            :step="5"
+            :controls="false"
+            class="autosave-seconds-input"
+            aria-label="自动保存间隔秒数"
+          />
+          <span class="autosave-unit-label">秒</span>
+          <span
+            v-if="autoSaveEnabled"
+            class="autosave-status"
+            :class="{ 'is-error': autoSaveError }"
+            :title="
+              autoSaveError
+                ? autoSaveErrorText
+                : lastAutoSaveTime
+                  ? `上次自动保存时间：${lastAutoSaveTime}`
+                  : '已开启自动保存'
+            "
+          >
+            {{ autoSaveStatusText }}
+          </span>
+        </div>
+
+        <el-tooltip :content="statusTagTitle" placement="bottom">
+          <el-tag
+            class="article-status-tag"
+            :type="statusMeta.tagType"
+            size="small"
+            effect="light"
+            data-testid="editor-status-tag"
+          >
+            {{ statusMeta.label }}
+          </el-tag>
+        </el-tooltip>
+
+        <el-button
+          v-if="articleStatus === ArticleStatus.Draft"
+          size="small"
+          class="workflow-action-btn"
+          @click="handleWorkflowAction('submit')"
+        >
+          提交审核
+        </el-button>
+        <div v-else-if="articleStatus === ArticleStatus.PendingReview" class="workflow-split-group">
+          <el-button size="small" class="workflow-action-btn" @click="handleWorkflowAction('publish')">
+            通过并发布
+          </el-button>
+          <el-dropdown
+            trigger="click"
+            placement="bottom-end"
+            @command="(cmd: string) => handleWorkflowAction(cmd as WorkflowAction)"
+          >
+            <el-button
+              size="small"
+              class="workflow-dropdown-trigger"
+              aria-label="更多审核操作"
+              title="更多审核操作"
+            >
+              <el-icon><ArrowDown /></el-icon>
+            </el-button>
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item command="reject">驳回为草稿</el-dropdown-item>
+                <el-dropdown-item command="withdraw-review">撤回送审</el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
+        </div>
+        <el-dropdown
+          v-else-if="articleStatus === ArticleStatus.Published"
+          trigger="click"
+          placement="bottom-end"
+          @command="(cmd: string) => handleWorkflowAction(cmd as WorkflowAction)"
+        >
+          <el-button size="small" class="workflow-action-btn">
+            已发布操作<el-icon class="el-icon--right"><ArrowDown /></el-icon>
+          </el-button>
+          <template #dropdown>
+            <el-dropdown-menu>
+              <el-dropdown-item command="unpublish">撤回发布</el-dropdown-item>
+            </el-dropdown-menu>
+          </template>
+        </el-dropdown>
+
+        <el-button
+          class="ai-import-button"
+          size="small"
+          :icon="MagicStick"
+          data-testid="editor-ai-import-btn"
+          title="AI 创作 / 导入"
+          @click="openAiDialog"
+        >
+          AI 创作
+        </el-button>
+
+        <el-dropdown trigger="click" placement="bottom-end" @command="handleMoreMenuCommand">
+          <el-button
+            size="small"
+            class="more-menu-button"
+            aria-label="更多操作"
+            title="更多操作（导出 JSON 等）"
+          >
+            <el-icon><MoreFilled /></el-icon>
+          </el-button>
+          <template #dropdown>
+            <el-dropdown-menu>
+              <el-dropdown-item command="export-json">导出 JSON 备份</el-dropdown-item>
+              <el-dropdown-item command="ai-import">AI 创作 / 导入 JSON</el-dropdown-item>
+            </el-dropdown-menu>
+          </template>
+        </el-dropdown>
+
+        <el-button class="preview-button" size="small" :icon="View" @click="handlePreview">预览</el-button>
+        <el-button class="save-button" size="small" type="primary" :icon="Check" @click="handleSave">
+          保存
+        </el-button>
       </div>
     </header>
 
@@ -1063,6 +3141,18 @@ function handleSave(): void {
       />
 
       <main class="canvas-area">
+        <PageTabStrip
+          :pages="pages"
+          :active-page-id="activePageId"
+          @select="switchActivePage"
+          @add="addPage"
+          @rename="renamePage"
+          @duplicate="duplicatePage"
+          @move="movePage"
+          @remove="deletePage"
+          @settings="openPageSettings"
+        />
+
         <div class="ruler-row">
           <div class="ruler-corner" />
           <div
@@ -1109,10 +3199,57 @@ function handleSave(): void {
             <div
               ref="canvasRef"
               class="canvas"
+              :class="{ 'has-flow-root': hasFlowRoot }"
+              :style="{
+                '--flow-drag-dx': `${flowDragDelta.dx}px`,
+                '--flow-drag-dy': `${flowDragDelta.dy}px`,
+                width: `${activePaperWidth}px`,
+                minWidth: `${activePaperWidth}px`,
+                minHeight: `${activePaperMinHeight}px`,
+                height: 'auto',
+                boxSizing: 'border-box',
+                backgroundColor: activePaperBackground,
+              } as Record<string, string>"
               @dragover.prevent
               @drop="onDrop"
               @mousedown.self="clearGuideSelection"
             >
+              <div v-if="pageChrome.showHeader" class="canvas-page-header export-hide">
+                {{ pageHeaderPreviewText }}
+              </div>
+              <div v-if="pageChrome.showFooter" class="canvas-page-footer export-hide">
+                <span v-if="pageChrome.showPageNumber">
+                  第 {{ activePageIndex + 1 }} / {{ pages.length }} 页
+                </span>
+              </div>
+
+              <div
+                class="paper-height-guide export-hide"
+                :class="{ 'is-overflow': flowOverflowPx > 0 || absoluteOverflowCount > 0 }"
+                :style="{ top: `${paperGuideTopPx}px` }"
+              >
+                <div class="paper-height-label">
+                  <span>
+                    <template v-if="flowOverflowPx > 0 && isActiveFlowRoot">
+                      内容超出纸面约 {{ flowOverflowPx }} px，预览将加高本页
+                    </template>
+                    <template v-else>纸面高度 {{ paperBaseMinHeight }}px</template>
+                    <template v-if="absoluteOverflowCount > 0">
+                      · {{ absoluteOverflowCount }} 个组件超出纸高
+                    </template>
+                  </span>
+                  <button
+                    v-if="flowOverflowPx > 0 && isActiveFlowRoot"
+                    type="button"
+                    class="paper-split-btn"
+                    @mousedown.stop
+                    @click.stop="handleAutoSplitCurrentPage"
+                  >
+                    自动按纸高拆分
+                  </button>
+                </div>
+              </div>
+
               <div
                 v-if="components.length === 0"
                 class="canvas-empty"
@@ -1125,7 +3262,7 @@ function handleSave(): void {
                 :key="item.id"
                 :component="item"
                 :selected-id="selectedComponentId"
-                :all-components="components"
+                :all-components="documentComponents"
                 :dragging-id="draggingComponentId"
                 :table-selection="tableSelection"
                 @select="selectComponent"
@@ -1178,13 +3315,113 @@ function handleSave(): void {
 
       <aside class="property-panel" :style="{ width: `${rightPanelWidth}px` }">
         <div class="panel-title">属性设置</div>
+
+        <div class="page-tools-card export-hide">
+          <div class="page-tools-head">
+            <span class="page-tools-title">页面工具</span>
+            <span class="page-tools-sub">第 {{ activePageIndex + 1 }} / {{ pages.length }} 页</span>
+          </div>
+
+          <div class="page-tools-section-title">分页辅助</div>
+          <el-tooltip :content="paginateButtonTip" placement="top" :show-after="200">
+            <span class="tool-btn-wrap">
+              <el-button
+                size="small"
+                class="pagination-after-btn"
+                :disabled="!canPaginateAfterSelected"
+                @click="handlePaginateAfterSelected"
+              >
+                在当前组件后分页
+              </el-button>
+            </span>
+          </el-tooltip>
+          <el-button
+            size="small"
+            class="auto-split-page-btn"
+            :disabled="!canAutoSplitCurrentPage"
+            title="按纸高实测位置将流式子组件整组分配到多页"
+            @click="handleAutoSplitCurrentPage"
+          >
+            按纸高自动拆分本页
+          </el-button>
+
+          <div class="page-tools-section-title">跨页移动 / 复制</div>
+          <template v-if="canCrossPageSelected">
+            <el-select
+              v-model="crossPageTargetId"
+              size="small"
+              placeholder="选择目标页面"
+              class="cross-page-select"
+            >
+              <el-option
+                v-for="option in crossPageTargetOptions"
+                :key="option.value"
+                :label="option.label"
+                :value="option.value"
+              />
+            </el-select>
+            <div class="cross-page-actions">
+              <el-button
+                size="small"
+                class="cross-page-move-btn"
+                :disabled="!crossPageTargetId"
+                @click="handleMoveSelectedToPage"
+              >
+                移动到此页
+              </el-button>
+              <el-button
+                size="small"
+                class="cross-page-copy-btn"
+                :disabled="!crossPageTargetId"
+                @click="handleCopySelectedToPage"
+              >
+                复制到此页
+              </el-button>
+            </div>
+          </template>
+          <div v-else class="cross-page-hint">{{ crossPageBlockReason }}</div>
+        </div>
+
         <PropertyPanel
+          class="property-panel-host"
           :component="selectedComponent ?? null"
           :table-selection="tableSelection"
+          :all-components="documentComponents"
           @update="handleComponentUpdate"
+          @reorder="reorderFlowChild"
+          @convert-layout="convertContainerLayout"
+          @append-flow-preset="appendFlowPreset"
         />
       </aside>
     </div>
+
+    <!-- 流内拖拽重排插入指示线 -->
+    <div
+      v-if="flowInsertLine"
+      class="flow-insert-indicator export-hide"
+      :style="{
+        left: `${flowInsertLine.left}px`,
+        top: `${flowInsertLine.top}px`,
+        width: `${flowInsertLine.width}px`,
+        height: `${flowInsertLine.height}px`,
+      }"
+    />
+
+    <PageSettingsDialog
+      v-model="pageSettingsVisible"
+      :page="settingsTargetPage"
+      :total-pages="pages.length"
+      :chrome="pageChrome"
+      @apply="handleApplyPageSettings"
+    />
+
+    <AiCreateImportDialog
+      v-model="aiDialogVisible"
+      in-editor
+      :current-article="aiCurrentArticle"
+      @imported="handleAiImported"
+      @applied-to-canvas="handleAppliedToCanvas"
+    />
   </div>
 </template>
 
@@ -1204,9 +3441,9 @@ function handleSave(): void {
   display: flex;
   flex-shrink: 0;
   align-items: center;
-  gap: 16px;
+  gap: 10px;
   height: 56px;
-  padding: 0 20px;
+  padding: 0 14px;
   background-color: #fff;
   border-bottom: 1px solid #e8ebf2;
 }
@@ -1264,13 +3501,31 @@ function handleSave(): void {
 .header-center {
   flex: 1;
   display: flex;
+  flex-direction: column;
+  align-items: center;
   justify-content: center;
-  min-width: 0;
+  min-width: 120px;
+  gap: 2px;
 }
 
 .title-input {
-  max-width: 420px;
+  max-width: 460px;
   width: 100%;
+  min-width: 120px;
+}
+
+.header-hint {
+  max-width: min(560px, 100%);
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 14px;
+  color: #64748b;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.header-hint.is-review-comment {
+  color: #b45309;
 }
 
 .title-input :deep(.el-input__wrapper) {
@@ -1288,7 +3543,72 @@ function handleSave(): void {
   display: flex;
   flex-shrink: 0;
   align-items: center;
-  gap: 10px;
+  gap: 6px;
+}
+
+.undo-redo-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.undo-redo-group :deep(.el-button) {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  margin: 0;
+}
+
+.autosave-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  padding: 4px 10px;
+  font-size: 12px;
+  color: #4b5563;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  height: 36px;
+  box-sizing: border-box;
+}
+
+.autosave-control :deep(.el-checkbox) {
+  margin-right: 4px;
+  height: auto;
+}
+
+.autosave-control :deep(.el-checkbox__label) {
+  font-size: 12px;
+  padding-left: 5px;
+}
+
+.autosave-unit-label {
+  color: #6b7280;
+  white-space: nowrap;
+}
+
+.autosave-seconds-input {
+  width: 48px;
+}
+
+.autosave-seconds-input :deep(.el-input__inner) {
+  text-align: center;
+  padding: 0 4px;
+}
+
+.autosave-status {
+  margin-left: 6px;
+  padding-left: 6px;
+  border-left: 1px solid #e2e8f0;
+  color: #15803d;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.autosave-status.is-error {
+  color: #dc2626;
 }
 
 .header-actions :deep(.el-button) {
@@ -1311,6 +3631,58 @@ function handleSave(): void {
   --el-button-border-color: #2f6bff;
   --el-button-hover-bg-color: #1f56e0;
   --el-button-hover-border-color: #1f56e0;
+}
+
+.article-status-tag {
+  flex-shrink: 0;
+  margin: 0 2px;
+}
+
+.workflow-action-btn {
+  white-space: nowrap;
+}
+
+.workflow-split-group {
+  display: inline-flex;
+  align-items: center;
+}
+
+.workflow-split-group :deep(.el-button) {
+  margin-left: 0;
+}
+
+.workflow-split-group .workflow-action-btn {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.workflow-dropdown-trigger {
+  width: 28px;
+  min-width: 28px;
+  padding: 0 !important;
+  margin-left: -1px !important;
+  border-top-left-radius: 0 !important;
+  border-bottom-left-radius: 0 !important;
+}
+
+.ai-import-button {
+  white-space: nowrap;
+}
+
+.more-menu-button {
+  width: 32px;
+  min-width: 32px;
+  padding: 0 !important;
+}
+
+@media (max-width: 1360px) {
+  .brand-text {
+    display: none;
+  }
+
+  .autosave-unit-label {
+    display: none;
+  }
 }
 
 .editor-body {
@@ -1686,7 +4058,7 @@ function handleSave(): void {
   position: relative;
   flex: 1;
   min-width: 0;
-  padding: 25px;
+  padding: 25px 12px;
   overflow: auto;
   background-color: #f6f8fc;
   background-image: radial-gradient(#dfe7f7 1px, transparent 1px);
@@ -1697,12 +4069,27 @@ function handleSave(): void {
 .canvas {
   position: relative;
   height: 100%;
+  margin: 0 auto;
   min-height: 400px;
-  padding: 16px;
+  padding: 16px 0;
   background-color: #fff;
   border-radius: 8px;
   box-shadow: 0 2px 14px rgba(31, 42, 68, 0.08);
   box-sizing: border-box;
+}
+
+.canvas.has-flow-root {
+  height: auto;
+  min-height: 100%;
+}
+
+.flow-insert-indicator {
+  position: fixed;
+  z-index: 30000;
+  pointer-events: none;
+  background-color: #2f6bff;
+  border-radius: 2px;
+  box-shadow: 0 0 0 2px rgba(47, 107, 255, 0.2);
 }
 
 .canvas-empty {
@@ -1801,18 +4188,185 @@ function handleSave(): void {
 
 /* ===== 右侧属性面板 ===== */
 .property-panel {
+  display: flex;
+  flex-direction: column;
   flex-shrink: 0;
   min-width: 0;
-  padding: 12px 16px;
-  overflow-y: auto;
+  min-height: 0;
+  padding: 12px 14px 10px;
+  overflow: hidden;
   background-color: #fff;
   box-sizing: border-box;
 }
 
 .panel-title {
-  margin-bottom: 12px;
+  flex-shrink: 0;
+  margin-bottom: 8px;
   font-size: 14px;
   font-weight: 600;
   color: #303133;
+}
+
+.property-panel-host {
+  flex: 1;
+  min-height: 0;
+  padding-right: 4px;
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+.page-tools-card {
+  flex-shrink: 0;
+  margin-bottom: 10px;
+  padding: 8px 10px;
+  background-color: #f8fafc;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  box-sizing: border-box;
+}
+
+.page-tools-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.page-tools-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.page-tools-sub {
+  font-size: 11px;
+  color: #6b7280;
+}
+
+.page-tools-section-title {
+  margin: 6px 0 5px;
+  font-size: 11px;
+  color: #6b7280;
+}
+
+.tool-btn-wrap {
+  display: block;
+  width: 100%;
+}
+
+.page-tools-card :deep(.el-button) {
+  width: 100%;
+  margin-left: 0;
+  border-radius: 6px;
+}
+
+.pagination-after-btn,
+.auto-split-page-btn {
+  margin-bottom: 4px !important;
+}
+
+.cross-page-select {
+  width: 100%;
+  margin-bottom: 6px;
+}
+
+.cross-page-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.cross-page-actions :deep(.el-button) {
+  flex: 1;
+  width: auto;
+}
+
+.cross-page-hint {
+  font-size: 11px;
+  line-height: 1.45;
+  color: #9099ad;
+}
+
+.canvas-page-header {
+  position: absolute;
+  top: 14px;
+  right: 56px;
+  left: 56px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  height: 26px;
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 1.4;
+  color: rgba(71, 85, 105, 0.8);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+  pointer-events: none;
+}
+
+.canvas-page-footer {
+  position: absolute;
+  right: 56px;
+  bottom: 10px;
+  left: 56px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  height: 24px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: rgba(71, 85, 105, 0.8);
+  border-top: 1px solid rgba(148, 163, 184, 0.18);
+  pointer-events: none;
+}
+
+.paper-height-guide {
+  position: absolute;
+  right: 0;
+  left: 0;
+  z-index: 15000;
+  border-top: 1px dashed rgba(245, 158, 11, 0.9);
+  pointer-events: none;
+}
+
+.paper-height-label {
+  position: absolute;
+  top: -26px;
+  right: 24px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 48px);
+  padding: 2px 8px;
+  font-size: 11px;
+  line-height: 18px;
+  color: #92400e;
+  white-space: nowrap;
+  background: rgba(255, 251, 235, 0.94);
+  border: 1px solid #fcd34d;
+  border-radius: 4px;
+  pointer-events: none;
+  box-sizing: border-box;
+}
+
+.paper-split-btn {
+  flex-shrink: 0;
+  height: 20px;
+  padding: 0 7px;
+  font-family: inherit;
+  font-size: 11px;
+  line-height: 18px;
+  color: #fff;
+  cursor: pointer;
+  background-color: #d97706;
+  border: none;
+  border-radius: 3px;
+  pointer-events: auto;
+}
+
+.paper-split-btn:hover {
+  background-color: #b45309;
 }
 </style>

@@ -1,6 +1,12 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
-import type { ComparisonBoardProps, ComparisonRow, ComparisonSection } from '../../types/article';
+import type {
+  ComparisonBoardProps,
+  ComparisonCellData,
+  ComparisonColumn,
+  ComparisonRow,
+  ComparisonSection,
+} from '../../types/article';
 
 const props = defineProps<{
   component: ComparisonBoardProps;
@@ -15,41 +21,111 @@ const rootRef = ref<HTMLElement | null>(null);
 let resizeObserver: ResizeObserver | null = null;
 let lastHeight = 0;
 
+const contentWidth = ref(props.component.width || 760);
+
 const sections = computed<ComparisonSection[]>(() => props.component.sections ?? []);
+const columns = computed<ComparisonColumn[]>(() => props.component.columns ?? []);
 const placement = computed(() => props.component.columnHeaderPlacement ?? 'top');
+const mobileLayout = computed(() => props.component.mobileLayout ?? 'stack');
 
-const leftHeaderStyle = computed<Record<string, string>>(() => ({
-  backgroundColor: props.component.leftColor || '#1f1f1f',
-  color: props.component.leftTextColor || '#ffffff',
+const isStacked = computed(() => contentWidth.value < 640 && mobileLayout.value !== 'scroll');
+const isScroll = computed(() => contentWidth.value < 640 && mobileLayout.value === 'scroll');
+
+const accentColor = computed(
+  () => props.component.accentColor?.trim() || 'var(--article-accent, #2f6bff)',
+);
+
+const borderRadius = computed(() => Math.max(0, props.component.rowBorderRadius ?? 0));
+
+const gridStyle = computed<Record<string, string>>(() => ({
+  gridTemplateColumns:
+    columns.value
+      .map((col) => {
+        const weight = typeof col.width === 'number' && col.width > 0 ? col.width : 1;
+        return `minmax(0, ${Math.max(0.2, weight)}fr)`;
+      })
+      .join(' ') || 'minmax(0, 1fr)',
 }));
 
-const rightHeaderStyle = computed<Record<string, string>>(() => ({
-  backgroundColor: props.component.rightColor || '#009a6f',
-  color: props.component.rightTextColor || '#ffffff',
-}));
+const scrollInnerStyle = computed<Record<string, string>>(() => {
+  const style: Record<string, string> = {};
+  if (isScroll.value) {
+    style.minWidth = `${Math.max(240, 160 * Math.max(1, columns.value.length))}px`;
+  }
+  return style;
+});
 
-function getCellStyle(side: 'left' | 'right'): Record<string, string> {
-  const isLeft = side === 'left';
+function getColumnColor(col: ComparisonColumn): string {
+  return col.color?.trim() || accentColor.value;
+}
+
+function getColumnHeaderTextColor(bgColor: string): string {
+  const hex = bgColor.replace('#', '').trim();
+  if (/^[0-9a-fA-F]{6}$/.test(hex)) {
+    const r = parseInt(hex.slice(0, 2), 16) / 255;
+    const g = parseInt(hex.slice(2, 4), 16) / 255;
+    const b = parseInt(hex.slice(4, 6), 16) / 255;
+    const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    return luminance > 0.62 ? '#1f2937' : '#ffffff';
+  }
+  return '#ffffff';
+}
+
+function getColumnHeaderStyle(col: ComparisonColumn): Record<string, string> {
+  const bg = getColumnColor(col);
   return {
-    backgroundColor: isLeft
-      ? props.component.leftBgColor || '#232323'
-      : props.component.rightBgColor || '#009a6f',
-    color: isLeft
-      ? props.component.leftTextColor || '#ffffff'
-      : props.component.rightTextColor || '#ffffff',
-    borderRadius: `${Math.max(0, props.component.rowBorderRadius ?? 0)}px`,
+    backgroundColor: bg,
+    color: getColumnHeaderTextColor(bg),
+    borderRadius: `${borderRadius.value}px`,
+  };
+}
+
+function getCellContentStyle(col: ComparisonColumn): Record<string, string> {
+  return {
+    backgroundColor: col.bgColor?.trim() || '#f8fafc',
+    color: col.textColor?.trim() || 'var(--article-ink, #1f2937)',
+  };
+}
+
+function isHighlighted(row: ComparisonRow, col: ComparisonColumn): boolean {
+  const target = row.highlightColumnId?.trim();
+  if (!target) return false;
+  return target === 'all' || target === col.id;
+}
+
+function getCellStyle(row: ComparisonRow, col: ComparisonColumn): Record<string, string> {
+  return {
+    ...getCellContentStyle(col),
+    borderRadius: `${borderRadius.value}px`,
+    ...(isHighlighted(row, col)
+      ? { boxShadow: `0 0 0 2px ${getColumnColor(col)}` }
+      : {}),
+  };
+}
+
+function getStackItemStyle(row: ComparisonRow, col: ComparisonColumn): Record<string, string> {
+  return {
+    borderRadius: `${borderRadius.value}px`,
+    ...(isHighlighted(row, col)
+      ? { boxShadow: `0 0 0 2px ${getColumnColor(col)}` }
+      : {}),
   };
 }
 
 function getSectionRibbonStyle(section: ComparisonSection): Record<string, string> {
   return {
-    backgroundColor: section.color || props.component.rightColor || '#009a6f',
-    color: props.component.rightTextColor || '#ffffff',
+    backgroundColor:
+      section.color?.trim() || props.component.accentColor?.trim() || 'var(--article-accent, #2f6bff)',
+    color: '#ffffff',
   };
 }
 
-function getLogos(row: ComparisonRow, side: 'left' | 'right'): string[] {
-  const logos = side === 'left' ? row.leftLogos : row.rightLogos;
+function getCell(row: ComparisonRow, colId: string): ComparisonCellData {
+  return row.cells?.[colId] ?? { title: '' };
+}
+
+function getLogos(row: ComparisonRow, colId: string): string[] {
+  const logos = getCell(row, colId).logos;
   return (logos ?? []).map((logo) => logo.trim()).filter(Boolean);
 }
 
@@ -61,20 +137,37 @@ function isLogoImage(logo: string): boolean {
   );
 }
 
-function measureHeight(): void {
+function measureContentWidth(): void {
   const root = rootRef.value;
   if (!root) return;
-  const height = Math.ceil(root.getBoundingClientRect().height);
-  if (height > 0 && height !== lastHeight) {
-    lastHeight = height;
-    emit('autoHeight', height);
+  const style = window.getComputedStyle(root);
+  const horizontalPadding =
+    (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0);
+  const width = root.clientWidth - horizontalPadding;
+  if (width > 0 && Math.abs(width - contentWidth.value) > 0.5) {
+    contentWidth.value = width;
   }
 }
 
-onMounted(() => {
+function measureHeight(): void {
+  const root = rootRef.value;
+  if (!root) return;
+  const height = root.getBoundingClientRect().height;
+  if (height > 0 && Math.abs(height - lastHeight) > 0.5) {
+    lastHeight = height;
+    emit('autoHeight', Math.ceil(height));
+  }
+}
+
+function handleResize(): void {
+  measureContentWidth();
   measureHeight();
+}
+
+onMounted(() => {
+  handleResize();
   if (rootRef.value && typeof ResizeObserver !== 'undefined') {
-    resizeObserver = new ResizeObserver(() => measureHeight());
+    resizeObserver = new ResizeObserver(() => handleResize());
     resizeObserver.observe(rootRef.value);
   }
 });
@@ -92,85 +185,140 @@ onBeforeUnmount(() => {
       <p v-if="component.subtitle" class="cb-subtitle">
         {{ component.subtitle }}
       </p>
+      <div class="cb-title-accent" :style="{ backgroundColor: accentColor }" />
     </header>
 
-    <!-- 左右列头（顶部模式或每个分区模式） -->
-    <div v-if="placement !== 'afterFirstSection'" class="cb-columns" :class="{ 'is-each': placement === 'eachSection' }">
-      <div class="cb-col-head" :style="leftHeaderStyle">
-        <span class="cb-col-title">{{ component.leftTitle || '左侧主题' }}</span>
-        <span v-if="component.leftDate" class="cb-col-date">/ {{ component.leftDate }}</span>
-      </div>
-      <div class="cb-col-head" :style="rightHeaderStyle">
-        <span class="cb-col-title">{{ component.rightTitle || '右侧主题' }}</span>
-        <span v-if="component.rightDate" class="cb-col-date">/ {{ component.rightDate }}</span>
-      </div>
-    </div>
-
-    <div
-      v-for="(section, sIndex) in sections"
-      :key="section.id"
-      class="cb-section"
-    >
-      <div class="cb-section-head">
-        <span class="cb-section-ribbon" :style="getSectionRibbonStyle(section)">
-          <span class="cb-section-ribbon-text">{{ section.title }}</span>
-        </span>
-      </div>
-
-      <!-- 列头位于首个分区之后 -->
-      <div v-if="placement === 'afterFirstSection' && sIndex === 0" class="cb-columns is-after-first">
-        <div class="cb-col-head" :style="leftHeaderStyle">
-          <span class="cb-col-title">{{ component.leftTitle || '左侧主题' }}</span>
-          <span v-if="component.leftDate" class="cb-col-date">/ {{ component.leftDate }}</span>
-        </div>
-        <div class="cb-col-head" :style="rightHeaderStyle">
-          <span class="cb-col-title">{{ component.rightTitle || '右侧主题' }}</span>
-          <span v-if="component.rightDate" class="cb-col-date">/ {{ component.rightDate }}</span>
-        </div>
-      </div>
-
-      <!-- 每个分区各自带列头 -->
-      <div v-if="placement === 'eachSection' && sIndex > 0" class="cb-columns is-each">
-        <div class="cb-col-head" :style="leftHeaderStyle">
-          <span class="cb-col-title">{{ component.leftTitle || '左侧主题' }}</span>
-          <span v-if="component.leftDate" class="cb-col-date">/ {{ component.leftDate }}</span>
-        </div>
-        <div class="cb-col-head" :style="rightHeaderStyle">
-          <span class="cb-col-title">{{ component.rightTitle || '右侧主题' }}</span>
-          <span v-if="component.rightDate" class="cb-col-date">/ {{ component.rightDate }}</span>
-        </div>
-      </div>
-
-      <div
-        v-for="row in section.rows"
-        :key="row.id"
-        class="cb-row"
-      >
-        <div class="cb-cell" :style="getCellStyle('left')">
-          <div class="cb-cell-title">{{ row.leftTitle }}</div>
-          <div v-if="row.leftSubtitle" class="cb-cell-subtitle">{{ row.leftSubtitle }}</div>
-          <div v-if="getLogos(row, 'left').length > 0" class="cb-logos">
-            <template v-for="(logo, index) in getLogos(row, 'left')" :key="index">
-              <img v-if="isLogoImage(logo)" class="cb-logo-img" :src="logo" alt="" draggable="false" />
-              <span v-else class="cb-logo">{{ logo }}</span>
-            </template>
+    <div class="cb-body-scroll" :class="{ 'is-scroll': isScroll }">
+      <div class="cb-body-inner" :style="scrollInnerStyle">
+        <!-- 顶部列头（top 或 eachSection 首分区前渲染一次） -->
+        <div
+          v-if="!isStacked && columns.length > 0 && placement !== 'afterFirstSection'"
+          class="cb-columns"
+          :class="{ 'is-each': placement === 'eachSection' }"
+          :style="gridStyle"
+        >
+          <div
+            v-for="col in columns"
+            :key="col.id"
+            class="cb-col-head"
+            :style="getColumnHeaderStyle(col)"
+          >
+            <span class="cb-col-title">{{ col.title }}</span>
+            <span v-if="col.date" class="cb-col-date">{{ col.date }}</span>
           </div>
         </div>
 
-        <div class="cb-cell" :style="getCellStyle('right')">
-          <div class="cb-cell-title">{{ row.rightTitle }}</div>
-          <div v-if="row.rightSubtitle" class="cb-cell-subtitle">{{ row.rightSubtitle }}</div>
-          <div v-if="getLogos(row, 'right').length > 0" class="cb-logos">
-            <template v-for="(logo, index) in getLogos(row, 'right')" :key="index">
-              <img v-if="isLogoImage(logo)" class="cb-logo-img" :src="logo" alt="" draggable="false" />
-              <span v-else class="cb-logo">{{ logo }}</span>
-            </template>
+        <div
+          v-for="(section, sIndex) in sections"
+          :key="section.id"
+          class="cb-section"
+        >
+          <div class="cb-section-head">
+            <span class="cb-section-ribbon" :style="getSectionRibbonStyle(section)">
+              <span class="cb-section-ribbon-text">{{ section.title }}</span>
+            </span>
           </div>
+
+          <!-- 列头位于首个分区之后 -->
+          <div
+            v-if="!isStacked && columns.length > 0 && placement === 'afterFirstSection' && sIndex === 0"
+            class="cb-columns is-after-first"
+            :style="gridStyle"
+          >
+            <div
+              v-for="col in columns"
+              :key="col.id"
+              class="cb-col-head"
+              :style="getColumnHeaderStyle(col)"
+            >
+              <span class="cb-col-title">{{ col.title }}</span>
+              <span v-if="col.date" class="cb-col-date">{{ col.date }}</span>
+            </div>
+          </div>
+
+          <!-- 每个分区各自带列头 -->
+          <div
+            v-if="!isStacked && columns.length > 0 && placement === 'eachSection' && sIndex > 0"
+            class="cb-columns is-each"
+            :style="gridStyle"
+          >
+            <div
+              v-for="col in columns"
+              :key="col.id"
+              class="cb-col-head"
+              :style="getColumnHeaderStyle(col)"
+            >
+              <span class="cb-col-title">{{ col.title }}</span>
+              <span v-if="col.date" class="cb-col-date">{{ col.date }}</span>
+            </div>
+          </div>
+
+          <template v-for="row in section.rows" :key="row.id">
+            <!-- 窄屏纵向堆叠卡片 -->
+            <div v-if="isStacked" class="cb-stack-card">
+              <div
+                v-for="col in columns"
+                :key="col.id"
+                class="cb-stack-item"
+                :style="getStackItemStyle(row, col)"
+              >
+                <div class="cb-stack-label">
+                  <span
+                    class="cb-stack-dot"
+                    :style="{ backgroundColor: getColumnColor(col) }"
+                  />
+                  <span class="cb-stack-label-text">{{ col.title }}</span>
+                </div>
+                <div class="cb-cell cb-cell-stacked" :style="getCellContentStyle(col)">
+                  <div class="cb-cell-title">{{ getCell(row, col.id).title }}</div>
+                  <div v-if="getCell(row, col.id).subtitle" class="cb-cell-subtitle">
+                    {{ getCell(row, col.id).subtitle }}
+                  </div>
+                  <div v-if="getLogos(row, col.id).length > 0" class="cb-logos">
+                    <template v-for="(logo, index) in getLogos(row, col.id)" :key="index">
+                      <img v-if="isLogoImage(logo)" class="cb-logo-img" :src="logo" alt="" draggable="false" />
+                      <span v-else class="cb-logo">{{ logo }}</span>
+                    </template>
+                  </div>
+                </div>
+              </div>
+              <div v-if="row.source?.trim()" class="cb-row-source cb-stack-source">
+                来源：{{ row.source }}
+              </div>
+            </div>
+
+            <!-- 常规多列对照行 -->
+            <div v-else class="cb-row" :style="gridStyle">
+              <div
+                v-for="col in columns"
+                :key="col.id"
+                class="cb-cell"
+                :style="getCellStyle(row, col)"
+              >
+                <div class="cb-cell-title">{{ getCell(row, col.id).title }}</div>
+                <div v-if="getCell(row, col.id).subtitle" class="cb-cell-subtitle">
+                  {{ getCell(row, col.id).subtitle }}
+                </div>
+                <div v-if="getLogos(row, col.id).length > 0" class="cb-logos">
+                  <template v-for="(logo, index) in getLogos(row, col.id)" :key="index">
+                    <img v-if="isLogoImage(logo)" class="cb-logo-img" :src="logo" alt="" draggable="false" />
+                    <span v-else class="cb-logo">{{ logo }}</span>
+                  </template>
+                </div>
+              </div>
+              <div v-if="row.source?.trim()" class="cb-row-source">
+                来源：{{ row.source }}
+              </div>
+            </div>
+          </template>
         </div>
       </div>
     </div>
 
-    <div v-if="sections.length === 0" class="cb-empty">
+    <div v-if="columns.length === 0" class="cb-empty">
+      请添加对照列（支持 2–4 列）与对照内容
+    </div>
+    <div v-else-if="sections.length === 0" class="cb-empty">
       请添加对照分区与对照内容
     </div>
 
@@ -211,14 +359,36 @@ onBeforeUnmount(() => {
 
 .cb-subtitle {
   margin: 8px 0 0;
-  color: #6b7280;
+  color: var(--article-muted, #6b7280);
   font-size: 13px;
   line-height: 1.6;
 }
 
+.cb-title-accent {
+  width: 40px;
+  height: 3px;
+  margin: 10px auto 0;
+  border-radius: 2px;
+}
+
+.cb-body-scroll {
+  width: 100%;
+}
+
+.cb-body-scroll.is-scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 4px;
+  box-sizing: border-box;
+}
+
+.cb-body-inner {
+  width: 100%;
+  box-sizing: border-box;
+}
+
 .cb-columns {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 8px;
   margin-bottom: 14px;
 }
@@ -229,24 +399,29 @@ onBeforeUnmount(() => {
 
 .cb-col-head {
   display: flex;
-  align-items: baseline;
+  flex-direction: column;
+  align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 2px;
   min-height: 44px;
   padding: 8px 12px;
-  border-radius: inherit;
+  text-align: center;
   box-sizing: border-box;
 }
 
 .cb-col-title {
-  font-size: 17px;
-  font-weight: 700;
-  letter-spacing: 2px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 1px;
+  word-break: break-word;
 }
 
 .cb-col-date {
-  font-size: 11px;
-  opacity: 0.82;
+  font-size: 12px;
+  line-height: 1.35;
+  opacity: 0.85;
+  word-break: break-word;
 }
 
 .cb-section {
@@ -288,9 +463,9 @@ onBeforeUnmount(() => {
 
 .cb-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 8px;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
+  align-items: stretch;
 }
 
 .cb-cell {
@@ -298,7 +473,7 @@ onBeforeUnmount(() => {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: 3px;
   min-height: 72px;
   padding: 12px 14px;
   text-align: center;
@@ -306,18 +481,84 @@ onBeforeUnmount(() => {
 }
 
 .cb-cell-title {
-  font-size: 17px;
-  font-weight: 700;
+  font-size: 15px;
+  font-weight: 600;
   line-height: 1.4;
-  letter-spacing: 1px;
+  color: inherit;
   word-break: break-word;
 }
 
 .cb-cell-subtitle {
   font-size: 12px;
   line-height: 1.5;
-  opacity: 0.87;
+  color: var(--article-muted, #6b7280);
   word-break: break-word;
+}
+
+.cb-row-source {
+  grid-column: 1 / -1;
+  margin-top: -3px;
+  padding: 0 2px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--article-muted, #6b7280);
+  text-align: left;
+  word-break: break-word;
+}
+
+.cb-stack-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 10px;
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  box-sizing: border-box;
+}
+
+.cb-stack-item {
+  overflow: hidden;
+  background-color: #f8fafc;
+  border: 1px solid #eef0f3;
+  box-sizing: border-box;
+}
+
+.cb-stack-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #374151;
+  background-color: #f3f4f6;
+}
+
+.cb-stack-dot {
+  flex-shrink: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.cb-stack-label-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cb-cell-stacked {
+  min-height: 0;
+  padding: 10px 12px;
+  border-radius: 0;
+}
+
+.cb-stack-source {
+  margin-top: 0;
+  padding: 0 2px 2px;
 }
 
 .cb-logos {
@@ -326,7 +567,7 @@ onBeforeUnmount(() => {
   align-items: center;
   justify-content: center;
   gap: 5px;
-  margin-top: 7px;
+  margin-top: 6px;
 }
 
 .cb-logo {
@@ -336,8 +577,9 @@ onBeforeUnmount(() => {
   line-height: 16px;
   letter-spacing: 0.4px;
   white-space: nowrap;
-  background-color: rgba(255, 255, 255, 0.14);
-  border: 1px solid rgba(255, 255, 255, 0.36);
+  color: inherit;
+  background-color: rgba(128, 128, 128, 0.12);
+  border: 1px solid rgba(128, 128, 128, 0.26);
   border-radius: 3px;
   box-sizing: border-box;
 }

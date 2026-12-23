@@ -1,6 +1,8 @@
 # AGENTS.md — 下一代文章展示系统（next-event-show）
-
 本文件供 AI 智能体在开发新功能前快速理解项目结构、职责边界与既有约定，避免重复探索与破坏性改动。
+本项目的核心是开发一套文档/文章创建，编辑器，将互联网信息组件化，把信息分类、整理，让每一种信息都能适配到最佳的展示方式，提升用户阅读信息的友好度、好感度。
+因此在创建文档/文章的实战中，遇到当前版本的组件提供的功能细节不满足要求(或者有bug)，请及时记录好待改进的清单，最后反馈给本项目开发团队。
+
 
 ---
 
@@ -9,14 +11,16 @@
 组件化的前端文章编排系统：用户通过拖拽组件完成文章排版，文章以「组件化 JSON」格式保存，支持二次编辑与预览导出长图。
 展示形式面向两类叙事：**编年体**（时间线驱动）与**纪传体**（人物/事件关系驱动）。
 
-- 当前版本：V1.0（无登录，仅 3 个页面）
-- 组件规模：23 种组件（基础组件 13 种 + 关系图组件 10 种），支持容器嵌套渲染、富文本内嵌组件混排与自适应高度
-- 数据存储：浏览器 `localStorage`（键：`next_event_show_articles`）
+- 当前版本：V1.0 三页骨架 + 第二阶段多页扩展（无登录，仍为 3 个路由页面：列表 / 编排器 / 预览；已扩展为 `schemaVersion: 2` 的 canonical `pages` 多页文档 + 本地审核工作流 `draft → pending_review → published` + 外部 Agent JSON 导入闭环）
+- 组件规模：29 种组件（基础组件 19 种 + 关系图组件 10 种），支持显式 `parentId` 嵌套归属、容器 `flow` 流式 / `absolute` 绝对定位双布局、富文本内嵌组件混排与自适应高度（多页扩展期不新增业务组件类型，总数保持 29 种）
+- 数据存储：仍为浏览器 `localStorage`（键：`next_event_show_articles`），读写统一经 `normalizeArticle` 归一化为 canonical v2（`pages` 为唯一组件数据源）
 - 需求文档：[readme.md](readme.md)
-- **组件功能介绍文档（23 种组件功能、目录、属性代码位置）**：[component-guide.md](.trae/documents/component-guide.md)
+- **组件功能介绍文档（29 种组件功能、目录、属性代码位置）**：[component-guide.md](.trae/documents/component-guide.md)
+- 预置文章：`src/data/presetArticles/yuHaoDreameArticle.json`（已升级 flow v2 流式长文 + sectionHeading/toc/profileCard/sourceList + 金墨纸色主题令牌）与 `dreameJdArticle.json`（保持 absolute 海报并回填 `parentId`），`src/utils/storage.ts` 首次加载时按已注入 ID 种子表自动注入
 - 开发规格与任务记录：
   - `.trae/specs/next-event-show-v1/`（[spec.md](.trae/specs/next-event-show-v1/spec.md)、[tasks.md](.trae/specs/next-event-show-v1/tasks.md)、[checklist.md](.trae/specs/next-event-show-v1/checklist.md)）
   - `.trae/specs/add-relation-graph-components/`（[spec.md](.trae/specs/add-relation-graph-components/spec.md)、[tasks.md](.trae/specs/add-relation-graph-components/tasks.md)、[checklist.md](.trae/specs/add-relation-graph-components/checklist.md)）
+  - `.trae/specs/build-multipage-and-ai-publishing/`（[spec.md](.trae/specs/build-multipage-and-ai-publishing/spec.md)、[tasks.md](.trae/specs/build-multipage-and-ai-publishing/tasks.md)、[checklist.md](.trae/specs/build-multipage-and-ai-publishing/checklist.md)：多页面编辑器、AI 创作审核闭环与 Word/PPT 双模式展示）
   - `.trae/documents/`（[table-component-plan.md](.trae/documents/table-component-plan.md)、[rich-text-component-plan.md](.trae/documents/rich-text-component-plan.md)）
 
 ## 2. 技术栈
@@ -31,6 +35,7 @@
 | 二维码 | `qrcode` |
 | 长图导出 | `html2canvas` |
 | 唯一 ID | `uuid`（v4） |
+| HTML 安全清洗 | `dompurify`（AI / 外部 JSON 导入时清洗富文本 HTML） |
 
 ## 3. 常用命令
 
@@ -56,7 +61,7 @@ next-event-show/
 ├── public/
 │   ├── favicon.svg
 │   ├── icons.svg
-│   └── component-previews/     # 组件库大图标预览图（23 个 svg，与 COMPONENT_PREVIEW_MAP 对应）
+│   └── component-previews/     # 组件库大图标预览图（29 个 svg，与 COMPONENT_PREVIEW_MAP 对应）
 ├── src/
 │   ├── main.ts                 # 应用入口：挂载 ElementPlus + Router，引入全局样式与 relation-graph 样式
 │   ├── App.vue                 # 根组件（仅 <router-view />）
@@ -70,12 +75,20 @@ next-event-show/
 │   ├── utils/
 │   │   ├── storage.ts          # ★ localStorage CRUD
 │   │   ├── localMedia.ts       # ★ 本地图片压缩转 DataURL、小视频读取、demo-img 本地素材库扫描
-│   │   ├── layout.ts           # ★ 容器包含关系、父子判定、顶层/直接子组件、自动高度扩展
+│   │   ├── layout.ts           # ★ 显式 parentId 父子判定、流式判定、标题收集、落点命中、自动高度扩展
+│   │   ├── citations.ts        # ★ 引用编号/断链同步、引用宿主 CitationHost、滚动高亮跳转
 │   │   ├── timeline.ts         # 时间线节点排序
 │   │   ├── richText.ts         # ★ 富文本选区、内联样式、段落对齐、嵌入锚点工具
 │   │   ├── relationGraph.ts    # ★ 关系图数据适配、树索引、示例数据工厂、树形布局
-│   │   └── relationLayouts.ts  # ★ 家族谱系图 / 人物分组档案图 / 思维导图 / 事件观点关系图专用布局算法
-│   ├── views/                  # ★ 3 个页面
+│   │   ├── relationLayouts.ts  # ★ 家族谱系图 / 人物分组档案图 / 思维导图 / 事件观点关系图专用布局算法
+│   │   ├── articlePages.ts     # ★ 纸张预设尺寸、页面创建、跨页扁平列表、克隆 ID 重映射与页面预览尺寸
+│   │   ├── articleValidation.ts # ★ normalizeArticle v2 归一化、导入严格校验、DOMPurify 清洗与入库构建
+│   │   ├── articleContext.ts   # ★ 跨页共享注入 Key（全篇组件/页面列表/跨页导航器）与全篇标题收集
+│   │   ├── articleWorkflow.ts  # ★ 本地审核状态元信息与 buildStatusTransition 纯函数状态流转
+│   │   ├── aiTaskPackage.ts    # ★ AI 创作需求单类型、Agent 提示词、JSON Schema 与示例模板生成
+│   │   ├── editorPagination.ts # ★ 全页保存规整、纸高分页拆分辅助与跨页组件移动/复制
+│   │   └── fileDownload.ts     # 文本 / JSON 文件下载（提示词、Schema、示例模板、文章 JSON 备份）
+│   ├── views/                  # ★ 3 个路由页面（承载多页文档与本地审核流）
 │   │   ├── ArticleList.vue
 │   │   ├── ArticleEditor.vue
 │   │   └── ArticlePreview.vue
@@ -96,7 +109,23 @@ next-event-show/
 │   │   │   ├── EventStreamComponent.vue      # 事件流/信息流聚合
 │   │   │   ├── ComparisonBoardComponent.vue  # 对照板/对比表
 │   │   │   ├── SocialPostCardComponent.vue   # 社媒帖子卡片
+│   │   │   ├── ProfileCardComponent.vue      # 主体档案卡（人物/机构/产品）
+│   │   │   ├── SectionHeadingComponent.vue   # 章节标题（含锚点）
+│   │   │   ├── TocComponent.vue              # 目录 / 阅读进度
+│   │   │   ├── SourceListComponent.vue       # 信源/参考文献列表（紧凑聚合）
+│   │   │   ├── StatGridComponent.vue         # 数字看板（P1 新增）
+│   │   │   ├── QuoteCardComponent.vue        # 引文卡片（P1 新增，支持富文本嵌入混排）
+│   │   │   ├── MediaUrlPicker.vue            # 图片/媒体 URL + 本地文件 + 素材库选择器
 │   │   │   └── HelloWorld.vue  # ⚠ Vite 模板遗留，未被任何文件引用
+│   │   ├── editor/             # 编辑器工作区子组件（非业务组件库）
+│   │   │   └── PageTabStrip.vue # 画布顶部贴边紧凑数字页签条（1..N + 新增 + 页面菜单）
+│   │   ├── preview/            # 预览工作台子组件（非业务组件库）
+│   │   │   ├── PageSheet.vue   # 单页纸张框（页眉/页脚/页码 + readonly 页面渲染）
+│   │   │   ├── PageThumbnail.vue # 全页惰性缩略图卡片（按纸张比例 scale 缩小）
+│   │   │   └── OutlineTree.vue # 按页分组的 H2/H3 目录结构树
+│   │   ├── dialogs/            # 业务对话框（非业务组件库）
+│   │   │   ├── AiCreateImportDialog.vue # AI 创作需求单 / 任务包生成与 JSON 导入校验对话框
+│   │   │   └── PageSettingsDialog.vue   # 页面纸张 / 方向 / 主题与页眉页脚设置对话框
 │   │   └── relations/          # ★ 关系图类组件（唯一存放目录）
 │   │       ├── RelationGraphCanvas.vue   # relation-graph 运行时封装
 │   │       ├── RelationLayoutCanvas.vue  # 自定义布局画布（SVG 连线 + 节点视图）
@@ -112,10 +141,12 @@ next-event-show/
 │   │       ├── ProfileGroupGraph.vue
 │   │       ├── MindMap.vue
 │   │       └── EventOpinionGraph.vue     # 事件观点关系图
+│   ├── data/
+│   │   └── presetArticles/     # ★ 内置预置文章 JSON（yuHaoDreameArticle.json 为 flow v2 流式长文；dreameJdArticle.json 为 absolute 海报）
 │   └── assets/
-    ├── demo-img/            # 本地演示图片素材库（MediaUrlPicker 通过 import.meta.glob 自动收集）
-    └── ...                  # 其余为 Vite 模板遗留图片（未被引用）
-│           ├──demo-imgs/       # 开发阶段验证样品效果时，将图片等资源存储在该目录，可以直接被组件引用
+│       ├── demo-img/           # 本地演示图片素材库（MediaUrlPicker 通过 import.meta.glob 自动收集）
+│       ├── demo-imgs/          # 开发阶段验证样品效果素材目录
+│       └── ...                 # 其余为 Vite 模板遗留图片（未被引用）
 ├── 事件展示形式/               # 效果参考图（关系图 / 时间线），非代码
 ├── 文章内容编排器页面参考效果图/ # 编排器页面参考图，非代码
 └── .trae/                      # 规格、任务、验收清单、组件方案文档
@@ -129,31 +160,38 @@ next-event-show/
 
 | 导出项 | 说明 |
 | --- | --- |
-| `ComponentType` | 组件类型「常量对象 + 同名联合类型」（**禁止 `enum`**，见第 7 节）。共 23 个值：`container` / `text` / `image` / `video` / `timeline` / `connectionLine` / `qrcode` / `iconAggregation` / `richText` / `table` / `eventStream` / `comparisonBoard` / `socialPostCard` / `personRelationGraph` / `personMultiRelation` / `orgRelationGraph` / `horizontalHierarchy` / `treeRelation` / `handDrawnRelationGraph` / `familyTree` / `profileGroupGraph` / `mindMap` / `eventOpinionGraph` |
+| `ComponentType` | 组件类型「常量对象 + 同名联合类型」（**禁止 `enum`**，见第 7 节）。共 29 个值：`container` / `text` / `image` / `video` / `timeline` / `connectionLine` / `qrcode` / `iconAggregation` / `richText` / `table` / `eventStream` / `comparisonBoard` / `socialPostCard` / `profileCard` / `sectionHeading` / `toc` / `sourceList` / `statGrid` / `quoteCard` / `personRelationGraph` / `personMultiRelation` / `orgRelationGraph` / `horizontalHierarchy` / `treeRelation` / `handDrawnRelationGraph` / `familyTree` / `profileGroupGraph` / `mindMap` / `eventOpinionGraph` |
 | `BoxSpacing` | 四方向数值（margin / padding 共用） |
 | `RichTextEmbedLayout` | 富文本内嵌入组件的混排配置：`wrapMode`(avoid/around)、`floatSide`(left/right)、`blockAlign`(left/center/right) |
-| `BaseComponentProps` | 所有组件共有属性：`id`、`type`、`name`、`x`、`y`、`width`、`height`（0 表示自适应）、`zIndex`、`margin`、`padding`、`borderColor`、`borderWidth`、`borderStyle`、`backgroundColor`、`content`、`richTextLayout?`（仅作为富文本嵌入组件时存在）、`boxBorderRadius?`（外壳圆角 px）、`boxShadow?`（外壳阴影） |
+| `BaseComponentProps` | 所有组件共有属性：`id`、`type`、`name`、`x`、`y`、`width`、`height`（0 表示自适应）、`zIndex`、`margin`、`padding`、`borderColor`、`borderWidth`、`borderStyle`、`backgroundColor`、`content`、`richTextLayout?`（仅作为富文本嵌入组件时存在）、`boxBorderRadius?`（外壳圆角 px）、`boxShadow?`（外壳阴影）、`parentId?`（显式父容器 ID）、`flowPlacement?`（flow / absolute，流内父容器下默认 flow）、`flowFullBleed?`（通栏抵消容器左右内边距）、`flowSticky?` / `flowStickyTop?`（吸顶定位） |
 | `ContainerBackgroundImageMode` | 容器背景图缩放模式：`normal` / `tile` / `stretch` / `cover` / `contain` |
-| `ContainerProps` | 页面容器：`terminal`(pc/mobile)、`pcRatio`(16:9/16:10/custom)、`minWidth`、`minHeight`、`autoHeight?`（height=0 时自动扩展后的高度）、`backgroundImage?`、`backgroundImageMode?` |
+| `ContainerProps` | 页面容器：`terminal`、`pcRatio`、`minWidth`、`minHeight`、`autoHeight?`、`backgroundImage?`、`backgroundImageMode?`、`layoutMode`（`'flow' | 'absolute'`，默认 `'flow'`）、`flowDirection?`（vertical/horizontal）、`flowGap?`（默认 24）、`flowStackOnNarrow?`（横向流内容宽 <640px 自动纵向堆叠）、`theme?`（`ContainerThemeTokens`：ink/paper/accent/muted/line/success/warning/danger，渲染为 `--article-*` CSS 变量） |
+| `ContainerThemeTokens` / `DEFAULT_CONTAINER_THEME` | 主题令牌接口与默认值：`ink` / `paper` / `accent` / `muted` / `line` / `success` / `warning` / `danger` 8 个颜色字段 |
+| `ProfileFieldItem` / `ProfileCardProps` | 主体档案卡：`avatar`（空则显示 name 首字大写占位）、`name`、`latinName?`、`title`、`subtitle?`、`fields`（`{ id, label, value, icon? }[]`）、`tags?`、`accentColor`（留空跟随 `--article-accent`）、`theme`（`'light' | 'dark' | 'paper'`）、`layout`（`'horizontal' | 'vertical' | 'compact'`，窄屏横向自动转纵向）、`sourceNote?`、`fieldColumns?`（`'auto' | 2 | 3`）、`autoHeight?` |
+| `SectionHeadingProps` | 章节标题：`index?`（序号徽标）、`title`、`englishLabel?`、`intro?`（导语）、`level`（2/3，对应 h2/h3）、`anchorId`（渲染为容器 `id`）、`divider?`（强调色分隔线，默认 true）、`accentColor?`、`autoHeight?` |
+| `TocProps` | 目录：`title?`、`maxLevel?`（2 仅 H2 / 3 含 H3，默认 3）、`showProgress?`（阅读进度条）、`sticky?`（卡片吸顶）、`accentColor?`、`autoHeight?` |
+| `SourceType` / `VerificationStatus` / `SourceItem` / `SourceListProps` | 信源列表：类型 `'media' | 'official' | 'registry' | 'financial' | 'other'`，可信度 `'confirmed' | 'reported' | 'disputed' | 'unverified'`；条目 `id/title/publisher/date?/url?/type/verificationStatus/note?`；组件配置 `title?`、`items`、`showType?`、`showPublisher?`、`showVerificationStatus?`、`showNumber?`（默认 true）、标题图标 `titleIcon?/titleIconWidth?/titleIconHeight?/titleIconBorderRadius?`（默认 20×20、圆角 0%）、列表项图标 `listIcon?/listIconWidth?/listIconHeight?/listIconBorderRadius?`（默认 16×16、圆角 0%，显示在每条信源前）、标题样式 `titleFontFamily?/titleFontSize?/titleColor?`（默认字号 14，颜色留空跟随 `--article-ink`）、列表样式 `listFontFamily?/listFontSize?/listColor?`（默认字号 13，颜色作用于条目文字含链接）、`accentColor?`（兼容旧数据，仅用于定位按钮等）、`autoHeight?` |
 | `TextProps` | 文本：`fontFamily`、`fontSize`、`color`、`backgroundColor`、`bold`、`lineHeight`、`textAlign`、`fontWeight?`、`letterSpacing?`（换行符按 pre-line 渲染） |
-| `ImageProps` | 图片：`src`、`borderRadius`（**百分比 0-100**，50 即圆形）、`objectFit` |
+| `ImageProps` | 图片：`src`、`borderRadius`（**百分比 0-100**，50 即圆形）、`objectFit`；P2-1 新增 `caption?` 图注、`credit?` 版权、`sourceUrl?` 来源链接、`captionAlign?`('left'|'center'|'right'，默认 center)（三者任一非空才渲染底部 `.image-caption-bar`，纯图时占满原盒） |
 | `VideoProps` | 视频：`videoUrl`、`coverImage`、`autoplay`、`controls` |
-| `TimelineNode` / `TimelineProps` | 时间线节点（`id`/`time`/`title`/`description`/`imageUrl` 标题 logo/`imageWidth?`/`imageHeight?`/`imageBorderRadius?` 百分比/`position?` 节点位置：垂直 left/right（默认 right）、水平 top/bottom（默认 bottom）/`contentAlign?` 内容对齐 left/center/right（默认 left）/`badge?` 节点徽标/`badgeColor?`/`timeColor?`/`titleColor?`/`descriptionColor?`/`mediaUrl?` 节点配图/`mediaWidth?`/`mediaHeight?`/`mediaPosition?` top/bottom/left/right/`mediaBorderRadius?`）与组件配置（`nodes`、`nodeShape`：circle/hollowCircle/clock/raindrop/diamond/square/arrow、`nodeColor`、`nodeSize`、`nodeGap`、`lineColor`、`lineWidth`、`sortOrder?` asc/desc、`orientation?` vertical/horizontal、`alternate?` 左右/上下交替、`cardMode?` plain/card、`cardBackgroundColor?`/`cardBorderColor?`/`cardBorderRadius?`/`cardPadding?`/`cardBorderWidth?`/`cardVariant?`/`cardTextColor?`、`autoHeight?`（支持自适应高度并加入自动高度列表）、`timePosition?`(axis-below/beside-dot/content-top/opposite-side)、`lineStyle?`(solid/dashed)、`continuousLine?`、`showConnectorTick?`/`connectorTickLength?`、`headerTitle?`/`headerSubtitle?`/`showSortToggle?`、`titleFontSize?`/`titleFontWeight?`/`descFontSize?`）；节点另有 `sortTime?` 与节点级卡片/圆点色覆盖；预设工具在 `src/utils/timeline.ts` 的 `applyTimelineScenePreset` |
+| `TimelineNode` / `TimelineProps` | 时间线节点（`id`/`time`/`title`/`description`/`imageUrl` 标题 logo/`imageWidth?`/`imageHeight?`/`imageBorderRadius?` 百分比/`position?` 节点位置：垂直 left/right（默认 right）、水平 top/bottom（默认 bottom）/`contentAlign?` 内容对齐 left/center/right（默认 left）/`badge?` 节点徽标/`badgeColor?`/`timeColor?`/`titleColor?`/`descriptionColor?`/`mediaUrl?` 节点配图/`mediaWidth?`/`mediaHeight?`/`mediaPosition?` top/bottom/left/right/`mediaBorderRadius?`）与组件配置（`nodes`、`nodeShape`：circle/hollowCircle/clock/raindrop/diamond/square/arrow、`nodeColor`、`nodeSize`、`nodeGap`、`lineColor`、`lineWidth`、`sortOrder?` asc/desc、`orientation?` vertical/horizontal、`alternate?` 左右/上下交替、`cardMode?` plain/card、`cardBackgroundColor?`/`cardBorderColor?`/`cardBorderRadius?`/`cardPadding?`/`cardBorderWidth?`/`cardVariant?`/`cardTextColor?`、`autoHeight?`（支持自适应高度并加入自动高度列表）、`timePosition?`(axis-below/beside-dot/content-top/opposite-side)、`lineStyle?`(solid/dashed)、`continuousLine?`、`showConnectorTick?`/`connectorTickLength?`、`headerTitle?`/`headerSubtitle?`/`showSortToggle?`、`titleFontSize?`/`titleFontWeight?`/`descFontSize?`）及 P1-4 新增 `showStatusLabel?`（默认 true）、`expandable?`（默认 true）；节点另有 `sortTime?`、节点级卡片/圆点色覆盖及 P1-4 新增 `sourceId?`（关联信源 ID，标题旁显示 `[n]`/`[!]` 来源角标，复用根捕获点击跳转）、`status?: 'confirmed' | 'rumor' | 'unverified'`（非 confirmed 显示虚线边框与状态标签）、`detail?`（折叠详情，DOM 常驻供导出展开）；预设工具在 `src/utils/timeline.ts` 的 `applyTimelineScenePreset` |
 | `ConnectionLineProps` | 连接线（SVG 实现，线粗与盒宽解耦）：`color`、`lineWidth?`（线粗；未设置时旧数据 `width<=12` 兼容为线粗）、`lineShape?`(straight/elbow/bracket/curve)、`lineDashed?`、`label?`/`labelColor?`/`labelBgColor?`/`labelRotate?`、`startArrow`、`endArrow`、`arrowStyle`(solid/hollow/triangle/dot)、`direction`(horizontal/vertical) |
-| `QRCodeProps` | 二维码：`url`、`size`、`color`、`bgColor`、`borderRadius?`（百分比 0-100） |
-| `IconBadgePosition` / `IconItem` / `IconAggregationProps` | 角标位置 `top-right` / `top-left` / `bottom-right` / `bottom-left` / `bottom`；图标项（`id`/`src`/`link`/`name`/`bgColor`/`textColor`/`badge?`/`badgeColor?`/`badgePosition?`/`hoverText?`）与聚合配置（`icons`、`overlapRatio`、`iconSize`） |
+| `QRCodeProps` | 二维码：`url`、`size`、`color`、`bgColor`、`borderRadius?`（百分比 0-100）；P2-3 新增 `caption?`（底部说明）、`logo?`（中心 Logo URL，叠加于二维码中央白底圆角框，失败隐藏）、`downloadable?`（是否显示「下载二维码」按钮，默认 false，按钮带 `.export-hide` 不导出） |
+| `IconBadgePosition` / `IconItem` / `IconAggregationProps` | 角标位置 `top-right` / `top-left` / `bottom-right` / `bottom-left` / `bottom`；图标项（`id`/`src`/`link`/`name`/`bgColor`/`textColor`/`badge?`/`badgeColor?`/`badgePosition?`/`hoverText?`）与聚合配置（`icons`（工厂默认 `[]`）、`overlapRatio`、`iconSize`）；P2-2 新增 `shape?`('circle'|'rounded'|'rect'，默认 circle)、`showLabel?`（名称常显，默认 false；开启时改非重叠流式排布并把 `height`/`autoHeight` 置 0 自适应高度）、`labelPosition?`('bottom'|'right'，默认 bottom)、`autoHeight?` |
 | `RichTextProps` | 富文本：`content`（HTML 字符串）、`embeds`（嵌入的非文本组件数组，每项带 `richTextLayout`）、`autoHeight?` |
-| `TableCell` / `TableColumn` / `TableRow` / `TableProps` | 表格：单元格（`id`/`title`/`subtitle`/`iconUrl`/`titleColor`/`subtitleColor`）、列（`id`/`title`）、行（`id`/`cells`）；组件配置含 `columns`、`rows`、`headerHeight`、`bodyRowHeight`、`headerBgColor`、`headerTextColor`、`textColor`、`subtitleColor`、`autoHeight?` |
+| `TableCell` / `TableColumn` / `TableRow` / `TableProps` | 表格（P1-3 增强）：单元格（`id`/`title`/`subtitle`/`iconUrl`/`titleColor`/`subtitleColor` + `note?` 备注/`source?` 来源/`sourceUrl?` 来源链接），列（`id`/`title` + `width?` 列宽权重/`align?`(left/center/right)/`type?`(text/number)/`decimals?` 小数位/`thousandSeparator?` 千分位），行（`id`/`cells`）；组件配置含 `columns`/`rows`/`headerHeight`/`bodyRowHeight`/`headerBgColor`/`headerTextColor`/`textColor`/`subtitleColor`/`autoHeight?` + `zebra?` 斑马纹/`density?`(compact/normal/loose)/`maxBodyHeight?` 表体最大高（默认 0）/`stickyHeader?` 表头吸顶（仅 `maxBodyHeight>0` 生效）/`showCellNote?`/`showCellSource?` |
 | `TableSelection` | 编辑器内表格选中态（不随文章保存）：`{ kind:'header', columnIndex }` 或 `{ kind:'cell', rowIndex, columnIndex }` |
-| `EventStreamCategory` / `EventStreamItem` / `EventStreamProps` | 事件流：分类（`id`/`name`）、条目（`id`/`time`/`title`/`description?`/`categoryId?`/`badge?`/`badgeColor?`/`imageUrl?`/`imageWidth?`/`imageHeight?`/`timeColor?`/`titleColor?`/`descriptionColor?`/`sourceName?`/`sourceAvatar?`/`sourceText?`）；组件配置（`items`/`categories`/`activeCategoryId`/`sortOrder`/`showCategories`/`showTimelineLine`/`showSortHint`/`nodeColor`/`lineColor`/`timeColor`/`titleColor`/`descriptionColor`/`cardBackgroundColor`/`autoHeight?`） |
-| `ComparisonRow` / `ComparisonSection` / `ComparisonBoardProps` | 对照板：行（`id`/`leftTitle`/`leftSubtitle?`/`leftLogos?`/`rightTitle`/`rightSubtitle?`/`rightLogos?`）、分区（`id`/`title`/`rows`）；组件配置（`title`/`subtitle`/`leftTitle`/`rightTitle`/`leftDate?`/`rightDate?`/`leftColor`/`rightColor`/`leftBgColor`/`rightBgColor`/`leftTextColor`/`rightTextColor`/`sections`/`footerName?`/`footerNote?`/`autoHeight?`） |
-| `SocialPostMetrics` / `SocialPostCardProps` | 社媒帖子卡片：互动数据（`reposts`/`comments`/`likes`/`views`）；组件配置（`platformLabel`/`theme` light\|dark/`accentColor`/`authorName`/`authorHandle`/`authorAvatar`/`verified`/`publishedAt`/`sourceLabel`/`content`（复用基础属性）/`images`/`videoCover`/`metrics`/`showMetrics`/`footerNote`/`autoHeight?`） |
+| `EventStreamCategory` / `EventStreamItem` / `EventStreamProps` | 事件流（P1-5 增强）：分类（`id`/`name`）、条目（原字段 + `detail?` 折叠详情/`sourceUrl?` 来源可点链接/`anchorId?` 条目锚点 ID）；组件配置（原配置与 `accentColor?` Tab 强调色 + `expandable?` 允许详情展开（默认 true）/`syncCategoryQuery?` 分类状态同步 URL query `?es_<id>=<categoryId>`（默认 true，预览挂载恢复）） |
+| `ComparisonColumn` / `ComparisonCellData` / `ComparisonRow` / `ComparisonSection` / `ComparisonBoardProps` | 对照板（**P1-6 已重构为 `columns[]` 2–4 列模型，禁止再用 `leftTitle`/`rightTitle` 等旧字段**）：`columns: ComparisonColumn[]`（`id/title/date?/width? 列宽权重/color 列头底色/bgColor 单元格底色/textColor 字色`）；行 `ComparisonRow`（`id`、`cells: Record<columnId, { title, subtitle?, logos?[] }>`、`source?` 行级来源、`highlightColumnId?` 差异高亮列 ID 或 `'all'`）；组件配置（`title`/`subtitle`/`columns`/`sections`（含 `id/title/color?/rows`）/`accentColor?`/`mobileLayout?: 'stack' | 'scroll'`（实测内容宽 <640px 时 stack 纵向堆叠为默认）/`footerName?`/`footerNote?`/`autoHeight?`/`columnHeaderPlacement?`/`titleColor?`/`rowBorderRadius?`） |
+| `StatItem` / `StatGridProps` | 数字看板（P1 新增）：条目 `id/value`(数字或数字字符串可格式化，非数字原样)`/unit?`（与数字基线对齐）`/prefix?`（如 ¥）`/label/note?/trend?/trendDirection?`(up 绿 `--article-success`/down 红 `--article-danger`/flat 灰)`/color?`；组件配置 `title?`、`items`、`columns?: number | 'auto'`（auto 按实测宽 4/3/2/1 响应）、`variant?: 'plain'|'card'|'dark'`、`numberFont?: 'sans'|'serif'|'mono'`、`decimals?: number | null`、`thousandSeparator?: boolean`、`accentColor?`、`align?: 'left'|'center'|'right'`、`autoHeight?` |
+| `QuoteCardProps` | 引文卡片（P1 新增，已入富文本白名单）：`quote`（超长自动降字号）、`author?`、`role?`、`source?`、`sourceUrl?`（有值时来源可点击新窗口打开）、`avatar?`（空回退首字占位）、`theme: 'dark'|'light'|'paper'`、`size: 'sm'|'md'|'lg'`、`accentColor?`、`showAuthor?`、`showSource?`、`showQuoteMark?`、`autoHeight?` |
+| `SocialPostMetrics` / `SocialPostCardProps` | 社媒帖子卡片：互动数据（`reposts`/`comments`/`likes`/`views`）；组件配置（`platformLabel`/`theme` light\|dark/`accentColor`/`authorName`/`authorHandle`/`authorAvatar`/`verified`/`publishedAt`/`sourceLabel`/`content`（复用基础属性）/`images`/`videoCover`/`metrics`/`showMetrics`/`footerNote`/`autoHeight?`/`variant?: 'post'|'quote'`）；P2-4 `variant` 默认 `'post'`，设为 `'quote'` 引文变体时隐藏平台角标、媒体图片/视频封面与互动数据行，正文加粗强调并带主题色左竖条，只突出金句正文与作者署名 |
 | `RelationNodeShape` | 关系图节点形态：`auto` / `circle` / `photoRect` / `textCircle` / `rect` / `card` / `pill` / `plain` |
 | `RelationLineShape` / `RelationLineKind` | 连线形状 `straight` / `curve` / `orthogonal`；连线业务类型 `default` / `parent` / `spouse` |
 | `RelationGraphNode` | 关系图节点：`id`、`text`、`color`、`borderColor`、`icon`、`description`、`subtitle?`、`tags?`、`badge?`、`badgeColor?`、`fontColor?`、`shape?`、`level`、`groupId`、`width?`、`height?`、`x?`、`y?`、`fixed?`、`data?` |
 | `RelationGraphLine` | 关系图连线：`id`、`from`、`to`、`text`、`color`、`fontColor`、`width?`、`dashed?`、`startArrow?`、`endArrow?`、`shape?`、`kind?`、`data?` |
 | `RelationGraphGroup` | 关系图分组：`id`、`title`、`rootNodeId`、`color` |
-| `RelationGraphBaseProps` | 关系图公共配置：`defaultNodeShape?`、`lineStartArrow?`、`lineEndArrow?`、`lineDashed?`、`layoutMode?`(auto/fixed)、`fitToBox?` |
+| `RelationGraphBaseProps` | 关系图公共配置：`defaultNodeShape?`、`lineStartArrow?`、`lineEndArrow?`、`lineDashed?`、`layoutMode?`(auto/fixed)、`fitToBox?`，以及 P1-8 新增 `showControls?`（编辑态默认显示缩放控件，只读态默认隐藏，显式 true 才显示）、`maxFitScale?`（自适应缩放上限倍数，默认 1 只缩不放，调大可放大提升可读性）、`clickZoom?`（只读态右上角「⛶ 大图」弹窗按钮，默认 true） |
 | `PersonRelationGraphProps` / `PersonMultiRelationProps` | 人物关系图（`lineShape`/`junctionPoint`/`labelOnPath`/`multiLineDistance`/`lineColor`/`lineFontColor`/`lineWidth`）；人物多重关系（`lineShape`/`labelOnPath`/`multiLineDistance`/`horizontalGap`/`verticalGap`/连线样式） |
 | `OrgRelationGraphProps` | 企业组织关系：`expandLevel`、`showMiniView`、`lineShape`、`levelColors`、`cardWidth`、`horizontalGap`、`verticalGap` 等 |
 | `HorizontalHierarchyProps` | 水平层次关系：`lineOffset`、`lineRadius`、`horizontalGap`、`verticalGap`、`nodeWidth`、`nodeHeight`、`showFolderIcon` 等 |
@@ -165,24 +203,29 @@ next-event-show/
 | `EventOpinionGraphProps` | 事件观点关系图（继承 `RelationGraphBaseProps`）：`nodes`、`lines`、`rootId` 中心事件节点、`nodeWidth`/`nodeHeight` 观点卡片默认尺寸、`centerWidth`/`centerHeight` 中心卡片默认尺寸、`radiusGap` 列间距、`lineColor`、`lineFontColor`、`lineWidth` |
 | `RelationGraphComponentProps` | 10 种关系图组件属性的联合类型 |
 | `RELATION_GRAPH_TYPES` | 关系图组件类型列表（用于属性面板统一识别，共 10 项） |
-| `ComponentProps` | 23 种组件属性的联合类型 |
-| `Article` | 文章：`id`、`title`、`creator`、`createdAt`、`updatedAt`、`containerConfig`、`components` |
-| `ArticleListItem` | 列表页摘要（不含组件详情） |
-| `createDefault*Props(id)` | 23 个默认属性工厂函数（`createDefaultContainerProps`、`createDefaultRichTextProps`、`createDefaultTableProps`、`createDefaultEventStreamProps`、`createDefaultComparisonBoardProps`、`createDefaultSocialPostCardProps`、`createDefaultEventOpinionGraphProps` 等），**新增组件类型必须同步新增工厂**；事件流/对照板/社媒卡片/关系图工厂会填充内置示例数据 |
-| 常量 | `DEFAULT_TIMELINE_LOGO_WIDTH/HEIGHT/BORDER_RADIUS`、`DEFAULT_TIMELINE_MEDIA_WIDTH/HEIGHT/BORDER_RADIUS`、`DEFAULT_TABLE_BODY_ROW_HEIGHT`、`DEFAULT_ORG_LEVEL_COLORS` |
+| `ComponentProps` | 29 种组件属性的联合类型 |
+| `Article` | canonical v2 文章：`id`、`title`、`creator`、`createdAt`、`updatedAt`（ISO 字符串）、`schemaVersion: 2`（`CURRENT_ARTICLE_SCHEMA_VERSION = 2`）、`pages: ArticlePage[]`（唯一组件数据源）、`status: ArticleStatus`（缺省迁移为 `'draft'`）、`reviewComment: string`（默认 `''`）、`submittedAt?` / `reviewedAt?` / `publishedAt?`、`origin?: 'manual' \| 'ai'`、`pageChrome?: ArticlePageChrome`。旧顶层 `components?` / `containerConfig?` **仅作旧数据/导入兼容输入，新保存不双写**（`normalizeArticle` 会剥离不输出）；`normalizeArticle` 自动把无合法 `pages` 的旧单页 `components` 包装为 1 页并推断纸张预设（深拷贝返回，不修改模块级预置 JSON 原对象；`schemaVersion` 高于 2 时抛错），`saveArticle` 统一经 `normalizeArticle` 写 canonical v2 |
+| `ArticlePage` | 单页结构：`id`（`page_UUID`）、`title`（页标题；留空时目录回退本页首个章节标题，仍无则「未命名页面」）、`paperPreset: PagePaperPreset`、`orientation: PageOrientation`、`containerConfig: ContainerProps`（同步为该页顶层根容器深拷贝）、`components: ComponentProps[]`（本页扁平存放的全部组件，含根容器与页内 `parentId` 后代） |
+| `PagePaperPreset`（常量对象 + 联合类型） | 纸张预设 key 与精确像素尺寸：`a4` = 794×1123、`letter` = 816×1056、`slide16x9` = 1280×720、`slide4x3` = 1024×768、`mobile` = 370×844（`terminal='mobile'`）、`custom` = 自定义宽高 clamp（宽 320–2000 px、最小高 300–3000 px，默认 1000×700）。尺寸表 `PAGE_PAPER_PRESETS` 与 `resolvePaperDimensions` 在 `src/utils/articlePages.ts`；预设根容器默认 `layoutMode:'flow'`（`flowGap` 20–24，Word 预设左右/上下 padding 56px），仍可切 `absolute` |
+| `PageOrientation` | 页面方向 `'portrait' \| 'landscape'`：仅 `a4` / `letter` 在 `landscape` 时交换宽高（A4 横向 1123×794、Letter 横向 1056×816），其余预设固定尺寸不受方向影响 |
+| `ArticleStatus`（常量对象 + 联合类型） | 本地审核发布状态：`'draft'`（草稿）/ `'pending_review'`（待审核）/ `'published'`（已发布）；旧数据缺省迁移为 `'draft'`，两篇内置预置文章显式标为 `'published'` |
+| `ArticlePageChrome` | 文档级页眉/页脚/页码配置（挂在 `Article.pageChrome`）：`showHeader`、`headerText`（留空用文档标题）、`showFooter`、`showPageNumber`（页码格式 `第 X / Y 页`）；默认常量 `DEFAULT_ARTICLE_PAGE_CHROME`（`showHeader:false`、`headerText:''`、`showFooter:true`、`showPageNumber:true`）。开启页眉/页脚时页面设置自动保证根容器 `padding.top` / `padding.bottom` ≥ 48px |
+| `ArticleListItem` | 列表页摘要（不含组件详情）：`id`、`title`、`creator`、`createdAt`、`updatedAt`、`status`、`pageCount`、`source?`（`'manual' \| 'ai'`，由 `origin` 映射）、`reviewComment?` |
+| `createDefault*Props(id)` | 29 个默认属性工厂函数（`createDefaultContainerProps`、`createDefaultRichTextProps`、`createDefaultTableProps`、`createDefaultEventStreamProps`、`createDefaultComparisonBoardProps`、`createDefaultSocialPostCardProps`、`createDefaultStatGridProps`、`createDefaultQuoteCardProps` 等），**新增组件类型必须同步新增工厂**；事件流/对照板/社媒卡片/关系图工厂会填充内置示例数据 |
+| 常量 | `DEFAULT_CONTAINER_THEME`、`DEFAULT_TIMELINE_LOGO_WIDTH/HEIGHT/BORDER_RADIUS`、`DEFAULT_TIMELINE_MEDIA_WIDTH/HEIGHT/BORDER_RADIUS`、`DEFAULT_TABLE_BODY_ROW_HEIGHT`、`DEFAULT_ORG_LEVEL_COLORS`、`CURRENT_ARTICLE_SCHEMA_VERSION`（=2）、`DEFAULT_ARTICLE_PAGE_CHROME`、`PagePaperPreset` / `ArticleStatus` 常量对象 |
 
 **[relationGraphLib.d.ts](src/types/relationGraphLib.d.ts)**：`@relation-graph/vue@3.1.2` 的类型补丁。该包同时发布 `types.ts` 与 `types.d.ts`，在 `erasableSyntaxOnly` / `verbatimModuleSyntax` 下会误解析源码，故 `tsconfig.app.json` 通过 `paths` 将 `@relation-graph/vue` 指向此精简声明文件；运行时仍使用真实依赖包，**不要删除该映射**。
 
 ### 5.2 `src/utils/` — 数据、布局与图形工具
 
-**[storage.ts](src/utils/storage.ts)**：localStorage 读写封装，全部同步 API。
+**[storage.ts](src/utils/storage.ts)**：localStorage（键 `next_event_show_articles`）读写封装，全部同步 API。读取与保存统一经 `normalizeArticle` 归一化为 canonical v2；配额超限时抛出专用 `StorageQuotaError`（message 为「本地存储空间不足…」），供编辑器保存、AI 导入与状态流转统一捕获并提供「导出当前 JSON 备份」。
 
 | 函数 | 功能 |
 | --- | --- |
-| `getAllArticles()` | 读取全部文章（JSON 解析失败返回空数组）；首次调用会将 `src/data/presetArticles/` 内置预置文章放到列表首位，并用 `next_event_show_builtin_seeded_ids` 记录已注入 ID（编辑保存不覆盖、用户删除后不重复注入） |
-| `getArticleList()` | 映射为列表摘要 `ArticleListItem[]` |
-| `getArticleById(id)` | 按 ID 取单篇文章 |
-| `saveArticle(article)` | 新增或覆盖保存 |
+| `getAllArticles()` | 读取全部文章并经 `normalizeArticle` 归一化为 canonical v2（JSON 解析失败返回空数组）；首次调用会将 `src/data/presetArticles/` 内置预置文章放到列表首位，并用 `next_event_show_builtin_seeded_ids` 记录已注入 ID（编辑保存不覆盖、用户删除后不重复注入） |
+| `getArticleList()` | 映射为列表摘要 `ArticleListItem[]`（含 `status`、`pageCount`、`source`、`reviewComment`），默认按 `updatedAt` 倒序排列 |
+| `getArticleById(id)` | 按 ID 取单篇文章（canonical v2 归一化结果） |
+| `saveArticle(article)` | 新增或覆盖保存：先 `normalizeArticle` 归一化为 canonical v2（只写 `pages` 等 v2 字段，不双写顶层 `components`/`containerConfig`）再持久化；配额超限抛 `StorageQuotaError` |
 | `deleteArticle(id)` | 删除文章 |
 | `generateArticleId()` | `uuid v4` 生成文章 ID |
 
@@ -190,23 +233,30 @@ next-event-show/
 
 | 函数 | 功能 |
 | --- | --- |
-| `isContainerAutoHeight(container)` | 容器 `height <= 0` 即为自动高度模式 |
-| `getContainerEffectiveHeight(container)` | 容器有效高度：固定高度取 `max(height, minHeight)`；自动高度取 `max(minHeight, autoHeight)` |
-| `getComponentLayoutHeight(component)` | 布局计算高度：容器按有效高度；`AUTO_HEIGHT_COMPONENT_TYPES`（富文本/表格/事件流/对照板/社媒帖子卡片/时间线）`height=0` 时用 `autoHeight`；其余 `height=0` 估算为 100 |
-| `normalizeContainerHeight(component)` | 容器固定高度小于最小高度时强制提升到最小高度 |
-| `containerContains(container, component)` | 容器包含判定：横向完全包含 + 组件顶部不低于容器顶部；自动高度容器纵向向下不设限，固定高度容器要求顶部在范围内 |
-| `findParentComponent(component, all)` | 查找父组件：容器按 `containerContains`，非容器按「四角完全包含」；多个候选取**面积最小**者（自动高度容器视为无限高） |
-| `findContainerParent(component, all)` | 查找最近的页面容器父级（用于嵌套渲染） |
-| `getTopLevelComponents(all)` | 不在任何页面容器内的顶层组件 |
-| `getDirectContainerChildren(container, all)` | 容器的直接子组件（父级为当前容器） |
-| `getContainedComponents(component, all)` | 组件包含的全部后代（拖拽同步移动、删除确认） |
-| `computeAutoHeightUpdates(components, baseline?)` | 直接子组件溢出容器底部时计算需扩展的高度（子组件最低点 + 底部保留 50px）；支持传入交互开始时的基线高度避免重复累加 |
+| `AUTO_HEIGHT_COMPONENT_TYPES` | 统一维护的自动高度组件类型列表（富文本/表格/事件流/对照板/社媒帖子卡片/时间线 + profileCard/sectionHeading/toc/sourceList/statGrid/quoteCard/iconAggregation），同时导出 `isAutoHeightComponentType(type)`（iconAggregation 仅在 `showLabel=true` 且 `height=0` 时自适应） |
+| `isFlowContainer` / `isFlowPlacedChild` | 判断容器是否 flow 布局、子组件是否以流内方式排列在 flow 父容器中 |
+| `isContainerAutoHeight` / `getContainerEffectiveHeight` / `getComponentLayoutHeight` / `normalizeContainerHeight` | 高度口径：flow 容器高度恒随文档流（`height=0`）；absolute 容器沿用溢出扩展与最小高度规整 |
+| `findContainerParent(component, all)` | 查找父容器：**仅看显式 `parentId`**，并校验存在性、类型为 Container、无自引用/循环引用 |
+| `getTopLevelComponents(all)` | 无有效 `parentId` 的顶层组件 |
+| `getDirectContainerChildren(container, all)` | 父级 `parentId` 为当前容器的直接子组件，按 `components` 数组原始顺序返回（即 flow 渲染顺序） |
+| `getContainedComponents(component, all)` | 容器全部 `parentId` 后代组件 |
+| `findContainerAtPoint(point, all, { excludeIds?, rootElement? })` | 交互落点命中：优先按 DOM 实测 rect 找鼠标点所在的最内层（面积最小）容器，排除被拖组件及其后代 |
+| `collectSectionHeadings(all, maxLevel)` | 按单页组件集合的文档流阅读顺序递归收集章节标题（顶层/absolute 容器按 `y,x` 排序，flow 容器按数组顺序），供页内目录使用；多页全篇大纲请逐页收集或用 `articleContext.ts` 的 `collectDocumentHeadings(pages, maxLevel)` |
+| `ARTICLE_ROOT_KEY` | 注入编辑器/预览根 DOM 引用的 InjectionKey（目录与引用跳转在根容器内查询） |
+| `computeAutoHeightUpdates(components, baseline?)` | 仅对 absolute 容器计算溢出底部扩展高度（跳过 flow 容器） |
+
+**[citations.ts](src/utils/citations.ts)**：引用与信源联动工具。
+
+- `CitationHost` / `CITATION_HOST_KEY`：编辑器 `provide` 的引用宿主。多页下 `getSources()` 跨全部页搜索信源；`ensureSource(draft)` 优先追加到全篇第一个 `sourceList.items`，无 SourceList 时在当前激活页 flow 根容器末尾创建并提示所在页。
+- `collectArticleSources` / `getSourceNumberMap`：按传入组件数组顺序收集全部 SourceList 条目并按 `id` 去重生成 1..N 全局编号。多页文章必须传 `flattenPageComponents(pages)` 拼接的全篇扁平列表，保证信源编号跨页连续唯一。
+- `normalizeCitationHtml`（离屏同步 HTML 字符串，保存时调用）与 `syncCitationDom`（同步已渲染 DOM，不触发 input）：有效引用写 `[n]`，断链写 `[!]` 加 `is-dangling`。
+- `scrollAndFlash(target)`：平滑滚动 + 1.5 秒高亮类 `cite-flash-highlight`（样式定义在 `src/style.css`）。
 
 **[timeline.ts](src/utils/timeline.ts)**：`sortTimelineNodes(nodes, order)` 按时间字符串排序（`localeCompare` numeric，空时间排最后），返回新数组。
 
 **[richText.ts](src/utils/richText.ts)**：富文本编辑器与混排工具。
 
-- 常量/白名单：`EMBEDDABLE_RICH_TEXT_TYPES`（image/video/timeline/connectionLine/qrcode/iconAggregation）、`isEmbeddableComponentType()`、`DEFAULT_RICH_TEXT_EMBED_LAYOUT`、`getRichTextEmbedLayout()`、`RICH_TEXT_ANCHOR_CLASS`。
+- 常量/白名单：`EMBEDDABLE_RICH_TEXT_TYPES`（image/video/timeline/connectionLine/qrcode/iconAggregation/quoteCard）、`isEmbeddableComponentType()`、`DEFAULT_RICH_TEXT_EMBED_LAYOUT`、`getRichTextEmbedLayout()`、`RICH_TEXT_ANCHOR_CLASS`。
 - 锚点：`createRichTextAnchor(embedId)`、`findClosestAnchor(node)`、`applyRichTextAnchorStyle(anchor, embed, measuredHeight?)`。
 - 选区：`saveSelection(editor)`、`restoreSelection(range)`、`isRangeWithinEditor(editor, range)`。
 - 排版命令：`applyInlineTextStyle()`（字体/字号/颜色/背景/加粗/删除线）、`applyBlockAlignment()`（left/center/right/justify）、`clearFormattingInRange()`、`applyBlockLineHeight()`。
@@ -226,6 +276,18 @@ next-event-show/
 | `computeMindMapLayout()` | 思维导图：根节点、左右分支、层级/分支间距、分区虚线框 |
 | `computeEventOpinionLayout()` | 事件观点关系图：中心事件卡片居中 + 观点卡片左右分列 + 卡片边缘到边缘的带标签箭头连线 |
 
+**第二阶段新增工具**（多页模型、导入校验、跨页上下文、审核流、AI 任务包与编辑器分页辅助）：
+
+| 文件 | 核心导出与职责 |
+| --- | --- |
+| **[articlePages.ts](src/utils/articlePages.ts)** | 纸张与多页基础工具：`PAGE_PAPER_PRESETS` / `PAGE_PAPER_PRESET_OPTIONS`（精确像素预设表）、`resolvePaperDimensions(preset, orientation, custom)`（A4/Letter 横向交换宽高，`custom` 宽 clamp 320–2000、最小高 clamp 300–3000）；`createRootContainerForPaper` / `createArticlePage`（按预设创建默认 flow 根容器与页面，可继承源页纸张/方向/主题）；`inferPagePaperPreset`（旧单页推断纸张：mobile 容器→`mobile`，宽屏 absolute 海报→`custom` 保留原宽高不强制改 16:9）；`flattenPageComponents(pages)`（按页序拼接全篇扁平组件列表）；`getPagePreviewWidth` / `getPageContentMinHeight`（单页预览宽高口径：mobile 收敛 320–370px，flow 页 `minHeight` 取纸高且随内容加高不截断，absolute 页取 `max(纸面 minHeight, 根容器有效高, 顶层最低点 + 底部留白)`）；`remapRichTextEmbedIds` / `remapClonedComponents` / `clonePageWithNewIds`（克隆子树/整页时重映射组件与 embed ID、同步 `data-embed-id`、保留 `data-cite-id`）；`getComponentSubtreeIds` / `collectComponentSubtree` / `createDefaultPropsForComponentType` |
+| **[articleValidation.ts](src/utils/articleValidation.ts)** | v2 归一化与导入安全边界：`SUPPORTED_ARTICLE_SCHEMA_VERSION`（=2）；`normalizeArticle(raw)`（读路径/保存归一化：旧单页包装为 1 页并推断纸张、补齐页与 `pageChrome` 默认值、剥离顶层旧 `components`/`containerConfig`、`schemaVersion>2` 抛错、不改入参原对象）；`parseAndValidateImport(input)`（严格校验 + DOMPurify 清洗，返回 `ImportValidationResult`：`{ ok, errors, warnings, normalized, summary }`，`ImportIssue` 含 `path`/`message`/`severity`，`summary` 含标题/页数/组件数/各类型统计/信源数/警告与错误数）；`sanitizeRichTextHtml(html)`（允许排版标签/内联样式/`class`/`data-cite-id`/`data-embed-id`/`contenteditable="false"`，禁 `script`/`style`/`iframe`/`object`/`embed`/`link`/`meta`/`form`、`on*` 属性与 `javascript:` URL，外链 `target="_blank"` 补 `rel="noopener noreferrer"`，并剔除媒体/外链字段 `javascript:`、`vbscript:` 等危险协议） |
+| **[articleContext.ts](src/utils/articleContext.ts)** | 跨页共享注入上下文与全篇大纲：`ARTICLE_DOCUMENT_COMPONENTS_KEY`（`ComputedRef<ComponentProps[]>` 全篇扁平组件）、`ARTICLE_DOCUMENT_PAGES_KEY`（`ComputedRef<ArticlePage[]>` 全篇页面）、`ARTICLE_NAVIGATOR_KEY`（`ArticleNavigationHost`：`navigateToPage` / `navigateToAnchor` / `navigateToSource` / `navigateToCitation`）、`collectDocumentHeadings(pages, maxLevel)`（逐页按顺序收集 `{ heading, pageId, pageIndex }`）。三者未注入时组件回退到原页内逻辑 |
+| **[articleWorkflow.ts](src/utils/articleWorkflow.ts)** | 审核状态流转纯函数：`ARTICLE_STATUS_META` / `getArticleStatusMeta(status)`（草稿/待审核/已发布文案与 tag 颜色）、`buildStatusTransition(article, action, reviewComment?)`（`action` 为 `'submit' \| 'publish' \| 'reject' \| 'withdraw-review' \| 'unpublish'`；深拷贝入参返回新对象并更新 `updatedAt`，不直接写存储；不合法流转或空驳回意见抛错，持久化由调用方 `saveArticle` 完成） |
+| **[aiTaskPackage.ts](src/utils/aiTaskPackage.ts)** | 外部 Agent 协同任务包：`AiCreationBrief` / `DEFAULT_AI_CREATION_BRIEF`（需求单字段）、`buildAiAgentPrompt(brief)`（完整 Agent 提示词）、`buildArticleJsonSchema()`（v2 JSON Schema）、`buildExampleArticleJson(brief?)`（2 页最小合法示例模板 `Article`） |
+| **[editorPagination.ts](src/utils/editorPagination.ts)** | 编辑器全页保存与分页/跨页纯函数：`buildNormalizedPagesForSave(pages)`（深拷贝全部页、规整容器高度、按 `flattenPageComponents` 全局信源顺序对所有 RichText 执行 `normalizeCitationHtml`、同步各页 `containerConfig` 为根容器深拷贝，返回 canonical `pages`）；`getPageRootContainer` / `getDirectFlowChildren` / `getLocalAbsoluteChildren` / `resolveDirectFlowTarget`；`paginateAfterComponent`（在当前组件后分页，局部悬浮项留原页）；`splitPageByMeasuredGroups`（按 DOM 实测位置把直接流内子项整组拆到多页，不拆组件内部）；`moveComponentSubtreeToPage` / `copyComponentSubtreeToPage`（跨页移动/复制子树）；`estimatePageOverflowCount`、`supportsLandscapeOrientation`、`collectAllAnchorIds`、`clonePageChrome` |
+| **[fileDownload.ts](src/utils/fileDownload.ts)** | 浏览器端下载辅助：`downloadTextFile`、`downloadJsonFile`（用于 Agent 提示词 `.txt`、`.schema.json`、示例模板与文章「导出 JSON」备份） |
+
 ### 5.3 `src/router/` — 路由
 
 **[index.ts](src/router/index.ts)**：4 条路由，全部懒加载。
@@ -239,41 +301,61 @@ next-event-show/
 
 ### 5.4 `src/views/` — 页面
 
-**[ArticleList.vue](src/views/ArticleList.vue)** — 文章列表页
-- `PAGE_SIZE = 20` 前台分页（`pagedArticles` 计算属性 + `el-pagination`）
-- `formatTime()` 格式化为 `YYYY-MM-DD HH:mm`
-- `handleCreate()` → `/editor`；`handleEdit(id)` → `/editor/:id`；`handlePreview(id)` → `window.open('/preview/:id', '_blank')`
-- 空列表用 `el-empty` 提示
+**[ArticleList.vue](src/views/ArticleList.vue)** — 文章列表页（文档库 + 状态筛选 + AI 入口）
+- `PAGE_SIZE = 20` 前台分页（`pagedArticles` 计算属性 + `el-pagination`）；`formatTime()` 格式化为 `YYYY-MM-DD HH:mm`
+- 右上角 `+` 手动新建（`handleCreate()` → `/editor`）与醒目的「AI 创作 / 导入」按钮并排，后者打开 `AiCreateImportDialog`
+- 顶部状态筛选标签：全部 / 待审核 / 草稿 / 已发布，带数量徽标；表格展示标题（AI 文档 `source === 'ai'` 显示轻量「AI」标记，有驳回意见时显示可查看的提示图标）、状态徽标、页数（`pageCount`）、创建者、更新时间（默认按 `updatedAt` 倒序，新导入/新送审自动靠前）
+- 操作列保留眼睛预览 `handlePreview(id)`（`window.open('/preview/:id', '_blank')`）与编辑 `handleEdit(id)`（`/editor/:id`），以及「更多」下拉菜单：按当前状态显示提交审核 / 通过并发布 / 驳回为草稿（`ElMessageBox.prompt` 必填非空意见）/ 撤回送审 / 撤回发布（二次确认），以及「导出 JSON」与「删除」。状态流转经 `buildStatusTransition` 计算后 `saveArticle` 持久化；遇 `StorageQuotaError` 明确提示「本地存储空间不足」并提供「导出 JSON 备份」按钮
+- 空列表用 `el-empty` 提示（按筛选态提供「去 AI 创作」或清空筛选）
 
-**[ArticleEditor.vue](src/views/ArticleEditor.vue)** — ★ 文章内容编辑/编排页面（核心，三栏布局 + 可拖拽分割线）
-- 顶部栏：品牌 Logo（点击返回列表）、标题输入、预览 / 保存按钮
+**[ArticleEditor.vue](src/views/ArticleEditor.vue)** — ★ 文章内容编辑/编排页面（核心，三栏布局 + 可拖拽分割线 + 多页页签工作区）
+- 顶部栏：品牌 Logo（点击返回列表）、标题输入、状态标签与主状态按钮（按状态提供提交审核 / 通过并发布 / 撤回送审 / 撤回发布等入口，草稿显示上次 `reviewComment`）、AI 创作/导入与导出 JSON 菜单、预览 / 保存按钮；已发布文档显示轻提示「本地模式不做发布快照，继续编辑保存会直接更新预览内容；如需重新走审核请先撤回发布」
+- 多页主状态：响应式 `pages = ref<ArticlePage[]>` 与 `activePageId = ref<string>`；`components` 与 `containerConfig` 为 computed 读写代理当前激活页（`activePage.components` / `activePage.containerConfig`），使既有拖拽、流内重排、富文本嵌入、自动高度与 `PropertyPanel` 继续在页内工作；同时维护全篇 `documentComponents` / `documentPages` 并 `provide` `ARTICLE_DOCUMENT_COMPONENTS_KEY` / `ARTICLE_DOCUMENT_PAGES_KEY` / `ARTICLE_NAVIGATOR_KEY`
+- `.canvas-area` 顶部贴边紧凑页签条 `PageTabStrip`：位于全局顶栏下方、标尺上方，顶部外边距为 0；显示数字小页签 `1..N` 与紧随其后的 `+` 小图标，过多时横向滚动不换行，悬停提示 `第 N 页 · 页面标题`；`+` 在当前页之后插入继承当前页纸张/方向/主题的 flow 根容器新页并立即切换；下拉/右键菜单支持重命名页标题、复制当前页（深拷贝并全量重映射组件/embed ID）、左移/右移、页面设置、删除（仅 1 页禁用，删除后切相邻页）；切换页本身不压撤销历史，切页时清理选中态、表格选中态、临时参考线与拖拽残留类，滚回画布顶部并刷新标尺
+- 跨页 `CitationHost` 与引用跳转：`getSources` 跨全部页搜索信源，`ensureSource` 优先追加全篇第一个 `SourceList`（无则在当前激活页 flow 根容器末尾创建并提示所在页）；点击引用上标若目标信源在另一页，先切 `activePageId` 再在 `nextTick` 执行 `scrollAndFlash`
+- 页设置与页眉页脚：`PageSettingsDialog` 支持修改当前页标题、纸张预设、A4/Letter 方向、`custom` 宽高、将纸张规格应用到全部页、将当前页主题应用到全部页，以及文档级 `pageChrome`（页眉开关/文字，留空用文档标题；页脚开关；页码开关）；开启页眉/页脚自动保证根容器 `padding.top`/`padding.bottom` ≥ 48px；新尺寸会使 absolute 组件越界时先提示越界组件数量再确认应用
+- 流式纸高参考线与分页辅助：当前纸张 `minHeight` 处显示仅编辑态可见的纸高虚线参考线（不导出、不打印）及页高提示（flow 超高提示「超出纸面约 X px，预览将加高本页」；absolute 越界提示组件数但不静默改坐标）；提供「在当前组件后分页」（`paginateAfterComponent`：目标直接流内子项之后的直接流内子项及后代迁入紧随的新页，`parentId` 改新根 ID，局部 `flowPlacement='absolute'` 悬浮项留原页并说明）与「按纸高自动拆分本页」（`splitPageByMeasuredGroups`：按画布 DOM 实测位置把直接流内子项整组分配多页，不拆单组件内部，单件高于可用纸高则整件独占一页并提示），整次拆分一步撤销
+- 右侧页面工具跨页移动/复制：非根容器且非富文本内嵌的选中组件，在右侧「跨页移动 / 复制」区可移动到 / 复制到目标页（下拉排除当前页；根容器与嵌入组件禁用并说明原因）；`moveComponentSubtreeToPage` 保留子树 ID，迁入目标 flow 根容器时写 `parentId`、垂直 margin 归零、自动高度 `height=0` 并追加到目标页末尾（目标 absolute 放安全位置），完成后切到目标页并选中被移动项；`copyComponentSubtreeToPage` 深拷贝并重映射所有组件/embed ID 与 `data-embed-id`、保留 `data-cite-id`；均一步可撤销
+- AI 导入 / 导出 JSON 与配额备份：编辑器菜单「AI 创作 / 导入 JSON」打开 `AiCreateImportDialog`，除「创建新文档」外提供「应用到当前编辑器画布」（确认后替换当前 `title` 与 `pages`，保留当前 `id`/`creator`/`createdAt`/`status`，压入一步撤销，**不立即写 localStorage**，提示检查后手动保存/送审）；「导出 JSON」导出实时整理后的 canonical v2 `Article`；手动保存/导入/状态流转捕获 `StorageQuotaError` 时统一提示「本地存储空间不足」并提供「导出当前 JSON 备份」按钮
 - 左侧组件库分类：`componentCategories` = 基础组件 / 关系图 / 扩展组件（扩展组件当前为占位空状态）
-  - `componentLibrary`（13 项）：页面容器、文本、富文本、表格、图片、视频、时间线、连接线、二维码、图标聚合、事件流、对照板、社媒帖子卡片
+  - `componentLibrary`（19 项）：页面容器、文本、富文本、表格、图片、视频、时间线、连接线、二维码、图标聚合、事件流、对照板、社媒帖子卡片、主体档案卡、章节标题、目录、信源列表、数字看板、引文卡片
   - `relationGraphLibrary`（10 项）：人物关系图、人物多重关系、企业组织关系、水平层次关系、树形关系、手绘风格关系图、家族谱系图、人物分组档案、思维导图、事件观点关系图
   - 组件卡片展示 `COMPONENT_PREVIEW_MAP[type]` 预览图，加载失败回退内置图标
-- `componentFactories`：23 种类型 → 默认属性工厂的完整映射
+- `componentFactories`：29 种类型 → 默认属性工厂的完整映射
 - 画布：
   - 顶部/左侧标尺（`horizontalTicks` / `verticalTicks`，每 10px 小刻度、每 50px 数字），可拖出水平/垂直参考线
   - 参考线 `guides`：从标尺拖入画布创建，可选中、拖动、`Del/Backspace` 删除；仅编辑态存在，不随文章保存
   - 左右面板宽度可拖拽调整（`startResizePanel`，有最小/最大宽度约束）
-  - 新建文章 `onMounted` 自动放置一个铺满画布的页面容器
+  - 新建文章 `onMounted` 自动放置一个铺满画布的**流式根容器**（`layoutMode:'flow'`、`flowDirection:'vertical'`、`flowGap:24`、`height:0`）
 - 组件操作：
-  - `onDragStart` / `onDrop` → HTML5 拖拽；按鼠标释放坐标定位（组件中心对准鼠标，减去工具栏高度），z-index = 父组件 zIndex + 1（无父则为 1）
+  - `onDrop` → HTML5 拖拽入库：用 `findContainerAtPoint` 按鼠标落点命中容器并写 `parentId`；落入 flow 容器时设 `flowPlacement='flow'`、垂直 margin 归零、自动高度类 `height=0`，并按落点插入到流内对应数组槽位；未命中容器则作为顶层组件
   - `findComponentDeep` / `replaceComponentDeep` / `removeEmbedComponentDeep`：支持在顶层组件与富文本 `embeds` 中递归查找、替换、删除（删除嵌入组件时同步移除正文锚点）
-  - 拖拽由编辑器统一监听 `mousemove/mouseup`（`handleDragStart/Move/End`），组件跨容器切换渲染归属时拖拽不中断；拖拽父组件时通过 `moveBatch` 同步移动全部被包含子组件
-  - `handleResizeComponent` / `handleComponentUpdate` / `handleAutoHeight`（按 `AUTO_HEIGHT_TYPES` 回写富文本/表格/事件流/对照板/社媒帖子卡片的 `autoHeight`）
-  - 容器自动高度：`captureContainerBaseline` + `applyAutoHeightExpansions`，在拖拽/缩放/属性更新/保存时按 `computeAutoHeightUpdates` 逐级扩展容器高度（`height>0` 写 `height`，否则写 `autoHeight`）
+  - 拖拽由编辑器统一监听 `mousemove/mouseup`（`handleDragStart/Move/End`）：absolute 组件按位移自由移动并在 mouseup 按落点更新 `parentId`/`zIndex`；flow 子组件进入 `flowReorder`（transform 跟手 + 插入指示线），mouseup 一次性重排槽位；根级 flow 容器不直接拖拽
+  - `handleDeleteComponent`：容器删除一次性移除自身 + `parentId` 全部后代（单次 filter），并清理选中态与同步引用编号
+  - `reorderFlowChild(id, action)`：响应属性面板 `up/down/top/bottom` 重排流内顺序（仅替换同组数组槽位）
+  - `convertContainerLayout(containerId, mode)`：容器在 flow 与 absolute 间互转（改数据前先测 DOM rect；转 absolute 时保留子项 `parentId` 嵌套并写回换算后的 x/y、height/autoHeight）
+  - `appendFlowPreset(containerId, preset)`：容器末尾快捷插入 `sectionHeading`（自动续序号）或横向分栏行 `flowRow`
+  - `handleResizeComponent` / `handleComponentUpdate` / `handleAutoHeight`：按 `AUTO_HEIGHT_COMPONENT_TYPES` 回写自动高度组件的 `autoHeight`（flow 容器也回写自身 `autoHeight`）
+  - 容器自动高度：`captureContainerBaseline` + `applyAutoHeightExpansions`，仅对 absolute 容器按 `computeAutoHeightUpdates` 扩展
   - 表格选中：`tableSelection` 由编辑器统一维护，`handleTableSelectTarget` 选中表头/单元格，`normalizeTableSelection` 在行列变化后校正索引
-- `handleSave()` → 标题必填校验，保存前规整容器高度并扩展自动高度，保存后**仅提示成功/失败，不跳转**
+  - 引用宿主：`provide(CITATION_HOST_KEY, citationHost)`（`getSources` 跨全部页 / `ensureSource` 优先全篇首个 SourceList），根 DOM 捕获阶段监听 `sup[data-cite-id], .rich-text-cite[data-cite-id]` 点击跳转并闪烁目标信源（目标在另一页时先切激活页再下一帧滚动；兼容时间线节点 `span.timeline-source-cite.rich-text-cite` 来源角标），`nextTick` 同步 `syncCitationDom`
+- `handleSave()` / `buildAndPersistArticle()` → 标题必填校验，遍历全部 `pages` 调 `buildNormalizedPagesForSave(pages.value)` 规整各页容器高度、按页序拼接全篇组件计算全局 `SourceNumberMap` 并对所有 RichText（含嵌套子容器内）执行 `normalizeCitationHtml`、同步各页 `containerConfig` 为该页顶层根容器深拷贝，写 canonical `pages`（`schemaVersion: 2`）到 localStorage（新存档不再双写顶层 `components`）；手动保存**仅提示成功/失败，不跳转**（不修改 `article.creator`/`createdAt`/`status`）
+- **Undo/Redo 撤销重做（P2-5，第二阶段扩展为全页快照）**：`pastSnapshots` / `futureSnapshots` 存 `JSON.stringify({ pages: pages.value, activePageId: activePageId.value })` 全页快照（覆盖页增删、重排与跨页操作，上限 50 步；恢复后若原激活页不存在则回退最近有效页，切页本身不压栈）；离散操作（拖入 `onDrop`、删除、流内重排、模式转换、快捷插入）在变更前调 `pushHistorySnapshot()`；拖拽/缩放在 `handleInteractionStart` 记录会话前快照、`handleInteractionEnd` 比对有变更才压栈；属性面板与内联编辑 `handleComponentUpdate` 走 `pushCoalescedHistory`（同源 600ms 内合并为一步）；自动高度回写不入历史。顶栏 `.undo-redo-group` 有撤销/重做按钮（`canUndo`/`canRedo` 驱动禁用），快捷键 `Ctrl/Cmd+Z` 撤销、`Ctrl/Cmd+Shift+Z` 或 `Ctrl+Y` 重做（在 input/textarea/contenteditable 内跳过，保留浏览器原生文本撤销）
+- **自动保存（P2-6 用户定制）**：编辑器右上角 `.autosave-control` 提供勾选框「自动保存 每 [N] 秒」，**每次进编辑器默认 `autoSaveEnabled=false` 不勾选**、`autoSaveSeconds=10` 默认 10 秒（可调范围 5–3600）；只有勾选时才按秒数 `setInterval` 静默调用 `buildAndPersistArticle` 把**全部 `pages`** 写入 localStorage（标题为空时不写并提示，页面隐藏时跳过，不弹成功消息，**不改变审核状态**），状态区显示「已存 HH:mm:ss」；取消勾选或离开编辑器（`onBeforeUnmount`）立即停止并清理定时器，且不持久化勾选状态
 - `handlePreview()` → 未保存时提示「请先保存文章」，否则新窗口打开预览
-- 布局要点：`.canvas` 为 `position: relative`，是绝对定位组件的定位上下文；画布内只渲染 `topLevelComponents`，容器子组件由 `ComponentRenderer` 递归嵌套渲染
+- 布局要点：`.canvas-area` 最上方紧贴 `PageTabStrip`，其下为标尺与画布；`.canvas` 为 `position: relative` 且存在流式根时带 `.has-flow-root`（`height:auto; min-height:100%`）；画布内只渲染 `topLevelComponents`，容器子组件由 `ComponentRenderer` 递归嵌套渲染
 
-**[ArticlePreview.vue](src/views/ArticlePreview.vue)** — 预览页
-- 仅渲染 `getTopLevelComponents(article.components)`，容器内部递归嵌套
-- `contentMinHeight` 按顶层组件最低点（`getComponentLayoutHeight`）+ 40px 动态计算
-- `articleWidth` 取顶层组件右边界最大值；`previewWidth` 在 mobile 终端下取 370px 与 `minWidth` 较大值，PC 下取文章宽度与 `minWidth` 较大值，配合 `margin: auto` 居中
-- `handleExportImage()` → `html2canvas`（`scale: 2`、`useCORS`）导出 PNG
-- 复用 `ComponentRenderer` 并传 `readonly`，保证预览与编排器效果一致
+**[ArticlePreview.vue](src/views/ArticlePreview.vue)** — 预览页（Word / PPT 双模式纸张工作台 + 本地审核阅读）
+- 左右两栏固定视口高工作台：顶部工具栏 + 下方左侧导航区与右侧纸张/舞台展示区各自独立滚动；采用中性灰工作区、纸张细边框柔和阴影（圆角 0–2px）与干净白栏，页面背景取该页根容器纸色（缺省 `#ffffff`），文字与主题走 `--article-*` CSS 变量，`readonly` 下无蓝色虚线框、手柄和工具条；工具控件统一带 `.export-hide` 或在打印样式隐藏
+- 左侧 48px 图标轨导航：展开约 268–280px，含约 48px 竖向图标轨（带 tooltip 与 `aria-label` 的「目录结构预览」「缩略图预览」两个图标按钮）+ 内容面板；点击图标展开并切换对应面板，再次点击当前激活图标或收缩按钮可收缩为仅保留图标轨的 48px 窄栏；窄屏（≤900px）默认收起，展开时以浮层抽屉覆盖右侧内容，点击目录或缩略图跳转后自动收起
+- 目录结构预览（`OutlineTree`）：不依赖正文是否放置 `Toc`，按真实结构生成——多页按页分组（显示 `第 N 页` 与页标题，空标题回退本页首个章节标题，仍无显示「未命名页面」）→ 该页 `sectionHeading` H2/H3；单页可直接在文档标题下展示 H2/H3 并保留回顶部定位项；无 H2 的页面分组节点仍可点击跳页；默认全部展开（>20 页默认展开当前页所在组并提供展开全部/收起全部），右侧滚动时同步高亮当前页/当前章节；点击经 `ARTICLE_NAVIGATOR_KEY` 在分页模式先切目标页再定位锚点
+- 全页惰性缩略图（`PageThumbnail`）：严格为 `pages.length` 页逐页渲染一张卡片（页码 `1..N` + 按纸张宽高比固定的视窗），用 `ComponentRenderer readonly` 渲染真实页面并 `transform: scale(...)` 缩小（内部 `pointer-events: none`，克隆数据中关闭视频 autoplay、关系图缩放控件与吸顶，超框底部裁切渐隐）；列表独立滚轮滚动，接近可视区惰性挂载、远离卸载（外层固定尺寸不变避免跳动，首屏附近立即显示）；点击在分页模式切到该页、连续模式滚到该页顶部，均同步 `activePageId` 与高亮；当前页变化时仅在选中卡片不可见时以 `block: 'nearest'` 带入视野
+- 右侧纸张渲染与 Word/PPT 双模式：每页由 `PageSheet` 承载（每页独立计算宽度与最小高：优先实际根容器宽、`mobile` 收敛 ≤370px，无根容器回退 `page.containerConfig`；flow 页 `minHeight` 取纸高且随内容自然加高不截断，absolute 页取 `max(纸面 minHeight, 根容器有效高度, 顶层最低点 + 底部留白)` 不缩水；渲染页眉/页脚与 `第 X / Y 页` 页码），内部只渲染该页 `getTopLevelComponents(page.components)` 并递归嵌套，复用 `ComponentRenderer readonly` 保证与编辑器同页效果一致。「连续阅读（Word）」按页序纵向排列全部纸张（间距约 24–32px，默认「适应宽度」，当前页随滚动追踪）；「分页演示（PPT）」每次只在舞台展示 `activePageId` 一页（默认「适应页面」居中，提供上一页/下一页、`当前页 / 总页数` 与页码跳转）
+- 智能默认模式与 `?page=N`：按首页纸张预设推断默认模式——`slide16x9` / `slide4x3` 默认「分页演示（PPT）」，A4 / Letter / mobile / custom 默认「连续阅读（Word）」，用户可手动切换；URL 支持 `?page=N`（1 起始）指定初始页，点击缩略图或翻页用 `router.replace` 同步 `?page=` 不堆积历史；首屏与 hash 跳转在分页模式下先找到锚点所属页并切换后再滚动
+- 缩放、键盘翻页与全屏：支持「适应宽度」「适应页面」（分页模式）与 50%–200% 缩放档位，`transform: scale` 时外层占位宽高按实测页宽高 × 缩放比同步计算；分页演示支持键盘 `ArrowLeft`/`PageUp` 上一页、`ArrowRight`/`PageDown` 下一页、`Home`/`End` 首尾页（输入框/contenteditable 聚焦或带 Ctrl/Meta/Alt 时不拦截）与全屏演示按钮（`requestFullscreen`，失败给提示并保留舞台放大视图）
+- 跨页联动、只读阅读模式与审核操作条：`provide` `ARTICLE_DOCUMENT_COMPONENTS_KEY` / `ARTICLE_DOCUMENT_PAGES_KEY` / `ARTICLE_NAVIGATOR_KEY` 与 `ARTICLE_ROOT_KEY`，正文 `Toc`、`Timeline` 信源角标、`SourceList` 编号与「正文定位」、引用上标点击统一支持跨页先切目标页再滚动高亮（挂载/`nextTick` 同步引用编号与断链 `[!]`）；非已发布状态提供「只读阅读模式」（`readerOnly`）切换，隐藏审核/编辑按钮只保留浏览和导出工具；审核操作条在待审核状态清晰可见（通过并发布 / 驳回为草稿（必填意见）/ 撤回送审），并按状态提供提交审核 / 撤回发布，操作前持久化已保存内容后统一走 `buildStatusTransition` + `saveArticle`
+- 打印 / 导出 PDF（多页完整输出）：无论当前处于 Word 还是 PPT 模式、激活第几页，打印前通过 `printRenderAll` 临时渲染全部未缩放页面到专用容器 `.print-all-pages`，配合 `src/style.css` `@media print` 规则每页从新纸页开始（最后一页除外）、隐藏顶栏/左侧导航/页码控件/悬浮关系图按钮/工具条、解除 overflow/sticky 并展开折叠详情；等待 `nextTick`、字体与两帧渲染完成后 `window.print()`，通过 `afterprint` 与兜底定时器恢复原预览模式和激活页
+- 图片导出（当前页 / 全部长图）：导出图片设置对话框增加范围「当前页」（分页模式取激活页，连续模式取当前追踪页）和「全部页面拼接长图」（另保留 PNG/WebP 与 1x/2x/3x 倍率）；对未缩放页面 DOM 执行 `html2canvas`（沿用 CORS、`ignoreElements` 排除工具栏/缩略图/`.export-hide`、`onclone` 解除 sticky/overflow 与表格 `maxBodyHeight`、移除 `.is-collapsed`、去除高亮态，超 canvas 上限自动降倍率保护），文件名带页码或总页数标识，导出结束后恢复原预览 DOM 与状态
 
 ### 5.5 `src/components/` — 组件层
 
@@ -282,60 +364,73 @@ next-event-show/
 #### 5.5.1 `bases/` — 外壳、属性面板与基础业务组件
 
 **[ComponentRenderer.vue](src/components/bases/ComponentRenderer.vue)** — ★ 组件外壳与交互中枢（编排器与预览共用）
-- props：`component`、`selectedId?`、`readonly?`、`allComponents?`、`origin?`（父容器坐标原点，用于嵌套相对定位）、`ancestorIds?`（防循环）、`draggingId?`、`tableSelection?`
+- props：`component`、`selectedId?`、`readonly?`、`allComponents?`、`origin?`（父容器坐标原点，用于嵌套相对定位）、`ancestorIds?`（防循环）、`draggingId?`、`tableSelection?`、`parentLayoutMode?`（`'absolute' | 'flow'`，默认 `'absolute'`）、`parentFlowDirection?`（`'vertical' | 'horizontal'`）
 - emits：`select` / `delete` / `move` / `moveBatch` / `resize` / `update` / `selectTableTarget` / `autoHeight` / `dragStart` / `resizeStart` / `resizeEnd`
-- 外壳 `position: absolute`，由 `x/y/width/height/zIndex/margin/padding/border/backgroundColor` 内联样式驱动；容器额外叠加背景图样式（`containerBackgroundStyle`，支持 normal/tile/stretch/cover/contain）
-- 嵌套渲染：容器类型通过 `ContainerComponent` 的 `<slot />` 递归渲染 `getDirectContainerChildren`，传入 `containerInnerOrigin` 作为子组件坐标原点
+- 外壳定位分支：① 顶层 flow 根容器 `position:relative` + 自然高度 + `minHeight`；② flow 子项 `position:relative`（或 `flowSticky` 时 `sticky`），纵向流 `width:px + maxWidth:100%`（`flowFullBleed` 时用 `--flow-inset-x` 抵消左右内边距），横向流 `flex: width 1 0px`（父级 `.flow-content.is-narrow-stacked` 时 CSS 强制 `width:100%` 且父容器切为 `column`）；③ flow 容器内 `flowPlacement:'absolute'` 局部悬浮按 `x/y` 绝对定位；④ 普通 absolute 按 `left = x - originX, top = y - originY` 定位。容器额外叠加背景图样式与 `theme` → `--article-*` CSS 变量
+- 嵌套渲染：容器类型通过 `ContainerComponent` 的 `<slot />` 递归渲染 `getDirectContainerChildren`（flow 容器外再包一层 `.flow-content` flex 容器并监听 `ResizeObserver` 计算窄屏与实测高度）；按 `data-component-id` 标记组件、`data-container-flow="flow"` 标记流式容器
 - 交互（`readonly` 时全部禁用）：
-  - `onDragStart` 仅向编辑器上报 `dragStart`，后续移动/结束由编辑器统一处理；点击删除按钮、`.rich-text-no-drag`、`.relation-no-drag` 区域不触发拖拽
+  - `onDragStart` 仅向编辑器上报 `dragStart`，后续移动/结束由编辑器统一处理；点击删除按钮、`.rich-text-no-drag`、`.relation-no-drag`、`.profile-no-drag` 区域不触发拖拽
   - `onResizeStart/Move/End`：右下角手柄调整尺寸，最小 20px；自适应尺寸（0）以实际渲染尺寸为起点
   - `handleClick`：选中组件
-- `childComponents` 通过 `getContainedComponents` 判定；`handleDelete()` 有子组件时先 `ElMessageBox.confirm` 确认，确认后逐个 emit 删除
+- `childComponents` 通过 `getContainedComponents` 判定；`handleDelete()` 有子组件时先 `ElMessageBox.confirm` 确认，确认后只 `emit('delete', id)` 一次，由编辑器批量删除全部后代
 - 顶部工具条：浅灰组件名 + `×` 删除图标；右下角 resize 手柄
 - 边框类：`has-border`（非容器，蓝色**虚线**）、`has-container-border`（容器，蓝色**实线**）、`is-selected`、`is-dragging`
-- 按 `componentType` 分发渲染全部 23 种业务组件；富文本 / 表格额外接收选中态与更新事件，事件流 / 对照板 / 社媒帖子卡片通过通用 `handleInnerAutoHeight` 转发 `autoHeight`
+- 按 `componentType` 分发渲染全部 29 种业务组件；富文本 / 表格额外接收选中态与更新事件，Timeline 接收 `allComponents`（算信源编号），事件流 / 对照板 / 社媒卡片 / 档案卡 / 数字看板 / 引文卡 / 图标聚合通过通用 `handleInnerAutoHeight` 转发 `autoHeight`（absolute 下 `height=0` 自动高度类型外壳 `height:auto`）；只读关系图额外提供「⛶ 大图」入口（`.export-hide relation-no-drag`，`clickZoom !== false` 时显示），点击在 `el-dialog` 中用深拷贝放大副本（`showControls: true`、`clickZoom: false`）自引用渲染 `<ComponentRenderer>` 覆盖全部 10 种关系图
 
 **[PropertyPanel.vue](src/components/bases/PropertyPanel.vue)** — 右侧属性设置面板
-- `localComponent` 为选中组件的 JSON 深拷贝副本，`commit()` 修改后 `emit('update')` 回写父组件
+- props：`component`、`tableSelection?`、`allComponents?`（用于判断父容器布局模式）；`localComponent` 为选中组件的 JSON 深拷贝副本，`commit()` 修改后 `emit('update')` 回写父组件
+- emits：`update` / `reorder(id, action)` / `convertLayout(containerId, mode)` / `appendFlowPreset(containerId, preset)`（流重排、模式互转、快捷插入均由编辑器执行）
 - 折叠面板为**手风琴模式**（`accordion`，同一时间只展开一个分组），默认展开 `基础属性`
 - `createFieldSetter<T>()` 泛型工厂为各组件生成类型安全的字段更新函数；另有关系图公共字段、节点/连线/分组增删改、时间线节点、表格选中单元格等专用更新函数
 - 折叠分组：
-  - `基础属性`：名称 / X / Y（嵌入富文本时隐藏）/ 宽 / 高 / 容器最小高度 / 层级深度（嵌入时隐藏）/ 背景色 / 容器背景图片与缩放模式
+  - `基础属性`：名称 / X / Y（嵌入富文本或流内排列时隐藏；局部悬浮显示局部 X/Y）/ 宽 / 高（自动高度类型且 height>0 时提示可一键「恢复自适应高度」）/ 流内子组件附加项（流内顺序上移/下移/置顶/置底、流内排列 vs 局部悬浮、通栏显示、吸顶定位与偏移）/ 容器最小高度 / 层级深度 / 背景色 / 容器背景图片与缩放模式
   - `间距属性`：margin / padding 四方向
   - `边框属性`：宽度 / 样式 / 颜色
   - `混排属性`（仅富文本嵌入组件显示）：排版模式（自动避让/文本环绕）、环绕位置、水平对齐
-  - `容器属性`：终端类型 / PC 比例 / 最小宽度
+  - `容器属性`：布局模式切换（流式长文 / 绝对定位海报，flow 容器内的子容器保持流式提示）、流方向/流间距/窄屏堆叠、快捷插入章节标题/横向分栏行、主题配色（4 套预设「经典蓝/金墨纸色/杂志墨绿/暗色」一键应用、可联动纸色到背景、8 个令牌取色器与纸色应用按钮）、终端类型 / PC 比例 / 最小宽度
   - `文本属性`：文本内容 / 字体 / 字号 / 颜色 / 背景色 / 加粗 / 行高 / 对齐
-  - `图片属性`：图片 URL / 圆角(%) / 展示方式
+  - `图片属性`：图片 URL / 圆角(%) / 展示方式 / 图注说明 `caption` / 版权信息 `credit` / 来源链接 `sourceUrl` / 图注对齐 `captionAlign`（左/中/右）
   - `视频属性`：视频地址 / 封面图 / 自动播放 / 控制条
-  - `时间线属性`：节点增删改（时间、标题、描述、节点位置、内容对齐、标题 logo URL/宽高/圆角(%)、节点徽标/徽标色/时间色/标题色/描述色、配图 URL/位置/宽高/圆角）、节点排序、节点方向、左右交替、内容卡片（模式/背景色/边框色/圆角/内边距）、节点形状（含箭头）、节点颜色/大小/间距、连接线颜色/宽度
+  - `时间线属性`：节点增删改（时间、标题、描述、节点位置、内容对齐、标题 logo URL/宽高/圆角(%)、节点徽标/徽标色/时间色/标题色/描述色、配图 URL/位置/宽高/圆角）、可信状态 `status`（确定/传闻/待核实下拉）、关联信源 `sourceId`（从文章 SourceList 下拉选择）、折叠详情 `detail`、全局显示状态标签与允许展开详情开关、节点排序、方向、交替、内容卡片等
   - `连接线属性`：颜色 / 粗细 / 起止箭头 / 箭头样式 / 方向
-  - `二维码属性`：链接地址 / 尺寸 / 圆角(%) / 颜色 / 背景色
-  - `图标聚合属性`：图标增删 + 上移/下移（名称、URL、跳转链接、背景色、文字颜色、悬停提示、角标文字/颜色/位置）、重叠比例、图标大小
-  - `表格属性`：当前选中提示、表头高度/背景色/文字色、正文行高/文字色/副标题色、选中单元格主/副标题颜色覆盖（留空沿用全局）
-  - `事件流属性`：展示配置（分类筛选/时间轴线/排序提示/排序方式/当前分类/节点色/连线色/时间色/标题色/描述色/来源卡片色）、分类列表增删改、事件列表增删改（时间/标题/描述/所属分类/徽标/徽标色/配图 URL/来源名称/头像/内容）
-  - `对照板属性`：标题与副标题、左右列标题/日期/列头色/单元格底色/文字颜色、底部来源与说明、对照分区与对照行增删改（左右主副文本、左右媒体标识）
-  - `帖子卡片属性`：主题、平台名称、强调色、作者信息（名称/账号/头像/认证/发布时间/来源标识）、帖子内容与图片/视频封面、底部备注、互动数据开关与数值
-  - `关系图属性`（10 种关系图共用）：恢复示例数据、公共样式（布局方式、默认节点形态、起止箭头、连线虚线、自适应缩放）、节点列表（文本、形态、副标题、宽高、X/Y、颜色、边框色、头像 URL、描述、标签、徽标、徽标色、文字色、层级、所属分组/分组 ID）、连线列表（起止节点、标签、颜色、粗细、形状、关系类型、起止箭头、虚线）、树形/人物分组的分组列表编辑，以及各关系图组件的专属样式配置（含事件观点关系图的中心事件、卡片尺寸、列间距、连线与标签颜色）
+  - `二维码属性`：链接地址 / 尺寸 / 圆角(%) / 颜色 / 背景色 / 底部说明 `caption` / 中心 Logo `logo`（MediaUrlPicker）/ 下载按钮 `downloadable` 开关
+  - `图标聚合属性`：图标增删 + 上移/下移（名称、URL、跳转链接、背景色、文字颜色、悬停提示、角标文字/颜色/位置）、重叠比例、图标大小 / 图标形状 `shape`（圆形/圆角方形/方形）/ 常显名称 `showLabel` 开关（开启自动 `height=0` 并显示名称位置选项）/ 名称位置 `labelPosition`（图标下方 bottom / 图标右侧 right）
+  - `表格属性`：表头/正文颜色与行高、斑马纹/密度/表体最大高/表头吸顶（受最大高限制）/显示备注与来源开关、**列设置列表**（增删列同步行 cells，编辑列宽权重/对齐/数据类型/小数位/千分位）、选中单元格主副标题颜色覆盖与备注/来源文字/来源链接编辑
+  - `事件流属性`：展示配置（含 Tab强调色 `accentColor`、允许详情展开、同步分类URL 开关）、分类列表增删改、事件列表增删改（原字段 + 来源链接 `sourceUrl`/展开详情 `detail`/条目锚点ID `anchorId`）
+  - `对照板属性`（P1-6 新模型）：全局样式（标题/副标题/颜色/强调色/圆角/列头位置/窄屏布局 stack 或 scroll/底部说明）、**对照列管理**（2–4 列增删与 `col.title/date/width/color/bgColor/textColor` 编辑，自动同步各行 `cells` 键）、分区与对照行（按列编辑 `title/subtitle/logos`、`highlightColumnId` 差异高亮下拉、`source` 行级来源）
+  - `帖子卡片属性`：卡片变体 `variant`（帖子完整互动 post / 引文变体金句引用 quote）、主题、平台名称、强调色、作者信息（名称/账号/头像/认证/发布时间/来源标识）、帖子内容与图片/视频封面、底部备注、互动数据开关与数值
+  - `档案卡属性`：名称/别名/身份/简介、头像（`MediaUrlPicker`）、卡片主题与布局、字段列数、强调色、标签（逗号分隔）、来源备注、字段列表增删改与上下排序（label/value/icon）
+  - `章节标题属性`：序号、标题、英文小标、导语、层级 H2/H3、锚点 ID（自动过滤非法字符 `[A-Za-z0-9_-]`）、分隔线、强调色
+  - `目录属性`：目录标题、收录层级（仅 H2 / H2+H3）、阅读进度条、组件吸顶、强调色
+  - `信源列表属性`：列表标题；标题设置（字体支持预设/自定义、字号、颜色、前置图标 `MediaUrlPicker` 与宽高/圆角%）；列表样式（字体/字号/颜色作用于每条信源标题含链接、显示序号默认 true、每条信源前置图标与宽高/圆角%）；显示机构/日期、显示类型标签、显示可信度开关；条目增删改与上下排序（标题、机构、日期、URL、类型、可信度、备注）
+  - `数字看板属性`：标题、视觉变体（plain/card/dark）、列数（auto 或 2/3/4）、数字字体、对齐、小数位、千分位、强调色；指标列表增删改（数值/前缀/单位/名称/趋势文字/趋势方向/备注/数字颜色）
+  - `引文卡属性`：引文正文、作者、职务、头像（`MediaUrlPicker`）、来源名称、来源链接、主题（light/dark/paper）、字号档位（sm/md/lg）、显示作者/来源/装饰引号开关、强调色
+  - `关系图属性`（10 种关系图共用）：恢复示例数据、公共样式（布局方式、默认节点形态、起止箭头、连线虚线、自适应缩放 + **只读缩放控件 `showControls`、自适应放大上限 `maxFitScale`、查看大图按钮 `clickZoom`**）、节点列表（文本、形态、副标题、宽高、X/Y、颜色、边框色、头像 URL、描述、标签、徽标、徽标色、文字色、层级、所属分组/分组 ID）、连线列表（起止节点、标签、颜色、粗细、形状、关系类型、起止箭头、虚线）、树形/人物分组的分组列表编辑，以及各关系图组件的专属样式配置（含事件观点关系图的中心事件、卡片尺寸、列间距、连线与标签颜色）
 - 注意：富文本组件**没有**独立的属性分组，正文与内嵌组件通过组件内工具栏编辑；嵌入组件被选中时属性面板显示其基础/混排等属性
 
 **基础业务组件**（`bases/`，统一 props：`component` + `readonly`）
 
 | 文件 | 核心功能 |
 | --- | --- |
-| [ContainerComponent.vue](src/components/bases/ContainerComponent.vue) | 页面容器：`width/height: 100%` 填充父容器，`overflow-y: auto`，暴露 `<slot />` 承载嵌套子组件 |
+| [ContainerComponent.vue](src/components/bases/ContainerComponent.vue) | 页面容器：`width:100%` 填充；absolute 模式 `height:100%` + `overflow-y:auto`；flow 模式 `height:auto` + `overflow:visible`，暴露 `<slot />` 承载嵌套子组件 |
 | [TextComponent.vue](src/components/bases/TextComponent.vue) | 文本：字体/字号/颜色/背景/加粗/行高/对齐渲染，空内容显示占位文案 |
-| [ImageComponent.vue](src/components/bases/ImageComponent.vue) | 图片：`objectFit` + 百分比圆角（0-100%）；无 `src` 显示占位块 |
+| [ImageComponent.vue](src/components/bases/ImageComponent.vue) | 图片：`objectFit` + 百分比圆角（0-100%）；无 `src` 显示占位块；P2-1 根为 flex 纵向，图片 `flex:1` 自适应剩余高度（自适应容器 `min-height:140px` 防塌缩），有 caption/credit/sourceUrl 任一值时底部渲染 `.image-caption-bar`（图注换行 + 版权 + 「原文链接 ↗」`<a>` 带 `rich-text-no-drag` 与冒泡拦截、`captionAlign` 对齐） |
 | [VideoComponent.vue](src/components/bases/VideoComponent.vue) | 视频：`<video>` 播放、封面图、自动播放、控制条；无地址显示占位块 |
-| [TimelineComponent.vue](src/components/bases/TimelineComponent.vue) | 时间线：按 `sortOrder` 排序；支持垂直/水平方向、每个节点独立设置位置与内容对齐、`alternate` 左右/上下交替布局、时间固定在图标正下方 5px 并可附带徽标；节点形状 circle/hollowCircle/clock/raindrop/diamond/square/arrow；标题 logo 显示在标题前方（宽高 px、圆角百分比）；支持节点配图（`mediaPosition` top/bottom/left/right）、内容卡片样式（背景/边框/圆角/内边距）与节点级文字颜色覆盖 |
+| [TimelineComponent.vue](src/components/bases/TimelineComponent.vue) | 时间线：按 `sortOrder` 排序；支持垂直/水平方向、节点独立位置与内容对齐、`alternate` 交替、7 种节点形状、标题 logo 与节点配图、卡片样式与节点颜色覆盖；P1 新增 `sourceId` 编号角标（`span.timeline-source-cite.rich-text-cite`，点击跳转信源，props 含 `allComponents?`）、`status` 状态标签与传闻/待核实虚线卡框、`detail` 折叠详情（`.tl-detail` + `.is-collapsed` 常驻 DOM） |
 | [ConnectionLineComponent.vue](src/components/bases/ConnectionLineComponent.vue) | 连接线：水平/垂直方向，起止箭头三种样式（实心/空心/三角） |
-| [QRCodeComponent.vue](src/components/bases/QRCodeComponent.vue) | 二维码：`qrcode.toDataURL` 生成，监听 `url/size/color/bgColor` 重新生成，支持百分比圆角 |
-| [IconAggregationComponent.vue](src/components/bases/IconAggregationComponent.vue) | 图标聚合：圆形图标按 `overlapRatio` 从左到右层叠（`getIconLeft` / `getTotalWidth` 计算位置与总宽），无 `src` 时显示带 `bgColor`/`textColor` 的占位圆；支持角标（文字/颜色/五种位置）、悬停提示 `hoverText`；配置 `link` 的图标点击在新窗口打开（仅配置链接时阻止拖拽/选中冒泡） |
-| [EventStreamComponent.vue](src/components/bases/EventStreamComponent.vue) | 事件流：顶部分类筛选 Tab 与数量统计、时间正/倒序提示、时间轴线与节点圆点；条目支持时间/标题/描述/徽标/配图/引用来源卡片（来源头像/名称/内容）；通过 ResizeObserver 测量高度并 `emit('autoHeight')` |
-| [ComparisonBoardComponent.vue](src/components/bases/ComparisonBoardComponent.vue) | 对照板：标题/副标题、左右列头与日期、分区丝带标题、左右对照行（主副文本 + 媒体标识）、左右配色/底色/文字色、底部来源与说明；通过 ResizeObserver 测量高度并 `emit('autoHeight')` |
-| [SocialPostCardComponent.vue](src/components/bases/SocialPostCardComponent.vue) | 社媒帖子卡片：浅色/深色主题、平台标识、作者头像/认证、正文（复用 `content`）、图片网格、视频封面、互动数据行（转发/评论/点赞/浏览）、底部备注；通过 ResizeObserver 测量高度并 `emit('autoHeight')` |
-| [RichTextComponent.vue](src/components/bases/RichTextComponent.vue) | 富文本：`contenteditable` 正文 + 顶部工具栏（字体、字号、文本色、背景色、段落行间距、加粗、删除线、清除格式、左/中/右/两端对齐）；支持从组件库拖入白名单组件（图片/视频/时间线/连接线/二维码/图标聚合）作为嵌入组件，正文用隐藏锚点占位、浮层渲染真实组件，可选中/删除嵌入组件；监听尺寸测量 `autoHeight` 并向上通知；只读态禁用编辑与拖拽 |
-| [TableComponent.vue](src/components/bases/TableComponent.vue) | 表格：编辑态单元格内联输入表头/主标题/副标题、图片 URL 浮层编辑、右侧/底部操作按钮增删行列、点击表头/单元格选中并上报 `selectTarget`、单元格颜色覆盖；只读态纯展示；监听尺寸测量 `autoHeight` |
+| [QRCodeComponent.vue](src/components/bases/QRCodeComponent.vue) | 二维码：`qrcode.toDataURL` 生成，监听 `url/size/color/bgColor` 重新生成，支持百分比圆角；P2-3 纵向 flex 居中自然高，支持二维码中央白底圆角 `logo` 叠加（加载失败隐藏）、底部 `caption` 说明文字、`downloadable` 时渲染「下载二维码」原生 `<a download="qrcode.png">` 按钮（`.export-hide rich-text-no-drag` 不导出、不触发拖拽） |
+| [IconAggregationComponent.vue](src/components/bases/IconAggregationComponent.vue) | 图标聚合：默认 `showLabel=false` 时圆形/圆角/方形图标按 `overlapRatio` 从左到右层叠（`getIconLeft` / `getTotalWidth` 计算位置与总宽），无 `src` 时显示带 `bgColor`/`textColor` 的首字或占位图标；支持角标（文字/颜色/五种位置）、悬停提示 `hoverText`；配置 `link` 的图标点击在新窗口打开（仅配置链接时阻止拖拽/选中冒泡）；P2-2 `shape`（circle→50%、rounded→iconSize*0.22 px、rect→2px）与 `showLabel=true` 非重叠 flex-wrap 名称标签（`labelPosition` bottom 上下/right 左右，12px 标签 max-width 96px 省略号），仅 `showLabel===true` 时用 ResizeObserver 测内容高 `emit('autoHeight')` |
+| [EventStreamComponent.vue](src/components/bases/EventStreamComponent.vue) | 事件流：分类 Tab 与数量统计、正倒序、时间轴与来源卡片；Tab 强调色通过 `--es-accent` 跟随 `accentColor` 或主题 `--article-accent`；P1 新增 `detail` 详情折叠（`.es-detail` 常驻 DOM + `.export-hide` 按钮）、`sourceUrl` 来源卡片 `<a>` 新窗口跳转、`anchorId` 锚点与 `#` 深链定位按钮、分类 Tab 与 URL query（`es_<componentId>`）双向同步与挂载恢复；ResizeObserver 回写 `autoHeight` |
+| [ComparisonBoardComponent.vue](src/components/bases/ComparisonBoardComponent.vue) | 对照板（`columns[]` 2–4 列模型）：CSS grid 按列宽权重对齐列头（文字色按底色亮度自动深浅适配）与各行 `row.cells[col.id]`（主副文本 + logos）；支持 `highlightColumnId` 列级/全行描边高亮、`row.source` 行级来源、分区丝带与列头位置配置；内容宽 <640px 时 `mobileLayout` 为 stack（默认）纵向堆叠成带列标签卡片组或为 scroll 横向滚动；ResizeObserver 回写 `autoHeight` |
+| [SocialPostCardComponent.vue](src/components/bases/SocialPostCardComponent.vue) | 社媒帖子卡片：浅色/深色主题、平台标识、作者头像/认证、正文（复用 `content`）、图片网格、视频封面、互动数据行（转发/评论/点赞/浏览）、底部备注；`variant === 'quote'` 引文变体隐藏平台角标/媒体区/互动数据行，正文 `.spc-content.is-quote` 左侧主题色竖条突出金句；通过 ResizeObserver 测量高度并 `emit('autoHeight')` |
+| [RichTextComponent.vue](src/components/bases/RichTextComponent.vue) | 富文本：`contenteditable` 正文 + **浮层工具栏**（绝对定位 `top:-40px` 不占高度、选中或 `:focus-within` 显示、单行横向滚动；字体/字号/颜色/背景/行距/加粗/删除线/清除格式/对齐 + 「引用 [n]」按钮弹窗选已有或新建信源并插入 `<sup class="rich-text-cite">` 上标）；支持白名单组件嵌入混排；高度统一测 `bodyRef`（编辑/只读一致，工具栏与浮层不计入），`is-fixed-height` 仅非只读且 `height>0` 生效；只读态禁用编辑与拖拽 |
+| [TableComponent.vue](src/components/bases/TableComponent.vue) | 表格（P1-3 增强）：保留内联编辑、图标浮层、选中 `selectTarget` 与颜色覆盖；新增 `<colgroup>` 列宽权重、列对齐（数字默认右对齐）、数字列千分位与小数位格式化（只读格式化显示、编辑 input 显示原值）、斑马纹 `zebra`、密度 `density`、单元格备注 `note` 与来源 `source`/`sourceUrl`（选中单元格内联或面板编辑）、`maxBodyHeight>0` 时表体滚动且 `stickyHeader` 表头吸顶、窄屏 `.table-scroll-box` 内部横滚（`minWidth` 最小可读宽不撑破外层）；ResizeObserver 回写 `autoHeight` |
+| [StatGridComponent.vue](src/components/bases/StatGridComponent.vue) | 数字看板（P1 新增）：`prefix + value + unit` 基线对齐（单位 0.42 倍字号）、千分位与小数位格式化（非数字原样）、趋势方向颜色胶囊（up/down/flat 吃 `--article-success/danger/muted`）；`columns` 按实测宽 4/3/2/1 响应或固定列数受窄屏封顶；3 变体（plain/card/dark）与 3 种数字字体（sans/serif/mono）；强调色跟随主题；ResizeObserver 回写 `autoHeight` |
+| [QuoteCardComponent.vue](src/components/bases/QuoteCardComponent.vue) | 引文卡（P1 新增）：引文按长度 >220/>360 自动降字号、`white-space: pre-line`；3 主题（dark/light/paper）+ 3 字号档位（16/20/24px）+ accent 左竖条与装饰大引号；头像/首字圆形占位、作者职务与来源（可配 `sourceUrl` 新窗口链接）、`showAuthor`/`showSource`/`showQuoteMark` 独立开关；已入富文本嵌入白名单（浮层渲染时 `@autoHeight` 回写嵌入锚点高度）；ResizeObserver 回写 `autoHeight` |
+| [ProfileCardComponent.vue](src/components/bases/ProfileCardComponent.vue) | 主体档案卡：头像（加载失败/空值回退 name 首字符大写圆形占位，英文大写）、拉丁别名、身份副标、简介、字段网格（`auto` 按卡片实测宽 ≥860px 3 列、≥560px 2 列、其余 1 列，窄屏横向布局自动转纵向堆叠）、标签胶囊（`withColorAlpha` 浅底描边）、来源备注；3 主题（light/dark/paper）3 布局（horizontal/vertical/compact）；强调色留空回退 `--article-accent`；ResizeObserver 测高回写 `autoHeight` |
+| [SectionHeadingComponent.vue](src/components/bases/SectionHeadingComponent.vue) | 章节标题：序号徽标 + 英文小标（大写宽字距）+ 动态 h2/h3 + 导语 + 可选强调色分隔线；根 `<section :id="anchorId">`（`scroll-margin-top:80px`），文字色吃 `--article-ink`、导语吃 `--article-muted`、强调色吃 `accentColor` 或 `--article-accent`；ResizeObserver 测高 |
+| [TocComponent.vue](src/components/bases/TocComponent.vue) | 目录：按 `collectSectionHeadings(allComponents, maxLevel)` 自动列出章节标题（2/3 级缩进）、可选进度条与吸顶；捕获阶段监听 window scroll（rAF 节流）更新当前阅读节高亮与进度；点击平滑滚动到 `#anchorId` 并 `history.replaceState` 写 hash，拖拽位移 >5px 不触发跳转（不拦截 mousedown 拖拽） |
+| [SourceListComponent.vue](src/components/bases/SourceListComponent.vue) | 信源列表：**紧凑聚合排版**（机构/日期/类型/可信度徽标与标题同行内联排布、条目间距 0 + 细分隔线，序号固定列宽对齐且 `showNumber !== false` 时显示）；支持标题前置图标、每条信源前置图标（各自宽高与百分比圆角）与标题/列表独立字体字号颜色（列表颜色覆盖链接默认强调色）；编号由全文章 `getSourceNumberMap` 全局生成；URL 新标签页打开（阻止拖拽冒泡）；类型与可信度徽标配色吃 `--article-accent/success/warning/muted`；「正文定位」按钮（`.export-hide`）跳到正文首个对应引用上标并 `scrollAndFlash` |
 | [HelloWorld.vue](src/components/bases/HelloWorld.vue) | ⚠ Vite 模板遗留，未被引用，不要在此基础上开发 |
 
 #### 5.5.2 `relations/` — 关系图类组件（唯一存放目录）
@@ -344,9 +439,9 @@ next-event-show/
 
 | 文件 | 核心功能 |
 | --- | --- |
-| [RelationGraphCanvas.vue](src/components/relations/RelationGraphCanvas.vue) | `@relation-graph/vue` 运行时封装：统一实例生命周期、options/data 快照对比同步、`lineStylePatch` 连线样式热更新（不重建数据/不重置节点位置）、`fitView` 居中适配、`miniView`、空状态、ResizeObserver 清理；`readonly` 时禁用节点拖拽但保留平移/缩放/展开收起；向上抛出 `ready` / `nodeExpand` / `nodeCollapse` / `nodeDragEnd` |
-| [RelationLayoutCanvas.vue](src/components/relations/RelationLayoutCanvas.vue) | 自定义布局画布：渲染 `RelationLayoutResult` 的节点、SVG 连线（含起止箭头 marker、虚线）、分组面板、分区框；按 `fitToBox` 与组件宽高计算整体缩放（最小 0.15） |
-| [RelationNodeView.vue](src/components/relations/RelationNodeView.vue) | 关系图节点通用视图：支持 circle / photoRect / textCircle / rect / card / pill / plain 七种形态，展示头像或首字占位、标题、副标题、描述、标签、徽标 |
+| [RelationGraphCanvas.vue](src/components/relations/RelationGraphCanvas.vue) | `@relation-graph/vue` 运行时封装：统一实例生命周期、options/data 快照同步、`lineStylePatch` 连线样式热更新、`fitView` 居中适配、`miniView`；`readonly` 禁用节点拖拽但保留平移/缩放；P1 新增 `showControls` 缩放控件显隐（10 个 wrapper 统一传 `readonly ? component.showControls === true : component.showControls !== false`）、`maxFitScale`（fitView 后读 `canvasZoom`/`getNodesRectBox` 计算并 `setZoom` 放大）、根节点 `role="application"`/`aria-label`/`tabindex="0"` 键盘交互（方向键平移、`+/-` 缩放、`0` 适配） |
+| [RelationLayoutCanvas.vue](src/components/relations/RelationLayoutCanvas.vue) | 自定义布局画布：渲染 `RelationLayoutResult` 节点、SVG 连线、分组面板与分区框；`baseScale` 按 `fitToBox` 与组件宽高计算整体缩放（上限 `maxFitScale ?? 1`、下限 0.15）；同样支持 `showControls`、`ariaLabel`、`readonly` 与键盘方向键/`+/-`/`0` |
+| [RelationNodeView.vue](src/components/relations/RelationNodeView.vue) | 关系图节点通用视图：支持 circle / photoRect / textCircle / rect / card / pill / plain 七种形态，展示头像或首字占位、标题、副标题、描述、标签、徽标，根元素带 `:aria-label` |
 | [relationGraphOptions.ts](src/components/relations/relationGraphOptions.ts) | 业务连线 → relation-graph `JsonLine` 转换：`toRGLineShape()`、`buildRelationJsonLine()`（统一处理箭头、虚线、粗细、形状覆盖） |
 
 **10 个关系图组件**（props：`component` + `readonly`，部分抛出 `update` 事件）
@@ -364,9 +459,20 @@ next-event-show/
 | [MindMap.vue](src/components/relations/MindMap.vue) | `computeMindMapLayout` + `RelationLayoutCanvas`；根节点识别、左右/单侧分支方向、层级间距、分支间距、分区虚线框 |
 | [EventOpinionGraph.vue](src/components/relations/EventOpinionGraph.vue) | `computeEventOpinionLayout` + `RelationLayoutCanvas`；中心事件卡片居中、观点卡片左右分列、从卡片边缘到边缘的带标签箭头连线、中心/观点卡片尺寸与列间距配置 |
 
+#### 5.5.3 `editor/`、`preview/` 与 `dialogs/` — 第二阶段工作区与对话框子组件（非业务组件库，不计入 29 种组件）
+
+| 文件 | 核心职责 |
+| --- | --- |
+| [PageTabStrip.vue](src/components/editor/PageTabStrip.vue) | 编辑器 `.canvas-area` 顶部贴边紧凑页签条：props `pages`、`activePageId`；数字页签 `1..N` + `+` 新增 + 右端「页面设置」图标；悬停提示 `第 N 页 · 页面标题`，下拉/右键菜单（重命名/复制/左移/右移/页面设置/删除，仅 1 页禁删）；emits `select` / `add` / `rename` / `duplicate` / `move` / `remove` / `settings`，状态与历史由 `ArticleEditor` 统一处理 |
+| [PageSheet.vue](src/components/preview/PageSheet.vue) | 单页纸张容器：props `page`、`allComponents`（全篇扁平组件供信源/时间线编号）、`chrome`、`pageIndex`、`totalPages`、`documentTitle`、`exportMode?`；计算该页预览宽高与纸张高度，渲染文档级页眉/页脚/`第 X / Y 页`（`pointer-events: none`，打印可见）与该页 `ComponentRenderer readonly` 递归树，向上 emit `height-change(pageId, height)` 供外层缩放占位计算 |
+| [PageThumbnail.vue](src/components/preview/PageThumbnail.vue) | 单页缩略图卡片：props `page`、`pageIndex`、`totalPages?`、`active?`、`chrome?`、`thumbWidth?`（默认 192）；接近可视区才挂载内部 `ComponentRenderer readonly` 缩略树（外层固定尺寸不变），克隆页面数据关闭视频 `autoplay`、关系图 `showControls` 与吸顶，超框底部裁切；点击 emit `select(pageId)` |
+| [OutlineTree.vue](src/components/preview/OutlineTree.vue) | 跨页目录结构树：props `pages`、`activePageId`、`activeAnchorId`、`documentTitle`；按页分组收集各页 `sectionHeading` H2/H3（页标题空回退首章节标题或「未命名页面」，单页扁平展示），支持分组展开/收起与 >20 页默认只展开当前组；emits `navigate-page(pageId)` / `navigate-anchor(anchorId)` |
+| [AiCreateImportDialog.vue](src/components/dialogs/AiCreateImportDialog.vue) | AI 创作与导入统一对话框：第一步创作需求单（主题必填等 `AiCreationBrief` 字段）→ 本地生成并复制/下载完整 Agent 提示词（`.txt`）、JSON Schema（`.schema.json`）与最小示例 JSON；第二步粘贴 JSON 或拖入/选择 `.json` 文件 → 调 `parseAndValidateImport` 展示文档摘要（标题/页数/组件总数/类型统计/信源数/警告与错误数）与按错误/警告分组的路径化报告；有 error 禁用保存，仅警告可确认继续；支持「创建新文档」（新 ID，默认 `status:'pending_review'`、`origin:'ai'`，可选草稿，`creator` 缺省 `'AI 生成'`）与编辑器内「应用到当前编辑器画布」（保留当前 ID/创建者/时间/审核状态、可撤销、不立即写 localStorage） |
+| [PageSettingsDialog.vue](src/components/dialogs/PageSettingsDialog.vue) | 页面设置对话框：编辑当前页标题、`paperPreset`、`orientation`（A4/Letter 方向）、`custom` 宽高（仅 custom 可编辑）、是否将纸张规格应用到全部页、是否将当前页主题应用到全部页，以及文档级 `pageChrome`（页眉开关与文字、页脚开关、页码开关）；应用前若新尺寸导致 absolute 组件越界先提示数量并确认 |
+
 ### 5.6 `src/config/` 与静态资源
 
-- **[componentPreviews.ts](src/config/componentPreviews.ts)**：`COMPONENT_PREVIEW_MAP: Record<ComponentType, string>`，把 23 种组件类型映射到 `/component-previews/*.svg`；`Record<ComponentType, ...>` 会在新增类型时强制补全。预览图位于 `public/component-previews/`，可直接覆盖同名文件或修改映射路径（支持 png/jpg/webp/svg 或完整 URL）。
+- **[componentPreviews.ts](src/config/componentPreviews.ts)**：`COMPONENT_PREVIEW_MAP: Record<ComponentType, string>`，把 29 种组件类型映射到 `/component-previews/*.svg`；`Record<ComponentType, ...>` 会在新增类型时强制补全。预览图位于 `public/component-previews/`，可直接覆盖同名文件或修改映射路径（支持 png/jpg/webp/svg 或完整 URL）。
 - **[main.ts](src/main.ts)**：创建应用，注册 Element Plus 与 Router，引入 `element-plus/dist/index.css`、`@relation-graph/vue/style.css`、`./style.css`。
 - **[App.vue](src/App.vue)**：仅 `<router-view />`。
 - **[style.css](src/style.css)**：全局样式与 `#app` 弹性布局。
@@ -374,46 +480,110 @@ next-event-show/
 
 ## 6. 核心数据流
 
+多页 canonical 主链路：编辑态 **`pages -> activePage.components -> ComponentRenderer`**；持久化与预览态 **`saveArticle -> canonical pages -> ArticlePreview`**。
+
 ```
 左侧组件库 dragstart(dataTransfer: componentType)
-        ↓ drop（画布）
-ArticleEditor.onDrop → 工厂生成组件 → 坐标定位 + zIndex 计算 → components[]
+        ↓ drop（当前激活页画布，findContainerAtPoint 在当前页 components 内命中容器）
+ArticleEditor.onDrop → 工厂生成组件 → 写 parentId / zIndex / 流内槽位或坐标 → activePage.components（pages 内）
         ↓                                    ↑
-ComponentRenderer（拖拽移动 / 调整尺寸 / 删除）  PropertyPanel（emit update）
-  ├─ 容器：递归嵌套渲染直接子组件                ├─ 富文本内嵌组件（emit update/select/autoHeight）
-  └─ 富文本/表格/事件流/对照板/社媒卡片：        ├─ 表格选中 emit selectTableTarget
-     内部编辑 emit update/autoHeight             └─ 新组件/时间线/图标聚合属性编辑（emit update）
+pages -> activePage.components -> ComponentRenderer（当前页按 parentId 嵌套递归渲染）
+                                         PropertyPanel / 右侧页面工具（update / reorder / convertLayout / 跨页移动复制）
+  ├─ flow 容器：.flow-content flex 排列，重排改当前页数组顺序；absolute 容器：按 origin 定位子项
+  ├─ 自动高度组件（富文本/表格/事件流/档案卡等）：测高 emit autoHeight（回写当前页，不入撤销栈）
+  └─ 跨页共享数据（信源编号 / 全篇 Toc）：inject ARTICLE_DOCUMENT_COMPONENTS_KEY / ARTICLE_DOCUMENT_PAGES_KEY
         ↓
-ArticleEditor.handleSave → 规整容器高度 + 自动高度扩展 → saveArticle() → localStorage
+ArticleEditor.handleSave → buildNormalizedPagesForSave(pages)（各页高度 / normalizeCitationHtml 引用编号 / 各页 containerConfig 同步，不双写顶层 components）
+        → saveArticle()（内部 normalizeArticle）→ 写入 localStorage 的 canonical pages（键 next_event_show_articles）
         ↓
-ArticlePreview（仅顶层组件 + readonly 递归渲染）→ html2canvas 导出长图
+saveArticle -> canonical pages -> ArticlePreview（normalizeArticle 读取 pages → PageSheet / PageThumbnail 按页 readonly 渲染 + ARTICLE_NAVIGATOR_KEY 跨页引用/目录跳转）
+        → 打印临时全页未缩放渲染（.print-all-pages）/ html2canvas 导出当前页或全部页面拼接长图
 ```
 
-编排器与预览页**共用同一套 `ComponentRenderer` + 业务组件**，这是「预览效果与设计器一致」验收标准的实现基础；新增组件时必须同时接入 `ComponentRenderer` 的分发分支和 `PropertyPanel` 的属性分组。
+编排器与预览页**共用同一套 `ComponentRenderer` + 业务组件**，这是「预览效果与设计器一致」验收标准的实现基础；新增组件时必须同时接入 `ComponentRenderer` 的分发分支和 `PropertyPanel` 的属性分组（当前阶段业务组件总数保持 29 种）。页面纸张框、缩略图与目录树只是多页外层包装（`PageSheet` / `PageThumbnail` / `OutlineTree`），不替代 `ComponentRenderer` 的组件分发职责。
 
 ## 7. 开发约定与注意事项
 
 1. **禁止使用 `enum`**：`tsconfig.app.json` 开启 `erasableSyntaxOnly`，必须沿用「常量对象 + 同名联合类型」写法。
 2. **未使用变量/参数会导致编译失败**：`noUnusedLocals`、`noUnusedParameters` 已开启，删除功能后务必清理导入与变量。
-3. **组件 ID 格式**：组件 `组件类型_UUID`；子项 `node_UUID` / `icon_UUID` / `line_UUID` / `group_UUID` / `column_UUID` / `row_UUID` / `cell_UUID`，事件流 `category_UUID` / `item_UUID`，对照板 `section_UUID` / `row_UUID`（关系图统一用 `createRelationId()` 生成）。
+3. **组件 ID 格式**：组件 `组件类型_UUID`；子项 `node_UUID` / `icon_UUID` / `line_UUID` / `group_UUID` / `column_UUID` / `row_UUID` / `cell_UUID`，事件流 `category_UUID` / `item_UUID`，对照板 `section_UUID` / `row_UUID` / 列 `col_UUID`，档案卡字段 `field_UUID`，信源条目 `source_UUID`，数字看板条目 `stat_UUID`（关系图统一用 `createRelationId()` 生成）。
 4. **组件属性必须是纯数据**（可 JSON 序列化），`PropertyPanel`、`RichTextComponent`、`TableComponent` 均依赖 `JSON.parse(JSON.stringify())` 做深拷贝。
-5. **父子关系统一口径**：所有判定集中在 `src/utils/layout.ts`，不要在页面或组件里重复实现。
-   - 容器：横向完全包含 + 组件顶部不低于容器顶部；自动高度容器纵向不设限，固定高度容器要求顶部在有效高度内。
-   - 非容器：四角完全包含（`height=0` 按 100 估算，父级按无限高处理）。
-   - 多个候选取面积最小者；自动高度容器面积视为无限高。
-   - 渲染层级：画布/预览只渲染 `getTopLevelComponents`；容器内部只渲染 `getDirectContainerChildren`，并传入 `containerInnerOrigin` 换算相对坐标。
+5. **父子关系统一口径（显式 `parentId`）**：所有判定集中在 `src/utils/layout.ts`。
+   - 父级归属只认 `parentId`（非空、不等于自身、指向**同一页 `page.components` 内**存在的容器组件且不成环，**禁止跨页 `parentId`**），禁止再按 `x/y` 空间包围盒推断持久父子关系。
+   - 渲染层级：画布/预览只渲染 `getTopLevelComponents`（无有效 `parentId`）；容器内部只渲染 `getDirectContainerChildren`（保持数组顺序）。顶层 flow 根容器 `position: relative` 自然流式定位并撑开 `.canvas`（`.canvas.has-flow-root`）与 `.preview-content` 高度；absolute 子组件按 `origin` 换算相对坐标；flow 容器内子组件传入 `parentLayoutMode="flow"`。
+   - 空间包含只用于交互瞬间的落点命中（`findContainerAtPoint`：优先按 DOM rect 找面积最小容器，排除被拖组件及其后代）。
+   - 流式顺序：`getDirectContainerChildren` 的数组顺序即 flow 渲染顺序；流内重排 / 新增只重排同组兄弟对应的数组槽位（不改动无关组件索引，不影响富文本 embeds，因为 embeds 存在各自 `RichTextProps.embeds` 中）。
 6. **z-index 规则**：新组件 zIndex = 父组件 zIndex + 1；无父组件时为 1。
-7. **拖拽与父子同步**：组件拖拽的 `mousemove/mouseup` 由 `ArticleEditor` 统一监听（`dragStart` 上报起点），保证跨容器重挂载时拖拽不中断；拖拽父组件时通过 `moveBatch` 一次性提交父 + 全部被包含子组件的新坐标，保持相对位置不变。点击 `.rich-text-no-drag`、`.relation-no-drag`、删除按钮不触发组件拖拽。
-8. **自动高度**：`height=0` 表示自适应；富文本/表格/事件流/对照板/社媒帖子卡片/时间线通过 `autoHeight` 事件回写测量高度（列表统一维护在 `src/utils/layout.ts` 的 `AUTO_HEIGHT_COMPONENT_TYPES` 与 `ArticleEditor.vue` 的 `AUTO_HEIGHT_TYPES`，新增自动高度组件需同步更新两处）；容器在子组件溢出底部时按 `computeAutoHeightUpdates` 扩展（子组件最低点 + 50px 保留区），交互过程中使用基线高度避免重复累加。
+7. **拖拽与父子同步**：组件拖拽的 `mousemove/mouseup` 由 `ArticleEditor` 统一监听；absolute 拖拽通过 `moveBatch` 同步移动非流式后代，拖拽结束按鼠标落点 `findContainerAtPoint` 更新 `parentId` 与 `zIndex`；flow 子组件拖拽进入 `flowReorder` 会话，通过 `.canvas` 上的 CSS 变量 `--flow-drag-dx/dy` 给被拖组件加 `transform` 实时跟手（不改变文档流占位），同时绘制 `position: fixed` 插入指示线、不改兄弟位置，mouseup 一次性重排数组槽位并清理位移状态。点击 `.rich-text-no-drag`、`.relation-no-drag`、`.profile-no-drag`、删除按钮不触发组件拖拽。
+8. **自动高度**：`height=0` 表示自适应；支持类型统一在 `layout.ts` 的 `AUTO_HEIGHT_COMPONENT_TYPES` 维护。富文本高度统一测量 `bodyRef`（编辑态与只读态一致，工具栏为不占高度的绝对定位浮层）；flow 容器宽度自适应、子项高度强制 auto（`height=0`），容器 `autoHeight` 回写实测高度；absolute 容器按 `computeAutoHeightUpdates` 扩展（使用交互基线避免重复累加），flow 容器跳过溢出扩展。容器「布局模式」切换由编辑器 `convertContainerLayout` 在改字段前测量 DOM rect 完成互转。
 9. **边框视觉**：非容器组件默认蓝色虚线，容器组件默认蓝色实线，仅编辑态显示，预览态（`readonly`）不显示。
 10. **保存与预览**：保存只写数据 + 提示，不跳转；预览必须先保存（依赖 `articleId`）。
 11. **文章标题必填**，为空时保存被拦截。
 12. **关系图组件约定**：所有关系图组件与运行时封装统一放在 `src/components/relations/`，引用方必须从该目录引用；共 10 个关系图组件（`RELATION_GRAPH_TYPES`），其中家族谱系图/人物分组档案图/思维导图/事件观点关系图使用 `RelationLayoutCanvas` + `src/utils/relationLayouts.ts` 的自定义布局；`@relation-graph/vue` 的类型解析依赖 `tsconfig.app.json` 的 `paths` 映射到 `src/types/relationGraphLib.d.ts`，不要删除；`readonly` 态禁用节点拖拽但保留平移/缩放/展开收起；关系图节点/连线/分组均为纯数据。
-13. **富文本嵌入白名单**：仅 `EMBEDDABLE_RICH_TEXT_TYPES`（image/video/timeline/connectionLine/qrcode/iconAggregation）可拖入富文本；正文使用 `.rich-text-embed-anchor` 锚点占位，嵌入组件数据存放在 `RichTextProps.embeds`；删除嵌入组件需同步移除正文锚点（`removeEmbedComponentDeep`）。
+13. **富文本嵌入白名单**：仅 `EMBEDDABLE_RICH_TEXT_TYPES`（image/video/timeline/connectionLine/qrcode/iconAggregation/quoteCard）可拖入富文本；正文使用 `.rich-text-embed-anchor` 锚点占位，嵌入组件数据存放在 `RichTextProps.embeds`；删除嵌入组件需同步移除正文锚点（`removeEmbedComponentDeep`）。
 14. **参考线 / 表格选中态为编辑器交互态**：`guides`、`tableSelection`、树形关系折叠状态不随文章保存。
 15. **图标聚合跳转**：仅配置 `link` 的图标在点击时阻止拖拽/选中冒泡并新窗口打开，无链接时保持组件可拖拽、可选中。
 16. 改动后先执行 `npx vue-tsc -b --force` 做类型检查，再启动 `npm run dev` 验证。
 17. **图片/图标/头像/封面/背景图/视频资源引用**：属性面板与表格图标浮层统一支持「网络 URL + 选择本地文件 + 本地素材库（`src/assets/demo-img`）」（复用 `bases/MediaUrlPicker.vue` 与 `utils/localMedia.ts`）。本地图片内嵌为 DataURL（大图自动压缩至最长边 1600px 转 WebP，SVG/GIF 原样保留），可持久化到 localStorage 且 html2canvas 导出不受跨域污染；本地视频内嵌限 2.5MB 以内并在超大时明确提示。注意多值字段（对照板媒体、多头像）按换行或全角逗号分隔，切勿用半角逗号切分 DataURL。
+18. **引用与主题令牌**：正文引用上标为 `<sup class="rich-text-cite" data-cite-id="...">`，编辑/预览根 DOM 采用**捕获阶段**（`@click.capture`）事件委托跳转（普通 `@click` 会被 `ComponentRenderer` 的 `@click.stop` 拦截）；删除 SourceList 条目或 SourceList 组件后 `nextTick` 统一重排编号与断链 `[!]`，保存前对所有 RichText `content` 执行 `normalizeCitationHtml`，并将每页 `page.containerConfig` 同步为该页实际根容器副本（canonical v2 不双写顶层 `containerConfig`/`components`）。主题令牌通过容器根 `--article-*` CSS 变量级联，子组件不要硬编码蓝色强调色；事件流 Tab 强调色用 `--es-accent`（`accentColor` 留空时回退 `var(--article-accent, #2f6bff)`）；关系图缩放按钮边框/悬停用 `--article-line` / `--article-accent`。长图导出 `ignoreElements` 与 `onclone` 排除工具栏/缩略图/交互按钮（`.export-hide`），并解除 sticky 与 overflow 限制。
+19. **P1 模型与交互约定**：① 对照板已直接重构为 `columns: ComparisonColumn[]`（2–4 列）+ `row.cells[columnId]` 键控模型，**不做 left/right 旧字段兼容镜像**；增删列必须同步所有分区所有行的 `row.cells` 并清理失效的 `row.highlightColumnId`；② 富文本嵌入引文卡时，除 `EMBEDDABLE_RICH_TEXT_TYPES` 外还须同步 `RichTextComponent.vue` 的 `createEmbedComponent` 与浮层分发分支，浮层 `@autoHeight` 要回写嵌入锚点高度避免正文重叠；③ 折叠类详情（事件流 `.es-detail`、时间线 `.tl-detail`）使用 `.is-collapsed` 常驻 DOM + `.export-hide` 按钮，保证长图导出 `onclone` 与打印 CSS 展开完整内容而按钮不导出；④ 关系图只读态缩放控件显隐统一在 10 个 wrapper 传 `:show-controls="readonly ? component.showControls === true : component.showControls !== false"`，大图弹窗由 `ComponentRenderer` 自引用渲染 `showControls: true, clickZoom: false` 的放大副本；⑤ 移动端（`terminal === 'mobile'`）预览宽度收敛在 370px 以内，窄屏组件自适应优先依赖各自 ResizeObserver 实测内容宽而非视口媒体查询。
+20. **P2 模型与编辑器约定**：① P2 仅增强图片/图标聚合/二维码/社媒卡四个存量组件，组件总数保持 29 个；② 撤销重做记录 `{ pages, activePageId }` 全页快照（选中态、`guides`、`tableSelection` 不进历史，单纯切换激活页不压栈），自动高度回写 `handleAutoHeight` 绝不压栈以免产生冗余历史步；新增离散改数据的入口须先 `pushHistorySnapshot()`，会话型拖拽/缩放须走 `handleInteractionStart/End`；③ 自动保存是**临时编辑器开关态**，不进 `Article` 数据模型也不写 localStorage 持久化勾选状态，每次进入编辑器默认不勾选、默认 10 秒，仅勾选时定时直存正式文章（`saveArticle`）；④ P2 按计划**明确不做延后观察池项**——多选、对齐/等距分布（P2-5 只做 Undo/Redo）与多版本快照历史/差异对比（P2-6 只做自动保存）均未实现，不要误认为遗漏而补建（第二阶段的本地审核状态流同样不做发布快照隔离）。
+21. **canonical `pages` 唯一数据源与迁移口径**：文章的规范组件数据只存放在 `pages[i].components`（每页扁平数组含根容器与页内 `parentId` 后代）。旧顶层 `Article.components` / `Article.containerConfig` 仅是可选的旧存档/导入输入字段，`normalizeArticle` 会把无合法 `pages` 的旧单页包装为 1 页（推断纸张预设、补齐 `containerConfig` 与 `pageChrome` 默认值、深拷贝返回不污染模块级预置 JSON 原对象）并剥离旧顶层字段；新保存（`buildNormalizedPagesForSave` + `saveArticle`）只写 `schemaVersion: 2` 与 `pages`，**绝不双写顶层 `components`/`containerConfig`**。读文章统一走 `getAllArticles`/`getArticleById`（内部 `normalizeArticle`），跨页 `parentId` 一律禁止。`saveArticle` 遇到 localStorage 配额超限抛 `StorageQuotaError`，调用方须给出可操作的「导出当前 JSON 备份」入口而非笼统报失败。
+22. **跨页共享组件与上下文注入**：布局归属（`parentId` 父子、流式子项顺序、拖拽落点 `findContainerAtPoint`）仍**只在当前页组件集合内判定**，不要拿全篇扁平列表去算页内落点；而信源收集与编号（`collectArticleSources` / `getSourceNumberMap`）必须使用按页序拼接的 `flattenPageComponents(pages)` 全篇扁平列表，确保信源编号跨页唯一连续。跨页共享组件（`SourceListComponent`、`TimelineComponent` 的 `sourceId` 角标、`TocComponent`）与跨页跳转统一使用 `src/utils/articleContext.ts` 的注入上下文（编辑器与预览页均已 `provide`，组件未注入时回退原逻辑）：
+    - `ARTICLE_DOCUMENT_COMPONENTS_KEY`：全文章扁平组件 `ComputedRef<ComponentProps[]>`（信源编号与角标共用）；
+    - `ARTICLE_DOCUMENT_PAGES_KEY`：全文章页面 `ComputedRef<ArticlePage[]>`（配合 `collectDocumentHeadings(pages, maxLevel)` 逐页收集 H2/H3，避免多页根容器 `x/y` 相近导致跨页标题错序）；
+    - `ARTICLE_NAVIGATOR_KEY`：跨页导航器 `ArticleNavigationHost`（`navigateToPage` / `navigateToAnchor` / `navigateToSource` / `navigateToCitation`）。`TocComponent` 点击章节、`SourceListComponent`「正文定位」在预览页统一走导航器，分页演示模式先切到目标页再滚动；编辑器内点击引用上标若信源在异页，同样先切 `activePageId` 再下一帧 `scrollAndFlash`。
+23. **复制与跨页复制的 ID 重映射**：复制页面（`clonePageWithNewIds`）、跨页复制组件（`copyComponentSubtreeToPage`）或任何深拷贝组件子树的逻辑，**必须重新生成所有被复制组件 ID 与富文本 `embeds` 内嵌入组件 ID，同步把正文锚点中的 `data-embed-id` 改为新嵌入 ID，同时保留 `data-cite-id` 不变**（继续指向原 `SourceItem.id`）。统一复用 `articlePages.ts` 的 `remapRichTextEmbedIds` / `remapClonedComponents`，禁止只改外层组件 `id` 而漏改 `embeds` 或正文 `data-embed-id`。跨页**移动**（`moveComponentSubtreeToPage`）不重新生成 ID，只把根项 `parentId` 改到目标页合法根容器并保证整棵子树同页归属。
+24. **本地审核发布工作流与保存边界**：状态固定为 `draft`（草稿）→ `pending_review`（待审核）→ `published`（已发布），只能通过显式状态操作流转，统一调用 `articleWorkflow.ts` 的纯函数 `buildStatusTransition(article, action, reviewComment?)` 后由调用方 `saveArticle` 持久化（入口在列表「更多」菜单、编辑器顶栏状态区、预览页审核操作条三处一致）：
+
+    | 当前状态 | action / 操作 | 下一状态 | 规则 |
+    | --- | --- | --- | --- |
+    | `draft` | `submit`（提交审核） | `pending_review` | 校验标题非空，编辑器内先保存当前内容，`submittedAt = now` |
+    | `pending_review` | `publish`（通过并发布） | `published` | 只允许从待审核状态执行（草稿不可跳过送审直接发布），`reviewedAt = publishedAt = now`，清空 `reviewComment` |
+    | `pending_review` | `reject`（驳回为草稿） | `draft` | **必须填写 trim 后非空的审核意见**，写入 `reviewComment` 与 `reviewedAt`；编辑器再次打开显示该意见供修改后重新送审 |
+    | `pending_review` | `withdraw-review`（撤回送审） | `draft` | 无需审核意见，状态回草稿 |
+    | `published` | `unpublish`（撤回发布） | `draft` | 二次确认后回草稿，清除 `publishedAt`，撤回后不再以已发布标识展示 |
+
+    **手动保存与自动保存只保存内容与时间戳，绝不擅自改变审核状态**（只有显式状态按钮改变状态）。本地模式的发布边界：**不做发布快照隔离**、**不做公网/服务器在线托管**、不生成独立 HTML 发布包、不做多版本快照历史——同一文档后续修改内容并保存会**直接更新预览内容**（编辑器对已发布文档显示轻提示，如需重新走审核须先「撤回发布」）。非已发布文档预览页提供「只读阅读模式」便于审阅演示。
+
+### 给 AI 生成文章的建议约定（默认使用 flow 流式长文）
+
+- **首选 `layoutMode: 'flow'`（流式长文）而非绝对定位海报**：流式下组件按 `components` 数组顺序自上而下排列，AI 不需要推算 `x/y` 和文字渲染高度，避免预估高度不准导致的文字重叠、遮挡和超宽；富文本、表格、事件流、档案卡、数字看板、引文卡、章节标题、目录、信源列表等自动高度组件设 `height: 0` 即可随内容自适应，容器高度也随文档流自然撑开；目录/锚点严格按流顺序生成，横向分栏在窄屏自动堆叠，导出长图稳定。只有短篇幅、固定版式海报（参考 `dreameJdArticle.json`）才用 `'absolute'`。
+- **根容器推荐配置**：`layoutMode: 'flow'`、`flowDirection: 'vertical'`、`flowGap: 24`（间距统一由 `flowGap` 控制）、`flowStackOnNarrow: true`、`width`（如 PC 1000~1100）、`minWidth` 与 `width` 保持一致、`height: 0`，需要统一视觉风格时设置 `theme`（如金墨纸色 `accent: '#8A6A24', paper: '#F7F4ED'`）。旧单页顶层 containerConfig 已迁移为每页 `page.containerConfig`（同步该页根容器深拷贝），多页 JSON 写在每页 `containerConfig` 字段即可（或由导入规范化自动同步），无需在顶层双写 `Article.containerConfig`。
+- **子组件通用约定**：
+  - 子组件必须显式写 `parentId` 为所属容器 `id`（不能只靠坐标重叠推断归属）；子组件在 `components` 数组中的先后顺序就是同一容器内的流式阅读顺序；
+  - 流内排列写 `flowPlacement: 'flow'`（或留空默认 flow），垂直方向 `margin` 设为 `0`（用容器 `flowGap` 控制间距），自动高度类组件写 `height: 0` 和 `autoHeight: 0`，`zIndex` 取 `父容器 zIndex + 1`；组件 `width` 建议设为容器内容宽（约等于容器宽减去左右 padding），渲染时会受 `maxWidth: 100%` 约束不溢出。
+- **局部多栏并排（flow 内做双栏/多栏）**：不要在 flow 里嵌套 `layoutMode: 'absolute'` 子容器；而是在纵向 flow 中放一个子容器 `layoutMode: 'flow'`、`flowDirection: 'horizontal'`、`flowGap: 16~24`、`flowStackOnNarrow: true`（建议透明背景、无边框、`minHeight` 200 左右、`height: 0`），再把并排的卡片（如 `profileCard` 与右侧引文卡列）作为它的 `parentId` 子项放入——横向流里各子项 `width` 作为 flex 权重按比例分配宽度。个别确实需要破格悬浮的装饰才设 `flowPlacement: 'absolute'`（此时 `x/y` 为相对父容器内容盒的局部坐标）。
+- **长文推荐结构**：
+  - 开头：`profileCard`（主体档案）或导语 `richText` → `toc`（目录，放在开头章节标题之后或正文最前均可自动汇总）；
+  - 每个章节：`sectionHeading`（`level: 2` 为主、`3` 为子节，`anchorId` 用唯一合法的 `sec-01` 等 `[A-Za-z0-9_-]` 字符串，`title` 给明确章节名）紧跟正文组件（`richText` / `table` / `timeline` / `eventStream` / `comparisonBoard` / `statGrid` / `quoteCard` / `socialPostCard` / 关系图）；其中**核心数字指标优先用 `statGrid` 数字看板**（`items` 给 `value/unit/prefix/label/trend/trendDirection`，不要在富文本里手写 HTML 数字网格）；**关键人物金句或采访原话优先用 `quoteCard` 引文卡**（或在富文本里直接嵌入该组件混排），不要手写深色引用 HTML；表格金额/数值列设置 `type:'number'`、`align:'right'`、`decimals` 与 `thousandSeparator`；时间线有信源时给节点配 `sourceId`（无需手填 `[n]` 序号）、有传闻属性配 `status:'rumor'`、补充背景放 `detail`；事件流长背景放 `detail`、来源链接放 `sourceUrl`；对照板使用 `columns`（2–4 个 `{ id, title, width, color, bgColor, textColor }`）+ 每行 `cells: { [colId]: { title, subtitle?, logos? } }` 结构（差异重点可设 `highlightColumnId` 为该列 id）；
+  - 末尾：一个 `sourceList`（紧凑文献列表，URL 放 `url` 字段；`date`/`publisher` 精简以便单行展示）放在文末；正文引用写 `<sup class="rich-text-cite" data-cite-id="对应SourceItem.id" contenteditable="false">[n]</sup>`（`n` 保存时自动按 SourceList 全局顺序重排，不必手工算准）。
+- **若选用 `absolute` 海报模式**：
+  - 子组件 `x/y` 采用**相对画布内容盒的统一坐标口径**而非纯局部 `left/top`（渲染 `left ≈ child.x − (parent.x + parent.margin.left + borderWidth + padding.left)`；即 `parent` 在 `(60, 80)` 时，想要子项距容器内边缘左 40、上 120，子项 `x` 约写 `60 + 40`、`y` 约写 `80 + 120`，建议 `margin` 归零）；
+  - 自动高度组件在 absolute 下 `height > 0` 会固定外壳高度并内部滚动，未固定时（`height: 0`）按 `autoHeight` 或内容自然高度渲染；非自动高度组件必须给准确 `height`；所有子组件仍要显式写 `parentId`。
+- **数据与安全约束**：所有属性必须是可 JSON 序列化的纯数据（禁止函数/DOM 引用）；组件（含跨页与富文本 embeds）与条目 ID 全局唯一（`组件类型_UUID` / `field_UUID` / `source_UUID`）；引用本地图片/视频用 `MediaUrlPicker` 对应的 DataURL 规则；组件强调色尽量留空以跟随容器 `theme.accent`，保证换主题不返工。
+
+#### 外部 Agent 生成多页 JSON 的闭环约定
+
+多页阶段推荐外部 AI 智能体（如 TRAE）按「系统导出任务包 → 外部检索与生成 JSON → 系统严格校验与清洗入库 → 本地审核发布」闭环产出多页文章，无需也不应直接手改 localStorage：
+
+1. **任务包生成入口与产物**：文章列表右上角「AI 创作 / 导入」或编辑器菜单「AI 创作 / 导入 JSON」打开 `src/components/dialogs/AiCreateImportDialog.vue`。在「创作需求单」填写主题/核心问题（**必填**，非空才能生成任务包）、目标读者、使用场景（事件复盘/人物专题/深度报告/产品或商业简报/课件讲解/其他）、叙事方式（编年体/纪传体/分析论证/自由结构）、版式方向（Word A4 深度文档 / PPT 16:9 精简演示 / Word 与 PPT 由 Agent 选择 / 移动端阅读）、期望页数或幻灯片数范围、单页信息密度、时间范围/地域/语言、必须覆盖的问题清单、参考链接或用户已有资料文本、信源偏好（最少信源数、优先官方与财报/权威媒体、争议与未核实信息须显著标注）后，点击「生成任务包」在本地生成（`src/utils/aiTaskPackage.ts`）：
+   - **完整 Agent 提示词**：支持一键复制与下载 `.txt`（`buildAiAgentPrompt`）。要求外部 Agent 先检索与交叉核验资料、去重并按时间线/人物/主题分类，明确区分 `confirmed` / `reported` / `disputed` / `unverified`，**严禁编造事实、数字与 URL**；内嵌组件选型与版式规范（长段叙述/图文混排用 `richText`、指标数字用 `statGrid`、多维对比用 `comparisonBoard`/`table`、时间演进用 `timeline`、人物/机构档案用 `profileCard`、金句用 `quoteCard`、社媒证据用 `socialPostCard`、分类动态用 `eventStream`、概念/关系网络用 `mindMap` 或对应关系图，末尾必须有 `sourceList`，可设独立信源页）与多页约束；
+   - **JSON Schema 下载**：`buildArticleJsonSchema()` 生成 `.schema.json` 文件；
+   - **最小合法示例模板 JSON**：`buildExampleArticleJson` 生成含 2 个页面（演示根容器与 `sectionHeading`/`richText`/`statGrid`/`sourceList`）的合法 v2 `Article` JSON（组件 ID、页 ID、`anchorId` 均为合法示例），支持复制与下载。
+   - 边界说明：系统**不做伪造的联网搜索进度**，也**不要求浏览器持有模型或搜索 API Key**；联网搜索与 JSON 生成在外部 Agent 中完成，用户把返回结果粘贴回对话框或拖入/选择 `.json` 文件导入。
+2. **外部 Agent 输出格式与硬性约束**：
+   - 输出 **`schemaVersion: 2` + 非空 `pages` 数组 + 非空 `title`** 的纯 JSON 对象（导入端兼容自动剥离外围 Markdown 代码围栏，即以三个反引号加 `json` 开头、三个反引号结尾的代码块）；
+   - 所有页面默认统一纸张预设（`paperPreset`/`orientation`）与主题令牌；每页一个顶层 `layoutMode: 'flow'` 根 `container`，页内子组件写**同页** `parentId`、`flowPlacement: 'flow'`、垂直方向 `margin` 为 0、自动高度组件 `height: 0`；多栏用嵌套横向 flow 子容器（`flowDirection: 'horizontal'`、`flowStackOnNarrow: true`）而非绝对定位嵌套容器；Word 方向强调流式深度长文按逻辑章节分页，PPT 方向强调「一页一个核心观点、少字重图表、页数服从内容」；
+   - **引用、锚点与 ID 全局约束**：所有 `RichText` HTML 中的 `data-cite-id` 必须对应某个 `SourceItem.id`（标准写法 `<sup class="rich-text-cite" data-cite-id="SourceItem.id" contenteditable="false">[n]</sup>`，`n` 保存/入库时按全篇 SourceList 顺序自动重排）；所有 `anchorId` 锚点必须**全文档唯一**且只含 `[A-Za-z0-9_-]` 字符；**所有多页组件 ID（跨全部页面，且包含 `RichTextProps.embeds` 内的嵌入组件 ID）必须全篇唯一**。
+3. **导入严格校验（`parseAndValidateImport`）与 DOMPurify 安全清洗**：
+   - 点击「解析与校验」后，对话框展示文档摘要（标题、页数、组件总数、各类型统计、信源条数、警告/错误数）和按严重级别分组的报告（精确到如 `pages[2].components[5].id` 的路径 + 人类可读中文说明，错误最多展示前 100 条并显示总错误数）。
+   - **阻断性错误（`errors` 非空即 `ok=false`，禁用「保存导入」，不写入残缺文档）**：JSON 语法错误或内容为空、根节点非对象、`schemaVersion` 非有限数字或**超版本**（高于当前支持版本 2）、文档标题为空、`pages` 缺失（非旧版迁移）或为空数组、页 ID 为空或重复、组件 `type` 不属于 29 种合法 `ComponentType`（未知 type）、组件 ID 重复（含 embeds 内组件，全文档维度查重）、坐标/尺寸/`zIndex`/`margin`/`padding` 非有限数值、`parentId` 跨页指向另一页组件、指向不存在的组件或非容器组件、自引用/循环 `parentId`、`anchorId` 非法或全篇重复、`SourceItem.id` 为空或重复等。
+   - **非阻断警告（`warnings`，用户确认后允许导入）**：已自动剥离 Markdown 代码围栏、旧版单页 `components` 自动迁移为 1 页（未传 `schemaVersion` 或 `<2`）、多根容器/散落顶层组件在规范化阶段收编到主根容器（若完全无根容器则补建默认根容器并收编顶层组件，不静默丢弃组件）、`data-cite-id` 引用不存在的信源（列出断链数量警告，入库后上标显示 `[!]`）以及下述安全清洗计数警告等。
+   - **DOMPurify 清洗与默认字段补齐**：入库前通过 `DOMPurify` 清洗所有 `RichTextProps.content`，允许正文排版标签、内联样式、`class`、`data-cite-id`、`data-embed-id` 与 `contenteditable="false"`，禁止 `script`/`style`/`iframe`/`object`/`embed`/`link`/`meta`/`form` 以及所有 `on*` 事件属性、`javascript:` URL，外链 `<a target="_blank">` 自动补 `rel="noopener noreferrer"`；图片/二维码/视频/外链字段剔除 `javascript:`、`vbscript:` 等危险协议（保留 http/https/mailto、站内相对路径及安全的本地 DataURL 图片/视频格式），报告列出「已清洗 N 处富文本 / M 个危险链接」警告。组件可选缺省字段用对应 `createDefault*Props` 补齐（用户显式合法字段保持不变），富文本 `embeds` 内组件 `parentId` 清空并保持 `embeds` 结构，全局引用编号 HTML 自动规范化。**导出的 v2 JSON 原样再导入必须为 0 错误**（导入/导出闭环，可放心用于备份与交给外部 Agent 做局部修改）。
+4. **导入落库方式与初始状态**：
+   - **「创建新文档」（默认，AI 导入主路径）**：分配新文章 ID，`creator` 缺省为 `'AI 生成'`（外部传入则截断至合理长度保留），**默认 `status: 'pending_review'`、`origin: 'ai'`**（目标状态也可由用户选为「草稿 `draft`」），保存到 localStorage 后按 `updatedAt` 倒序出现在列表前部并可直接打开预览审核；若遇 `StorageQuotaError` 明确提示本地存储空间不足并提供 JSON 备份下载。
+   - **「应用到当前编辑器画布」（仅从编辑器内打开对话框时提供）**：校验通过并经二次确认后，用导入内容替换当前编辑器中的 `title` 与 `pages`，但**保留当前 `id`、`creator`、`createdAt` 和审核状态 `status`** 等工作流字段，压入一步撤销历史；**不立即写 localStorage**，提示用户检查后再手动点击保存或送审。
 
 ## 8. 新增组件的标准步骤
 
@@ -424,7 +594,7 @@ ArticlePreview（仅顶层组件 + readonly 递归渲染）→ html2canvas 导�
    - 新增 `createDefaultXxxProps(id)`（关系图需在 `src/utils/relationGraph.ts` 新增示例数据工厂并接入）。
 2. 新建业务组件：
    - 基础组件放 `src/components/bases/XxxComponent.vue`，关系图组件放 `src/components/relations/Xxx.vue`；
-   - props 为 `component` + `readonly`，样式用内联 + `scoped`；需要测量高度时通过 ResizeObserver 测量并 `emit('autoHeight', height)`，同时把类型加入 `src/utils/layout.ts` 的 `AUTO_HEIGHT_COMPONENT_TYPES` 与 `src/views/ArticleEditor.vue` 的 `AUTO_HEIGHT_TYPES`；
+   - props 为 `component` + `readonly`，样式用内联 + `scoped`；需要测量高度时通过 ResizeObserver 测量并 `emit('autoHeight', height)`，同时把类型加入 `src/utils/layout.ts` 的 `AUTO_HEIGHT_COMPONENT_TYPES`；
    - 若需支持嵌入富文本，将类型加入 `EMBEDDABLE_RICH_TEXT_TYPES`，并在 `RichTextComponent.vue` 的浮层分发与 `createEmbedComponent` 中补充。
 3. `src/components/bases/ComponentRenderer.vue`：导入组件，新增 `xxxProps` 计算属性与模板分发分支；如为容器类嵌套组件，参考现有 `ContainerComponent` 递归渲染方式；自动高度组件绑定 `@autoHeight` 转发事件。
 4. `src/components/bases/PropertyPanel.vue`：新增 `xxxProps` 计算属性、`setXxxField` 更新函数与 `Xxx属性` 折叠分组（列表类属性参照事件流/对照板的增删改函数）；关系图类复用 `关系图属性` 分组并按类型补充专属配置（并在 `restoreRelationGraphSample` 中接入示例数据恢复）。
