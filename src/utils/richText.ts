@@ -269,7 +269,7 @@ function findClosestBlockElement(node: Node, editor: HTMLElement): HTMLElement |
 }
 
 /** 收集选区涉及的所有块级元素（跳过嵌入锚点内部） */
-function getIntersectingBlocks(editor: HTMLElement, range: Range): HTMLElement[] {
+export function getIntersectingBlocks(editor: HTMLElement, range: Range): HTMLElement[] {
   const blocks: HTMLElement[] = [];
   const candidates = editor.querySelectorAll<HTMLElement>(BLOCK_SELECTOR);
   for (const block of candidates) {

@@ -1,4 +1,4 @@
-import type { TimelineNode, TimelineProps } from '../types/article';
+import type { TimelineNode, TimelineProps, TimelineTrack } from '../types/article';
 
 /** 时间线节点排序方式 */
 export type TimelineSortOrder = 'asc' | 'desc';
@@ -100,6 +100,54 @@ export function sortTimelineNodes(
   return [...nodes].sort((a, b) =>
     compareTimelineSortKeys(a.time ?? '', b.time ?? '', a.sortTime, b.sortTime, order),
   );
+}
+
+/** 规范化轨道列表：过滤非法项、按 id 去重保留首个 */
+export function normalizeTimelineTracks(tracks?: TimelineTrack[]): TimelineTrack[] {
+  if (!Array.isArray(tracks)) return [];
+  const result: TimelineTrack[] = [];
+  const seen = new Set<string>();
+  for (const raw of tracks) {
+    if (!raw || typeof raw !== 'object') continue;
+    const id = typeof raw.id === 'string' ? raw.id.trim() : '';
+    if (!id || seen.has(id)) continue;
+    seen.add(id);
+    const track: TimelineTrack = {
+      id,
+      name: typeof raw.name === 'string' ? raw.name : id,
+    };
+    if (typeof raw.color === 'string') track.color = raw.color;
+    result.push(track);
+  }
+  return result;
+}
+
+/**
+ * 按轨道分组并在每轨内按 order 排序（不改原数组）。
+ * trackId 为空或不在 tracks 中的节点统一归入第 1 条轨道，保证不丢节点。
+ */
+export function groupTimelineNodesByTrack(
+  nodes: TimelineNode[],
+  tracks: TimelineTrack[],
+  order: TimelineSortOrder = 'asc',
+): Array<{ track: TimelineTrack; nodes: TimelineNode[] }> {
+  const validTracks = normalizeTimelineTracks(tracks);
+  if (validTracks.length === 0) return [];
+  const firstTrackId = validTracks[0].id;
+  const validIds = new Set(validTracks.map((track) => track.id));
+  const buckets = new Map<string, TimelineNode[]>();
+  for (const track of validTracks) buckets.set(track.id, []);
+
+  for (const node of nodes ?? []) {
+    const targetId =
+      node.trackId && validIds.has(node.trackId) ? node.trackId : firstTrackId;
+    buckets.get(targetId)!.push(node);
+  }
+
+  return validTracks.map((track) => ({
+    track,
+    nodes: sortTimelineNodes(buckets.get(track.id) ?? [], order),
+  }));
 }
 
 /** 时间线场景版式预设名称 */

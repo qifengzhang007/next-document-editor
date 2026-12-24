@@ -1,0 +1,17 @@
+{
+  "name": "dbx_list_databases",
+  "description": "List database names available through a DBX connection. When the connection has a database allowlist, returns only the databases allowed by DBX MCP settings; use this before listing tables if the connection has no default database.",
+  "arguments": {
+    "type": "object",
+    "properties": {
+      "connection_id": {
+        "description": "Unique ID of the DBX connection",
+        "type": "string"
+      },
+      "connection_name": {
+        "description": "Name of the DBX connection",
+        "type": "string"
+      }
+    }
+  }
+}

@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, inject, nextTick, ref, watch } from 'vue';
 import { v4 as uuidv4 } from 'uuid';
+import { ElMessage } from 'element-plus';
 import MediaUrlPicker from './MediaUrlPicker.vue';
 import {
   ComponentType,
@@ -13,6 +14,7 @@ import {
   DEFAULT_TIMELINE_MEDIA_BORDER_RADIUS,
   DEFAULT_TIMELINE_MEDIA_HEIGHT,
   DEFAULT_TIMELINE_MEDIA_WIDTH,
+  MAX_COMPARISON_COLUMNS,
   RELATION_GRAPH_TYPES,
   CHART_COMPONENT_TYPES,
   createDefaultEventOpinionGraphProps,
@@ -57,6 +59,8 @@ import type {
   IconAggregationProps,
   ImageProps,
   MindMapProps,
+  NoteItem,
+  NoteListProps,
   OrgRelationGraphProps,
   PersonMultiRelationProps,
   PersonRelationGraphProps,
@@ -80,6 +84,7 @@ import type {
   TimelineNode,
   TimelineNodeStatus,
   TimelineProps,
+  TimelineTrack,
   StatGridProps,
   StatItem,
   QuoteCardProps,
@@ -99,7 +104,22 @@ import {
   createPortraitGroupSample,
   createRoyalLineageSample,
 } from '../../utils/relationGraph';
-import { AUTO_HEIGHT_COMPONENT_TYPES, findContainerParent } from '../../utils/layout';
+import { AUTO_HEIGHT_COMPONENT_TYPES, collectOutlineHeadings, findContainerParent } from '../../utils/layout';
+import { resolveStatTrend } from '../../utils/statGrid';
+import { createDefaultPropsForComponentType } from '../../utils/articlePages';
+import { sanitizeRichTextHtml } from '../../utils/articleValidation';
+import { ARTICLE_DOCUMENT_PAGES_KEY } from '../../utils/articleContext';
+import { collectDocumentAnchorMap } from '../../utils/anchors';
+import {
+  adjustSpansForColumnInsert,
+  adjustSpansForColumnRemove,
+  adjustSpansForRowInsert,
+  adjustSpansForRowRemove,
+  getTableSpanMatrix,
+  mergeAdjacentSameColumnValues,
+  mergeTableCellDirection,
+  unmergeTableCell,
+} from '../../utils/tableSpan';
 
 const props = defineProps<{
   component: ComponentProps | null; // null 表示未选中
@@ -165,6 +185,7 @@ const profileCardProps = computed(() => localComponent.value as ProfileCardProps
 const sectionHeadingProps = computed(() => localComponent.value as SectionHeadingProps);
 const tocProps = computed(() => localComponent.value as TocProps);
 const sourceListProps = computed(() => localComponent.value as SourceListProps);
+const noteListProps = computed(() => localComponent.value as NoteListProps);
 const statGridProps = computed(() => localComponent.value as StatGridProps);
 const quoteCardProps = computed(() => localComponent.value as QuoteCardProps);
 const chartProps = computed(() => localComponent.value as ChartProps);
@@ -296,7 +317,23 @@ const selectedTableCell = computed<TableCell | null>(() => {
     return null;
   }
   const table = tableProps.value as TableProps | null;
-  return table?.rows?.[selection.rowIndex]?.cells?.[selection.columnIndex] ?? null;
+  if (!table?.rows || !table.columns) return null;
+  const anchor = getTableSpanMatrix(table.rows, table.columns.length).matrix[selection.rowIndex]?.[
+    selection.columnIndex
+  ];
+  if (anchor) return anchor.cell;
+  return table.rows[selection.rowIndex]?.cells?.[selection.columnIndex] ?? null;
+});
+
+const isTableCellSelected = computed(() => props.tableSelection?.kind === 'cell');
+
+const currentMergeColumnIndex = computed(() => {
+  const sel = props.tableSelection;
+  const colCount = Math.max(1, tableProps.value?.columns?.length ?? 1);
+  if (sel && (sel.kind === 'cell' || sel.kind === 'header')) {
+    return Math.max(0, Math.min(sel.columnIndex, colCount - 1));
+  }
+  return 0;
 });
 
 /** 当前表格选中对象提示文字 */
@@ -515,6 +552,119 @@ function updateAccordionItem(index: number, field: 'title' | 'content', value: s
     const item = (draft as AccordionProps).items[index];
     if (!item) return;
     item[field] = value;
+  });
+}
+
+function sanitizeAnchorInput(value: string): string {
+  return (value ?? '').replace(/[^A-Za-z0-9_-]/g, '');
+}
+
+const injectedDocumentPages = inject(ARTICLE_DOCUMENT_PAGES_KEY, undefined);
+
+const availableDocumentAnchors = computed<string[]>(() => {
+  if (injectedDocumentPages?.value) {
+    return Array.from(collectDocumentAnchorMap(injectedDocumentPages.value).keys());
+  }
+  const result = new Set<string>();
+  for (const comp of props.allComponents ?? []) {
+    const topAnchor = (comp as { anchorId?: string }).anchorId;
+    if (typeof topAnchor === 'string' && topAnchor.trim()) result.add(topAnchor.trim());
+    if ('items' in comp && Array.isArray((comp as { items?: unknown }).items)) {
+      for (const entry of (comp as { items: Array<{ anchorId?: string }> }).items) {
+        if (entry?.anchorId) result.add(entry.anchorId);
+      }
+    }
+    if ('groups' in comp && Array.isArray((comp as { groups?: unknown }).groups)) {
+      for (const group of (comp as { groups: Array<{ anchorId?: string }> }).groups) {
+        if (group?.anchorId) result.add(group.anchorId);
+      }
+    }
+    if (comp.type === ComponentType.RichText) {
+      for (const h of collectOutlineHeadings([comp], 3, true)) result.add(h.anchorId);
+    }
+  }
+  return Array.from(result);
+});
+
+function getRelatedAnchorOptions(item: AccordionProps['items'][number]): string[] {
+  const selfAnchor = item.anchorId?.trim();
+  return availableDocumentAnchors.value.filter((anchor) => anchor !== selfAnchor);
+}
+
+function addAccordionGroup(): void {
+  commit((draft) => {
+    const accordion = draft as AccordionProps;
+    if (!Array.isArray(accordion.groups)) accordion.groups = [];
+    accordion.groups.push({
+      id: `accgroup_${uuidv4()}`,
+      title: `分组 ${accordion.groups.length + 1}`,
+    });
+  });
+}
+
+function removeAccordionGroup(index: number): void {
+  commit((draft) => {
+    const accordion = draft as AccordionProps;
+    if (!accordion.groups || !accordion.groups[index]) return;
+    const removedId = accordion.groups[index].id;
+    accordion.groups.splice(index, 1);
+    for (const item of accordion.items) {
+      if (item.groupId === removedId) delete item.groupId;
+    }
+  });
+}
+
+function moveAccordionGroup(index: number, offset: -1 | 1): void {
+  commit((draft) => {
+    const groups = (draft as AccordionProps).groups;
+    if (!groups) return;
+    const target = index + offset;
+    if (target < 0 || target >= groups.length) return;
+    const [moved] = groups.splice(index, 1);
+    groups.splice(target, 0, moved);
+  });
+}
+
+function updateAccordionGroup(index: number, field: 'title' | 'anchorId', value: string): void {
+  commit((draft) => {
+    const group = (draft as AccordionProps).groups?.[index];
+    if (!group) return;
+    if (field === 'anchorId') {
+      const clean = sanitizeAnchorInput(value);
+      if (clean) group.anchorId = clean;
+      else delete group.anchorId;
+    } else {
+      group.title = value;
+    }
+  });
+}
+
+function updateAccordionItemGroup(index: number, groupId: string): void {
+  commit((draft) => {
+    const item = (draft as AccordionProps).items[index];
+    if (!item) return;
+    if (groupId) item.groupId = groupId;
+    else delete item.groupId;
+  });
+}
+
+function updateAccordionItemAnchor(index: number, value: string): void {
+  commit((draft) => {
+    const item = (draft as AccordionProps).items[index];
+    if (!item) return;
+    const clean = sanitizeAnchorInput(value);
+    if (clean) item.anchorId = clean;
+    else delete item.anchorId;
+  });
+}
+
+function updateAccordionItemRelatedAnchors(index: number, value: string[]): void {
+  commit((draft) => {
+    const item = (draft as AccordionProps).items[index];
+    if (!item) return;
+    const list = Array.from(new Set((value ?? []).map((entry) => entry.trim()).filter(Boolean)));
+    if (list.length > 0) item.relatedAnchors = list;
+    else delete item.relatedAnchors;
   });
 }
 
@@ -772,39 +922,73 @@ function setTableColumnField<K extends keyof TableColumn>(
   });
 }
 
+function createBlankTableCell(): TableCell {
+  return {
+    id: `cell_${uuidv4()}`,
+    title: '',
+    subtitle: '',
+    iconUrl: '',
+    titleColor: '',
+    subtitleColor: '',
+  };
+}
+
 function addTableColumn(): void {
   commit((draft) => {
     const table = draft as TableProps;
+    const oldColumnCount = table.columns.length;
     table.columns.push({ id: `column_${uuidv4()}`, title: `列 ${table.columns.length + 1}`, width: 1 });
-    for (const row of table.rows) {
-      row.cells.push({
-        id: `cell_${uuidv4()}`,
-        title: '',
-        subtitle: '',
-        iconUrl: '',
-        titleColor: '',
-        subtitleColor: '',
-      });
-    }
+    table.rows = adjustSpansForColumnInsert(table.rows, oldColumnCount, oldColumnCount, () => createBlankTableCell());
   });
 }
 
 function removeTableColumn(columnIndex: number): void {
   commit((draft) => {
     const table = draft as TableProps;
-    if (table.columns.length <= 1) return;
+    if (table.columns.length <= 1 || !table.columns[columnIndex]) return;
+    const oldColumnCount = table.columns.length;
     table.columns.splice(columnIndex, 1);
-    for (const row of table.rows) {
-      row.cells.splice(columnIndex, 1);
-    }
+    table.rows = adjustSpansForColumnRemove(table.rows, oldColumnCount, columnIndex);
   });
 }
 
-function setSelectedTableCellField(field: 'note' | 'source' | 'sourceUrl', value: string): void {
-  const selection = props.tableSelection;
-  if (!selection || selection.kind !== 'cell') return;
+function addTableRow(): void {
   commit((draft) => {
-    const cell = (draft as TableProps).rows[selection.rowIndex]?.cells[selection.columnIndex];
+    const table = draft as TableProps;
+    const newRow = {
+      id: `row_${uuidv4()}`,
+      cells: table.columns.map(() => createBlankTableCell()),
+    };
+    table.rows = adjustSpansForRowInsert(table.rows, table.columns.length, table.rows.length, newRow).rows;
+  });
+}
+
+function removeTableRow(rowIndex?: number): void {
+  const targetIndex = rowIndex ?? (props.tableSelection?.kind === 'cell' ? props.tableSelection.rowIndex : -1);
+  commit((draft) => {
+    const table = draft as TableProps;
+    if (targetIndex < 0 || targetIndex >= table.rows.length) return;
+    table.rows = adjustSpansForRowRemove(table.rows, table.columns.length, targetIndex);
+  });
+}
+
+function findSelectedAnchorCoordsInDraft(table: TableProps): { rowIndex: number; columnIndex: number } | null {
+  const selection = props.tableSelection;
+  if (!selection || selection.kind !== 'cell') return null;
+  const anchor = getTableSpanMatrix(table.rows, table.columns.length).matrix[selection.rowIndex]?.[
+    selection.columnIndex
+  ];
+  if (anchor) return { rowIndex: anchor.rowIndex, columnIndex: anchor.columnIndex };
+  return { rowIndex: selection.rowIndex, columnIndex: selection.columnIndex };
+}
+
+function setSelectedTableCellField(field: 'note' | 'source' | 'sourceUrl', value: string): void {
+  if (!props.tableSelection || props.tableSelection.kind !== 'cell') return;
+  commit((draft) => {
+    const table = draft as TableProps;
+    const coords = findSelectedAnchorCoordsInDraft(table);
+    if (!coords) return;
+    const cell = table.rows[coords.rowIndex]?.cells[coords.columnIndex];
     if (cell) {
       cell[field] = value;
     }
@@ -813,16 +997,66 @@ function setSelectedTableCellField(field: 'note' | 'source' | 'sourceUrl', value
 
 /** 更新选中单元格的颜色覆盖（空字符串表示沿用全局） */
 function setSelectedTableCellColor(field: 'titleColor' | 'subtitleColor', value: string): void {
-  const selection = props.tableSelection;
-  if (!selection || selection.kind !== 'cell') {
+  if (!props.tableSelection || props.tableSelection.kind !== 'cell') {
     return;
   }
   commit((draft) => {
-    const cell = (draft as TableProps).rows[selection.rowIndex]?.cells[selection.columnIndex];
+    const table = draft as TableProps;
+    const coords = findSelectedAnchorCoordsInDraft(table);
+    if (!coords) return;
+    const cell = table.rows[coords.rowIndex]?.cells[coords.columnIndex];
     if (cell) {
       cell[field] = value;
     }
   });
+}
+
+function mergeSelectedTableCell(direction: 'down' | 'right'): void {
+  const selection = props.tableSelection;
+  if (!selection || selection.kind !== 'cell') {
+    ElMessage.info('请先点击表格中的一个单元格');
+    return;
+  }
+  const result = mergeTableCellDirection(
+    tableProps.value.rows,
+    tableProps.value.columns.length,
+    selection.rowIndex,
+    selection.columnIndex,
+    direction,
+  );
+  if (!result.changed) {
+    ElMessage.info('已达表格边界或相邻存在其他合并区域，无法继续扩展');
+    return;
+  }
+  commit((draft) => {
+    (draft as TableProps).rows = result.rows;
+  });
+}
+
+function unmergeSelectedTableCell(): void {
+  const selection = props.tableSelection;
+  if (!selection || selection.kind !== 'cell') {
+    ElMessage.info('请先点击表格中的一个单元格');
+    return;
+  }
+  commit((draft) => {
+    const table = draft as TableProps;
+    table.rows = unmergeTableCell(table.rows, selection.rowIndex, selection.columnIndex);
+  });
+}
+
+function mergeCurrentColumnSameValues(): void {
+  const colIndex = currentMergeColumnIndex.value;
+  const currentRows = tableProps.value.rows;
+  const nextRows = mergeAdjacentSameColumnValues(currentRows, colIndex, tableProps.value.columns.length);
+  if (JSON.stringify(nextRows) === JSON.stringify(currentRows)) {
+    ElMessage.info(`第 ${colIndex + 1} 列没有可合并的相邻相同非空文本`);
+    return;
+  }
+  commit((draft) => {
+    (draft as TableProps).rows = nextRows;
+  });
+  ElMessage.success(`已完成第 ${colIndex + 1} 列相邻相同文本合并`);
 }
 
 /** 时间线节点：属性面板按原始添加顺序展示，避免修改时间时节点跳动；时间排序仅作用于画布渲染 */
@@ -939,6 +1173,65 @@ function setTimelineNodeLogoNumber(
     } else {
       delete node[field];
     }
+  });
+}
+
+const timelineTracks = computed<TimelineTrack[]>(() => timelineProps.value?.tracks ?? []);
+const isTimelineMultiTrack = computed(() => timelineTracks.value.length >= 2);
+
+function addTimelineTrack(): void {
+  commit((draft) => {
+    const timeline = draft as TimelineProps;
+    if (!Array.isArray(timeline.tracks)) timeline.tracks = [];
+    timeline.tracks.push({
+      id: `track_${uuidv4()}`,
+      name: `轨道 ${timeline.tracks.length + 1}`,
+      color: '',
+    });
+  });
+}
+
+function removeTimelineTrack(index: number): void {
+  commit((draft) => {
+    const timeline = draft as TimelineProps;
+    if (!timeline.tracks || !timeline.tracks[index]) return;
+    const removedId = timeline.tracks[index].id;
+    timeline.tracks.splice(index, 1);
+    const firstRemainingId = timeline.tracks[0]?.id || '';
+    for (const node of timeline.nodes) {
+      if (node.trackId !== removedId) continue;
+      if (firstRemainingId) node.trackId = firstRemainingId;
+      else delete node.trackId;
+    }
+  });
+}
+
+function moveTimelineTrack(index: number, offset: -1 | 1): void {
+  commit((draft) => {
+    const tracks = (draft as TimelineProps).tracks;
+    if (!tracks) return;
+    const target = index + offset;
+    if (target < 0 || target >= tracks.length) return;
+    const [moved] = tracks.splice(index, 1);
+    tracks.splice(target, 0, moved);
+  });
+}
+
+function setTimelineTrackField(index: number, field: 'name' | 'color', value: string): void {
+  commit((draft) => {
+    const track = (draft as TimelineProps).tracks?.[index];
+    if (!track) return;
+    if (field === 'name') track.name = value;
+    else track.color = value;
+  });
+}
+
+function setTimelineNodeTrack(nodeId: string, value: string): void {
+  commit((draft) => {
+    const node = (draft as TimelineProps).nodes.find((item) => item.id === nodeId);
+    if (!node) return;
+    if (value) node.trackId = value;
+    else delete node.trackId;
   });
 }
 
@@ -1886,7 +2179,7 @@ function removeComparisonSection(index: number): void {
 function addComparisonColumn(): void {
   commit((draft) => {
     const board = draft as ComparisonBoardProps;
-    if (board.columns.length >= 4) return;
+    if (board.columns.length >= MAX_COMPARISON_COLUMNS) return;
     const col: ComparisonColumn = {
       id: `col_${uuidv4()}`,
       title: `方案 ${board.columns.length + 1}`,
@@ -1961,6 +2254,193 @@ function setComparisonCellText(
     const cell = row.cells[colId] ?? { title: '' };
     cell[field] = value;
     row.cells[colId] = cell;
+  });
+}
+
+const CELL_CHART_OPTIONS: Array<{ label: string; type: ComponentType }> = [
+  { label: '折线图', type: ComponentType.LineChart },
+  { label: '柱状图', type: ComponentType.BarChart },
+  { label: '面积图', type: ComponentType.AreaChart },
+  { label: 'K线图', type: ComponentType.CandlestickChart },
+  { label: '矩形面积图', type: ComponentType.TreemapChart },
+  { label: '饼状图', type: ComponentType.PieChart },
+  { label: '雷达图', type: ComponentType.RadarChart },
+  { label: '仪表盘', type: ComponentType.GaugeChart },
+  { label: '矩阵坐标图', type: ComponentType.MatrixChart },
+  { label: '象形柱图', type: ComponentType.PictorialBarChart },
+];
+
+const cellEmbedTypeDrafts = ref<Record<string, string>>({});
+const cellRichTextareas = new Map<string, HTMLTextAreaElement>();
+
+function comparisonCellUiKey(sectionIndex: number, rowIndex: number, colId: string): string {
+  return `${sectionIndex}:${rowIndex}:${colId}`;
+}
+
+function getCellEmbedTypeDraft(sectionIndex: number, rowIndex: number, colId: string): ComponentType {
+  const raw = cellEmbedTypeDrafts.value[comparisonCellUiKey(sectionIndex, rowIndex, colId)];
+  const found = CELL_CHART_OPTIONS.find((opt) => opt.type === raw);
+  return found ? found.type : ComponentType.LineChart;
+}
+
+function setCellEmbedTypeDraft(
+  sectionIndex: number,
+  rowIndex: number,
+  colId: string,
+  value: string,
+): void {
+  cellEmbedTypeDrafts.value[comparisonCellUiKey(sectionIndex, rowIndex, colId)] = value;
+}
+
+function getCellChartLabel(type: ComponentType): string {
+  return CELL_CHART_OPTIONS.find((opt) => opt.type === type)?.label ?? type;
+}
+
+function setComparisonColumnMinWidth(value: number | undefined): void {
+  const num = typeof value === 'number' && Number.isFinite(value) ? Math.round(value) : 0;
+  setComparisonBoardField('columnMinWidth', Math.min(400, Math.max(0, num)));
+}
+
+function commitComparisonCellRichText(
+  sectionIndex: number,
+  rowIndex: number,
+  colId: string,
+  value: string,
+): void {
+  const cleaned = value.trim() ? sanitizeRichTextHtml(value).html : '';
+  commit((draft) => {
+    const row = (draft as ComparisonBoardProps).sections[sectionIndex]?.rows[rowIndex];
+    if (!row) return;
+    const cell = row.cells[colId] ?? { title: '' };
+    if (cleaned.trim()) cell.richText = cleaned;
+    else delete cell.richText;
+    row.cells[colId] = cell;
+  });
+}
+
+function resolveNativeTextarea(el: unknown): HTMLTextAreaElement | null {
+  if (!el) return null;
+  if (el instanceof HTMLTextAreaElement) return el;
+  const host = el as {
+    $el?: HTMLElement;
+    textarea?: HTMLTextAreaElement;
+    ref?: HTMLTextAreaElement;
+  };
+  if (host.textarea instanceof HTMLTextAreaElement) return host.textarea;
+  if (host.ref instanceof HTMLTextAreaElement) return host.ref;
+  return host.$el?.querySelector('textarea') ?? null;
+}
+
+function setCellRichTextareaRef(
+  el: unknown,
+  sectionIndex: number,
+  rowIndex: number,
+  colId: string,
+): void {
+  const key = comparisonCellUiKey(sectionIndex, rowIndex, colId);
+  const ta = resolveNativeTextarea(el);
+  if (ta) cellRichTextareas.set(key, ta);
+  else cellRichTextareas.delete(key);
+}
+
+function formatComparisonCellRichText(
+  sectionIndex: number,
+  rowIndex: number,
+  colId: string,
+  action: 'bold' | 'italic' | 'list' | 'clear',
+): void {
+  const row = comparisonBoardProps.value.sections[sectionIndex]?.rows[rowIndex];
+  if (!row) return;
+  const raw = row.cells[colId]?.richText ?? '';
+  const key = comparisonCellUiKey(sectionIndex, rowIndex, colId);
+  const ta = cellRichTextareas.get(key);
+  let start = ta ? Math.max(0, Math.min(raw.length, ta.selectionStart)) : raw.length;
+  let end = ta ? Math.max(0, Math.min(raw.length, ta.selectionEnd)) : raw.length;
+  if (start > end) [start, end] = [end, start];
+  const selected = raw.slice(start, end);
+
+  let nextHtml = raw;
+  let caretPos = end;
+  if (action === 'bold') {
+    nextHtml = `${raw.slice(0, start)}<strong>${selected}</strong>${raw.slice(end)}`;
+    caretPos = start + 8 + selected.length;
+  } else if (action === 'italic') {
+    nextHtml = `${raw.slice(0, start)}<em>${selected}</em>${raw.slice(end)}`;
+    caretPos = start + 4 + selected.length;
+  } else if (action === 'list') {
+    const lines = selected ? selected.split(/\r?\n/) : ['列表项'];
+    const listHtml = `<ul>${lines.map((line) => `<li>${line}</li>`).join('')}</ul>`;
+    nextHtml = `${raw.slice(0, start)}${listHtml}${raw.slice(end)}`;
+    caretPos = start + listHtml.length;
+  } else {
+    const target = selected || raw;
+    const stripped = target.replace(/<\/?[^>]+>/g, '');
+    nextHtml = selected
+      ? `${raw.slice(0, start)}${stripped}${raw.slice(end)}`
+      : stripped;
+    caretPos = selected ? start + stripped.length : nextHtml.length;
+  }
+
+  const sanitized = sanitizeRichTextHtml(nextHtml).html;
+  commit((draft) => {
+    const draftRow = (draft as ComparisonBoardProps).sections[sectionIndex]?.rows[rowIndex];
+    if (!draftRow) return;
+    const cell = draftRow.cells[colId] ?? { title: '' };
+    if (sanitized.trim()) cell.richText = sanitized;
+    else delete cell.richText;
+    draftRow.cells[colId] = cell;
+  });
+
+  nextTick(() => {
+    const el = cellRichTextareas.get(key);
+    if (el) {
+      el.focus();
+      try {
+        el.setSelectionRange(Math.min(caretPos, el.value.length), Math.min(caretPos, el.value.length));
+      } catch {
+        // 忽略不支持选区的环境
+      }
+    }
+  });
+}
+
+function getComparisonCellRichPreview(
+  sectionIndex: number,
+  rowIndex: number,
+  colId: string,
+): string {
+  return comparisonBoardProps.value.sections[sectionIndex]?.rows[rowIndex]?.cells[colId]?.richText ?? '';
+}
+
+function addComparisonCellEmbed(sectionIndex: number, rowIndex: number, colId: string): void {
+  const type = getCellEmbedTypeDraft(sectionIndex, rowIndex, colId);
+  const created = createDefaultPropsForComponentType(type, `${type}_${uuidv4()}`);
+  created.height = 240;
+  created.x = 0;
+  created.y = 0;
+  delete created.parentId;
+  commit((draft) => {
+    const row = (draft as ComparisonBoardProps).sections[sectionIndex]?.rows[rowIndex];
+    if (!row) return;
+    const cell = row.cells[colId] ?? { title: '' };
+    if (!Array.isArray(cell.embeds)) cell.embeds = [];
+    cell.embeds.push(created);
+    row.cells[colId] = cell;
+  });
+}
+
+function removeComparisonCellEmbed(
+  sectionIndex: number,
+  rowIndex: number,
+  colId: string,
+  embedIndex: number,
+): void {
+  commit((draft) => {
+    const row = (draft as ComparisonBoardProps).sections[sectionIndex]?.rows[rowIndex];
+    const embeds = row?.cells[colId]?.embeds;
+    if (embeds && embedIndex >= 0 && embedIndex < embeds.length) {
+      embeds.splice(embedIndex, 1);
+    }
   });
 }
 
@@ -2044,6 +2524,13 @@ function setStatItemColor(index: number, value: string | null): void {
     const item = (draft as StatGridProps).items[index];
     if (item) item.color = value || '';
   });
+}
+
+function getStatTrendPreview(item: StatItem): string {
+  const result = resolveStatTrend(item);
+  if (!result) return '基期无效（或为 0）且无手填趋势，不显示趋势行';
+  const arrow = result.direction === 'up' ? '↑' : result.direction === 'down' ? '↓' : '→';
+  return `${arrow} ${result.text}`;
 }
 
 /** 向多头像层叠节点追加头像 URL */
@@ -2270,6 +2757,7 @@ const setProfileCardField = createFieldSetter<ProfileCardProps>();
 const setSectionHeadingField = createFieldSetter<SectionHeadingProps>();
 const setTocField = createFieldSetter<TocProps>();
 const setSourceListField = createFieldSetter<SourceListProps>();
+const setNoteListField = createFieldSetter<NoteListProps>();
 
 const SOURCE_FONT_OPTIONS = [
   { label: '默认字体（跟随主题）', value: '' },
@@ -2405,6 +2893,43 @@ function removeSourceItem(index: number): void {
 function moveSourceItem(index: number, delta: number): void {
   commit((draft) => {
     moveArrayItem((draft as SourceListProps).items, index, delta);
+  });
+}
+
+function addNoteItem(): void {
+  commit((draft) => {
+    const list = draft as NoteListProps;
+    if (!Array.isArray(list.items)) list.items = [];
+    list.items.push({
+      id: `note_${uuidv4()}`,
+      kind: 'inference',
+      label: '',
+      content: '',
+      sourceId: '',
+    });
+  });
+}
+
+function removeNoteItem(index: number): void {
+  commit((draft) => {
+    (draft as NoteListProps).items.splice(index, 1);
+  });
+}
+
+function moveNoteItem(index: number, delta: number): void {
+  commit((draft) => {
+    moveArrayItem((draft as NoteListProps).items, index, delta);
+  });
+}
+
+function setNoteItemField<K extends keyof NoteItem>(
+  index: number,
+  key: K,
+  value: NoteItem[K],
+): void {
+  commit((draft) => {
+    const item = (draft as NoteListProps).items[index];
+    if (item) item[key] = value;
   });
 }
 
@@ -3042,6 +3567,41 @@ function handleCollapseChange(value: string | number | Array<string | number>): 
               @update:model-value="(value: boolean | string | number) => setTimelineField('expandable', Boolean(value))"
             />
           </el-form-item>
+          <div class="table-sub-title">轨道分组（多轨编年，{{ timelineTracks.length }} 条）</div>
+          <div class="table-selection-hint" style="margin-bottom:8px">
+            配置 2 条及以上轨道后启用并列多轨编年（如「制度线 / 技术线」）；0 或 1 条轨道保持原单轨表现。多轨泳道内统一纵向左轴右卡，窄屏自动纵向堆叠各泳道。
+          </div>
+          <el-button size="small" plain style="margin-bottom:8px" @click="addTimelineTrack">添加轨道</el-button>
+          <div
+            v-for="(track, trackIndex) in timelineTracks"
+            :key="track.id"
+            class="list-item"
+          >
+            <div class="list-item-header">
+              <span class="list-item-title">轨道 {{ trackIndex + 1 }}</span>
+              <div style="display:flex; align-items:center; gap:4px">
+                <el-button link size="small" :disabled="trackIndex === 0" @click="moveTimelineTrack(trackIndex, -1)">上移</el-button>
+                <el-button link size="small" :disabled="trackIndex >= timelineTracks.length - 1" @click="moveTimelineTrack(trackIndex, 1)">下移</el-button>
+                <el-button type="danger" link size="small" @click="removeTimelineTrack(trackIndex)">删除</el-button>
+              </div>
+            </div>
+            <el-form-item label="轨道名称">
+              <el-input
+                :model-value="track.name"
+                placeholder="如：制度线 / 技术线"
+                @update:model-value="(value: string) => setTimelineTrackField(trackIndex, 'name', value)"
+              />
+            </el-form-item>
+            <el-form-item label="轨道颜色">
+              <div class="table-color-field">
+                <el-color-picker
+                  :model-value="track.color || ''"
+                  @update:model-value="(value: string | null) => setTimelineTrackField(trackIndex, 'color', value || '')"
+                />
+                <span class="table-color-hint">留空跟随主题强调色</span>
+              </div>
+            </el-form-item>
+          </div>
           <div
             v-for="(node, index) in timelineNodeList"
             :key="node.id"
@@ -3077,7 +3637,25 @@ function handleCollapseChange(value: string | number | Array<string | number>): 
                 @update:model-value="(value: string) => setTimelineNodeField(node.id, 'description', value)"
               />
             </el-form-item>
-            <el-form-item label="节点位置">
+            <el-form-item v-if="timelineTracks.length > 0" label="所属轨道">
+              <div class="table-color-field" style="width:100%">
+                <el-select
+                  style="flex:1"
+                  placeholder="默认归入首轨"
+                  :model-value="node.trackId && timelineTracks.some((t) => t.id === node.trackId) ? node.trackId : ''"
+                  @update:model-value="(value: string) => setTimelineNodeTrack(node.id, value)"
+                >
+                  <el-option label="默认（归入首轨）" value="" />
+                  <el-option
+                    v-for="track in timelineTracks"
+                    :key="track.id"
+                    :label="track.name || track.id"
+                    :value="track.id"
+                  />
+                </el-select>
+              </div>
+            </el-form-item>
+            <el-form-item v-if="!isTimelineMultiTrack" label="节点位置">
               <el-radio-group
                 :model-value="getTimelineNodePosition(node)"
                 @update:model-value="(value: string | number | boolean | undefined) => setTimelineNodePosition(node.id, value)"
@@ -3334,7 +3912,7 @@ function handleCollapseChange(value: string | number | Array<string | number>): 
               <el-option label="圆点下方（经典）" value="axis-below" />
               <el-option label="贴圆点外侧（实时新闻）" value="beside-dot" />
               <el-option label="内容卡片顶部" value="content-top" />
-              <el-option label="轴对侧分栏（融资/大事记双侧）" value="opposite-side" />
+              <el-option label="轴对侧分栏（融资/大事记双侧）" value="opposite-side" :disabled="isTimelineMultiTrack" />
             </el-select>
           </el-form-item>
           <el-form-item label="节点排序">
@@ -3355,7 +3933,7 @@ function handleCollapseChange(value: string | number | Array<string | number>): 
               <el-radio value="horizontal">水平</el-radio>
             </el-radio-group>
           </el-form-item>
-          <el-form-item label="左右交替">
+          <el-form-item v-if="!isTimelineMultiTrack" label="左右交替">
             <div class="table-color-field">
               <el-switch
                 :model-value="timelineProps.alternate ?? false"
@@ -3363,6 +3941,9 @@ function handleCollapseChange(value: string | number | Array<string | number>): 
               />
               <span class="table-color-hint">垂直左右/水平上下交替分布</span>
             </div>
+          </el-form-item>
+          <el-form-item v-else label="多轨版式">
+            <span class="table-color-hint">多轨泳道内统一左轴右卡（隐藏左右位置与交替设置）</span>
           </el-form-item>
           <el-form-item label="内容卡片">
             <el-select
@@ -4019,7 +4600,31 @@ function handleCollapseChange(value: string | number | Array<string | number>): 
               </el-form-item>
             </template>
           </div>
-          <el-button class="add-button" plain @click="addTableColumn">新增列</el-button>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px">
+            <el-button class="add-button" plain style="margin-left:0" @click="addTableColumn">新增列</el-button>
+            <el-button class="add-button" plain style="margin-left:0" @click="addTableRow">新增行</el-button>
+            <el-button
+              class="add-button"
+              plain
+              type="danger"
+              style="margin-left:0"
+              :disabled="!isTableCellSelected || tableProps.rows.length === 0"
+              @click="removeTableRow()"
+            >删除选中行</el-button>
+          </div>
+
+          <div class="table-sub-title">单元格合并</div>
+          <div class="table-selection-hint" style="margin-bottom:8px">
+            合并保留主格内容，被合并格原文字保留，取消合并可恢复。{{ isTableCellSelected ? '当前已选中单元格。' : '请先点击画布中的表格单元格。' }}
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:8px">
+            <el-button size="small" plain :disabled="!isTableCellSelected" @click="mergeSelectedTableCell('down')">向下合并 1 行</el-button>
+            <el-button size="small" plain :disabled="!isTableCellSelected" @click="mergeSelectedTableCell('right')">向右合并 1 列</el-button>
+            <el-button size="small" plain :disabled="!isTableCellSelected" @click="unmergeSelectedTableCell">取消合并</el-button>
+          </div>
+          <el-button size="small" plain style="margin-bottom:12px" @click="mergeCurrentColumnSameValues">
+            第 {{ currentMergeColumnIndex + 1 }} 列相邻相同文本自动合并
+          </el-button>
 
           <template v-if="selectedTableCell">
             <div class="table-sub-title">
@@ -4453,6 +5058,16 @@ function handleCollapseChange(value: string | number | Array<string | number>): 
               <el-radio value="scroll">横向滚动</el-radio>
             </el-radio-group>
           </el-form-item>
+          <el-form-item label="单列最小宽度">
+            <el-input-number
+              :model-value="comparisonBoardProps.columnMinWidth ?? 0"
+              :min="0"
+              :max="400"
+              :step="10"
+              @update:model-value="setComparisonColumnMinWidth"
+            />
+            <div class="table-color-hint">px，0 为自动（默认 150）；&gt;4 列或设置最小宽度后超宽内容在对照板内部横向滚动</div>
+          </el-form-item>
           <el-form-item label="底部来源">
             <el-input
               :model-value="comparisonBoardProps.footerName ?? ''"
@@ -4468,8 +5083,11 @@ function handleCollapseChange(value: string | number | Array<string | number>): 
             />
           </el-form-item>
 
-          <div class="table-sub-title">对照列（{{ comparisonBoardProps.columns.length }} / 2–4 列）</div>
-          <el-button class="add-button" plain :disabled="comparisonBoardProps.columns.length >= 4" @click="addComparisonColumn">添加对照列</el-button>
+          <div class="table-sub-title">对照列（{{ comparisonBoardProps.columns.length }} / 2–8 列）</div>
+          <el-button class="add-button" plain :disabled="comparisonBoardProps.columns.length >= MAX_COMPARISON_COLUMNS" @click="addComparisonColumn">添加对照列</el-button>
+          <div v-if="comparisonBoardProps.columns.length > 4" class="table-color-hint" style="margin: 4px 0 8px;">
+            当前超过 4 列，非堆叠状态下已启用组件内部横向滚动防挤压（最多支持添加至 8 列）。
+          </div>
           <div v-for="(col, colIndex) in comparisonBoardProps.columns" :key="col.id" class="list-item">
             <div class="list-item-header">
               <span class="list-item-title">第 {{ colIndex + 1 }} 列</span>
@@ -4555,6 +5173,30 @@ function handleCollapseChange(value: string | number | Array<string | number>): 
                 <el-form-item label="副文本">
                   <el-input :model-value="row.cells[col.id]?.subtitle ?? ''" clearable @update:model-value="(value: string) => setComparisonCellText(sectionIndex, rowIndex, col.id, 'subtitle', value)" />
                 </el-form-item>
+                <el-form-item label="单元格富文本">
+                  <div style="width:100%;">
+                    <el-input
+                      :ref="(el: unknown) => setCellRichTextareaRef(el, sectionIndex, rowIndex, col.id)"
+                      type="textarea"
+                      :rows="4"
+                      :model-value="row.cells[col.id]?.richText || ''"
+                      placeholder="可选富文本 HTML（非空时优先于主文本/副文本显示）"
+                      @change="(value: string) => commitComparisonCellRichText(sectionIndex, rowIndex, col.id, value)"
+                    />
+                    <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;">
+                      <el-button size="small" plain style="margin-left:0;" @mousedown.prevent @click.stop="formatComparisonCellRichText(sectionIndex, rowIndex, col.id, 'bold')">加粗</el-button>
+                      <el-button size="small" plain style="margin-left:0;" @mousedown.prevent @click.stop="formatComparisonCellRichText(sectionIndex, rowIndex, col.id, 'italic')">斜体</el-button>
+                      <el-button size="small" plain style="margin-left:0;" @mousedown.prevent @click.stop="formatComparisonCellRichText(sectionIndex, rowIndex, col.id, 'list')">列表</el-button>
+                      <el-button size="small" plain style="margin-left:0;" @mousedown.prevent @click.stop="formatComparisonCellRichText(sectionIndex, rowIndex, col.id, 'clear')">清除标签</el-button>
+                    </div>
+                    <div
+                      v-if="getComparisonCellRichPreview(sectionIndex, rowIndex, col.id)"
+                      v-html="getComparisonCellRichPreview(sectionIndex, rowIndex, col.id)"
+                      style="margin-top:6px;padding:6px 8px;border:1px solid #dcdfe6;border-radius:4px;font-size:12px;line-height:1.5;max-height:140px;overflow:auto;background:#fafafa;box-sizing:border-box;"
+                    ></div>
+                    <div class="table-color-hint">失焦自动清洗提交并触发撤销合并；选中文字后可点上方按钮加标签；富文本非空时优先显示</div>
+                  </div>
+                </el-form-item>
                 <el-form-item label="媒体标识">
                   <el-input
                     type="textarea"
@@ -4568,6 +5210,33 @@ function handleCollapseChange(value: string | number | Array<string | number>): 
                     @picked="(url: string) => appendComparisonLogoUrl(sectionIndex, rowIndex, col.id, url)"
                   />
                 </el-form-item>
+                <div class="table-sub-title" style="margin-top:6px;">
+                  内嵌图表（{{ row.cells[col.id]?.embeds?.length ?? 0 }}）
+                </div>
+                <div style="display:flex;gap:6px;align-items:center;margin-bottom:6px;">
+                  <el-select
+                    :model-value="getCellEmbedTypeDraft(sectionIndex, rowIndex, col.id)"
+                    style="flex:1;min-width:0;"
+                    @update:model-value="(value: string) => setCellEmbedTypeDraft(sectionIndex, rowIndex, col.id, value)"
+                  >
+                    <el-option
+                      v-for="opt in CELL_CHART_OPTIONS"
+                      :key="opt.type"
+                      :label="opt.label"
+                      :value="opt.type"
+                    />
+                  </el-select>
+                  <el-button size="small" plain @click="addComparisonCellEmbed(sectionIndex, rowIndex, col.id)">添加内嵌图表</el-button>
+                </div>
+                <div
+                  v-for="(embed, embedIndex) in (row.cells[col.id]?.embeds ?? [])"
+                  :key="embed.id"
+                  style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 6px;border:1px solid #ebeef5;border-radius:4px;margin-bottom:4px;font-size:12px;"
+                >
+                  <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ getCellChartLabel(embed.type) }}：{{ embed.name || embed.id }}</span>
+                  <el-button type="danger" link size="small" @click="removeComparisonCellEmbed(sectionIndex, rowIndex, col.id, embedIndex)">移除</el-button>
+                </div>
+                <div class="table-color-hint">仅支持 10 种图表；点击画布单元格内的图表可选中并在此处编辑完整属性（也可按 Delete 删除）</div>
               </div>
               <el-form-item label="差异高亮">
                 <el-select
@@ -4984,6 +5653,12 @@ function handleCollapseChange(value: string | number | Array<string | number>): 
               <el-radio :value="3">H2 + H3</el-radio>
             </el-radio-group>
           </el-form-item>
+          <el-form-item label="收录富文本 H2/H3 与小标题">
+            <el-switch
+              :model-value="tocProps.includeRichTextHeadings !== false"
+              @update:model-value="(value: boolean | string | number) => setTocField('includeRichTextHeadings', Boolean(value))"
+            />
+          </el-form-item>
           <el-form-item label="阅读进度条">
             <el-switch
               :model-value="tocProps.showProgress ?? false"
@@ -5246,6 +5921,93 @@ function handleCollapseChange(value: string | number | Array<string | number>): 
           </div>
         </el-collapse-item>
 
+        <!-- 推断/未核实说明 -->
+        <el-collapse-item
+          v-if="componentType === ComponentType.NoteList"
+          title="推断/未核实说明属性"
+          name="noteList"
+        >
+          <el-form-item label="列表标题">
+            <el-input
+              :model-value="noteListProps.title ?? ''"
+              placeholder="推断与未核实说明"
+              @update:model-value="(value: string) => setNoteListField('title', value)"
+            />
+          </el-form-item>
+          <el-form-item label="显示关联信源">
+            <el-switch
+              :model-value="noteListProps.showSource !== false"
+              @update:model-value="(value: boolean | string | number) => setNoteListField('showSource', Boolean(value))"
+            />
+          </el-form-item>
+          <el-form-item label="显示正文定位">
+            <el-switch
+              :model-value="noteListProps.showBodyLocate !== false"
+              @update:model-value="(value: boolean | string | number) => setNoteListField('showBodyLocate', Boolean(value))"
+            />
+          </el-form-item>
+          <el-form-item label="强调色">
+            <div class="table-color-field">
+              <el-color-picker
+                :model-value="noteListProps.accentColor || ''"
+                @update:model-value="(value: string | null) => setNoteListField('accentColor', toText(value))"
+              />
+              <span class="table-color-hint">留空跟随主题强调色</span>
+            </div>
+          </el-form-item>
+
+          <div class="table-sub-title">说明条目（{{ noteListProps.items.length }}）</div>
+          <el-button class="add-button" plain @click="addNoteItem">添加说明</el-button>
+          <div v-for="(item, index) in noteListProps.items" :key="item.id" class="list-item">
+            <div class="list-item-header">
+              <span class="list-item-title">[{{ index + 1 }}] {{ item.kind === 'inference' ? '推断' : '未核实' }}</span>
+              <div class="list-item-actions">
+                <el-button size="small" link :disabled="index === 0" @click="moveNoteItem(index, -1)">上移</el-button>
+                <el-button size="small" link :disabled="index === noteListProps.items.length - 1" @click="moveNoteItem(index, 1)">下移</el-button>
+                <el-button size="small" link type="danger" @click="removeNoteItem(index)">删除</el-button>
+              </div>
+            </div>
+            <el-select
+              :model-value="item.kind"
+              class="mb-6" style="width: 100%"
+              placeholder="说明类型"
+              @update:model-value="(value: string) => setNoteItemField(index, 'kind', value === 'inference' ? 'inference' : 'unverified')"
+            >
+              <el-option label="推断（inference）" value="inference" />
+              <el-option label="未核实（unverified）" value="unverified" />
+            </el-select>
+            <el-input
+              :model-value="item.label ?? ''"
+              placeholder="自定义角标短标签（留空显示 推断/未核实）"
+              class="mb-6"
+              @update:model-value="(value: string) => setNoteItemField(index, 'label', value)"
+            />
+            <el-input
+              :model-value="item.content"
+              type="textarea"
+              :rows="3"
+              placeholder="推断依据或未核实说明正文"
+              class="mb-6"
+              @update:model-value="(value: string) => setNoteItemField(index, 'content', value)"
+            />
+            <el-select
+              :model-value="item.sourceId ?? ''"
+              placeholder="关联信源（可选，可清空）"
+              clearable
+              filterable
+              class="mb-6" style="width: 100%"
+              @update:model-value="(value: string) => setNoteItemField(index, 'sourceId', value || '')"
+            >
+              <el-option
+                v-for="source in availableSourceOptions"
+                :key="source.id"
+                :label="source.title"
+                :value="source.id"
+              />
+            </el-select>
+          </div>
+        </el-collapse-item>
+
         <!-- 数字看板 -->
         <el-collapse-item
           v-if="componentType === ComponentType.StatGrid"
@@ -5358,23 +6120,54 @@ function handleCollapseChange(value: string | number | Array<string | number>): 
                 @update:model-value="(value: string) => setStatItemField(index, 'label', value)"
               />
             </el-form-item>
-            <el-form-item label="趋势文字">
-              <el-input
-                :model-value="item.trend ?? ''"
-                placeholder="如 +38%（可选）"
-                @update:model-value="(value: string) => setStatItemField(index, 'trend', value)"
-              />
-            </el-form-item>
-            <el-form-item label="趋势方向">
+            <el-form-item label="趋势方式">
               <el-select
-                :model-value="item.trendDirection ?? 'flat'"
-                @update:model-value="(value: string) => setStatItemField(index, 'trendDirection', value === 'up' ? 'up' : value === 'down' ? 'down' : 'flat')"
+                :model-value="item.trendMode ?? 'manual'"
+                @update:model-value="(value: string) => setStatItemField(index, 'trendMode', value === 'auto' ? 'auto' : 'manual')"
               >
-                <el-option label="上升（绿色 success）" value="up" />
-                <el-option label="下降（红色 danger）" value="down" />
-                <el-option label="持平/中性（灰）" value="flat" />
+                <el-option label="手动填写" value="manual" />
+                <el-option label="按基期值自动计算" value="auto" />
               </el-select>
             </el-form-item>
+            <template v-if="(item.trendMode ?? 'manual') === 'auto'">
+              <el-form-item label="基期/上期数值">
+                <el-input
+                  :model-value="item.compareValue ?? ''"
+                  placeholder="上期/基期数值，支持千分位逗号"
+                  @update:model-value="(value: string) => setStatItemField(index, 'compareValue', value)"
+                />
+              </el-form-item>
+              <el-form-item label="趋势小数位">
+                <el-input-number
+                  :model-value="item.trendDecimals ?? 1"
+                  :min="0"
+                  :max="4"
+                  @update:model-value="(value: number | undefined) => setStatItemField(index, 'trendDecimals', Math.min(4, Math.max(0, Math.round(value ?? 1))))"
+                />
+              </el-form-item>
+              <el-form-item label="计算预览">
+                <span class="table-selection-hint">{{ getStatTrendPreview(item) }}</span>
+              </el-form-item>
+            </template>
+            <template v-else>
+              <el-form-item label="趋势文字">
+                <el-input
+                  :model-value="item.trend ?? ''"
+                  placeholder="如 +38%（可选）"
+                  @update:model-value="(value: string) => setStatItemField(index, 'trend', value)"
+                />
+              </el-form-item>
+              <el-form-item label="趋势方向">
+                <el-select
+                  :model-value="item.trendDirection ?? 'flat'"
+                  @update:model-value="(value: string) => setStatItemField(index, 'trendDirection', value === 'up' ? 'up' : value === 'down' ? 'down' : 'flat')"
+                >
+                  <el-option label="上升（绿色 success）" value="up" />
+                  <el-option label="下降（红色 danger）" value="down" />
+                  <el-option label="持平/中性（灰）" value="flat" />
+                </el-select>
+              </el-form-item>
+            </template>
             <el-form-item label="备注小字">
               <el-input
                 :model-value="item.note ?? ''"
@@ -5503,8 +6296,25 @@ function handleCollapseChange(value: string | number | Array<string | number>): 
           <el-form-item label="副标题">
             <el-input
               :model-value="chartProps.subtitle || ''"
-              placeholder="可选"
+              placeholder="可选，只写副标题或口径时间说明"
               @update:model-value="(value: string) => setChartField('subtitle', value)"
+            />
+          </el-form-item>
+          <el-form-item label="数据来源 / 脚注">
+            <el-input
+              type="textarea"
+              :rows="2"
+              :model-value="chartProps.sourceNote || ''"
+              placeholder="如：数据来源：××研究院；注：指数为作者测算（支持换行）"
+              @update:model-value="(value: string) => setChartField('sourceNote', value)"
+            />
+          </el-form-item>
+          <el-form-item label="来源链接">
+            <el-input
+              :model-value="chartProps.sourceUrl || ''"
+              clearable
+              placeholder="可选，https://... 填写后底部显示「原文链接 ↗」"
+              @update:model-value="(value: string) => setChartField('sourceUrl', value)"
             />
           </el-form-item>
           <el-form-item label="数值单位">
@@ -5612,6 +6422,20 @@ function handleCollapseChange(value: string | number | Array<string | number>): 
                     :model-value="getChartSeriesDataText(index)"
                     @update:model-value="(value: string) => setChartSeriesDataText(index, value)"
                   />
+                  <div
+                    v-if="chartProps.dualYAxis && !chartProps.horizontal && ['line', 'bar', 'area'].includes(chartProps.chartType)"
+                    class="chart-series-axis-row"
+                  >
+                    <span class="table-selection-hint">所属轴</span>
+                    <el-select
+                      size="small"
+                      :model-value="series.yAxisIndex === 1 ? 1 : 0"
+                      @update:model-value="(value: string | number) => commit((draft) => { const chart = draft as ChartProps; if (chart.series[index]) chart.series[index].yAxisIndex = Number(value) === 1 ? 1 : 0; })"
+                    >
+                      <el-option label="左轴（0）" :value="0" />
+                      <el-option label="右轴（1）" :value="1" />
+                    </el-select>
+                  </div>
                 </div>
                 <el-button
                   v-if="['line', 'bar', 'area', 'radar'].includes(chartProps.chartType)"
@@ -5639,6 +6463,51 @@ function handleCollapseChange(value: string | number | Array<string | number>): 
               @update:model-value="(value: boolean | string | number) => setChartField('horizontal', Boolean(value))"
             />
           </el-form-item>
+          <template v-if="['line', 'bar', 'area'].includes(chartProps.chartType)">
+            <el-form-item :label="chartProps.horizontal ? '数值轴刻度' : '左轴刻度'">
+              <el-select
+                :model-value="chartProps.yAxisType === 'log' ? 'log' : 'value'"
+                @update:model-value="(value: string) => setChartField('yAxisType', value === 'log' ? 'log' : 'value')"
+              >
+                <el-option label="线性刻度" value="value" />
+                <el-option label="对数刻度（log10）" value="log" />
+              </el-select>
+              <div v-if="chartProps.yAxisType === 'log'" class="table-selection-hint">
+                {{ chartProps.horizontal ? '横向柱状时对数刻度作用于数值横轴；' : '' }}对数轴仅显示大于 0 的数值
+              </div>
+            </el-form-item>
+            <el-form-item label="启用双 Y 轴">
+              <el-switch
+                :model-value="Boolean(chartProps.dualYAxis)"
+                :disabled="Boolean(chartProps.horizontal)"
+                @update:model-value="(value: boolean | string | number) => setChartField('dualYAxis', Boolean(value))"
+              />
+              <div v-if="chartProps.horizontal" class="table-selection-hint">
+                双 Y 轴仅支持纵向折线/柱状/面积图，横向柱状时回退单轴
+              </div>
+            </el-form-item>
+            <template v-if="chartProps.dualYAxis && !chartProps.horizontal">
+              <el-form-item label="右轴单位/名称">
+                <el-input
+                  :model-value="chartProps.secondaryUnit || ''"
+                  placeholder="如：注意力指数、%"
+                  @update:model-value="(value: string) => setChartField('secondaryUnit', value)"
+                />
+              </el-form-item>
+              <el-form-item label="右轴刻度">
+                <el-select
+                  :model-value="chartProps.secondaryYAxisType === 'log' ? 'log' : 'value'"
+                  @update:model-value="(value: string) => setChartField('secondaryYAxisType', value === 'log' ? 'log' : 'value')"
+                >
+                  <el-option label="线性刻度" value="value" />
+                  <el-option label="对数刻度（log10）" value="log" />
+                </el-select>
+                <div v-if="chartProps.secondaryYAxisType === 'log'" class="table-selection-hint">
+                  对数轴仅显示大于 0 的数值
+                </div>
+              </el-form-item>
+            </template>
+          </template>
           <el-form-item v-if="['bar', 'area'].includes(chartProps.chartType)" label="堆叠显示">
             <el-switch
               :model-value="Boolean(chartProps.stacked)"
@@ -5881,6 +6750,45 @@ function handleCollapseChange(value: string | number | Array<string | number>): 
               <span class="table-color-hint">留空跟随主题强调色</span>
             </div>
           </el-form-item>
+          <el-form-item label="组件锚点 ID">
+            <el-input
+              :model-value="accordionProps.anchorId || ''"
+              placeholder="可选：组件根锚点（字母/数字/_/-）"
+              @update:model-value="(value: string) => setAccordionField('anchorId', sanitizeAnchorInput(value))"
+            />
+          </el-form-item>
+          <div class="table-sub-title">分组管理（{{ (accordionProps.groups || []).length }} 组）</div>
+          <div class="table-selection-hint" style="margin-bottom: 8px">
+            设置分组后按分组顺序渲染非空分组标题头，未分组或失效 groupId 的条目排在末尾；分组头在导出与打印中保留。
+          </div>
+          <el-button size="small" plain style="margin-bottom: 8px" @click="addAccordionGroup">添加分组</el-button>
+          <div class="chart-series-list" style="margin-bottom: 12px">
+            <div
+              v-for="(group, groupIndex) in accordionProps.groups || []"
+              :key="group.id"
+              class="chart-series-item"
+            >
+              <div class="chart-series-head">
+                <el-input
+                  size="small"
+                  placeholder="分组名称"
+                  :model-value="group.title"
+                  @update:model-value="(value: string) => updateAccordionGroup(groupIndex, 'title', value)"
+                />
+                <div style="display:flex; align-items:center; gap:2px; flex-shrink:0">
+                  <el-button link size="small" :disabled="groupIndex === 0" @click="moveAccordionGroup(groupIndex, -1)">上移</el-button>
+                  <el-button link size="small" :disabled="groupIndex >= (accordionProps.groups?.length || 0) - 1" @click="moveAccordionGroup(groupIndex, 1)">下移</el-button>
+                  <el-button link type="danger" size="small" @click="removeAccordionGroup(groupIndex)">删除</el-button>
+                </div>
+              </div>
+              <el-input
+                size="small"
+                placeholder="分组锚点 ID（可选）"
+                :model-value="group.anchorId || ''"
+                @update:model-value="(value: string) => updateAccordionGroup(groupIndex, 'anchorId', value)"
+              />
+            </div>
+          </div>
           <el-form-item label="面板条目">
             <div class="chart-series-list">
               <div
@@ -5909,6 +6817,52 @@ function handleCollapseChange(value: string | number | Array<string | number>): 
                   :model-value="item.content"
                   @update:model-value="(value: string) => updateAccordionItem(index, 'content', value)"
                 />
+                <div class="acc-field-row">
+                  <span class="acc-field-label">所属分组</span>
+                  <el-select
+                    size="small"
+                    :model-value="item.groupId && (accordionProps.groups || []).some((g) => g.id === item.groupId) ? item.groupId : ''"
+                    @update:model-value="(value: string) => updateAccordionItemGroup(index, value)"
+                  >
+                    <el-option label="未分组" value="" />
+                    <el-option
+                      v-for="group in accordionProps.groups || []"
+                      :key="group.id"
+                      :label="group.title || group.id"
+                      :value="group.id"
+                    />
+                  </el-select>
+                </div>
+                <div class="acc-field-row">
+                  <span class="acc-field-label">条目锚点 ID</span>
+                  <el-input
+                    size="small"
+                    placeholder="可选锚点 ID（字母/数字/_/-）"
+                    :model-value="item.anchorId || ''"
+                    @update:model-value="(value: string) => updateAccordionItemAnchor(index, value)"
+                  />
+                </div>
+                <div class="acc-field-col">
+                  <span class="acc-field-label">相关互链锚点</span>
+                  <el-select
+                    size="small"
+                    multiple
+                    filterable
+                    allow-create
+                    default-first-option
+                    clearable
+                    placeholder="选择或输入目标锚点（点击自动展开跳转）"
+                    :model-value="item.relatedAnchors || []"
+                    @update:model-value="(value: string[]) => updateAccordionItemRelatedAnchors(index, value)"
+                  >
+                    <el-option
+                      v-for="anchor in getRelatedAnchorOptions(item)"
+                      :key="anchor"
+                      :label="anchor"
+                      :value="anchor"
+                    />
+                  </el-select>
+                </div>
               </div>
               <el-button size="small" plain @click="addAccordionItem">添加条目</el-button>
             </div>
@@ -7901,6 +8855,39 @@ function handleCollapseChange(value: string | number | Array<string | number>): 
   flex-direction: column;
   gap: 8px;
   width: 100%;
+}
+
+.acc-field-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.acc-field-row > .el-select,
+.acc-field-row > .el-input {
+  flex: 1;
+}
+
+.acc-field-col {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.acc-field-label {
+  font-size: 12px;
+  color: #606266;
+  flex-shrink: 0;
+}
+
+.chart-series-axis-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chart-series-axis-row .el-select {
+  flex: 1;
 }
 
 .chart-series-item {

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { FolderOpened, Picture, Plus } from '@element-plus/icons-vue';
 import { v4 as uuidv4 } from 'uuid';
 import { DEFAULT_TABLE_BODY_ROW_HEIGHT } from '../../types/article';
@@ -7,6 +7,14 @@ import type { TableCell, TableColumn, TableProps, TableSelection } from '../../t
 
 type CellTextField = 'title' | 'subtitle' | 'note' | 'source' | 'sourceUrl';
 import { LOCAL_DEMO_IMAGES, readImageFileAsDataUrl } from '../../utils/localMedia';
+import {
+  adjustSpansForColumnInsert,
+  adjustSpansForColumnRemove,
+  adjustSpansForRowInsert,
+  adjustSpansForRowRemove,
+  getTableSpanMatrix,
+  getVisibleTableCellsByRow,
+} from '../../utils/tableSpan';
 
 const props = defineProps<{
   component: TableProps;
@@ -146,12 +154,27 @@ function selectHeader(columnIndex: number): void {
   emit('selectTarget', { kind: 'header', columnIndex });
 }
 
-/** 选中正文单元格 */
+const columnCount = computed(() => props.component.columns?.length ?? 0);
+const visibleCellsByRow = computed(() =>
+  getVisibleTableCellsByRow(props.component.rows ?? [], columnCount.value),
+);
+const spanMatrix = computed(() =>
+  getTableSpanMatrix(props.component.rows ?? [], columnCount.value).matrix,
+);
+
+function resolveAnchorCoords(rowIndex: number, columnIndex: number): { rowIndex: number; columnIndex: number } {
+  const anchor = spanMatrix.value[rowIndex]?.[columnIndex];
+  if (anchor) return { rowIndex: anchor.rowIndex, columnIndex: anchor.columnIndex };
+  return { rowIndex, columnIndex };
+}
+
+/** 选中正文单元格（若落在合并覆盖区归位到主格坐标） */
 function selectCell(rowIndex: number, columnIndex: number): void {
   if (props.readonly) {
     return;
   }
-  emit('selectTarget', { kind: 'cell', rowIndex, columnIndex });
+  const anchor = resolveAnchorCoords(rowIndex, columnIndex);
+  emit('selectTarget', { kind: 'cell', rowIndex: anchor.rowIndex, columnIndex: anchor.columnIndex });
 }
 
 /** 当前列是否被选中 */
@@ -162,15 +185,12 @@ function isHeaderSelected(columnIndex: number): boolean {
   return props.tableSelection.kind === 'header' && props.tableSelection.columnIndex === columnIndex;
 }
 
-/** 当前单元格是否被选中 */
+/** 当前单元格是否被选中（合并后高亮覆盖整个合并 td） */
 function isCellSelected(rowIndex: number, columnIndex: number): boolean {
   const selection = props.tableSelection;
-  return (
-    !props.readonly &&
-    selection?.kind === 'cell' &&
-    selection.rowIndex === rowIndex &&
-    selection.columnIndex === columnIndex
-  );
+  if (props.readonly || selection?.kind !== 'cell') return false;
+  const anchor = resolveAnchorCoords(rowIndex, columnIndex);
+  return selection.rowIndex === anchor.rowIndex && selection.columnIndex === anchor.columnIndex;
 }
 
 /** 更新表头文字 */
@@ -260,13 +280,12 @@ function addColumn(): void {
     return;
   }
   const draft = cloneTable();
+  const oldColumnCount = draft.columns.length;
   draft.columns.push({
     id: `column_${uuidv4()}`,
     title: '',
   });
-  draft.rows.forEach((row) => {
-    row.cells.push(createEmptyCell());
-  });
+  draft.rows = adjustSpansForColumnInsert(draft.rows, oldColumnCount, oldColumnCount, () => createEmptyCell());
   emitUpdate(draft);
 }
 
@@ -284,10 +303,9 @@ function removeColumn(): void {
     selection && selection.columnIndex < draft.columns.length
       ? selection.columnIndex
       : draft.columns.length - 1;
+  const oldColumnCount = draft.columns.length;
   draft.columns.splice(columnIndex, 1);
-  draft.rows.forEach((row) => {
-    row.cells.splice(columnIndex, 1);
-  });
+  draft.rows = adjustSpansForColumnRemove(draft.rows, oldColumnCount, columnIndex);
   emitUpdate(draft);
 }
 
@@ -297,10 +315,11 @@ function addRow(): void {
     return;
   }
   const draft = cloneTable();
-  draft.rows.push({
+  const newRow = {
     id: `row_${uuidv4()}`,
     cells: draft.columns.map(() => createEmptyCell()),
-  });
+  };
+  draft.rows = adjustSpansForRowInsert(draft.rows, draft.columns.length, draft.rows.length, newRow).rows;
   emitUpdate(draft);
 }
 
@@ -318,7 +337,7 @@ function removeRow(): void {
     selection?.kind === 'cell' && selection.rowIndex < draft.rows.length
       ? selection.rowIndex
       : draft.rows.length - 1;
-  draft.rows.splice(rowIndex, 1);
+  draft.rows = adjustSpansForRowRemove(draft.rows, draft.columns.length, rowIndex);
   emitUpdate(draft);
 }
 
@@ -549,98 +568,100 @@ function getSubtitleColor(cell: TableCell): string {
             :key="row.id"
           >
             <td
-              v-for="(cell, columnIndex) in row.cells"
-              :key="cell.id"
-              :style="getBodyCellStyle(component.columns[columnIndex])"
+              v-for="vc in visibleCellsByRow[rowIndex] ?? []"
+              :key="vc.cell.id"
+              :rowspan="vc.rowspan > 1 ? vc.rowspan : undefined"
+              :colspan="vc.colspan > 1 ? vc.colspan : undefined"
+              :style="getBodyCellStyle(component.columns[vc.columnIndex])"
               :class="{
-                'is-selected': isCellSelected(rowIndex, columnIndex),
+                'is-selected': isCellSelected(rowIndex, vc.columnIndex),
                 'is-zebra': component.zebra === true && rowIndex % 2 === 1,
               }"
-              @click.stop="selectCell(rowIndex, columnIndex)"
+              @click.stop="selectCell(rowIndex, vc.columnIndex)"
             >
               <div
                 class="table-cell-content"
-                :style="getCellContentStyle(row.id, cell.iconUrl, component.columns[columnIndex])"
+                :style="getCellContentStyle(row.id, vc.cell.iconUrl, component.columns[vc.columnIndex])"
               >
                 <template v-if="!readonly">
                   <img
-                    v-if="cell.iconUrl"
+                    v-if="vc.cell.iconUrl"
                     class="table-cell-icon"
                     :style="getCellIconStyle(row.id)"
-                    :src="cell.iconUrl"
+                    :src="vc.cell.iconUrl"
                     alt=""
                   />
                   <div class="table-cell-text">
                     <input
                       class="table-inline-input table-cell-title-input"
-                      :style="{ color: getTitleColor(cell) }"
-                      :value="cell.title"
+                      :style="{ color: getTitleColor(vc.cell) }"
+                      :value="vc.cell.title"
                       placeholder="主标题"
                       @mousedown.stop
                       @click.stop
-                      @focus="selectCell(rowIndex, columnIndex)"
-                      @input="handleCellInput(rowIndex, columnIndex, 'title', $event)"
+                      @focus="selectCell(rowIndex, vc.columnIndex)"
+                      @input="handleCellInput(rowIndex, vc.columnIndex, 'title', $event)"
                     />
                     <input
                       class="table-inline-input table-cell-subtitle-input"
-                      :style="{ color: getSubtitleColor(cell) }"
-                      :value="cell.subtitle"
+                      :style="{ color: getSubtitleColor(vc.cell) }"
+                      :value="vc.cell.subtitle"
                       placeholder="副标题"
                       @mousedown.stop
                       @click.stop
-                      @focus="selectCell(rowIndex, columnIndex)"
-                      @input="handleCellInput(rowIndex, columnIndex, 'subtitle', $event)"
+                      @focus="selectCell(rowIndex, vc.columnIndex)"
+                      @input="handleCellInput(rowIndex, vc.columnIndex, 'subtitle', $event)"
                     />
                     <div
-                      v-if="isCellSelected(rowIndex, columnIndex)"
+                      v-if="isCellSelected(rowIndex, vc.columnIndex)"
                       class="table-cell-meta-editor"
                       @mousedown.stop
                       @click.stop
                     >
                       <input
                         class="table-inline-input table-cell-meta-input"
-                        :value="cell.note || ''"
+                        :value="vc.cell.note || ''"
                         placeholder="备注"
                         @mousedown.stop
                         @click.stop
                         @keydown.stop
-                        @focus="selectCell(rowIndex, columnIndex)"
-                        @input="handleCellInput(rowIndex, columnIndex, 'note', $event)"
+                        @focus="selectCell(rowIndex, vc.columnIndex)"
+                        @input="handleCellInput(rowIndex, vc.columnIndex, 'note', $event)"
                       />
                       <input
                         class="table-inline-input table-cell-meta-input"
-                        :value="cell.source || ''"
+                        :value="vc.cell.source || ''"
                         placeholder="来源文字"
                         @mousedown.stop
                         @click.stop
                         @keydown.stop
-                        @focus="selectCell(rowIndex, columnIndex)"
-                        @input="handleCellInput(rowIndex, columnIndex, 'source', $event)"
+                        @focus="selectCell(rowIndex, vc.columnIndex)"
+                        @input="handleCellInput(rowIndex, vc.columnIndex, 'source', $event)"
                       />
                       <input
                         class="table-inline-input table-cell-meta-input"
-                        :value="cell.sourceUrl || ''"
+                        :value="vc.cell.sourceUrl || ''"
                         placeholder="来源链接"
                         @mousedown.stop
                         @click.stop
                         @keydown.stop
-                        @focus="selectCell(rowIndex, columnIndex)"
-                        @input="handleCellInput(rowIndex, columnIndex, 'sourceUrl', $event)"
+                        @focus="selectCell(rowIndex, vc.columnIndex)"
+                        @input="handleCellInput(rowIndex, vc.columnIndex, 'sourceUrl', $event)"
                       />
                     </div>
                   </div>
                   <button
                     type="button"
                     class="table-icon-trigger"
-                    :class="{ 'has-icon': Boolean(cell.iconUrl) }"
+                    :class="{ 'has-icon': Boolean(vc.cell.iconUrl) }"
                     title="设置图片/图标链接"
                     @mousedown.stop
-                    @click.stop="openIconEditor(rowIndex, columnIndex)"
+                    @click.stop="openIconEditor(rowIndex, vc.columnIndex)"
                   >
                     <el-icon><Picture /></el-icon>
                   </button>
                   <div
-                    v-if="isEditingIcon(rowIndex, columnIndex)"
+                    v-if="isEditingIcon(rowIndex, vc.columnIndex)"
                     class="table-icon-popover"
                     @mousedown.stop
                     @click.stop
@@ -714,49 +735,49 @@ function getSubtitleColor(cell: TableCell): string {
                 </template>
                 <template v-else>
                   <img
-                    v-if="cell.iconUrl"
+                    v-if="vc.cell.iconUrl"
                     class="table-cell-icon"
                     :style="getCellIconStyle(row.id)"
-                    :src="cell.iconUrl"
+                    :src="vc.cell.iconUrl"
                     alt=""
                   />
                   <div
-                    v-if="cell.title || cell.subtitle || shouldShowNote(cell) || shouldShowSource(cell)"
+                    v-if="vc.cell.title || vc.cell.subtitle || shouldShowNote(vc.cell) || shouldShowSource(vc.cell)"
                     class="table-cell-text"
                   >
                     <span
-                      v-if="cell.title"
+                      v-if="vc.cell.title"
                       class="table-cell-title"
-                      :style="{ color: getTitleColor(cell) }"
+                      :style="{ color: getTitleColor(vc.cell) }"
                     >
-                      {{ formatCellTitle(cell, component.columns[columnIndex]) }}
+                      {{ formatCellTitle(vc.cell, component.columns[vc.columnIndex]) }}
                     </span>
                     <span
-                      v-if="cell.subtitle"
+                      v-if="vc.cell.subtitle"
                       class="table-cell-subtitle"
-                      :style="{ color: getSubtitleColor(cell) }"
+                      :style="{ color: getSubtitleColor(vc.cell) }"
                     >
-                      {{ cell.subtitle }}
+                      {{ vc.cell.subtitle }}
                     </span>
                     <div
-                      v-if="shouldShowNote(cell)"
+                      v-if="shouldShowNote(vc.cell)"
                       class="table-cell-note"
                     >
-                      {{ cell.note }}
+                      {{ vc.cell.note }}
                     </div>
                     <a
-                      v-if="shouldShowSource(cell) && cell.sourceUrl"
-                      :href="cell.sourceUrl"
+                      v-if="shouldShowSource(vc.cell) && vc.cell.sourceUrl"
+                      :href="vc.cell.sourceUrl"
                       target="_blank"
                       rel="noopener noreferrer"
                       class="table-cell-source table-cell-source-link rich-text-no-drag"
                       @click.stop
                       @mousedown.stop
-                    >{{ cell.source }}</a>
+                    >{{ vc.cell.source }}</a>
                     <div
-                      v-else-if="shouldShowSource(cell)"
+                      v-else-if="shouldShowSource(vc.cell)"
                       class="table-cell-source"
-                    >{{ cell.source }}</div>
+                    >{{ vc.cell.source }}</div>
                   </div>
                 </template>
               </div>

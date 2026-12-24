@@ -58,6 +58,16 @@ let disposed = false;
 const titleText = computed(() => (props.component.title ?? '').trim());
 const subtitleText = computed(() => (props.component.subtitle ?? '').trim());
 const hasHeader = computed(() => Boolean(titleText.value || subtitleText.value));
+const sourceNoteText = computed(() => (props.component.sourceNote ?? '').trim());
+const rawSourceUrl = computed(() => (props.component.sourceUrl ?? '').trim());
+const safeSourceUrl = computed(() => {
+  const normalized = rawSourceUrl.value.replace(/^[\s\u0000-\u0020]+/, '').toLowerCase();
+  if (!normalized || normalized.startsWith('javascript:') || normalized.startsWith('vbscript:')) {
+    return '';
+  }
+  return rawSourceUrl.value;
+});
+const hasFooter = computed(() => Boolean(sourceNoteText.value || safeSourceUrl.value));
 
 function parsePalette(): string[] {
   const custom = (props.component.colorPalette ?? '')
@@ -98,14 +108,48 @@ function buildCartesianOption(
 ): Record<string, unknown> {
   const categories = props.component.categories ?? [];
   const horizontal = kind === 'bar' && Boolean(props.component.horizontal);
+  const dualEnabled = props.component.dualYAxis === true && !horizontal;
+
+  const buildValueAxis = (
+    axisType: ChartProps['yAxisType'],
+    axisName: string | undefined,
+    isRightAxis = false,
+  ) => {
+    const isLog = axisType === 'log';
+    const showDualAxisLine = dualEnabled;
+    return {
+      type: isLog ? 'log' : 'value',
+      ...(isLog ? { logBase: 10 } : {}),
+      ...(isRightAxis ? { position: 'right' } : {}),
+      name: axisName || undefined,
+      nameTextStyle: { color: '#6b7280', fontSize: 11 },
+      axisLine: showDualAxisLine
+        ? { show: true, lineStyle: { color: '#d1d5db' } }
+        : { show: false },
+      axisTick: { show: false },
+      axisLabel: { color: '#6b7280', fontSize: 11 },
+      splitLine: {
+        show: isRightAxis ? false : props.component.showGrid !== false,
+        lineStyle: { color: '#eef1f6', type: 'dashed' },
+      },
+    };
+  };
+
   const series = (props.component.series ?? []).map((item) => {
+    const seriesAxisIndex = dualEnabled && item.yAxisIndex === 1 ? 1 : 0;
+    const stackName = props.component.stacked
+      ? dualEnabled
+        ? `total-y${seriesAxisIndex}`
+        : 'total'
+      : undefined;
     if (kind === 'bar') {
       return {
         id: item.id,
         name: item.name,
         type: 'bar',
         barMaxWidth: 42,
-        stack: props.component.stacked ? 'total' : undefined,
+        yAxisIndex: seriesAxisIndex,
+        stack: stackName,
         itemStyle: { borderRadius: horizontal ? [0, 6, 6, 0] : [6, 6, 0, 0] },
         label: props.component.showLabel
           ? { show: true, position: horizontal ? 'right' : 'top', color: '#4b5563', fontSize: 11 }
@@ -120,7 +164,8 @@ function buildCartesianOption(
       smooth: props.component.smooth !== false,
       symbol: 'circle',
       symbolSize: 6,
-      stack: props.component.stacked ? 'total' : undefined,
+      yAxisIndex: seriesAxisIndex,
+      stack: stackName,
       areaStyle: kind === 'area' ? { opacity: 0.22 } : undefined,
       lineStyle: { width: 2.5 },
       label: props.component.showLabel
@@ -138,18 +183,12 @@ function buildCartesianOption(
     axisTick: { show: false },
     axisLabel: { color: '#6b7280', fontSize: 11, interval: 'auto', hideOverlap: true },
   };
-  const valueAxis = {
-    type: 'value',
-    name: props.component.unit || undefined,
-    nameTextStyle: { color: '#6b7280', fontSize: 11 },
-    axisLine: { show: false },
-    axisTick: { show: false },
-    axisLabel: { color: '#6b7280', fontSize: 11 },
-    splitLine: {
-      show: props.component.showGrid !== false,
-      lineStyle: { color: '#eef1f6', type: 'dashed' },
-    },
-  };
+  const leftAxis = buildValueAxis(props.component.yAxisType, props.component.unit);
+  const rightAxis = buildValueAxis(
+    props.component.secondaryYAxisType,
+    props.component.secondaryUnit,
+    true,
+  );
 
   return {
     color: palette,
@@ -172,8 +211,8 @@ function buildCartesianOption(
       bottom: 8,
       containLabel: true,
     },
-    xAxis: horizontal ? valueAxis : categoryAxis,
-    yAxis: horizontal ? categoryAxis : valueAxis,
+    xAxis: horizontal ? leftAxis : categoryAxis,
+    yAxis: horizontal ? categoryAxis : dualEnabled ? [leftAxis, rightAxis] : leftAxis,
     series,
   };
 }
@@ -592,7 +631,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="chart-component" :class="{ 'has-header': hasHeader }">
+  <div class="chart-component" :class="{ 'has-header': hasHeader, 'has-footer': hasFooter }">
     <div v-if="hasHeader" class="chart-header">
       <div v-if="titleText" class="chart-title">{{ titleText }}</div>
       <div v-if="subtitleText" class="chart-subtitle">{{ subtitleText }}</div>
@@ -604,6 +643,18 @@ onBeforeUnmount(() => {
       role="img"
       :aria-label="titleText || component.name || '图表'"
     ></div>
+    <div v-if="hasFooter" class="chart-footer">
+      <span v-if="sourceNoteText" class="chart-source-note">{{ sourceNoteText }}</span>
+      <a
+        v-if="safeSourceUrl"
+        class="chart-source-link rich-text-no-drag"
+        :href="safeSourceUrl"
+        target="_blank"
+        rel="noopener noreferrer"
+        @click.stop
+        @mousedown.stop
+      >原文链接 ↗</a>
+    </div>
   </div>
 </template>
 
@@ -641,6 +692,44 @@ onBeforeUnmount(() => {
   width: 100%;
   min-height: 180px;
   height: 100%;
+}
+
+.has-footer .chart-canvas {
+  min-height: 140px;
+}
+
+.chart-footer {
+  flex-shrink: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--article-line, #e5e7eb);
+  color: var(--article-muted, #6b7280);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.chart-source-note {
+  flex: 1;
+  min-width: 0;
+  white-space: pre-line;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.chart-source-link {
+  flex-shrink: 0;
+  margin-left: auto;
+  color: var(--article-accent, #2f6bff);
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.chart-source-link:hover {
+  text-decoration: underline;
 }
 
 .chart-canvas:not(.is-readonly) {

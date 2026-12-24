@@ -1,0 +1,38 @@
+{
+  "name": "dbx_get_schema_context",
+  "description": "Get compact table and column context for writing SQL",
+  "arguments": {
+    "type": "object",
+    "properties": {
+      "connection_id": {
+        "description": "Unique ID of the DBX connection",
+        "type": "string"
+      },
+      "connection_name": {
+        "description": "Name of the DBX connection",
+        "type": "string"
+      },
+      "database": {
+        "description": "Database to inspect; omit to use the connection's default database.",
+        "type": "string"
+      },
+      "schema": {
+        "description": "Schema to inspect within the database; omit to use the database's default schema.",
+        "type": "string"
+      },
+      "tables": {
+        "description": "Specific table names to include",
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "max_tables": {
+        "description": "Maximum number of tables to include, from 1 to 20",
+        "type": "integer",
+        "format": "uint",
+        "minimum": 0
+      }
+    }
+  }
+}

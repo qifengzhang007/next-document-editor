@@ -67,6 +67,7 @@ export const ComponentType = {
   ImageGallery: 'imageGallery',
   Audio: 'audio',
   Cover: 'cover',
+  NoteList: 'noteList',
 } as const;
 
 export type ComponentType = (typeof ComponentType)[keyof typeof ComponentType];
@@ -247,14 +248,23 @@ export interface TimelineNode {
   sourceId?: string;             // 节点关联信源 ID（对应 SourceList.items[].id，展示编号徽标可点击跳转）
   status?: TimelineNodeStatus;   // 节点可信状态（confirmed 确定 / rumor 传闻 / unverified 待核实；非 confirmed 显示虚线卡片与状态徽标）
   detail?: string;               // 可折叠详情补充说明
+  trackId?: string;              // 所属轨道 ID（对应 tracks[].id；空或失效在多轨下归入首轨不丢失）
 }
 
 /** 时间线节点可信状态 */
 export type TimelineNodeStatus = 'confirmed' | 'rumor' | 'unverified';
 
+/** 时间线轨道（多轨并列编年） */
+export interface TimelineTrack {
+  id: string;                    // 轨道 ID（track_UUID，组件内唯一）
+  name: string;                  // 轨道名称（如 制度线 / 技术线）
+  color?: string;                // 轨道强调色（留空跟随主题强调色或组件默认色）
+}
+
 /** 时间线组件 */
 export interface TimelineProps extends BaseComponentProps {
   nodes: TimelineNode[];         // 时间节点列表
+  tracks?: TimelineTrack[];      // 可选轨道分组（>=2 条启用并列多轨编年，0/1 条保持原单轨表现）
   nodeShape: 'circle' | 'hollowCircle' | 'clock' | 'raindrop' | 'diamond' | 'square' | 'arrow';  // 时间点形状
   nodeColor: string;             // 节点颜色
   nodeSize: number;              // 节点大小 px
@@ -362,6 +372,8 @@ export interface TableCell {
   note?: string;                 // 单元格备注小字
   source?: string;               // 单元格来源文字
   sourceUrl?: string;            // 来源跳转链接（配置后来源文字可点击新窗口打开）
+  rowspan?: number;              // 纵向合并行数（正整数，默认 1；被覆盖格原数据保留在 cells 原索引位置，取消合并可恢复）
+  colspan?: number;              // 横向合并列数（正整数，默认 1；被覆盖格原数据保留不删除）
 }
 
 /** 表格列（表头） */
@@ -466,7 +478,32 @@ export interface EventStreamProps extends BaseComponentProps {
   syncCategoryQuery?: boolean;  // 分类筛选状态同步到 URL query（默认 true，预览页生效）
 }
 
-/** 对照板列定义（2–4 列） */
+/** 对照板列定义（编辑器 2–8 列） */
+/** 对照板最大允许编辑列数（导入超过 8 列不截断不报错，>4 列内部横滚） */
+export const MAX_COMPARISON_COLUMNS = 8;
+
+/** 对照板单元格允许内嵌的 10 种图表类型白名单（独立于 RichText 嵌入白名单） */
+export const COMPARISON_CELL_EMBEDDABLE_TYPES = [
+  ComponentType.LineChart,
+  ComponentType.BarChart,
+  ComponentType.AreaChart,
+  ComponentType.CandlestickChart,
+  ComponentType.TreemapChart,
+  ComponentType.PieChart,
+  ComponentType.RadarChart,
+  ComponentType.GaugeChart,
+  ComponentType.MatrixChart,
+  ComponentType.PictorialBarChart,
+] as const;
+
+/** 判断类型是否为对照板单元格可内嵌的图表类型 */
+export function isComparisonCellEmbeddableType(value: unknown): value is ComponentType {
+  return (
+    typeof value === 'string' &&
+    (COMPARISON_CELL_EMBEDDABLE_TYPES as readonly string[]).includes(value)
+  );
+}
+
 export interface ComparisonColumn {
   id: string;                    // 列ID（col_UUID）
   title: string;                 // 列头标题
@@ -482,6 +519,13 @@ export interface ComparisonCellData {
   title: string;
   subtitle?: string;
   logos?: string[];
+  /** 单元格富文本 HTML（经 sanitizeRichTextHtml 清洗）；trim 非空时优先于 title/subtitle 渲染 */
+  richText?: string;
+  /**
+   * 单元格内嵌图表（仅 COMPARISON_CELL_EMBEDDABLE_TYPES 10 种图表类型）。
+   * parentId 为空；不使用 data-embed-id 正文锚点，按数组顺序渲染在单元格文本下方；ID 全篇唯一。
+   */
+  embeds?: ComponentProps[];
 }
 
 /** 对照板对照行 */
@@ -500,12 +544,13 @@ export interface ComparisonSection {
   rows: ComparisonRow[];         // 分区对照行
 }
 
-/** 对照板/对比表组件（columns[] 2–4 列模型） */
+/** 对照板/对比表组件（columns[] 2–8 列模型，导入超 8 列保留原样） */
 export interface ComparisonBoardProps extends BaseComponentProps {
   title: string;                 // 顶部标题
   subtitle: string;              // 顶部副标题
-  columns: ComparisonColumn[];   // 2–4 列定义
+  columns: ComparisonColumn[];   // 2–8 列定义（编辑器上限 MAX_COMPARISON_COLUMNS=8；>4 列自动内部横滚）
   sections: ComparisonSection[]; // 对照分区列表
+  columnMinWidth?: number;       // 单列最小宽度 px（0 或不设自动按 150 兜底，1–400 自定义）
   accentColor?: string;          // 分区丝带与高亮默认强调色（留空沿用 --article-accent）
   mobileLayout?: 'stack' | 'scroll'; // 窄屏布局：stack 纵向堆叠（默认）/ scroll 横向滚动
   footerName?: string;           // 底部来源/作者
@@ -586,6 +631,7 @@ export interface SectionHeadingProps extends BaseComponentProps {
 export interface TocProps extends BaseComponentProps {
   title?: string;
   maxLevel?: 2 | 3;
+  includeRichTextHeadings?: boolean; // 是否同时收录富文本内 H2/H3 与 data-toc-level 标记小标题（默认 true）
   showProgress?: boolean;
   sticky?: boolean;
   accentColor?: string;
@@ -602,6 +648,9 @@ export interface StatItem {
   note?: string;                 // 补充说明小字
   trend?: string;                // 趋势文字（如 +38% / 同比提升）
   trendDirection?: 'up' | 'down' | 'flat'; // 趋势方向（决定箭头与颜色：up 绿 success / down 红 danger / flat 灰 muted）
+  trendMode?: 'manual' | 'auto'; // 趋势方式：manual 手填（默认，兼容旧数据）/ auto 按基期值自动计算同比
+  compareValue?: number | string; // auto 模式的基期/上期数值（数字或带千分位逗号的数字字符串；为 0 或无效时回退手填 trend）
+  trendDecimals?: number;        // auto 模式百分比小数位数（默认 1，范围 0–4）
   color?: string;                // 数字颜色覆盖（留空沿用强调色或文字色）
 }
 
@@ -654,18 +703,25 @@ export interface ChartSeries {
   id: string;                    // 系列ID（series_UUID）
   name: string;                  // 系列名称
   data: number[];                // 数值数组（折线/柱状/面积/饼图/矩形面积/雷达/仪表盘/矩阵/象形柱）
+  yAxisIndex?: 0 | 1;            // 所属 Y 轴：0 左轴（默认）/ 1 右轴（仅 line/bar/area 开启 dualYAxis 且纵向时生效）
 }
 
 /** 图表组件公共属性（10 种图表共用，chartType 由具体组件类型决定） */
 export interface ChartProps extends BaseComponentProps {
   chartType: ChartKind;
   title?: string;                // 图表标题（可选）
-  subtitle?: string;             // 副标题（可选）
+  subtitle?: string;             // 副标题 / 口径时间说明（可选，不用于塞出处）
+  sourceNote?: string;           // 数据来源与脚注说明（纯文本，支持换行，显示在图表底部独立脚注栏）
+  sourceUrl?: string;            // 可选来源原文链接（底部脚注栏「原文链接 ↗」新窗口打开）
   categories: string[];          // 类目 / 指标名称（饼图/矩形面积图用作条目名）
   yCategories: string[];         // 矩阵坐标图 Y 轴类目
   series: ChartSeries[];         // 数据系列
   ohlc: number[][];              // K 线数据 [开盘, 收盘, 最低, 最高]（与 categories 对齐）
-  unit?: string;                 // 数值单位（提示框/标签展示）
+  unit?: string;                 // 数值单位（提示框/标签展示，纵向时为左轴名称）
+  yAxisType?: 'value' | 'log';   // 主/左数值轴刻度类型（默认 'value'；horizontal 柱状时作用于数值横轴 xAxis）
+  dualYAxis?: boolean;           // 是否启用双 Y 轴（默认 false，仅纵向 line/bar/area 生效，横向柱状回退单轴）
+  secondaryYAxisType?: 'value' | 'log'; // 右轴刻度类型（默认 'value'，仅双 Y 轴生效）
+  secondaryUnit?: string;        // 右轴单位/轴名称（仅双 Y 轴生效）
   showLegend?: boolean;          // 显示图例（默认 true）
   showLabel?: boolean;           // 显示数据标签
   showGrid?: boolean;            // 显示网格线（默认 true）
@@ -705,16 +761,28 @@ export interface CalloutProps extends BaseComponentProps {
   autoHeight?: number;
 }
 
+/** 折叠面板分组 */
+export interface AccordionGroup {
+  id: string;                    // 分组ID（accgroup_UUID，组件内唯一）
+  title: string;                 // 分组标题（导出/打印中可见）
+  anchorId?: string;             // 分组锚点 ID（^[A-Za-z0-9_-]+$）
+}
+
 /** 折叠面板条目 */
 export interface AccordionItem {
   id: string;                    // 条目ID（acc_UUID）
   title: string;                 // 条目标题
   content: string;               // 条目内容（支持换行）
+  groupId?: string;              // 所属分组 id（空或失效归入末尾未分组区）
+  anchorId?: string;             // 条目锚点 ID（命中跳转自动展开）
+  relatedAnchors?: string[];     // 相关互链目标锚点列表（渲染为 .export-hide 互链 chips）
 }
 
 /** 折叠面板 / FAQ 组件 */
 export interface AccordionProps extends BaseComponentProps {
   items: AccordionItem[];
+  groups?: AccordionGroup[];     // 可选主题分组（非空启用分组渲染，空/缺省保持旧单层 DOM）
+  anchorId?: string;             // 组件根锚点 ID（只在 .acc-root 渲染一次）
   defaultOpenFirst?: boolean;    // 默认展开第一项
   allowMultiple?: boolean;       // 允许同时展开多项
   variant?: 'card' | 'plain' | 'separator';
@@ -825,6 +893,25 @@ export interface SourceListProps extends BaseComponentProps {
   listColor?: string;              // 列表条目标题颜色（留空跟随主题文字色）
   accentColor?: string;            // 兼容旧数据；仅用于定位按钮等非条目文字强调
   autoHeight?: number;
+}
+
+/** 推断/未核实说明条目 */
+export interface NoteItem {
+  id: string;                                  // 说明唯一 ID（note_UUID，全文档唯一）
+  kind: 'inference' | 'unverified';            // inference 推断 / unverified 未核实
+  label?: string;                              // 自定义角标短标签（留空按 kind 显示 推断/未核实）
+  content: string;                             // 推断依据或未核实说明正文
+  sourceId?: string;                           // 可选关联信源 ID（对应 SourceList.items[].id）
+}
+
+/** 推断/未核实说明列表组件 */
+export interface NoteListProps extends BaseComponentProps {
+  title?: string;                              // 列表标题（默认「推断与未核实说明」）
+  items: NoteItem[];                           // 说明条目列表
+  showSource?: boolean;                        // 显示关联信源角标（默认 true）
+  showBodyLocate?: boolean;                    // 显示「正文定位」按钮（默认 true，导出/打印隐藏）
+  accentColor?: string;                        // 强调色（留空跟随主题 accent）
+  autoHeight?: number;                         // 自动测高回写高度
 }
 
 /** 关系图节点形态（auto 表示使用组件默认形态） */
@@ -1187,7 +1274,8 @@ export type ComponentProps =
   | AccordionProps
   | ImageGalleryProps
   | AudioProps
-  | CoverProps;
+  | CoverProps
+  | NoteListProps;
 
 /** 当前文章数据结构版本 */
 export const CURRENT_ARTICLE_SCHEMA_VERSION = 2;
@@ -1374,6 +1462,7 @@ export function createDefaultTimelineProps(id: string): TimelineProps {
   return {
     ...createBaseProps(id, ComponentType.Timeline, '时间线', 800, 0),
     nodes: [],
+    tracks: [],
     nodeShape: 'circle',
     nodeColor: '#409EFF',
     nodeSize: 20,
@@ -2126,6 +2215,32 @@ export function createDefaultSourceListProps(id: string): SourceListProps {
     listFontFamily: '',
     listFontSize: 13,
     listColor: '',
+    accentColor: '',
+    autoHeight: 0,
+  };
+}
+
+/** 推断/未核实说明列表默认属性 */
+export function createDefaultNoteListProps(id: string): NoteListProps {
+  return {
+    ...createBaseProps(id, ComponentType.NoteList, '推断/未核实说明', 800, 0),
+    title: '推断与未核实说明',
+    items: [
+      {
+        id: `note_${uuidv4()}`,
+        kind: 'inference',
+        label: '',
+        content: '示例推断：基于上述公开数据与行业趋势作出的分析判断。',
+      },
+      {
+        id: `note_${uuidv4()}`,
+        kind: 'unverified',
+        label: '',
+        content: '示例未核实：该数据来自单一渠道，尚待官方披露或交叉验证。',
+      },
+    ],
+    showSource: true,
+    showBodyLocate: true,
     accentColor: '',
     autoHeight: 0,
   };

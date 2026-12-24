@@ -1,0 +1,5070 @@
+{
+  "id": "visible-wealth-ai-era-20261224",
+  "title": "下一代明面财富",
+  "creator": "AI 创作 · 官方数据交叉核验",
+  "createdAt": "2026-12-24T22:10:00+08:00",
+  "updatedAt": "2026-12-24T22:10:00+08:00",
+  "schemaVersion": 2,
+  "status": "published",
+  "origin": "ai",
+  "reviewComment": "",
+  "submittedAt": "2026-12-24T22:10:00+08:00",
+  "reviewedAt": "2026-12-24T22:10:00+08:00",
+  "publishedAt": "2026-12-24T22:10:00+08:00",
+  "pageChrome": {
+    "showHeader": true,
+    "headerText": "下一代明面财富",
+    "showFooter": true,
+    "showPageNumber": true
+  },
+  "pages": [
+    {
+      "id": "page_31b40465-e24f-4d92-a405-4e6db83109c9",
+      "title": "导读：明面财富的三个必要条件",
+      "paperPreset": "custom",
+      "orientation": "portrait",
+      "containerConfig": {
+        "id": "container_20bdabb3-ae7a-4023-9653-1cee39ca707c",
+        "type": "container",
+        "name": "页面容器",
+        "x": 0,
+        "y": 0,
+        "width": 1080,
+        "height": 0,
+        "zIndex": 1,
+        "margin": {
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "padding": {
+          "top": 64,
+          "right": 56,
+          "bottom": 64,
+          "left": 56
+        },
+        "borderColor": "#E3E7EE",
+        "borderWidth": 0,
+        "borderStyle": "solid",
+        "backgroundColor": "#FCFBF8",
+        "content": "",
+        "boxBorderRadius": 0,
+        "terminal": "pc",
+        "pcRatio": "custom",
+        "minWidth": 1080,
+        "minHeight": 1700,
+        "autoHeight": 0,
+        "backgroundImage": "",
+        "backgroundImageMode": "normal",
+        "layoutMode": "flow",
+        "flowDirection": "vertical",
+        "flowGap": 24,
+        "flowStackOnNarrow": true,
+        "theme": {
+          "ink": "#1F2430",
+          "paper": "#FCFBF8",
+          "accent": "#B45309",
+          "muted": "#6B7280",
+          "line": "#E7E2D8",
+          "success": "#15803D",
+          "warning": "#B45309",
+          "danger": "#B91C1C"
+        }
+      },
+      "components": [
+        {
+          "id": "container_20bdabb3-ae7a-4023-9653-1cee39ca707c",
+          "type": "container",
+          "name": "页面容器",
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 0,
+          "zIndex": 1,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 64,
+            "right": 56,
+            "bottom": 64,
+            "left": 56
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 0,
+          "borderStyle": "solid",
+          "backgroundColor": "#FCFBF8",
+          "content": "",
+          "boxBorderRadius": 0,
+          "terminal": "pc",
+          "pcRatio": "custom",
+          "minWidth": 1080,
+          "minHeight": 1700,
+          "autoHeight": 0,
+          "backgroundImage": "",
+          "backgroundImageMode": "normal",
+          "layoutMode": "flow",
+          "flowDirection": "vertical",
+          "flowGap": 24,
+          "flowStackOnNarrow": true,
+          "theme": {
+            "ink": "#1F2430",
+            "paper": "#FCFBF8",
+            "accent": "#B45309",
+            "muted": "#6B7280",
+            "line": "#E7E2D8",
+            "success": "#15803D",
+            "warning": "#B45309",
+            "danger": "#B91C1C"
+          }
+        },
+        {
+          "id": "cover_53e111ee-1212-46eb-bffb-bf352900f1d7",
+          "type": "cover",
+          "name": "封面头图",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 360,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 36,
+            "right": 40,
+            "bottom": 36,
+            "left": 40
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 0,
+          "borderStyle": "solid",
+          "backgroundColor": "transparent",
+          "content": "",
+          "boxBorderRadius": 18,
+          "parentId": "container_20bdabb3-ae7a-4023-9653-1cee39ca707c",
+          "flowPlacement": "flow",
+          "eyebrow": "趋势推演 · 社会凭证与个人资产",
+          "title": "下一代明面财富",
+          "subtitle": "过去二十年，明面财富是车与房；过去十年，是十万、百万粉丝。当社会全面进入 AI 时代，下一代的“明面财富”会是什么？本文先划清可核查的事实边界，再给出五个可以被证伪的判断，以及普通人当下能做的选择。",
+          "meta": "NextDocCreator AI 创作 · 官方数据交叉核验  |  观察点：2026-12-24  |  预测部分为作者推断，已逐条标注",
+          "backgroundImage": "",
+          "variant": "gradient",
+          "overlayOpacity": 0.42,
+          "align": "left",
+          "accentColor": "#B45309"
+        },
+        {
+          "id": "callout_5b5005d5-d3b3-482b-b41e-a5c2879b79d6",
+          "type": "callout",
+          "name": "阅读口径说明",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E6EAF2",
+          "borderWidth": 1,
+          "borderStyle": "solid",
+          "backgroundColor": "#FFFFFF",
+          "content": "① 事实层：文中统计数字均来自政府部门、CNNIC、行业协会或公开披露，文末信源列表给出可点击出处与时间。\n② 推断层：凡是涉及“2026 年以后会怎样”的判断，都是本文作者的推演模型；图表一律标注“示意”或“作者评分”，不代表任何机构预测，也不能作为投资或职业决策的唯一依据。\n③ 概念层：本文把“明面财富”定义为——可以直接被陌生人看见、几乎无法低成本伪造、并被社会普遍承认的个人凭证。三者缺一，只能算隐性财富或自我感觉。",
+          "boxBorderRadius": 12,
+          "parentId": "container_20bdabb3-ae7a-4023-9653-1cee39ca707c",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "variant": "warning",
+          "title": "阅读前必看：事实、公开数据与推断的三条边界",
+          "showIcon": true,
+          "accentColor": ""
+        },
+        {
+          "id": "statGrid_43202cf9-acc0-4163-816a-ef3899f1cc11",
+          "type": "statGrid",
+          "name": "数字看板·六个基线数字",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 0,
+          "borderStyle": "solid",
+          "backgroundColor": "transparent",
+          "content": "",
+          "boxBorderRadius": 0,
+          "parentId": "container_20bdabb3-ae7a-4023-9653-1cee39ca707c",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "title": "六个可核查的基线数字（截至 2025 年末）",
+          "items": [
+            {
+              "id": "stat_3280f72a-9b61-4b74-b09a-258684a166c0",
+              "value": 3.23,
+              "unit": "亿辆",
+              "prefix": "",
+              "label": "私人汽车保有量",
+              "note": "国家统计局：2025 年末私人汽车 32,336 万辆",
+              "trend": "",
+              "trendDirection": "flat",
+              "color": "#B45309"
+            },
+            {
+              "id": "stat_9d8bbf2e-e36f-4f85-a0cc-a073b4d6a53f",
+              "value": 11.25,
+              "unit": "亿人",
+              "prefix": "",
+              "label": "网民规模",
+              "note": "CNNIC：互联网普及率 80.1%",
+              "trend": "",
+              "trendDirection": "flat",
+              "color": "#0F766E"
+            },
+            {
+              "id": "stat_39ebf309-3882-4b9b-aa10-9eb7de9f01fd",
+              "value": 6.02,
+              "unit": "亿人",
+              "prefix": "",
+              "label": "生成式 AI 用户",
+              "note": "同比增长 141.7%，人口普及率 42.8%",
+              "trend": "",
+              "trendDirection": "flat",
+              "color": "#1D4ED8"
+            },
+            {
+              "id": "stat_43dbb421-7efd-4a4e-873a-14d699e0b688",
+              "value": 16.2,
+              "unit": "亿个",
+              "prefix": "",
+              "label": "短视频创作者账号",
+              "note": "2024 年末，日均上线短视频 1.3 亿条",
+              "trend": "",
+              "trendDirection": "flat",
+              "color": "#7C3AED"
+            },
+            {
+              "id": "stat_f139e5a6-dbd7-4f34-9ba0-caca52b43c61",
+              "value": 4000,
+              "unit": "万人",
+              "prefix": "",
+              "label": "国家网络身份认证申领",
+              "note": "2026 年 7 月，累计匿名认证 1.2 亿次",
+              "trend": "",
+              "trendDirection": "flat",
+              "color": "#0F766E"
+            },
+            {
+              "id": "stat_065ee5b1-86a4-437f-a13c-d24cc682efda",
+              "value": 1270,
+              "unit": "万人",
+              "prefix": "",
+              "label": "2026 届高校毕业生",
+              "note": "同比增加 48 万人",
+              "trend": "",
+              "trendDirection": "flat",
+              "color": "#B45309"
+            }
+          ],
+          "columns": 3,
+          "variant": "card",
+          "numberFont": "sans",
+          "decimals": null,
+          "thousandSeparator": true,
+          "accentColor": "",
+          "align": "left"
+        },
+        {
+          "id": "toc_d47feb5c-2056-412c-9693-1321acc01190",
+          "type": "toc",
+          "name": "目录",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 0,
+          "borderStyle": "solid",
+          "backgroundColor": "transparent",
+          "content": "",
+          "boxBorderRadius": 0,
+          "parentId": "container_20bdabb3-ae7a-4023-9653-1cee39ca707c",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "title": "全文目录（点击章节可跳转）",
+          "maxLevel": 2,
+          "showProgress": true,
+          "sticky": false,
+          "accentColor": ""
+        },
+        {
+          "id": "sectionHeading_ac92e84d-d71c-4538-a3e6-ddf9b3b7988b",
+          "type": "sectionHeading",
+          "name": "章节标题·什么才算明面财富",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 0,
+          "borderStyle": "solid",
+          "backgroundColor": "transparent",
+          "content": "",
+          "boxBorderRadius": 0,
+          "parentId": "container_20bdabb3-ae7a-4023-9653-1cee39ca707c",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "index": "01",
+          "title": "先把话说清：什么才算“明面财富”",
+          "englishLabel": "DEFINITION · THREE CONDITIONS",
+          "intro": "明面财富不是“有钱”，而是“看起来有钱且难以反驳”。它是一套降低陌生人验证成本的社会凭证，而每一次“明面财富”的更替，本质上都是验证成本的一次重构。",
+          "level": 2,
+          "anchorId": "sec-definition",
+          "divider": true,
+          "accentColor": ""
+        },
+        {
+          "id": "richText_989338e4-29c8-4c60-907c-188e0752152e",
+          "type": "richText",
+          "name": "正文·定义与三个必要条件",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 0,
+          "borderStyle": "solid",
+          "backgroundColor": "transparent",
+          "content": "<p style=\"margin:0 0 16px;font-size:17px;line-height:1.9;color:#1F2430;font-weight:600;\">先给结论：明面财富不是“有钱”，而是“能被看见、难以伪造、并且大家都认”的个人凭证。</p><p style=\"margin:0 0 14px;font-size:16px;line-height:1.9;color:#2B3038;\">这个定义有三个必要条件，缺一不可：</p><div style=\"margin:0 0 14px;font-size:16px;line-height:1.9;color:#2B3038;padding-left:22px;\">· <strong>① 可见性</strong> —— 它必须能被陌生人看到或检索到，不需要你开口解释。房产证编号、车牌、主页粉丝数、认证标识，都是“不用自我介绍”的信息。</div><div style=\"margin:0 0 14px;font-size:16px;line-height:1.9;color:#2B3038;padding-left:22px;\">· <strong>② 难伪造</strong> —— 造假的成本要高于收益，或者造假会被制度、密码学、公开记录迅速识破。这才是“硬指标”的真正含义。</div><div style=\"margin:0 0 14px;font-size:16px;line-height:1.9;color:#2B3038;padding-left:22px;\">· <strong>③ 社会承认</strong> —— 婚恋、招聘、租房、信贷、合作等真实场景要认它。只在小圈子里成立的凭证，不算明面财富。</div><p style=\"margin:0 0 14px;font-size:16px;line-height:1.9;color:#2B3038;\">之所以强调“难伪造”，是因为社会凭证的本质是<strong>降低陌生人之间的验证成本</strong>。你不需要反复证明自己靠谱，凭证替你证明。谁能让验证更便宜，谁就掌握了下一次“明面财富”的定义权。</p><p style=\"margin:0 0 14px;font-size:16px;line-height:1.9;color:#2B3038;\">照这个标准回看，过去二十年与过去十年的明面财富，其实是两次“验证成本下降”的结果：一次由<strong>登记制度</strong>完成，一次由<strong>平台数据</strong>完成。下一个十年，第三次下降很可能来自<strong>可验证凭证与可核查记录</strong>。</p>",
+          "boxBorderRadius": 0,
+          "parentId": "container_20bdabb3-ae7a-4023-9653-1cee39ca707c",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "embeds": []
+        },
+        {
+          "id": "table_04edf0d4-d533-41ab-8c88-461e38658562",
+          "type": "table",
+          "name": "表格·三个必要条件的判定标准",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E5E7EB",
+          "borderWidth": 1,
+          "borderStyle": "solid",
+          "backgroundColor": "#FFFFFF",
+          "content": "",
+          "boxBorderRadius": 12,
+          "parentId": "container_20bdabb3-ae7a-4023-9653-1cee39ca707c",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "columns": [
+            {
+              "id": "cond",
+              "title": "判定条件",
+              "width": 1.1,
+              "align": "left"
+            },
+            {
+              "id": "meaning",
+              "title": "具体含义",
+              "width": 1.5,
+              "align": "left"
+            },
+            {
+              "id": "issuer",
+              "title": "常见的背书方",
+              "width": 1.2,
+              "align": "left"
+            },
+            {
+              "id": "fail",
+              "title": "这个条件失效的信号",
+              "width": 1.4,
+              "align": "left"
+            }
+          ],
+          "rows": [
+            {
+              "id": "row_e215ad2a-328c-4b6a-a519-28173f42046f",
+              "cells": [
+                {
+                  "id": "cell_2bb4f8cf-7f49-4e7d-84e9-0ca7a2c33774",
+                  "title": "可见性",
+                  "subtitle": "陌生人一眼能看到，或被检索到",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_563fa308-0491-4507-b20f-3aff832ccb8c",
+                  "title": "不需要自我介绍就能成立",
+                  "subtitle": "平台展示、公共登记、认证标识",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_1c85a979-8541-412d-adf9-c54bd80a29a8",
+                  "title": "需要私下解释、只能靠口述",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                }
+              ]
+            },
+            {
+              "id": "row_6ef0e3bd-b725-4a7e-b58d-6b2c36399636",
+              "cells": [
+                {
+                  "id": "cell_319bd062-e95e-480d-9fbc-3ffff73ab014",
+                  "title": "难伪造",
+                  "subtitle": "复制成本高于收益",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_c6dad2b9-54c9-43d3-97ea-a5d690be9b7d",
+                  "title": "造假会被制度或技术迅速识破",
+                  "subtitle": "政府登记、平台数据、第三方认证",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_c7d8bce5-34c4-49c3-ae72-ffee46366e2f",
+                  "title": "出现成熟的刷量、搬运、代做产业链",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                }
+              ]
+            },
+            {
+              "id": "row_652065f6-d59d-408b-8d09-3d8a5016c668",
+              "cells": [
+                {
+                  "id": "cell_270a4623-9540-403a-8d3a-4bbd8727a346",
+                  "title": "社会承认",
+                  "subtitle": "真实场景愿意为它让路",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_0afd456a-c3a5-4933-af0f-e13ffa7956ea",
+                  "title": "婚恋、招聘、租房、信贷、合作至少认一项",
+                  "subtitle": "社会共识与制度惯例",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_4b2484c6-df36-4752-b800-276d81d6ae30",
+                  "title": "年轻一代不再把它当回事",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                }
+              ]
+            }
+          ],
+          "headerHeight": 46,
+          "bodyRowHeight": 64,
+          "headerBgColor": "#F1EDE3",
+          "headerTextColor": "#1F2430",
+          "textColor": "#2B3038",
+          "subtitleColor": "#67707F",
+          "zebra": true,
+          "density": "normal",
+          "maxBodyHeight": 0,
+          "stickyHeader": false,
+          "showCellNote": false,
+          "showCellSource": false
+        },
+        {
+          "id": "callout_826e6b43-500d-4688-96f2-35037172331c",
+          "type": "callout",
+          "name": "一句话记住",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E6EAF2",
+          "borderWidth": 1,
+          "borderStyle": "solid",
+          "backgroundColor": "#FFFFFF",
+          "content": "明面财富 = 看得见 × 假不了 × 大家都认。三者相乘，不是相加——任何一项归零，整个凭证就归零。",
+          "boxBorderRadius": 12,
+          "parentId": "container_20bdabb3-ae7a-4023-9653-1cee39ca707c",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "variant": "tip",
+          "title": "一句话记住",
+          "showIcon": true,
+          "accentColor": ""
+        },
+        {
+          "id": "sectionHeading_19ee5d3d-b438-4185-973e-11842c5924d8",
+          "type": "sectionHeading",
+          "name": "章节标题·车与房",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 0,
+          "borderStyle": "solid",
+          "backgroundColor": "transparent",
+          "content": "",
+          "boxBorderRadius": 0,
+          "parentId": "container_20bdabb3-ae7a-4023-9653-1cee39ca707c",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "index": "02",
+          "title": "第一个周期：车与房，把“家底”变成了公开信息",
+          "englishLabel": "2000—2015 · CAR & HOME",
+          "intro": "车与房之所以能成为整整一代人的“面子”和“底牌”，不是因为它们贵，而是因为它们同时满足了三个条件：有政府登记背书、单价高到需要金融杠杆、并且被写进了婚恋、落户、学区这些日常规则。",
+          "level": 2,
+          "anchorId": "sec-car-home",
+          "divider": true,
+          "accentColor": ""
+        },
+        {
+          "id": "richText_323b4c22-48f7-40c1-9407-083d3ae5622e",
+          "type": "richText",
+          "name": "正文·车房的四个机制",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 0,
+          "borderStyle": "solid",
+          "backgroundColor": "transparent",
+          "content": "<p style=\"margin:0 0 14px;font-size:16px;line-height:1.9;color:#2B3038;\">把车与房拆开看，它们的“明面”来自四个机制：</p><div style=\"margin:0 0 14px;font-size:16px;line-height:1.9;color:#2B3038;padding-left:22px;\">· <strong>唯一登记</strong>：不动产登记与机动车登记让“归谁所有”有权威答案，不需要自证。</div><div style=\"margin:0 0 14px;font-size:16px;line-height:1.9;color:#2B3038;padding-left:22px;\">· <strong>高单价与杠杆</strong>：能贷款买到，本身就是一次信用审核，凭证因此携带“偿付能力”信号。</div><div style=\"margin:0 0 14px;font-size:16px;line-height:1.9;color:#2B3038;padding-left:22px;\">· <strong>日常可见</strong>：车停在楼下，房子写在收货地址与户口本里，天然曝光。</div><div style=\"margin:0 0 14px;font-size:16px;line-height:1.9;color:#2B3038;padding-left:22px;\">· <strong>场景绑定</strong>：结婚、落户、入学、抵押，制度直接把这些凭证写进了规则。</div><p style=\"margin:0 0 14px;font-size:16px;line-height:1.9;color:#2B3038;\">转折出现在“普及”之后。央行 2019 年对 3 万余户城镇家庭的调查显示，城镇居民家庭住房拥有率 <strong>96.0%</strong>，户均 <strong>1.5 套</strong><sup class=\"rich-text-cite\" data-cite-id=\"src_pbc_household_2019\" contenteditable=\"false\">[1]</sup>；到 2025 年末，全国机动车保有量 <strong>4.69 亿辆</strong>，其中汽车 <strong>3.66 亿辆</strong>、私人汽车 <strong>3.23 亿辆</strong><sup class=\"rich-text-cite\" data-cite-id=\"src_stats_2025\" contenteditable=\"false\">[1]</sup><sup class=\"rich-text-cite\" data-cite-id=\"src_mps_vehicles_2025\" contenteditable=\"false\">[1]</sup>。当一个凭证人人都有，它就从“区分”退化成“及格线”。</p><p style=\"margin:0 0 14px;font-size:16px;line-height:1.9;color:#2B3038;\">这不是说房子和车不再重要，而是说：<strong>它们的“证明力”被稀释了</strong>。稀缺性从“拥有”转移到了“更好的拥有”——更好的地段、更好的车、更好的信用记录。</p>",
+          "boxBorderRadius": 0,
+          "parentId": "container_20bdabb3-ae7a-4023-9653-1cee39ca707c",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "embeds": []
+        },
+        {
+          "id": "timeline_69820e6b-4f07-45dd-9f11-dd1c5f31a8ec",
+          "type": "timeline",
+          "name": "时间线·车房成为明面财富的二十年",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 0,
+          "borderStyle": "solid",
+          "backgroundColor": "transparent",
+          "content": "",
+          "boxBorderRadius": 0,
+          "parentId": "container_20bdabb3-ae7a-4023-9653-1cee39ca707c",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "nodes": [
+            {
+              "id": "tlNode_d5a90853-afd5-4599-b2de-cba567939f88",
+              "time": "2001-12-11",
+              "sortTime": "2001-12-11",
+              "title": "中国加入世界贸易组织，私家车消费启动",
+              "description": "进口车与合资车型的价格体系被重建，汽车从单位配给走向家庭消费。",
+              "badge": "入世",
+              "badgeColor": "#B45309",
+              "nodeColor": "#B45309",
+              "status": "confirmed",
+              "detail": "加入 WTO 本身是可查证的事件；“私家车进入家庭”是随后数年产业与消费结构变化的概括表述。",
+              "sourceId": "",
+              "position": "right"
+            },
+            {
+              "id": "tlNode_6e21d36f-351b-4610-88c0-aa8cc01f5752",
+              "time": "2009-01-11",
+              "sortTime": "2009-01-11",
+              "title": "中国汽车销量首次超过美国，成为全球第一",
+              "description": "中汽协数据：2009 年汽车销量 1,364.48 万辆，同比增长 46%。",
+              "badge": "产销第一",
+              "badgeColor": "#B45309",
+              "nodeColor": "#B45309",
+              "status": "confirmed",
+              "detail": "工信部《2009 年汽车工业经济运行报告》载明产销量已居世界第一，这是“车”从稀缺品走向大众消费品的转折点。",
+              "sourceId": "src_miit_auto_2009",
+              "position": "right"
+            },
+            {
+              "id": "tlNode_22bc3e67-7682-4682-863f-ada553abb562",
+              "time": "2011-01-01",
+              "sortTime": "2011-01-01",
+              "title": "北京对小客车实行数量调控，车牌成为“资格凭证”",
+              "description": "《北京市小客车数量调控暂行规定》实施，稀缺性从“车”转移到“牌照”。",
+              "badge": "限购",
+              "badgeColor": "#B45309",
+              "nodeColor": "#B45309",
+              "status": "confirmed",
+              "detail": "当购买资格被配额限制，凭证的价值就从“物品”变成了“许可”，这是明面财富从实物转向资格的一次预演。",
+              "sourceId": "",
+              "position": "right"
+            },
+            {
+              "id": "tlNode_9ac970cb-e1f2-46c8-81e9-a123e0fe6bab",
+              "time": "2019-10",
+              "sortTime": "2019-10",
+              "title": "央行调查：城镇家庭住房拥有率 96.0%",
+              "description": "3 万余户样本，户均 1.5 套，住房占家庭实物资产近七成。",
+              "badge": "住房普查",
+              "badgeColor": "#B45309",
+              "nodeColor": "#B45309",
+              "status": "confirmed",
+              "detail": "住房从“稀缺资产”变成“普遍配置”，其区分功能开始减弱，但因为绑定学区与落户，社会承认仍然很强。",
+              "sourceId": "src_pbc_household_2019",
+              "position": "right"
+            },
+            {
+              "id": "tlNode_6662695f-a2e5-4019-8cf1-de2723abd94b",
+              "time": "2025-12-31",
+              "sortTime": "2025-12-31",
+              "title": "私人汽车 3.23 亿辆，机动车 4.69 亿辆",
+              "description": "国家统计局与公安部数据：汽车 3.66 亿辆，私人汽车 32,336 万辆。",
+              "badge": "普及",
+              "badgeColor": "#B45309",
+              "nodeColor": "#B45309",
+              "status": "confirmed",
+              "detail": "当“有车”成为多数家庭的常态，它便从“身份符号”退回“代步工具”，明面价值随之下降。",
+              "sourceId": "src_stats_2025",
+              "position": "right"
+            }
+          ],
+          "nodeShape": "diamond",
+          "nodeColor": "#B45309",
+          "nodeSize": 14,
+          "nodeGap": 22,
+          "lineColor": "#D8D2C4",
+          "lineWidth": 2,
+          "sortOrder": "asc",
+          "orientation": "vertical",
+          "alternate": false,
+          "cardMode": "card",
+          "cardBackgroundColor": "#FFFFFF",
+          "cardBorderColor": "#E7E2D8",
+          "cardBorderRadius": 12,
+          "cardPadding": 16,
+          "cardBorderWidth": 1,
+          "cardVariant": "card",
+          "timePosition": "content-top",
+          "lineStyle": "solid",
+          "continuousLine": true,
+          "showConnectorTick": false,
+          "headerTitle": "车与房：二十年明面财富的关键节点（2001—2025）",
+          "headerSubtitle": "棕=制度与市场节点；每个节点都可点击来源角标回溯公开出处",
+          "showSortToggle": false,
+          "showStatusLabel": true,
+          "expandable": true
+        },
+        {
+          "id": "table_d10bf0d8-8ff5-4c3b-b284-4fcdae91a8d6",
+          "type": "table",
+          "name": "表格·车与房的凭证结构",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E5E7EB",
+          "borderWidth": 1,
+          "borderStyle": "solid",
+          "backgroundColor": "#FFFFFF",
+          "content": "",
+          "boxBorderRadius": 12,
+          "parentId": "container_20bdabb3-ae7a-4023-9653-1cee39ca707c",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "columns": [
+            {
+              "id": "item",
+              "title": "凭证",
+              "width": 1.1,
+              "align": "left"
+            },
+            {
+              "id": "issuer",
+              "title": "背书方",
+              "width": 1.2,
+              "align": "left"
+            },
+            {
+              "id": "visible",
+              "title": "可见方式",
+              "width": 1.3,
+              "align": "left"
+            },
+            {
+              "id": "forge",
+              "title": "伪造难度",
+              "width": 1.2,
+              "align": "left"
+            },
+            {
+              "id": "scene",
+              "title": "主要承认场景",
+              "width": 1.5,
+              "align": "left"
+            },
+            {
+              "id": "fail",
+              "title": "失效信号",
+              "width": 1.5,
+              "align": "left"
+            }
+          ],
+          "rows": [
+            {
+              "id": "row_d8cf47de-b84a-45bc-99c2-eb7f469bf610",
+              "cells": [
+                {
+                  "id": "cell_e1da8702-32d5-48ef-a603-d212a7a4236e",
+                  "title": "产权住房",
+                  "subtitle": "不动产登记",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_cb3539fd-3afe-46dc-af5c-e8459660d26b",
+                  "title": "不动产登记机构",
+                  "subtitle": "登记唯一、可查",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_12130102-e935-406e-a76f-f49cce2e4f8a",
+                  "title": "地址、产权证、学区",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_082a63e8-d6cb-479c-b88c-cdc3040b631a",
+                  "title": "极高",
+                  "subtitle": "登记系统唯一，伪造即违法",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_7b867f0c-ada7-4ea8-b8b7-23697289dab8",
+                  "title": "婚恋、落户、入学、抵押",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_ab3e4d86-7b8b-452e-9a2f-e89b9f0cda33",
+                  "title": "拥有率过高，价格预期转弱",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                }
+              ]
+            },
+            {
+              "id": "row_613b424b-76df-40b3-9dc5-3ff58172cfb0",
+              "cells": [
+                {
+                  "id": "cell_ad67634b-8f3d-4e10-8ac9-5c8957b56b29",
+                  "title": "私家车",
+                  "subtitle": "机动车登记",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_e9666553-32dc-4177-8e61-bd70c651ae8e",
+                  "title": "交管部门",
+                  "subtitle": "登记 + 车牌 + 车架号",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_f2546869-f8cd-4378-858c-db96d7a75dce",
+                  "title": "楼下、停车场、行驶证",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_7effb198-665b-4480-8d2d-1a66ebea94ee",
+                  "title": "高",
+                  "subtitle": "登记与车架号双校验",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_c906569d-fb50-4002-ac90-49351eecc672",
+                  "title": "通勤、婚恋、商务接待",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_976b2308-b786-498d-8a20-9a244efc3c30",
+                  "title": "保有量普及，成为代步工具",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                }
+              ]
+            },
+            {
+              "id": "row_b25f96e6-cfa6-48a0-8024-04bf99018576",
+              "cells": [
+                {
+                  "id": "cell_f06582b7-96bf-4f54-ad23-4b943e9196b3",
+                  "title": "限购城市车牌",
+                  "subtitle": "配额许可",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_d82c33df-054e-430f-b49c-9976ca7f500f",
+                  "title": "地方政府",
+                  "subtitle": "摇号 / 竞价配额",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_3acffae6-cfb1-44ab-a03d-a9349086b6e6",
+                  "title": "车牌号、行驶证",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_4cf51d8a-0081-4944-a87a-a14edb440836",
+                  "title": "极高",
+                  "subtitle": "配额由制度独占",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_c0a03089-5f10-4314-91f5-0ef5797cb2ab",
+                  "title": "上路权与部分城市的“资格”",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_70a24906-4ba0-47ad-85ae-514418b99d5d",
+                  "title": "政策放宽或新能源牌照放开",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                }
+              ]
+            }
+          ],
+          "headerHeight": 46,
+          "bodyRowHeight": 64,
+          "headerBgColor": "#F1EDE3",
+          "headerTextColor": "#1F2430",
+          "textColor": "#2B3038",
+          "subtitleColor": "#67707F",
+          "zebra": true,
+          "density": "normal",
+          "maxBodyHeight": 0,
+          "stickyHeader": false,
+          "showCellNote": false,
+          "showCellSource": false
+        },
+        {
+          "id": "richText_233b14c6-b046-4241-ab89-4338065ce363",
+          "type": "richText",
+          "name": "正文·车房之外的其它硬指标",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 0,
+          "borderStyle": "solid",
+          "backgroundColor": "transparent",
+          "content": "<p style=\"margin:22px 0 10px;font-size:18px;line-height:1.7;color:#1F2430;font-weight:700;\">车与房之外，还有哪些“老牌”硬指标？</p><p style=\"margin:0 0 14px;font-size:16px;line-height:1.9;color:#2B3038;\">把过去二十年的社会凭证摊开看，车与房只是最显眼的两项。学历、编制、职称、征信，同样长期承担“明面财富”的功能：它们都有人替你背书，也都在普及之后迅速贬值。</p><p style=\"margin:0 0 14px;font-size:16px;line-height:1.9;color:#2B3038;\">学历是最典型的一个。学信网可查、招聘与考公普遍承认，但供给端的扩张同样惊人——2026 届全国普通高校毕业生预计 <strong>1270 万人</strong>，同比增加 48 万人<sup class=\"rich-text-cite\" data-cite-id=\"src_moe_graduates_2026\" contenteditable=\"false\">[1]</sup>。当本科成为入场券，凭证的区分功能就被抬到了硕士与证书。</p>",
+          "boxBorderRadius": 0,
+          "parentId": "container_20bdabb3-ae7a-4023-9653-1cee39ca707c",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "embeds": []
+        },
+        {
+          "id": "table_3a0662cb-2626-48ee-83d2-d2e75ee29e8f",
+          "type": "table",
+          "name": "表格·其它老牌硬指标的背书与衰减",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E5E7EB",
+          "borderWidth": 1,
+          "borderStyle": "solid",
+          "backgroundColor": "#FFFFFF",
+          "content": "",
+          "boxBorderRadius": 12,
+          "parentId": "container_20bdabb3-ae7a-4023-9653-1cee39ca707c",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "columns": [
+            {
+              "id": "item",
+              "title": "硬指标",
+              "width": 1.2,
+              "align": "left"
+            },
+            {
+              "id": "issuer",
+              "title": "背书方",
+              "width": 1.6,
+              "align": "left"
+            },
+            {
+              "id": "scene",
+              "title": "主要承认场景",
+              "width": 1.8,
+              "align": "left"
+            },
+            {
+              "id": "fail",
+              "title": "衰减信号",
+              "width": 1.9,
+              "align": "left"
+            }
+          ],
+          "rows": [
+            {
+              "id": "row_bfd0991f-6f96-4ccb-b112-174f053055e2",
+              "cells": [
+                {
+                  "id": "cell_88acb6a4-a8db-4463-acc4-472bb5edfba8",
+                  "title": "学历文凭",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_e65b7d58-845a-4234-8a4c-7f53bc5afd06",
+                  "title": "教育部与高校（学信网可查）",
+                  "subtitle": "可在线核验",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_d0289505-4330-40ec-8b84-1083c87a5980",
+                  "title": "招聘、考公、落户、相亲",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_8e4bdbcb-dc42-41e2-82de-947bd2efb165",
+                  "title": "供给过剩：2026 届毕业生 1270 万人",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                }
+              ]
+            },
+            {
+              "id": "row_08d578d6-0dbc-4df6-aad1-d348d205c0e7",
+              "cells": [
+                {
+                  "id": "cell_a32c1149-f3a8-4cc6-846b-844f8e95773b",
+                  "title": "编制与公职",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_213ceb9d-342a-4830-8ab5-0a0a329e90cb",
+                  "title": "组织人事部门",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_020b3428-8031-4930-8607-be486ba4adfd",
+                  "title": "婚恋、信贷、社会评价",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_20ff4c7b-9c31-4edc-a7b5-cb0724610ea3",
+                  "title": "入口极窄，属于稀缺型凭证",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                }
+              ]
+            },
+            {
+              "id": "row_c0d387da-f7b4-45c6-ba4d-cc341c2f07bd",
+              "cells": [
+                {
+                  "id": "cell_d5596ae4-b983-4e6f-b5d3-e3655982345b",
+                  "title": "职称与职业资格",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_3aafdce0-85a8-44ce-9167-8cbafb667f94",
+                  "title": "人社部门、行业协会",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_a3e39e6b-6349-43f5-a9bb-264169204a84",
+                  "title": "执业、评聘、投标",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_30f05979-6581-422a-b4c2-cf48b3fa02fc",
+                  "title": "目录调整、持证人数饱和",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                }
+              ]
+            },
+            {
+              "id": "row_7c9424ee-b422-4bf2-b1ec-429ae37047ec",
+              "cells": [
+                {
+                  "id": "cell_8a8693fc-8ba4-433f-925e-a14826dcb909",
+                  "title": "征信与银行流水",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_472ffe0f-e2df-4e2f-bdf6-961fa5c1cbcc",
+                  "title": "央行征信中心、商业银行",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_37f12c1c-01a4-4f8d-a978-a56f07b3f578",
+                  "title": "房贷、车贷、签证",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_4db17caf-9215-48c6-8fd3-7187814d7802",
+                  "title": "覆盖普及后区分度下降",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                }
+              ]
+            },
+            {
+              "id": "row_bfb204a4-1b83-4e8b-a72f-ec4dce3d40b3",
+              "cells": [
+                {
+                  "id": "cell_53664e06-7a99-421f-8cb7-f14738cd00f5",
+                  "title": "学位房与车牌",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_bb249787-7993-461f-aa43-058c9bd73c9e",
+                  "title": "地方政府（政策与配额）",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_31ee3e2c-8324-4149-bc24-dffa0b5b736a",
+                  "title": "入学、上路",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_be9d2424-2d95-4529-9f6d-c30d8bb52f9c",
+                  "title": "多校划片、牌照政策调整",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                }
+              ]
+            }
+          ],
+          "headerHeight": 46,
+          "bodyRowHeight": 64,
+          "headerBgColor": "#F1EDE3",
+          "headerTextColor": "#1F2430",
+          "textColor": "#2B3038",
+          "subtitleColor": "#67707F",
+          "zebra": true,
+          "density": "normal",
+          "maxBodyHeight": 0,
+          "stickyHeader": false,
+          "showCellNote": false,
+          "showCellSource": false
+        },
+        {
+          "id": "callout_bf3cf8d1-1980-4bb2-9cf0-a5dba3b93c06",
+          "type": "callout",
+          "name": "车房结论",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E6EAF2",
+          "borderWidth": 1,
+          "borderStyle": "solid",
+          "backgroundColor": "#FFFFFF",
+          "content": "车与房的明面价值 = 登记背书 × 稀缺度 × 场景绑定。三者中任何一个松动，凭证就会从“身份”退回“物品”——这也是理解下一代明面财富的关键模型。",
+          "boxBorderRadius": 12,
+          "parentId": "container_20bdabb3-ae7a-4023-9653-1cee39ca707c",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "variant": "info",
+          "title": "车房结论",
+          "showIcon": true,
+          "accentColor": ""
+        }
+      ]
+    },
+    {
+      "id": "page_874d0974-a469-4a82-890c-f251dbceebb6",
+      "title": "两个旧周期：车与房、粉丝与账号",
+      "paperPreset": "custom",
+      "orientation": "portrait",
+      "containerConfig": {
+        "id": "container_7b8f5043-0688-4c58-9ff1-c311de69382f",
+        "type": "container",
+        "name": "页面容器",
+        "x": 0,
+        "y": 0,
+        "width": 1080,
+        "height": 0,
+        "zIndex": 1,
+        "margin": {
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "padding": {
+          "top": 64,
+          "right": 56,
+          "bottom": 64,
+          "left": 56
+        },
+        "borderColor": "#E3E7EE",
+        "borderWidth": 0,
+        "borderStyle": "solid",
+        "backgroundColor": "#FCFBF8",
+        "content": "",
+        "boxBorderRadius": 0,
+        "terminal": "pc",
+        "pcRatio": "custom",
+        "minWidth": 1080,
+        "minHeight": 1700,
+        "autoHeight": 0,
+        "backgroundImage": "",
+        "backgroundImageMode": "normal",
+        "layoutMode": "flow",
+        "flowDirection": "vertical",
+        "flowGap": 24,
+        "flowStackOnNarrow": true,
+        "theme": {
+          "ink": "#1F2430",
+          "paper": "#FCFBF8",
+          "accent": "#B45309",
+          "muted": "#6B7280",
+          "line": "#E7E2D8",
+          "success": "#15803D",
+          "warning": "#B45309",
+          "danger": "#B91C1C"
+        }
+      },
+      "components": [
+        {
+          "id": "container_7b8f5043-0688-4c58-9ff1-c311de69382f",
+          "type": "container",
+          "name": "页面容器",
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 0,
+          "zIndex": 1,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 64,
+            "right": 56,
+            "bottom": 64,
+            "left": 56
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 0,
+          "borderStyle": "solid",
+          "backgroundColor": "#FCFBF8",
+          "content": "",
+          "boxBorderRadius": 0,
+          "terminal": "pc",
+          "pcRatio": "custom",
+          "minWidth": 1080,
+          "minHeight": 1700,
+          "autoHeight": 0,
+          "backgroundImage": "",
+          "backgroundImageMode": "normal",
+          "layoutMode": "flow",
+          "flowDirection": "vertical",
+          "flowGap": 24,
+          "flowStackOnNarrow": true,
+          "theme": {
+            "ink": "#1F2430",
+            "paper": "#FCFBF8",
+            "accent": "#B45309",
+            "muted": "#6B7280",
+            "line": "#E7E2D8",
+            "success": "#15803D",
+            "warning": "#B45309",
+            "danger": "#B91C1C"
+          }
+        },
+        {
+          "id": "sectionHeading_33f93779-cc90-4ef9-bc30-e766659a403a",
+          "type": "sectionHeading",
+          "name": "章节标题·粉丝与账号",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 0,
+          "borderStyle": "solid",
+          "backgroundColor": "transparent",
+          "content": "",
+          "boxBorderRadius": 0,
+          "parentId": "container_7b8f5043-0688-4c58-9ff1-c311de69382f",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "index": "03",
+          "title": "第二个周期：粉丝与账号，影响力被“数字化”了",
+          "englishLabel": "2016—2025 · FOLLOWER & ACCOUNT",
+          "intro": "2016 年之后，“你有多少粉丝”开始取代“你开什么车”，成为更廉价的自我介绍。平台把“被看见”变成了一个公开数字，广告主按数字报价，于是粉丝数第一次有了价格。",
+          "level": 2,
+          "anchorId": "sec-follower",
+          "divider": true,
+          "accentColor": ""
+        },
+        {
+          "id": "richText_7fe1c70c-1aa7-4d74-8883-a7d22e3a394e",
+          "type": "richText",
+          "name": "正文·粉丝为什么能当明面财富",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 0,
+          "borderStyle": "solid",
+          "backgroundColor": "transparent",
+          "content": "<p style=\"margin:0 0 14px;font-size:16px;line-height:1.9;color:#2B3038;\">粉丝数能满足明面财富的前两个条件，原因很直接：</p><div style=\"margin:0 0 14px;font-size:16px;line-height:1.9;color:#2B3038;padding-left:22px;\">· <strong>可见性强</strong>：主页可见、可截图、可比较，一个数字就能完成自我介绍。</div><div style=\"margin:0 0 14px;font-size:16px;line-height:1.9;color:#2B3038;padding-left:22px;\">· <strong>有公开定价</strong>：广告主、品牌与机构按粉丝量报价，数字第一次变成价格。</div><div style=\"margin:0 0 14px;font-size:16px;line-height:1.9;color:#2B3038;padding-left:22px;\">· <strong>可被检索</strong>：搜索、榜单、合作案例让“影响力”留下痕迹。</div><p style=\"margin:0 0 14px;font-size:16px;line-height:1.9;color:#2B3038;\">但它只满足了一半：背书方不是制度，而是平台。平台改一次推荐规则、换一次算法，数字还在，价值可能已经归零。<strong>粉丝数是“租来的可见性”</strong>——租期由平台决定，租金是你的持续更新。</p>",
+          "boxBorderRadius": 0,
+          "parentId": "container_7b8f5043-0688-4c58-9ff1-c311de69382f",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "embeds": []
+        },
+        {
+          "id": "statGrid_5ab63b66-37f5-4ec5-9ae6-c66307315986",
+          "type": "statGrid",
+          "name": "数字看板·内容供给与注意力",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 0,
+          "borderStyle": "solid",
+          "backgroundColor": "transparent",
+          "content": "",
+          "boxBorderRadius": 0,
+          "parentId": "container_7b8f5043-0688-4c58-9ff1-c311de69382f",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "title": "粉丝时代的两组真实数据",
+          "items": [
+            {
+              "id": "stat_f0957954-784f-4ae3-b175-11acd8129084",
+              "value": 16.2,
+              "unit": "亿个",
+              "prefix": "",
+              "label": "短视频创作者账号",
+              "note": "2024 年末，几乎相当于人均一个账号",
+              "trend": "",
+              "trendDirection": "flat",
+              "color": "#F59E0B"
+            },
+            {
+              "id": "stat_cf030409-1aec-450f-a3e4-8fb801f6c155",
+              "value": 1.3,
+              "unit": "亿条",
+              "prefix": "",
+              "label": "日均上线短视频",
+              "note": "2024 年，内容供给的工业化程度",
+              "trend": "",
+              "trendDirection": "flat",
+              "color": "#F59E0B"
+            },
+            {
+              "id": "stat_513a830d-76bb-4800-a385-953f80432202",
+              "value": 10.74,
+              "unit": "亿人",
+              "prefix": "",
+              "label": "短视频用户规模",
+              "note": "2025-12，占网民整体的 95.4%",
+              "trend": "",
+              "trendDirection": "flat",
+              "color": "#34D399"
+            },
+            {
+              "id": "stat_132ae1c0-2929-4ae9-8139-163bf80bac7b",
+              "value": 156,
+              "unit": "分钟",
+              "prefix": "",
+              "label": "人均单日使用时长",
+              "note": "2024 年，注意力的真实预算",
+              "trend": "",
+              "trendDirection": "flat",
+              "color": "#34D399"
+            },
+            {
+              "id": "stat_2f45039a-ffe1-4f82-88a6-76f007b4ae16",
+              "value": 6.02,
+              "unit": "亿人",
+              "prefix": "",
+              "label": "生成式 AI 用户",
+              "note": "2025-12，同比增长 141.7%",
+              "trend": "",
+              "trendDirection": "flat",
+              "color": "#60A5FA"
+            },
+            {
+              "id": "stat_cd27f5d4-d536-4940-be8d-dea0cca86745",
+              "value": 42.8,
+              "unit": "%",
+              "prefix": "",
+              "label": "生成式 AI 人口普及率",
+              "note": "较 2024 年 12 月提升 25.2 个百分点",
+              "trend": "",
+              "trendDirection": "flat",
+              "color": "#60A5FA"
+            }
+          ],
+          "columns": 3,
+          "variant": "dark",
+          "numberFont": "sans",
+          "decimals": null,
+          "thousandSeparator": true,
+          "accentColor": "",
+          "align": "left"
+        },
+        {
+          "id": "lineChart_e2d630de-7870-4a3a-9889-ebd501c7c036",
+          "type": "lineChart",
+          "name": "折线图·供给爆炸 vs 注意力恒定",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 380,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 12,
+            "right": 12,
+            "bottom": 12,
+            "left": 12
+          },
+          "borderColor": "#E5E7EB",
+          "borderWidth": 1,
+          "borderStyle": "solid",
+          "backgroundColor": "#FFFFFF",
+          "content": "",
+          "boxBorderRadius": 12,
+          "parentId": "container_7b8f5043-0688-4c58-9ff1-c311de69382f",
+          "flowPlacement": "flow",
+          "chartType": "line",
+          "title": "内容供给指数级增长 vs 注意力总量近乎恒定（示意）",
+          "subtitle": "作者示意模型：以 2016 年为 100 的指数，不是统计数据。人一天只有 24 小时，供给却可以被 AI 无限复制——这就是粉丝“单价”被摊薄的根源。",
+          "categories": [
+            "2016",
+            "2018",
+            "2020",
+            "2022",
+            "2024",
+            "2026",
+            "2028",
+            "2030",
+            "2032",
+            "2035"
+          ],
+          "yCategories": [],
+          "series": [
+            {
+              "id": "series_a3463122-b3e4-48a4-a0ee-bafe561f7565",
+              "name": "内容供给（人类 + AI）",
+              "data": [
+                100,
+                170,
+                300,
+                560,
+                1000,
+                1800,
+                3000,
+                4800,
+                7200,
+                11000
+              ]
+            },
+            {
+              "id": "series_782b04d6-768d-4898-a92f-c5d89422d0a3",
+              "name": "人均可支配注意力",
+              "data": [
+                100,
+                99,
+                98,
+                97,
+                96,
+                95,
+                94,
+                93,
+                92,
+                90
+              ]
+            }
+          ],
+          "ohlc": [],
+          "unit": " 指数（2016=100）",
+          "showLegend": true,
+          "showLabel": false,
+          "showGrid": true,
+          "showTooltip": true,
+          "smooth": true,
+          "horizontal": false,
+          "stacked": false,
+          "donut": false,
+          "gaugeMin": 0,
+          "gaugeMax": 100,
+          "pictorialSymbol": "roundRect",
+          "pictorialSymbolSize": 18,
+          "treemapShowBreadcrumb": false,
+          "colorPalette": "#B45309,#0F766E",
+          "accentColor": ""
+        },
+        {
+          "id": "richText_8b6f85b7-16d9-4717-b568-9088146ffb07",
+          "type": "richText",
+          "name": "正文·粉丝的三个结构性缺陷",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 0,
+          "borderStyle": "solid",
+          "backgroundColor": "transparent",
+          "content": "<p style=\"margin:0 0 14px;font-size:16px;line-height:1.9;color:#2B3038;\">粉丝作为明面财富，有三个结构性缺陷：</p><div style=\"margin:0 0 14px;font-size:16px;line-height:1.9;color:#2B3038;padding-left:22px;\">· <strong>背书在平台手里</strong>：数据存在平台服务器，迁移要重新开始，能带走的只有关系和作品。</div><div style=\"margin:0 0 14px;font-size:16px;line-height:1.9;color:#2B3038;padding-left:22px;\">· <strong>数据可以被工业化伪造</strong>：当供给能批量生成，数字不再等于影响力。刷量、搬运、批量账号让“看起来像”变得便宜，验证成本反而上升。</div><div style=\"margin:0 0 14px;font-size:16px;line-height:1.9;color:#2B3038;padding-left:22px;\">· <strong>价值由算法分配</strong>：同一个账号，换一套分发规则，曝光可能相差十倍。</div><p style=\"margin:0 0 14px;font-size:16px;line-height:1.9;color:#2B3038;\">所以更准确的说法是：粉丝数是一个<strong>结果指标</strong>，不是资产本身。它证明“你曾经被看见”，但不能证明“你值得被信任”。</p>",
+          "boxBorderRadius": 0,
+          "parentId": "container_7b8f5043-0688-4c58-9ff1-c311de69382f",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "embeds": []
+        },
+        {
+          "id": "table_42e42900-ee21-4d92-a4e9-352ee5222135",
+          "type": "table",
+          "name": "表格·账号型资产的归属与可迁移性",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E5E7EB",
+          "borderWidth": 1,
+          "borderStyle": "solid",
+          "backgroundColor": "#FFFFFF",
+          "content": "",
+          "boxBorderRadius": 12,
+          "parentId": "container_7b8f5043-0688-4c58-9ff1-c311de69382f",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "columns": [
+            {
+              "id": "part",
+              "title": "资产组成",
+              "width": 1.2,
+              "align": "left"
+            },
+            {
+              "id": "owner",
+              "title": "归属方",
+              "width": 1.1,
+              "align": "left"
+            },
+            {
+              "id": "move",
+              "title": "可迁移性",
+              "width": 1,
+              "align": "left"
+            },
+            {
+              "id": "risk",
+              "title": "贬值风险",
+              "width": 1,
+              "align": "left"
+            },
+            {
+              "id": "note",
+              "title": "说明",
+              "width": 2,
+              "align": "left"
+            }
+          ],
+          "rows": [
+            {
+              "id": "row_755973a7-f6d3-4b0e-afe5-c38bd893ef8c",
+              "cells": [
+                {
+                  "id": "cell_d05fcb72-823e-466c-9bfc-c413dcd5dbb5",
+                  "title": "粉丝数与曝光",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_3a131e29-94a7-4fd9-8b61-645098cbc1ba",
+                  "title": "平台",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_b48210c7-6575-4aa1-8752-1816806903de",
+                  "title": "低",
+                  "subtitle": "换平台需要重建",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_2522f758-dab7-4b73-9016-b91a516ceb6d",
+                  "title": "高",
+                  "subtitle": "规则与算法变化即缩水",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_3d3168d7-7691-4344-9b96-9ae13357e02f",
+                  "title": "数字不能平移，只能重新积累",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                }
+              ]
+            },
+            {
+              "id": "row_61e34751-ecf8-4736-a112-d7e634069349",
+              "cells": [
+                {
+                  "id": "cell_5bfca0f4-67b9-4ce6-b4c1-ad4c43b8ee85",
+                  "title": "内容版权",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_a881aa5b-5f74-4b4c-9c7b-845b2afa088b",
+                  "title": "创作者（需登记）",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_b8cffd27-c46a-4482-9170-de25e566bc71",
+                  "title": "中",
+                  "subtitle": "可授权、可转载",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_e808c41c-ff73-4c24-b80d-d32cac6ed72a",
+                  "title": "中",
+                  "subtitle": "未登记时维权困难",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_ea48e031-71a8-4ebd-9b06-5654616b5e32",
+                  "title": "有登记与合同才谈得上“资产”",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                }
+              ]
+            },
+            {
+              "id": "row_3d4f73ff-3562-4c92-a05b-4880b07a5272",
+              "cells": [
+                {
+                  "id": "cell_ae50d6cc-e4da-43c4-94fe-ea9680ed4411",
+                  "title": "私域联系方式",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_fd322d5f-e99f-492c-b630-23bb6180a405",
+                  "title": "创作者",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_ac9f14d6-dde8-4ef7-b867-05a2c8618e5d",
+                  "title": "高",
+                  "subtitle": "可导出、可复用",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_a0798492-5661-4d57-825a-f1957824cc4d",
+                  "title": "低",
+                  "subtitle": "最像“资产”的部分",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_bcfd998f-662a-48ad-a3c0-b4c584ecd713",
+                  "title": "关系在，生意可以重建",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                }
+              ]
+            },
+            {
+              "id": "row_8c21d658-07eb-4953-93e1-0579d6b2a7bd",
+              "cells": [
+                {
+                  "id": "cell_5819b554-1274-4524-80f0-f4caea953113",
+                  "title": "合作与交付记录",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_6aa7d1f5-899e-4a65-a354-1c12f408df5d",
+                  "title": "双方",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_2e1971c6-ea0d-4e8f-b92d-b8c5815feb96",
+                  "title": "中",
+                  "subtitle": "合同与流水可携带",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_9ff57768-e6e2-47ac-bbcd-2fe330a77203",
+                  "title": "中",
+                  "subtitle": "需第三方可验证",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_b53577c9-93d8-492b-825e-1f1fa74f0c8c",
+                  "title": "客户证言、流水、合同是硬证据",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                }
+              ]
+            },
+            {
+              "id": "row_b86bd1c8-e48d-4f5a-a1c4-c27195ccec78",
+              "cells": [
+                {
+                  "id": "cell_d4d364b6-1d74-4a1c-864b-aab70615343f",
+                  "title": "账号本体",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_0b7ba0a9-0465-40ea-af5a-b27d887a4627",
+                  "title": "平台",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_36d8ce36-daf4-4a61-b830-fd3f84da8837",
+                  "title": "无",
+                  "subtitle": "封禁即终止",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_bb963376-2bb0-4033-ab82-1fc83eed8ef7",
+                  "title": "极高",
+                  "subtitle": "规则变更即可归零",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_f46d23a2-5662-4819-a6ca-91ba8b2f02ef",
+                  "title": "不要把账号当成产权",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                }
+              ]
+            }
+          ],
+          "headerHeight": 46,
+          "bodyRowHeight": 64,
+          "headerBgColor": "#F1EDE3",
+          "headerTextColor": "#1F2430",
+          "textColor": "#2B3038",
+          "subtitleColor": "#67707F",
+          "zebra": true,
+          "density": "normal",
+          "maxBodyHeight": 0,
+          "stickyHeader": false,
+          "showCellNote": false,
+          "showCellSource": false
+        },
+        {
+          "id": "callout_cd7282ed-f376-4a03-8f9f-706a6b3e7ffc",
+          "type": "callout",
+          "name": "提醒·粉丝是结果指标",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E6EAF2",
+          "borderWidth": 1,
+          "borderStyle": "solid",
+          "backgroundColor": "#FFFFFF",
+          "content": "粉丝是“结果指标”，不是“资产本身”。真正能带走的是三样东西：关系、作品版权、可核查的合作与交付记录。",
+          "boxBorderRadius": 12,
+          "parentId": "container_7b8f5043-0688-4c58-9ff1-c311de69382f",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "variant": "warning",
+          "title": "提醒",
+          "showIcon": true,
+          "accentColor": ""
+        }
+      ]
+    },
+    {
+      "id": "page_25b766ec-44ec-4827-9180-741e9247bf68",
+      "title": "第三个周期：AI 时代的五个硬指标",
+      "paperPreset": "custom",
+      "orientation": "portrait",
+      "containerConfig": {
+        "id": "container_26054b30-4aaf-4b50-a991-1d0429cf883f",
+        "type": "container",
+        "name": "页面容器",
+        "x": 0,
+        "y": 0,
+        "width": 1080,
+        "height": 0,
+        "zIndex": 1,
+        "margin": {
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "padding": {
+          "top": 64,
+          "right": 56,
+          "bottom": 64,
+          "left": 56
+        },
+        "borderColor": "#E3E7EE",
+        "borderWidth": 0,
+        "borderStyle": "solid",
+        "backgroundColor": "#FCFBF8",
+        "content": "",
+        "boxBorderRadius": 0,
+        "terminal": "pc",
+        "pcRatio": "custom",
+        "minWidth": 1080,
+        "minHeight": 1900,
+        "autoHeight": 0,
+        "backgroundImage": "",
+        "backgroundImageMode": "normal",
+        "layoutMode": "flow",
+        "flowDirection": "vertical",
+        "flowGap": 24,
+        "flowStackOnNarrow": true,
+        "theme": {
+          "ink": "#1F2430",
+          "paper": "#FCFBF8",
+          "accent": "#B45309",
+          "muted": "#6B7280",
+          "line": "#E7E2D8",
+          "success": "#15803D",
+          "warning": "#B45309",
+          "danger": "#B91C1C"
+        }
+      },
+      "components": [
+        {
+          "id": "container_26054b30-4aaf-4b50-a991-1d0429cf883f",
+          "type": "container",
+          "name": "页面容器",
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 0,
+          "zIndex": 1,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 64,
+            "right": 56,
+            "bottom": 64,
+            "left": 56
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 0,
+          "borderStyle": "solid",
+          "backgroundColor": "#FCFBF8",
+          "content": "",
+          "boxBorderRadius": 0,
+          "terminal": "pc",
+          "pcRatio": "custom",
+          "minWidth": 1080,
+          "minHeight": 1900,
+          "autoHeight": 0,
+          "backgroundImage": "",
+          "backgroundImageMode": "normal",
+          "layoutMode": "flow",
+          "flowDirection": "vertical",
+          "flowGap": 24,
+          "flowStackOnNarrow": true,
+          "theme": {
+            "ink": "#1F2430",
+            "paper": "#FCFBF8",
+            "accent": "#B45309",
+            "muted": "#6B7280",
+            "line": "#E7E2D8",
+            "success": "#15803D",
+            "warning": "#B45309",
+            "danger": "#B91C1C"
+          }
+        },
+        {
+          "id": "sectionHeading_744eec15-4dc3-4839-b16a-72fd5a7027c9",
+          "type": "sectionHeading",
+          "name": "章节标题·AI 改变了什么",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 0,
+          "borderStyle": "solid",
+          "backgroundColor": "transparent",
+          "content": "",
+          "boxBorderRadius": 0,
+          "parentId": "container_26054b30-4aaf-4b50-a991-1d0429cf883f",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "index": "04",
+          "title": "AI 时代到底改变了什么：内容无限，证明稀缺",
+          "englishLabel": "2026—2035 · WHY IT CHANGES",
+          "intro": "如果说车房靠登记制度、粉丝靠平台数据，那么 AI 时代的关键变化是：内容变得无限，而“证明”变得稀缺。稀缺的东西，才会成为下一代的明面财富。",
+          "level": 2,
+          "anchorId": "sec-why",
+          "divider": true,
+          "accentColor": ""
+        },
+        {
+          "id": "richText_6278f3c5-ba6b-4040-990c-9894d8f29f6c",
+          "type": "richText",
+          "name": "正文·三个不可逆的变化",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 0,
+          "borderStyle": "solid",
+          "backgroundColor": "transparent",
+          "content": "<p style=\"margin:0 0 16px;font-size:17px;line-height:1.9;color:#1F2430;font-weight:600;\">三个不可逆的变化，正在同时发生。</p><p style=\"margin:22px 0 10px;font-size:18px;line-height:1.7;color:#1F2430;font-weight:700;\">一、生产边际成本趋零</p><p style=\"margin:0 0 14px;font-size:16px;line-height:1.9;color:#2B3038;\">2025 年 12 月，我国生成式人工智能用户达 <strong>6.02 亿人</strong>，同比增长 <strong>141.7%</strong>，人口普及率 <strong>42.8%</strong><sup class=\"rich-text-cite\" data-cite-id=\"src_cnnic57\" contenteditable=\"false\">[1]</sup>。内容供给还会继续爆炸——2024 年全网日均上线短视频已达 1.3 亿条<sup class=\"rich-text-cite\" data-cite-id=\"src_naa_report_2025\" contenteditable=\"false\">[1]</sup>，而 AI 让这个数字还有继续上升的空间。</p><p style=\"margin:22px 0 10px;font-size:18px;line-height:1.7;color:#1F2430;font-weight:700;\">二、验证成本上升</p><p style=\"margin:0 0 14px;font-size:16px;line-height:1.9;color:#2B3038;\">当图片、视频、声音都可以合成，“我看到的”不再等于“是真的”。于是“证明我是谁、我做过什么”从软需求变成刚需——这正是明面财富的底层功能。</p><p style=\"margin:22px 0 10px;font-size:18px;line-height:1.7;color:#1F2430;font-weight:700;\">三、中介从平台转向制度与协议</p><p style=\"margin:0 0 14px;font-size:16px;line-height:1.9;color:#2B3038;\">国家网络身份认证公共服务累计已有 <strong>4000 万人</strong>申领、匿名认证 1.2 亿次<sup class=\"rich-text-cite\" data-cite-id=\"src_mps_netid_3y\" contenteditable=\"false\">[1]</sup>；财政部推动数据资源入表<sup class=\"rich-text-cite\" data-cite-id=\"src_mof_data_accounting\" contenteditable=\"false\">[1]</sup>，2025 年报已有 136 家上市公司披露、合计 37.92 亿元<sup class=\"rich-text-cite\" data-cite-id=\"src_caict_cn_data_2025\" contenteditable=\"false\">[1]</sup>；欧盟要求成员国在 2026 年底前向公民提供数字身份钱包<sup class=\"rich-text-cite\" data-cite-id=\"src_eu_eudi_qa\" contenteditable=\"false\">[1]</sup>。</p><p style=\"margin:0 0 14px;font-size:16px;line-height:1.9;color:#2B3038;\">国务院《关于深入实施“人工智能+”行动的意见》给出了明确的时间表：到 2027 年，新一代智能终端、智能体等应用普及率超 <strong>70%</strong>；到 2030 年超 <strong>90%</strong><sup class=\"rich-text-cite\" data-cite-id=\"src_gov_ai_plus_2025\" contenteditable=\"false\">[1]</sup>。这意味着到 2030 年前后，“会不会用 AI”会像“会不会用手机”一样，不再是区分项。</p><p style=\"margin:0 0 16px;font-size:17px;line-height:1.9;color:#1F2430;font-weight:600;\">结论很直接：下一个十年的稀缺资源，不是内容，也不是流量，而是<strong>可验证的信任</strong>。</p>",
+          "boxBorderRadius": 0,
+          "parentId": "container_26054b30-4aaf-4b50-a991-1d0429cf883f",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "embeds": []
+        },
+        {
+          "id": "container_c98d5efc-d35d-4603-9659-82fe1198203a",
+          "type": "container",
+          "name": "双栏仪表盘容器",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 0,
+          "borderStyle": "solid",
+          "backgroundColor": "transparent",
+          "content": "",
+          "boxBorderRadius": 0,
+          "terminal": "pc",
+          "pcRatio": "custom",
+          "minWidth": 0,
+          "minHeight": 0,
+          "autoHeight": 0,
+          "backgroundImage": "",
+          "backgroundImageMode": "normal",
+          "layoutMode": "flow",
+          "flowDirection": "horizontal",
+          "flowGap": 24,
+          "flowStackOnNarrow": true,
+          "theme": {
+            "ink": "#172033",
+            "paper": "#F6F8FB",
+            "accent": "#C7000B",
+            "muted": "#64748B",
+            "line": "#E3E7EE",
+            "success": "#15803D",
+            "warning": "#B45309",
+            "danger": "#DC2626"
+          },
+          "parentId": "container_26054b30-4aaf-4b50-a991-1d0429cf883f",
+          "flowPlacement": "flow"
+        },
+        {
+          "id": "gaugeChart_c45b8caa-cde6-4f5a-a553-c01332e4bd48",
+          "type": "gaugeChart",
+          "name": "仪表盘·生成式AI普及率",
+          "x": 0,
+          "y": 0,
+          "width": 472,
+          "height": 300,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 12,
+            "right": 12,
+            "bottom": 12,
+            "left": 12
+          },
+          "borderColor": "#E5E7EB",
+          "borderWidth": 1,
+          "borderStyle": "solid",
+          "backgroundColor": "#FFFFFF",
+          "content": "",
+          "boxBorderRadius": 12,
+          "parentId": "container_c98d5efc-d35d-4603-9659-82fe1198203a",
+          "flowPlacement": "flow",
+          "chartType": "bar",
+          "title": "生成式 AI 人口普及率（2025-12 实际）",
+          "subtitle": "CNNIC 第 57 次报告：42.8%",
+          "categories": [
+            "普及率"
+          ],
+          "yCategories": [],
+          "series": [
+            {
+              "id": "series_e66d6f8d-9acc-4621-8452-c4260756509a",
+              "name": "普及率",
+              "data": [
+                42.8
+              ]
+            }
+          ],
+          "ohlc": [],
+          "unit": "%",
+          "showLegend": false,
+          "showLabel": true,
+          "showGrid": false,
+          "showTooltip": true,
+          "smooth": false,
+          "horizontal": false,
+          "stacked": false,
+          "donut": false,
+          "gaugeMin": 0,
+          "gaugeMax": 100,
+          "pictorialSymbol": "roundRect",
+          "pictorialSymbolSize": 18,
+          "treemapShowBreadcrumb": false,
+          "colorPalette": "#B45309",
+          "accentColor": ""
+        },
+        {
+          "id": "gaugeChart_71d995ec-6f3a-43c3-a88b-43e494a409b1",
+          "type": "gaugeChart",
+          "name": "仪表盘·2030年政策目标",
+          "x": 0,
+          "y": 0,
+          "width": 472,
+          "height": 300,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 12,
+            "right": 12,
+            "bottom": 12,
+            "left": 12
+          },
+          "borderColor": "#E5E7EB",
+          "borderWidth": 1,
+          "borderStyle": "solid",
+          "backgroundColor": "#FFFFFF",
+          "content": "",
+          "boxBorderRadius": 12,
+          "parentId": "container_c98d5efc-d35d-4603-9659-82fe1198203a",
+          "flowPlacement": "flow",
+          "chartType": "bar",
+          "title": "智能终端与智能体普及率（2030 目标）",
+          "subtitle": "国务院“人工智能+”行动意见：超 90%",
+          "categories": [
+            "普及率"
+          ],
+          "yCategories": [],
+          "series": [
+            {
+              "id": "series_95b3bd23-8609-4187-a2f2-cc21e82e6ca2",
+              "name": "目标",
+              "data": [
+                90
+              ]
+            }
+          ],
+          "ohlc": [],
+          "unit": "%",
+          "showLegend": false,
+          "showLabel": true,
+          "showGrid": false,
+          "showTooltip": true,
+          "smooth": false,
+          "horizontal": false,
+          "stacked": false,
+          "donut": false,
+          "gaugeMin": 0,
+          "gaugeMax": 100,
+          "pictorialSymbol": "roundRect",
+          "pictorialSymbolSize": 18,
+          "treemapShowBreadcrumb": false,
+          "colorPalette": "#0F766E",
+          "accentColor": ""
+        },
+        {
+          "id": "callout_dcea9e1f-a1d1-4171-968e-4e7e317d6a75",
+          "type": "callout",
+          "name": "口径提示·两个指标不能直接相减",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E6EAF2",
+          "borderWidth": 1,
+          "borderStyle": "solid",
+          "backgroundColor": "#FFFFFF",
+          "content": "左图是“生成式 AI 人口普及率”的实际值，右图是“新一代智能终端、智能体等应用普及率”的政策目标，两者统计对象不同，不能直接相减当作缺口。它们放在一起，只说明一件事：AI 正在从“工具”变成“基础设施”。",
+          "boxBorderRadius": 12,
+          "parentId": "container_26054b30-4aaf-4b50-a991-1d0429cf883f",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "variant": "tip",
+          "title": "口径提示",
+          "showIcon": true,
+          "accentColor": ""
+        },
+        {
+          "id": "sectionHeading_4dea33a5-568a-40c4-946a-c35ef1608935",
+          "type": "sectionHeading",
+          "name": "章节标题·五个候选硬指标",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 0,
+          "borderStyle": "solid",
+          "backgroundColor": "transparent",
+          "content": "",
+          "boxBorderRadius": 0,
+          "parentId": "container_26054b30-4aaf-4b50-a991-1d0429cf883f",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "index": "05",
+          "title": "大胆预测：下一个十年的五个明面财富硬指标",
+          "englishLabel": "FORECAST · FIVE HARD METRICS",
+          "intro": "预测不是许愿。下面五个候选指标，都建立在已经出现的基础设施上（登记、认证、协议、财报），并且都能被第三方在几分钟内验证——这是它们有资格成为“明面”财富的前提。",
+          "level": 2,
+          "anchorId": "sec-forecast",
+          "divider": true,
+          "accentColor": ""
+        },
+        {
+          "id": "richText_cadc2ed0-dafd-4f20-bfc9-bbd80d685533",
+          "type": "richText",
+          "name": "正文·预测的三条规则",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 0,
+          "borderStyle": "solid",
+          "backgroundColor": "transparent",
+          "content": "<p style=\"margin:0 0 16px;font-size:17px;line-height:1.9;color:#1F2430;font-weight:600;\">先用三条规则筛掉大部分猜想：</p><div style=\"margin:0 0 14px;font-size:16px;line-height:1.9;color:#2B3038;padding-left:22px;\">· <strong>延续性</strong>：新凭证必须建立在已经存在的基础设施上，而不是凭空发明。</div><div style=\"margin:0 0 14px;font-size:16px;line-height:1.9;color:#2B3038;padding-left:22px;\">· <strong>可验证性</strong>：必须能被第三方在几分钟内验证，否则无法承担“明面”功能。</div><div style=\"margin:0 0 14px;font-size:16px;line-height:1.9;color:#2B3038;padding-left:22px;\">· <strong>场景刚需</strong>：婚恋、招聘、信贷、合作至少要有一个场景离不开它。</div><p style=\"margin:0 0 14px;font-size:16px;line-height:1.9;color:#2B3038;\">按这三条，我给出五个候选硬指标，并按“到 2035 年成为主流凭证”的可能性标注置信度：<strong>高（1 个）</strong>、<strong>高（2 个）</strong>、<strong>中高（1 个）</strong>、<strong>中（1 个）</strong>。</p>",
+          "boxBorderRadius": 0,
+          "parentId": "container_26054b30-4aaf-4b50-a991-1d0429cf883f",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "embeds": []
+        },
+        {
+          "id": "comparisonBoard_80d71490-9082-461e-a477-c8d7423388a5",
+          "type": "comparisonBoard",
+          "name": "对照板·三个时代的明面财富结构",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 0,
+          "borderStyle": "solid",
+          "backgroundColor": "transparent",
+          "content": "",
+          "boxBorderRadius": 0,
+          "parentId": "container_26054b30-4aaf-4b50-a991-1d0429cf883f",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "title": "三个时代的明面财富结构对照",
+          "subtitle": "同一组维度横切三个十年，结构差异比单点数字更能说明问题。",
+          "columns": [
+            {
+              "id": "col_car",
+              "title": "车与房",
+              "date": "2000—2015",
+              "width": 1,
+              "color": "#B45309",
+              "bgColor": "#FDF8EF",
+              "textColor": "#1F2430"
+            },
+            {
+              "id": "col_fans",
+              "title": "粉丝与账号",
+              "date": "2016—2025",
+              "width": 1,
+              "color": "#7C3AED",
+              "bgColor": "#F8F5FF",
+              "textColor": "#1F2430"
+            },
+            {
+              "id": "col_ai",
+              "title": "可验证的你",
+              "date": "2026—2035（预测）",
+              "width": 1,
+              "color": "#0F766E",
+              "bgColor": "#F2FAF8",
+              "textColor": "#1F2430"
+            }
+          ],
+          "sections": [
+            {
+              "id": "csec_bbae1386-3b6f-463b-8092-7d6bbfd3c96c",
+              "title": "载体：明面财富到底“长什么样”",
+              "color": "",
+              "rows": [
+                {
+                  "id": "crow_0d46bed4-ed55-4e47-8cba-79a40f402240",
+                  "cells": {
+                    "col_car": {
+                      "title": "产权证、行驶证、车牌",
+                      "subtitle": "实物与登记凭证"
+                    },
+                    "col_fans": {
+                      "title": "平台账号、粉丝数、播放量",
+                      "subtitle": "公开数字与截图"
+                    },
+                    "col_ai": {
+                      "title": "可验证凭证、授权记录、长期关系",
+                      "subtitle": "一条可扫码验证的链接"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "csec_ef88102d-fac5-4077-9463-1e9e2b1ee5e0",
+              "title": "背书方：谁替你证明",
+              "color": "",
+              "rows": [
+                {
+                  "id": "crow_054d53ae-6e1b-4c2b-b3d1-39c2faadead7",
+                  "cells": {
+                    "col_car": {
+                      "title": "政府登记机构",
+                      "subtitle": "权威但只证明“归属”"
+                    },
+                    "col_fans": {
+                      "title": "平台算法与广告主",
+                      "subtitle": "可变、可撤销"
+                    },
+                    "col_ai": {
+                      "title": "制度 + 密码学 + 可核查记录",
+                      "subtitle": "多方交叉，难单点撤销"
+                    }
+                  },
+                  "highlightColumnId": "col_ai"
+                }
+              ]
+            },
+            {
+              "id": "csec_1c5596f8-7a25-40dd-82b5-f9e934116f53",
+              "title": "伪造难度：造假划不划算",
+              "color": "",
+              "rows": [
+                {
+                  "id": "crow_2f9bd94a-c515-43b0-b7ac-e55e5f3684ba",
+                  "cells": {
+                    "col_car": {
+                      "title": "极高",
+                      "subtitle": "登记唯一，伪造即违法"
+                    },
+                    "col_fans": {
+                      "title": "中",
+                      "subtitle": "刷量与搬运产业链成熟"
+                    },
+                    "col_ai": {
+                      "title": "高",
+                      "subtitle": "需同时伪造制度与历史记录"
+                    }
+                  },
+                  "highlightColumnId": "col_ai"
+                }
+              ]
+            },
+            {
+              "id": "csec_8bd3f27e-6ad5-4e26-b5dc-6ef62fc17fb5",
+              "title": "可见方式：陌生人怎么看到",
+              "color": "",
+              "rows": [
+                {
+                  "id": "crow_9cb6f9e8-f02d-49b6-95a0-c1400cf82d69",
+                  "cells": {
+                    "col_car": {
+                      "title": "实物、地址、证件",
+                      "subtitle": "需要线下场景"
+                    },
+                    "col_fans": {
+                      "title": "主页数字与截图",
+                      "subtitle": "线上即时可见"
+                    },
+                    "col_ai": {
+                      "title": "一条链接 / 二维码",
+                      "subtitle": "扫码即验，可跨平台"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "csec_9ba2e9cb-131e-422a-ae36-7a9e29d4698e",
+              "title": "变现路径：它能换成什么",
+              "color": "",
+              "rows": [
+                {
+                  "id": "crow_35734b5d-9571-4be7-b092-2b55354d1deb",
+                  "cells": {
+                    "col_car": {
+                      "title": "抵押、落户、婚恋",
+                      "subtitle": "一次性、低频"
+                    },
+                    "col_fans": {
+                      "title": "广告、带货、代言",
+                      "subtitle": "流量分成，波动大"
+                    },
+                    "col_ai": {
+                      "title": "雇佣、授权、订阅、协作",
+                      "subtitle": "可重复、可计价"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "csec_30394c96-e523-4093-8a6d-7263fdae97fb",
+              "title": "崩塌方式：凭证怎么失效",
+              "color": "",
+              "rows": [
+                {
+                  "id": "crow_00dacfc4-978d-4937-808a-206bc334c9ac",
+                  "cells": {
+                    "col_car": {
+                      "title": "价格下跌 + 普及",
+                      "subtitle": "从身份退回物品"
+                    },
+                    "col_fans": {
+                      "title": "规则变更、封号、算法迁移",
+                      "subtitle": "数字仍在，价值归零"
+                    },
+                    "col_ai": {
+                      "title": "私钥失效、信任迁移",
+                      "subtitle": "可重建，但需重新积累"
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "accentColor": "",
+          "mobileLayout": "scroll",
+          "footerName": "NextDocCreator · 结构对照模型",
+          "footerNote": "2026—2035 列为作者预测，其余为已发生事实的概括；不对应任何机构预测。",
+          "columnHeaderPlacement": "top",
+          "rowBorderRadius": 10
+        },
+        {
+          "id": "table_f24e79ca-31f7-400d-83a6-e0470b9cbf55",
+          "type": "table",
+          "name": "表格·五个候选硬指标评分",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E5E7EB",
+          "borderWidth": 1,
+          "borderStyle": "solid",
+          "backgroundColor": "#FFFFFF",
+          "content": "",
+          "boxBorderRadius": 12,
+          "parentId": "container_26054b30-4aaf-4b50-a991-1d0429cf883f",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "columns": [
+            {
+              "id": "metric",
+              "title": "候选硬指标",
+              "width": 1.6,
+              "align": "left"
+            },
+            {
+              "id": "visible",
+              "title": "可见性",
+              "width": 1,
+              "align": "left"
+            },
+            {
+              "id": "forge",
+              "title": "难伪造",
+              "width": 1,
+              "align": "left"
+            },
+            {
+              "id": "accept",
+              "title": "社会承认",
+              "width": 1.2,
+              "align": "left"
+            },
+            {
+              "id": "money",
+              "title": "主要变现路径",
+              "width": 1.8,
+              "align": "left"
+            },
+            {
+              "id": "conf",
+              "title": "作者置信度",
+              "width": 1,
+              "align": "left"
+            }
+          ],
+          "rows": [
+            {
+              "id": "row_5f3dbd5f-c626-4ad7-82b3-a13887f6fdbd",
+              "cells": [
+                {
+                  "id": "cell_c8385a9c-f130-4905-afd4-45c00da21d99",
+                  "title": "可验证的数字身份",
+                  "subtitle": "网号/网证、职业资格、学历认证",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_29b4a9f8-53bc-492c-9bcc-bff2721878e5",
+                  "title": "高",
+                  "subtitle": "扫码或授权即可展示",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_4e81975f-1358-4a19-92d8-fb2be8fbb0ad",
+                  "title": "高",
+                  "subtitle": "制度 + 密码学",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_22eada43-184d-4c7a-8278-8bb617d61e89",
+                  "title": "中",
+                  "subtitle": "快速上升，尚未成为默认",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_d590cabf-3adf-48bf-8c99-5c6e0981971e",
+                  "title": "开户、签约、通行、雇佣",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_36280bb2-46e7-43cb-9e3f-c66e51ef8977",
+                  "title": "高",
+                  "subtitle": "已有国家级基础设施",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                }
+              ]
+            },
+            {
+              "id": "row_f3a18fce-80a8-48e4-8769-7dee35e8ccdb",
+              "cells": [
+                {
+                  "id": "cell_07f2f4f5-4fc7-4680-9e2a-cb5cef2d571b",
+                  "title": "可授权的作品与记录",
+                  "subtitle": "版权登记、授权合同、流水",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_ed52ba8a-7089-4988-89dc-e8845fe5a756",
+                  "title": "高",
+                  "subtitle": "可公开检索",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_c29ec4b9-d32f-48e3-b253-c0bcf2368fa2",
+                  "title": "高",
+                  "subtitle": "登记与合同双重",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_12b4d9ab-6861-48e6-83a9-b97c3f4b7173",
+                  "title": "中",
+                  "subtitle": "创作者与机构先接受",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_236648de-aa12-44dd-8383-866a59565544",
+                  "title": "版权费、授权、订阅",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_caad4baa-816a-4cd8-837a-cea99693f587",
+                  "title": "高",
+                  "subtitle": "数据资产入表已有会计语言",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                }
+              ]
+            },
+            {
+              "id": "row_19ce8716-4f14-4ee5-bc15-8476dc23957b",
+              "cells": [
+                {
+                  "id": "cell_5ab891ee-3142-4cec-b19c-00045fb99013",
+                  "title": "可展示的 AI 产能",
+                  "subtitle": "工作流、交付案例、Agent 组合",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_0affbb5a-8da2-4e1e-a8d9-3605da30e3c8",
+                  "title": "中",
+                  "subtitle": "需要作品集承载",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_db8d4876-2757-4b6b-906e-e3738af18073",
+                  "title": "中高",
+                  "subtitle": "过程可复现但需核验",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_13b3fd1d-cd79-490b-9f0a-71fb92dc739b",
+                  "title": "中",
+                  "subtitle": "企业招聘开始出现",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_a752b913-807a-4630-ad04-c1416d245b87",
+                  "title": "接单、咨询、雇佣",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_249c0edc-3959-4a5c-930d-48043e7c304d",
+                  "title": "中高",
+                  "subtitle": "取决于岗位形态",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                }
+              ]
+            },
+            {
+              "id": "row_4b5f9203-d9db-41ef-bcc8-e6834e71d41f",
+              "cells": [
+                {
+                  "id": "cell_b06229ff-3a39-4a1d-945c-1ead8d3e5341",
+                  "title": "私有数据与个人模型",
+                  "subtitle": "语料、风格、知识库",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_e8c5b98d-f577-463c-a863-4573e95024c2",
+                  "title": "低→中",
+                  "subtitle": "授权后才可见",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_83e0b9ee-15ba-4ced-9a06-2f97fbf2b6f2",
+                  "title": "高",
+                  "subtitle": "原始数据难复制",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_95ccaa5d-d06a-4b96-ac0c-7dfd9ed5c0c8",
+                  "title": "低→中",
+                  "subtitle": "定价与确权不成熟",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_0e0cfbd8-a7f8-4680-a862-11dfa835c7bd",
+                  "title": "数据授权、模型分成",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_9ff140d8-f3ec-4c99-a2bc-93ca1a6862cd",
+                  "title": "中",
+                  "subtitle": "制度仍在建设中",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                }
+              ]
+            },
+            {
+              "id": "row_13d2c7b9-a4f1-4530-b33d-589358e04052",
+              "cells": [
+                {
+                  "id": "cell_8700e8bf-f313-4aa1-8930-a4a3898eedfa",
+                  "title": "健康与长期关系",
+                  "subtitle": "体检记录、十年合作关系",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_2eb4b881-4acc-4972-9139-f56f87a72a97",
+                  "title": "中",
+                  "subtitle": "需要场景触发",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_4062ae1c-9812-4563-ba12-2505c32366ef",
+                  "title": "高",
+                  "subtitle": "无法批量生成",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_cfe7c033-1770-44c9-8a81-00da9019fbb0",
+                  "title": "高",
+                  "subtitle": "婚恋、合作、保险都认",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_cdd0317d-0fa3-48da-b80d-65a5f3edadfa",
+                  "title": "降低医疗、信任与协作成本",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_6f1497c4-269d-4081-a37d-af6debdc40b3",
+                  "title": "高",
+                  "subtitle": "抗通胀，但变现慢",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                }
+              ]
+            }
+          ],
+          "headerHeight": 46,
+          "bodyRowHeight": 64,
+          "headerBgColor": "#F1EDE3",
+          "headerTextColor": "#1F2430",
+          "textColor": "#2B3038",
+          "subtitleColor": "#67707F",
+          "zebra": true,
+          "density": "normal",
+          "maxBodyHeight": 0,
+          "stickyHeader": false,
+          "showCellNote": false,
+          "showCellSource": false
+        },
+        {
+          "id": "barChart_53932fa1-7499-4901-b37c-9c078d475b99",
+          "type": "barChart",
+          "name": "柱状图·五指标综合评分",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 380,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 12,
+            "right": 12,
+            "bottom": 12,
+            "left": 12
+          },
+          "borderColor": "#E5E7EB",
+          "borderWidth": 1,
+          "borderStyle": "solid",
+          "backgroundColor": "#FFFFFF",
+          "content": "",
+          "boxBorderRadius": 12,
+          "parentId": "container_26054b30-4aaf-4b50-a991-1d0429cf883f",
+          "flowPlacement": "flow",
+          "chartType": "bar",
+          "title": "五个候选硬指标的综合评分（作者评分，非统计）",
+          "subtitle": "评分 = 可见性 25% + 难伪造 30% + 社会承认 25% + 可变现性 20%，满分 100。仅用于排序比较，不能当作事实数据。",
+          "categories": [
+            "数字身份",
+            "作品与授权",
+            "AI 产能",
+            "私有数据",
+            "健康与关系"
+          ],
+          "yCategories": [],
+          "series": [
+            {
+              "id": "series_30d3f337-f190-4dec-82af-06af15c695bc",
+              "name": "综合评分",
+              "data": [
+                88,
+                86,
+                74,
+                63,
+                90
+              ]
+            }
+          ],
+          "ohlc": [],
+          "unit": " 分",
+          "showLegend": false,
+          "showLabel": true,
+          "showGrid": true,
+          "showTooltip": true,
+          "smooth": false,
+          "horizontal": false,
+          "stacked": false,
+          "donut": false,
+          "gaugeMin": 0,
+          "gaugeMax": 100,
+          "pictorialSymbol": "roundRect",
+          "pictorialSymbolSize": 18,
+          "treemapShowBreadcrumb": false,
+          "colorPalette": "#B45309",
+          "accentColor": ""
+        },
+        {
+          "0": "<",
+          "1": "p",
+          "2": " ",
+          "3": "s",
+          "4": "t",
+          "5": "y",
+          "6": "l",
+          "7": "e",
+          "8": "=",
+          "9": "\"",
+          "10": "m",
+          "11": "a",
+          "12": "r",
+          "13": "g",
+          "14": "i",
+          "15": "n",
+          "16": ":",
+          "17": "0",
+          "18": " ",
+          "19": "0",
+          "20": " ",
+          "21": "1",
+          "22": "4",
+          "23": "p",
+          "24": "x",
+          "25": ";",
+          "26": "f",
+          "27": "o",
+          "28": "n",
+          "29": "t",
+          "30": "-",
+          "31": "s",
+          "32": "i",
+          "33": "z",
+          "34": "e",
+          "35": ":",
+          "36": "1",
+          "37": "6",
+          "38": "p",
+          "39": "x",
+          "40": ";",
+          "41": "l",
+          "42": "i",
+          "43": "n",
+          "44": "e",
+          "45": "-",
+          "46": "h",
+          "47": "e",
+          "48": "i",
+          "49": "g",
+          "50": "h",
+          "51": "t",
+          "52": ":",
+          "53": "1",
+          "54": ".",
+          "55": "9",
+          "56": ";",
+          "57": "c",
+          "58": "o",
+          "59": "l",
+          "60": "o",
+          "61": "r",
+          "62": ":",
+          "63": "#",
+          "64": "2",
+          "65": "B",
+          "66": "3",
+          "67": "0",
+          "68": "3",
+          "69": "8",
+          "70": ";",
+          "71": "\"",
+          "72": ">",
+          "73": "它",
+          "74": "们",
+          "75": "不",
+          "76": "显",
+          "77": "眼",
+          "78": "，",
+          "79": "却",
+          "80": "符",
+          "81": "合",
+          "82": "全",
+          "83": "部",
+          "84": "三",
+          "85": "个",
+          "86": "条",
+          "87": "件",
+          "88": "，",
+          "89": "而",
+          "90": "且",
+          "91": "抗",
+          "92": "通",
+          "93": "胀",
+          "94": "。",
+          "95": "<",
+          "96": "s",
+          "97": "t",
+          "98": "r",
+          "99": "o",
+          "100": "n",
+          "101": "g",
+          "102": ">",
+          "103": "可",
+          "104": "证",
+          "105": "伪",
+          "106": "指",
+          "107": "标",
+          "108": "<",
+          "109": "/",
+          "110": "s",
+          "111": "t",
+          "112": "r",
+          "113": "o",
+          "114": "n",
+          "115": "g",
+          "116": ">",
+          "117": "：",
+          "118": "企",
+          "119": "业",
+          "120": "招",
+          "121": "聘",
+          "122": "与",
+          "123": "信",
+          "124": "贷",
+          "125": "是",
+          "126": "否",
+          "127": "引",
+          "128": "入",
+          "129": "“",
+          "130": "长",
+          "131": "期",
+          "132": "信",
+          "133": "用",
+          "134": "/",
+          "135": "健",
+          "136": "康",
+          "137": "”",
+          "138": "维",
+          "139": "度",
+          "140": "；",
+          "141": "保",
+          "142": "险",
+          "143": "与",
+          "144": "体",
+          "145": "检",
+          "146": "数",
+          "147": "据",
+          "148": "是",
+          "149": "否",
+          "150": "实",
+          "151": "现",
+          "152": "授",
+          "153": "权",
+          "154": "互",
+          "155": "通",
+          "156": "。",
+          "157": "<",
+          "158": "/",
+          "159": "p",
+          "160": ">",
+          "id": "richText_46c4ee7d-cfe7-45dc-b5be-0ad1dc05e6a5",
+          "type": "richText",
+          "name": "正文·五个指标逐一拆解",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 0,
+          "borderStyle": "solid",
+          "backgroundColor": "transparent",
+          "content": "<p style=\"margin:22px 0 10px;font-size:18px;line-height:1.7;color:#1F2430;font-weight:700;\">指标一：可验证的数字身份（置信度：高）</p><p style=\"margin:0 0 14px;font-size:16px;line-height:1.9;color:#2B3038;\">网号、网证、职业资格、学历与社保记录，本质都是“制度背书的可验证凭证”。国家网络身份认证公共服务已有 4000 万人申领<sup class=\"rich-text-cite\" data-cite-id=\"src_mps_netid_3y\" contenteditable=\"false\">[1]</sup>，欧盟要求成员国在 2026 年底前提供数字身份钱包<sup class=\"rich-text-cite\" data-cite-id=\"src_eu_eudi_qa\" contenteditable=\"false\">[1]</sup>。</p><p style=\"margin:0 0 14px;font-size:16px;line-height:1.9;color:#2B3038;\">普通人的用法：在招聘、租房、开户、签约时，用一条可验证链接替代一堆截图。<strong>可证伪指标</strong>：申领人数是否在 2028 年前破亿；招聘平台是否上线“可验证凭证”筛选项。</p><p style=\"margin:22px 0 10px;font-size:18px;line-height:1.7;color:#1F2430;font-weight:700;\">指标二：可授权的作品与记录（置信度：高）</p><p style=\"margin:0 0 14px;font-size:16px;line-height:1.9;color:#2B3038;\">AI 让内容变便宜，反而让“归属”变贵。能被登记、能签授权、能查到流水的作品，才会被当成资产。财政部推动数据资源入表后<sup class=\"rich-text-cite\" data-cite-id=\"src_mof_data_accounting\" contenteditable=\"false\">[1]</sup>，2025 年报已有 136 家上市公司披露数据资源、合计 37.92 亿元<sup class=\"rich-text-cite\" data-cite-id=\"src_caict_cn_data_2025\" contenteditable=\"false\">[1]</sup>——“数据与内容可以是资产”开始有会计语言。</p><p style=\"margin:0 0 14px;font-size:16px;line-height:1.9;color:#2B3038;\">用法：给每一份重要作品做版权登记或时间戳存证，保留授权合同与收款记录。<strong>可证伪指标</strong>：个人版权登记量是否持续上升；平台是否出现“可验证授权”标签。</p><p style=\"margin:22px 0 10px;font-size:18px;line-height:1.7;color:#1F2430;font-weight:700;\">指标三：可展示的 AI 产能（置信度：中高）</p><p style=\"margin:0 0 14px;font-size:16px;line-height:1.9;color:#2B3038;\">未来比的不是“会用 AI”，而是“能稳定交付”。一条固化的 AI 工作流 + 可复现的交付案例，就是新的工牌。麦肯锡 2025 年调研显示，中国大陆有 83% 的企业已在至少一个职能中常态化使用生成式 AI<sup class=\"rich-text-cite\" data-cite-id=\"src_mckinsey_ai_2025\" contenteditable=\"false\">[1]</sup>；Capgemini 2026 年调研中，14% 的组织已部分或全面部署 AI 智能体、23% 在试点<sup class=\"rich-text-cite\" data-cite-id=\"src_capgemini_agents_2026\" contenteditable=\"false\">[1]</sup>。</p><p style=\"margin:0 0 14px;font-size:16px;line-height:1.9;color:#2B3038;\">用法：把工作流写下来、公开三个案例、记录交付周期与成本。<strong>可证伪指标</strong>：招聘 JD 是否开始要求“AI 工作流作品集”；企业是否为“智能体运营”单独设岗。</p><p style=\"margin:22px 0 10px;font-size:18px;line-height:1.7;color:#1F2430;font-weight:700;\">指标四：私有数据与个人模型（置信度：中）</p><p style=\"margin:0 0 14px;font-size:16px;line-height:1.9;color:#2B3038;\">你的语料、风格、知识库、客户数据，是可被授权的生产资料。但要冷静：个人数据的定价与确权仍不成熟，短期内更像“加分项”而不是“硬通货”。</p><p style=\"margin:0 0 14px;font-size:16px;line-height:1.9;color:#2B3038;\">用法：整理可授权的数据清单，明确授权范围与期限，不把原始数据一次性卖断。<strong>可证伪指标</strong>：是否出现可交易的个人数据授权市场；平台是否提供可导出的“个人模型”。</p><p style=\"margin:22px 0 10px;font-size:18px;line-height:1.7;color:#1F2430;font-weight:700;\">指标五：健康与长期关系（置信度：高）</p><p style=\"margin:0 0 14px;font-size:16px;line-height:1.9;color:#2B3038;\">越是被 AI 包围，越无法被批量生成的东西越值钱：可核查的健康数据、十年的合作关系、真实的线下经历。</p>",
+          "boxBorderRadius": 0,
+          "parentId": "container_26054b30-4aaf-4b50-a991-1d0429cf883f",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "embeds": []
+        },
+        {
+          "id": "callout_2194ccec-a2b8-45ea-8229-d3c8e224903b",
+          "type": "callout",
+          "name": "把预测写成可校验的清单",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E6EAF2",
+          "borderWidth": 1,
+          "borderStyle": "solid",
+          "backgroundColor": "#FFFFFF",
+          "content": "① 国家网络身份认证申领人数是否破 1 亿（当前 4000 万）。\n② 披露数据资源入表的上市公司数量是否翻倍（2025 年报为 136 家）。\n③ 招聘、租房、信贷场景是否出现“可验证凭证”筛选项。\n④ 新一代智能终端、智能体应用普及率是否达到 2027 年 70%、2030 年 90% 的政策目标。\n⑤ 个人版权登记与授权交易是否出现公开统计口径。",
+          "boxBorderRadius": 12,
+          "parentId": "container_26054b30-4aaf-4b50-a991-1d0429cf883f",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "variant": "info",
+          "title": "把预测写成可校验的清单（2027 / 2030 各校验一次）",
+          "showIcon": true,
+          "accentColor": ""
+        }
+      ]
+    },
+    {
+      "id": "page_b82bf1a2-4304-421e-b6c3-88b84856cd8a",
+      "title": "普通人的选择：路径、清单与风险",
+      "paperPreset": "custom",
+      "orientation": "portrait",
+      "containerConfig": {
+        "id": "container_bd7d1155-480b-45c1-bc04-ebdc1826f2b6",
+        "type": "container",
+        "name": "页面容器",
+        "x": 0,
+        "y": 0,
+        "width": 1080,
+        "height": 0,
+        "zIndex": 1,
+        "margin": {
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "padding": {
+          "top": 64,
+          "right": 56,
+          "bottom": 64,
+          "left": 56
+        },
+        "borderColor": "#E3E7EE",
+        "borderWidth": 0,
+        "borderStyle": "solid",
+        "backgroundColor": "#FCFBF8",
+        "content": "",
+        "boxBorderRadius": 0,
+        "terminal": "pc",
+        "pcRatio": "custom",
+        "minWidth": 1080,
+        "minHeight": 1900,
+        "autoHeight": 0,
+        "backgroundImage": "",
+        "backgroundImageMode": "normal",
+        "layoutMode": "flow",
+        "flowDirection": "vertical",
+        "flowGap": 24,
+        "flowStackOnNarrow": true,
+        "theme": {
+          "ink": "#1F2430",
+          "paper": "#FCFBF8",
+          "accent": "#B45309",
+          "muted": "#6B7280",
+          "line": "#E7E2D8",
+          "success": "#15803D",
+          "warning": "#B45309",
+          "danger": "#B91C1C"
+        }
+      },
+      "components": [
+        {
+          "id": "container_bd7d1155-480b-45c1-bc04-ebdc1826f2b6",
+          "type": "container",
+          "name": "页面容器",
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 0,
+          "zIndex": 1,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 64,
+            "right": 56,
+            "bottom": 64,
+            "left": 56
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 0,
+          "borderStyle": "solid",
+          "backgroundColor": "#FCFBF8",
+          "content": "",
+          "boxBorderRadius": 0,
+          "terminal": "pc",
+          "pcRatio": "custom",
+          "minWidth": 1080,
+          "minHeight": 1900,
+          "autoHeight": 0,
+          "backgroundImage": "",
+          "backgroundImageMode": "normal",
+          "layoutMode": "flow",
+          "flowDirection": "vertical",
+          "flowGap": 24,
+          "flowStackOnNarrow": true,
+          "theme": {
+            "ink": "#1F2430",
+            "paper": "#FCFBF8",
+            "accent": "#B45309",
+            "muted": "#6B7280",
+            "line": "#E7E2D8",
+            "success": "#15803D",
+            "warning": "#B45309",
+            "danger": "#B91C1C"
+          }
+        },
+        {
+          "id": "sectionHeading_3ecbaee8-8c0e-457a-b3b1-ce918232c720",
+          "type": "sectionHeading",
+          "name": "章节标题·为什么不是粉丝2.0",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 0,
+          "borderStyle": "solid",
+          "backgroundColor": "transparent",
+          "content": "",
+          "boxBorderRadius": 0,
+          "parentId": "container_bd7d1155-480b-45c1-bc04-ebdc1826f2b6",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "index": "06",
+          "title": "为什么下一代不是“粉丝 2.0”",
+          "englishLabel": "WHY NOT FOLLOWER 2.0",
+          "intro": "有人会说：AI 时代影响力更重要，粉丝当然还是硬指标。这个判断只对了一半——AI 同时把内容生产变成无限供给，也把“看起来真实”变得廉价。",
+          "level": 2,
+          "anchorId": "sec-not-fans",
+          "divider": true,
+          "accentColor": ""
+        },
+        {
+          "id": "radarChart_4901c20f-e406-4928-be4f-daac7fd4e51c",
+          "type": "radarChart",
+          "name": "雷达图·三种明面财富的五维对比",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 380,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 12,
+            "right": 12,
+            "bottom": 12,
+            "left": 12
+          },
+          "borderColor": "#E5E7EB",
+          "borderWidth": 1,
+          "borderStyle": "solid",
+          "backgroundColor": "#FFFFFF",
+          "content": "",
+          "boxBorderRadius": 12,
+          "parentId": "container_bd7d1155-480b-45c1-bc04-ebdc1826f2b6",
+          "flowPlacement": "flow",
+          "chartType": "radar",
+          "title": "三种明面财富的五维对比（作者评分模型）",
+          "subtitle": "0—100 分，作者主观评分，用于结构性比较，不是统计数据。注意“数字信誉与作品”在社会共识维度仍偏低——它正在形成，而不是已经形成。",
+          "categories": [
+            "可见性",
+            "难伪造",
+            "可携带",
+            "抗通胀",
+            "社会共识"
+          ],
+          "yCategories": [],
+          "series": [
+            {
+              "id": "series_6385dbfe-4a77-41db-8dca-9dfe820ede27",
+              "name": "车与房",
+              "data": [
+                95,
+                90,
+                30,
+                40,
+                85
+              ]
+            },
+            {
+              "id": "series_a7e3f449-5fda-4599-b98b-952e4155db4e",
+              "name": "粉丝与账号",
+              "data": [
+                90,
+                35,
+                25,
+                30,
+                55
+              ]
+            },
+            {
+              "id": "series_d9f54322-a211-4e44-94e4-3c2d752e0af9",
+              "name": "数字信誉与作品",
+              "data": [
+                80,
+                85,
+                90,
+                75,
+                45
+              ]
+            }
+          ],
+          "ohlc": [],
+          "unit": " 分",
+          "showLegend": true,
+          "showLabel": false,
+          "showGrid": true,
+          "showTooltip": true,
+          "smooth": false,
+          "horizontal": false,
+          "stacked": false,
+          "donut": false,
+          "gaugeMin": 0,
+          "gaugeMax": 100,
+          "pictorialSymbol": "roundRect",
+          "pictorialSymbolSize": 18,
+          "treemapShowBreadcrumb": false,
+          "colorPalette": "#B45309,#7C3AED,#0F766E",
+          "accentColor": ""
+        },
+        {
+          "id": "richText_e48fba5f-5902-4c15-9c3b-5592099a072f",
+          "type": "richText",
+          "name": "正文·从被看见到被验证",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 0,
+          "borderStyle": "solid",
+          "backgroundColor": "transparent",
+          "content": "<p style=\"margin:0 0 14px;font-size:16px;line-height:1.9;color:#2B3038;\">AI 同时做了两件事：把内容生产变成无限供给，把“看起来真实”变得廉价。结果是粉丝数的两个支柱同时松动——数字可以批量制造，注意力单价被摊薄。</p><p style=\"margin:0 0 14px;font-size:16px;line-height:1.9;color:#2B3038;\">这也是为什么我看好“可验证”的方向：它不否认影响力的价值，而是把价值锚点从“多少人看到你”换成“有多少人能验证你”。</p><p style=\"margin:0 0 14px;font-size:16px;line-height:1.9;color:#2B3038;\">一句话概括三代明面财富：<strong>从“我有”到“我被看见”，再到“我能被验证”</strong>。前两代依赖外部的稀缺（登记、平台），第三代依赖你自己积累的记录。</p>",
+          "boxBorderRadius": 0,
+          "parentId": "container_bd7d1155-480b-45c1-bc04-ebdc1826f2b6",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "embeds": []
+        },
+        {
+          "id": "sectionHeading_bd1b9a78-b740-4a18-a880-95803442404e",
+          "type": "sectionHeading",
+          "name": "章节标题·普通人该向何处努力",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 0,
+          "borderStyle": "solid",
+          "backgroundColor": "transparent",
+          "content": "",
+          "boxBorderRadius": 0,
+          "parentId": "container_bd7d1155-480b-45c1-bc04-ebdc1826f2b6",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "index": "07",
+          "title": "普通人该向何处努力：四条主线与一份清单",
+          "englishLabel": "ACTION · FOUR LINES",
+          "intro": "方向比速度重要。下面四条主线，按“先能被验证，再能被看见”的顺序排列；不需要额外资源，只需要把已经在做的事留下可核查的痕迹。",
+          "level": 2,
+          "anchorId": "sec-action",
+          "divider": true,
+          "accentColor": ""
+        },
+        {
+          "id": "richText_38314453-f9ef-4dd6-bc76-5853a8414346",
+          "type": "richText",
+          "name": "正文·四条主线",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 0,
+          "borderStyle": "solid",
+          "backgroundColor": "transparent",
+          "content": "<div style=\"margin:0 0 14px;font-size:16px;line-height:1.9;color:#2B3038;padding-left:22px;\">· <strong>拿到可验证身份</strong>：网证、实名认证、职业资格、学历认证，目标是“一条链接能证明我是谁、我有什么资格”。</div><div style=\"margin:0 0 14px;font-size:16px;line-height:1.9;color:#2B3038;padding-left:22px;\">· <strong>把作品变成可授权资产</strong>：登记版权、保留授权合同与流水、建立作品索引，让作品能“被计价”。</div><div style=\"margin:0 0 14px;font-size:16px;line-height:1.9;color:#2B3038;padding-left:22px;\">· <strong>用 AI 建立可展示的产能</strong>：固定工作流、公开交付记录、可复用的 Agent 组合，让“效率”可以被别人看见。</div><div style=\"margin:0 0 14px;font-size:16px;line-height:1.9;color:#2B3038;padding-left:22px;\">· <strong>守住不可替代的真实</strong>：健康、线下关系、真实经历与信用记录——这些恰恰是 AI 最难替你生成的部分。</div><p style=\"margin:0 0 14px;font-size:16px;line-height:1.9;color:#2B3038;\">排序的理由很简单：<strong>可验证</strong>决定你能不能进入场景，<strong>可展示</strong>决定别人要不要选你，<strong>真实</strong>决定你能走多远。</p>",
+          "boxBorderRadius": 0,
+          "parentId": "container_bd7d1155-480b-45c1-bc04-ebdc1826f2b6",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "embeds": []
+        },
+        {
+          "id": "table_61fae844-8dee-4e9e-843e-ac21e63c759c",
+          "type": "table",
+          "name": "表格·12 个月行动清单",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E5E7EB",
+          "borderWidth": 1,
+          "borderStyle": "solid",
+          "backgroundColor": "#FFFFFF",
+          "content": "",
+          "boxBorderRadius": 12,
+          "parentId": "container_bd7d1155-480b-45c1-bc04-ebdc1826f2b6",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "columns": [
+            {
+              "id": "when",
+              "title": "时间",
+              "width": 1,
+              "align": "left"
+            },
+            {
+              "id": "what",
+              "title": "动作",
+              "width": 2.2,
+              "align": "left"
+            },
+            {
+              "id": "out",
+              "title": "可验证产出",
+              "width": 1.8,
+              "align": "left"
+            },
+            {
+              "id": "cost",
+              "title": "成本",
+              "width": 0.9,
+              "align": "left"
+            }
+          ],
+          "rows": [
+            {
+              "id": "row_20b705c6-fe37-4594-977e-c65cc162c8f4",
+              "cells": [
+                {
+                  "id": "cell_cfe23d59-55c1-4716-9c53-13eb3adb18a5",
+                  "title": "第 1 个月",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_568f82eb-e824-4411-90e9-2f09df647999",
+                  "title": "整理身份与证书，完成一次官方实名认证",
+                  "subtitle": "网证、职业资格、学历认证",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_f1954c35-f263-4856-91f4-92f6563b5fb4",
+                  "title": "可验证身份清单",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_6a79f10b-9cd1-44ef-8f18-aa09eafa17b9",
+                  "title": "1 天",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                }
+              ]
+            },
+            {
+              "id": "row_c78d05dd-6414-4fad-a353-e51a68fa3de5",
+              "cells": [
+                {
+                  "id": "cell_1d6ea8bf-0394-4668-8bd4-aa26cb1e6a82",
+                  "title": "第 2—3 个月",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_f74ca2f1-0a8f-437d-8735-b016ac66bfa5",
+                  "title": "给已有作品做版权登记或时间戳存证",
+                  "subtitle": "版权登记、存证编号",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_eedd42dd-f7de-44a0-893a-0a28f98e6c71",
+                  "title": "作品目录 + 登记号",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_3a4f55c6-8cad-4ccb-a482-f14aefbce021",
+                  "title": "低",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                }
+              ]
+            },
+            {
+              "id": "row_9a55f192-73de-42c3-8cf4-86836b5d7329",
+              "cells": [
+                {
+                  "id": "cell_2d304370-5fe1-4600-b85b-a833c62fa3a2",
+                  "title": "第 3—6 个月",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_7972c75b-e132-488c-84fc-a400b92df766",
+                  "title": "固化一条 AI 工作流，并公开 3 个交付案例",
+                  "subtitle": "工作流说明、案例复盘",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_f1de0fa5-d393-4b48-b5eb-481d1345c667",
+                  "title": "3 个可复现案例",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_6b9b3c63-691a-4a6e-997b-d1f80ca8cde2",
+                  "title": "低",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                }
+              ]
+            },
+            {
+              "id": "row_b2efbcaf-4c5a-4753-91ad-942491dbe098",
+              "cells": [
+                {
+                  "id": "cell_d74e6146-7fb3-472c-9b86-d2cbfce4932d",
+                  "title": "第 6—9 个月",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_ac9c837c-7bcd-4f2f-aa63-b626d7e00395",
+                  "title": "把客户与合作伙伴整理成可导出的关系清单",
+                  "subtitle": "私域联系人、合作记录",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_21ca67c5-d8e7-4844-aacf-81e766c4206b",
+                  "title": "可迁移的关系资产",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_5b31a86f-bb3e-48e1-93ae-3851038d0cdc",
+                  "title": "中",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                }
+              ]
+            },
+            {
+              "id": "row_8b17ada8-f80f-46ba-8e44-5b7d6deb7ba6",
+              "cells": [
+                {
+                  "id": "cell_c26fe751-8f78-497d-9169-21a49d09eb6e",
+                  "title": "第 9—12 个月",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_ca3eb078-f58a-405f-b9de-8f791d5b7b93",
+                  "title": "做一次可验证的公开交付（开源、公开报告或客户证言）",
+                  "subtitle": "公开链接、第三方评价",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_5e41018b-c73e-42ee-a863-7d405cecc7d4",
+                  "title": "可检索的公开交付",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_bc39b9e1-11ae-46d9-9a02-d5417322b815",
+                  "title": "中",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                }
+              ]
+            },
+            {
+              "id": "row_f5e4d014-32a5-4f6e-a451-31d154338df4",
+              "cells": [
+                {
+                  "id": "cell_4fa8ac7e-7256-403f-b206-3b2d74241045",
+                  "title": "第 12 个月",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_e298890d-fd8e-4cc6-b4ff-68d16add271b",
+                  "title": "体检 + 个人信用报告自查，建立年度基线",
+                  "subtitle": "体检报告、信用报告",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_e9ed5f9a-fb26-4788-bb4d-0331db33d8a7",
+                  "title": "健康与信用基线",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_c0baabf5-8430-40f3-8642-4d859ac165f1",
+                  "title": "低",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                }
+              ]
+            }
+          ],
+          "headerHeight": 46,
+          "bodyRowHeight": 64,
+          "headerBgColor": "#F1EDE3",
+          "headerTextColor": "#1F2430",
+          "textColor": "#2B3038",
+          "subtitleColor": "#67707F",
+          "zebra": true,
+          "density": "normal",
+          "maxBodyHeight": 0,
+          "stickyHeader": false,
+          "showCellNote": false,
+          "showCellSource": false
+        },
+        {
+          "id": "table_4e476c80-1b38-4ac3-8642-6ae72d40a658",
+          "type": "table",
+          "name": "表格·三类人的差异化路径",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E5E7EB",
+          "borderWidth": 1,
+          "borderStyle": "solid",
+          "backgroundColor": "#FFFFFF",
+          "content": "",
+          "boxBorderRadius": 12,
+          "parentId": "container_bd7d1155-480b-45c1-bc04-ebdc1826f2b6",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "columns": [
+            {
+              "id": "who",
+              "title": "人群",
+              "width": 1,
+              "align": "left"
+            },
+            {
+              "id": "adv",
+              "title": "优势起点",
+              "width": 1.3,
+              "align": "left"
+            },
+            {
+              "id": "first",
+              "title": "首要动作",
+              "width": 1.8,
+              "align": "left"
+            },
+            {
+              "id": "goal",
+              "title": "12 个月目标",
+              "width": 1.6,
+              "align": "left"
+            },
+            {
+              "id": "risk",
+              "title": "主要风险",
+              "width": 1.4,
+              "align": "left"
+            }
+          ],
+          "rows": [
+            {
+              "id": "row_ac1294ad-c1a1-4154-8a7f-f5e04260c80e",
+              "cells": [
+                {
+                  "id": "cell_f7a60d1f-e627-4a6b-af44-311fb5a7ea6e",
+                  "title": "上班族",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_536122ec-49f4-4737-9115-dbd85c7d05b4",
+                  "title": "稳定的职业记录",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_d31bf25b-e949-4981-95ba-2a51b904bd0b",
+                  "title": "把项目成果整理成可验证案例",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_4d9c7095-e65c-4f3b-9d9d-a1b42d398a43",
+                  "title": "3 个可展示案例 + 1 项认证",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_c953339a-3ccb-411c-aaeb-846a4815a644",
+                  "title": "只积累“公司内部成果”",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                }
+              ]
+            },
+            {
+              "id": "row_c73a4966-0b78-43e5-8dea-89e723f8ed04",
+              "cells": [
+                {
+                  "id": "cell_98820ae3-2131-4f62-8612-b628cafd7b75",
+                  "title": "个体经营者",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_cf1400e4-2cd7-42c3-b891-d21f29201bca",
+                  "title": "真实的客户关系",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_1288014c-a7c9-4318-a9df-5a37fdec9f50",
+                  "title": "把回头客变成可验证口碑",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_6b6e0a27-25dd-46f0-b939-b9c4809f7a4f",
+                  "title": "20 条可验证评价",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_fc247e68-b8a6-452e-8f9a-90cc05f55a78",
+                  "title": "依赖单一平台流量",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                }
+              ]
+            },
+            {
+              "id": "row_2433e4c1-e514-47e8-918a-f4a0e364df99",
+              "cells": [
+                {
+                  "id": "cell_1ca75011-74cb-4e5f-b4e7-0d2b486f88d0",
+                  "title": "内容创作者",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_39dd063a-a4b3-4bda-86dd-fe6a675e01db",
+                  "title": "现有粉丝与作品",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_5755dd8c-c26b-430c-a24d-d0604f551169",
+                  "title": "把粉丝转成私域与授权合同",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_70cabb90-428e-4efd-b7f9-3bc0408b14f8",
+                  "title": "私域 1000 人 + 1 份授权合同",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                },
+                {
+                  "id": "cell_fa6dc0ca-e238-44a5-9ead-5f600b5b8ea4",
+                  "title": "平台规则变化",
+                  "subtitle": "",
+                  "iconUrl": "",
+                  "titleColor": "",
+                  "subtitleColor": "",
+                  "note": "",
+                  "source": "",
+                  "sourceUrl": ""
+                }
+              ]
+            }
+          ],
+          "headerHeight": 46,
+          "bodyRowHeight": 64,
+          "headerBgColor": "#F1EDE3",
+          "headerTextColor": "#1F2430",
+          "textColor": "#2B3038",
+          "subtitleColor": "#67707F",
+          "zebra": true,
+          "density": "normal",
+          "maxBodyHeight": 0,
+          "stickyHeader": false,
+          "showCellNote": false,
+          "showCellSource": false
+        },
+        {
+          "id": "callout_21785eeb-731f-4aec-8d1c-cc9f14bd351a",
+          "type": "callout",
+          "name": "三个不要",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E6EAF2",
+          "borderWidth": 1,
+          "borderStyle": "solid",
+          "backgroundColor": "#FFFFFF",
+          "content": "① 不要把“新凭证”变成新的攀比。明面财富是降低信任成本的工具，不是新的鄙视链。\n② 不要把“数字身份”外包给来历不明的平台。优先使用有法律依据、可自愿退出的官方服务。\n③ 不要用 AI 伪造资历与作品。可验证性一旦破裂，修复成本远高于收益。",
+          "boxBorderRadius": 12,
+          "parentId": "container_bd7d1155-480b-45c1-bc04-ebdc1826f2b6",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "variant": "danger",
+          "title": "三个不要：别把新凭证做成新的焦虑",
+          "showIcon": true,
+          "accentColor": ""
+        },
+        {
+          "id": "quoteCard_c3284d3e-c4c6-4e8f-99cc-68135140ee64",
+          "type": "quoteCard",
+          "name": "引文卡片·政策原文",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 0,
+          "borderStyle": "solid",
+          "backgroundColor": "transparent",
+          "content": "",
+          "boxBorderRadius": 0,
+          "parentId": "container_bd7d1155-480b-45c1-bc04-ebdc1826f2b6",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "quote": "到 2027 年，率先实现人工智能与 6 大重点领域广泛深度融合，新一代智能终端、智能体等应用普及率超 70%……到 2030 年，我国人工智能全面赋能高质量发展，新一代智能终端、智能体等应用普及率超 90%。",
+          "author": "国务院",
+          "role": "《关于深入实施“人工智能+”行动的意见》",
+          "source": "中国政府网 · 2025-08-26",
+          "sourceUrl": "https://www.gov.cn/zhengce/zhengceku/202508/content_7037862.htm",
+          "avatar": "",
+          "theme": "dark",
+          "size": "md",
+          "accentColor": "",
+          "showAuthor": true,
+          "showSource": true,
+          "showQuoteMark": true
+        },
+        {
+          "id": "accordion_de20c6b0-e6a3-428f-a8d9-92d95af73fba",
+          "type": "accordion",
+          "name": "折叠面板·五个常见质疑",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E5E7EB",
+          "borderWidth": 1,
+          "borderStyle": "solid",
+          "backgroundColor": "#FFFFFF",
+          "content": "",
+          "boxBorderRadius": 12,
+          "parentId": "container_bd7d1155-480b-45c1-bc04-ebdc1826f2b6",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "items": [
+            {
+              "id": "acc_c13bec43-a364-4a6a-be5e-cc0b416574ba",
+              "title": "质疑一：粉丝现在仍然很值钱，为什么说它会失灵？",
+              "content": "粉丝仍然有用，这一点不用否认。但“明面财富”的门槛是“难伪造 + 社会承认”。当内容供给可以无限复制、账号可以批量制造，粉丝数就不再能低成本地区分“谁真的被信任”。它不会消失，会退化成“曝光指标”，而不是“信任凭证”。"
+            },
+            {
+              "id": "acc_b59d0c56-d214-4e66-b9f4-f8698901d217",
+              "title": "质疑二：国家网络身份认证会不会侵犯隐私？",
+              "content": "官方口径是“自愿使用”，并通过“网号、网证”实现匿名认证，避免直接暴露明文身份信息（累计匿名认证 1.2 亿次）。本文只讨论它作为“可验证凭证”的凭证属性，不对制度本身做评价；涉及个人选择时，请以官方说明为准。"
+            },
+            {
+              "id": "acc_9c89895b-7c39-4a93-bdef-5fc222f0e0f5",
+              "title": "质疑三：普通人没有资源，怎么开始？",
+              "content": "从“可验证的小事”开始：一份公开报告、一张证书、一段可复现的工作流、一条客户证言。它们不需要预算，只需要你愿意把做过的事留下痕迹。真正的门槛不是资源，而是“记录习惯”。"
+            },
+            {
+              "id": "acc_62028695-3f68-4300-bb3b-2ce2ca8d180e",
+              "title": "质疑四：这些预测如果错了怎么办？",
+              "content": "文中每条判断都配了可证伪指标：申领人数、入表企业数、招聘筛选项、智能体普及率、版权登记口径。2027 年就能做第一次校验。预测的价值不在“准”，而在于它能被检验、能被修正。"
+            },
+            {
+              "id": "acc_7147e6da-1863-4967-b30e-35297504b2b5",
+              "title": "质疑五：AI 会不会让人本身不值钱？",
+              "content": "恰恰相反。越是被 AI 包围，越无法被批量生成的东西越值钱：健康、长期关系、真实经历、可核查的信用。AI 压低的是“内容”的价格，抬高的是“证明”的价格。"
+            }
+          ],
+          "defaultOpenFirst": false,
+          "allowMultiple": true,
+          "variant": "card",
+          "accentColor": ""
+        },
+        {
+          "id": "sourceList_6dec4b0b-ad52-4cd5-8b7c-3806e263287a",
+          "type": "sourceList",
+          "name": "信源列表·参考文献",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 0,
+          "borderStyle": "solid",
+          "backgroundColor": "transparent",
+          "content": "",
+          "boxBorderRadius": 0,
+          "parentId": "container_bd7d1155-480b-45c1-bc04-ebdc1826f2b6",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "title": "信源与数据出处（按文中引用顺序编号）",
+          "items": [
+            {
+              "id": "src_stats_2025",
+              "title": "中华人民共和国 2025 年国民经济和社会发展统计公报",
+              "publisher": "国家统计局",
+              "date": "2026-02-28",
+              "url": "https://www.stats.gov.cn/sj/zxfb/202602/t20260228_1962662.html",
+              "type": "official",
+              "verificationStatus": "confirmed",
+              "note": "载明 2025 年末全国民用汽车保有量 36,611 万辆，其中私人汽车保有量 32,336 万辆。"
+            },
+            {
+              "id": "src_mps_vehicles_2025",
+              "title": "2025 年全国机动车达 4.69 亿辆 驾驶人达 5.59 亿人",
+              "publisher": "公安部 / 中国政府网",
+              "date": "2026-01-26",
+              "url": "https://www.gov.cn/lianbo/202601/content_7056115.htm",
+              "type": "official",
+              "verificationStatus": "confirmed",
+              "note": "机动车 4.69 亿辆、汽车 3.66 亿辆、汽车驾驶人 5.25 亿人。"
+            },
+            {
+              "id": "src_cnnic57",
+              "title": "第 57 次《中国互联网络发展状况统计报告》",
+              "publisher": "中国互联网络信息中心（CNNIC）",
+              "date": "2026-02",
+              "url": "https://www.cnnic.net.cn/NMediaFile/2026/0304/MAIN1772588317069TUXN3827X8.pdf",
+              "type": "official",
+              "verificationStatus": "confirmed",
+              "note": "截至 2025 年 12 月：网民 11.25 亿（普及率 80.1%）、生成式 AI 用户 6.02 亿（普及率 42.8%，同比 +141.7%）、短视频用户 10.74 亿（95.4%）。"
+            },
+            {
+              "id": "src_naa_report_2025",
+              "title": "《中国网络视听发展研究报告（2025）》",
+              "publisher": "中国网络视听节目服务协会 / CNNIC",
+              "date": "2025-03-26",
+              "url": "https://www.cnnic.cn/n4/2025/0328/c326-11272.html",
+              "type": "media",
+              "verificationStatus": "confirmed",
+              "note": "2024 年短视频创作者账号 16.2 亿个、日均上线短视频 1.3 亿条、人均单日使用 156 分钟。"
+            },
+            {
+              "id": "src_pbc_household_2019",
+              "title": "2019 年中国城镇居民家庭资产负债情况调查",
+              "publisher": "中国人民银行调查统计司课题组",
+              "date": "2019-10 调查 / 2020-04 发布",
+              "url": "http://money.people.com.cn/n1/2020/0425/c42877-31687429.html",
+              "type": "official",
+              "verificationStatus": "confirmed",
+              "note": "城镇居民家庭住房拥有率 96.0%，户均 1.5 套；样本覆盖 30 个省（区、市）3 万余户。"
+            },
+            {
+              "id": "src_moe_graduates_2026",
+              "title": "2026 届全国普通高校毕业生规模预计 1270 万人",
+              "publisher": "教育部 / 新华网",
+              "date": "2025-11-20",
+              "url": "https://www.xinhuanet.com/20251120/ead0f25dff2948dfa7f01fa78f207882/c.html",
+              "type": "official",
+              "verificationStatus": "confirmed",
+              "note": "同比增加 48 万人，用于说明“学历”作为凭证的供给变化。"
+            },
+            {
+              "id": "src_gov_ai_plus_2025",
+              "title": "国务院关于深入实施“人工智能+”行动的意见",
+              "publisher": "国务院 / 中国政府网",
+              "date": "2025-08-26",
+              "url": "https://www.gov.cn/zhengce/zhengceku/202508/content_7037862.htm",
+              "type": "official",
+              "verificationStatus": "confirmed",
+              "note": "2027 年智能终端、智能体等应用普及率超 70%；2030 年超 90%；2035 年步入智能经济和智能社会。"
+            },
+            {
+              "id": "src_mps_netid_3y",
+              "title": "国家网络身份认证公共服务平台上线三周年：提供匿名认证服务一亿两千万次",
+              "publisher": "公安部",
+              "date": "2026-07",
+              "url": "https://www.mps.gov.cn/n2255079/n4242954/n4841045/n4841050/c10557357/content.html",
+              "type": "official",
+              "verificationStatus": "confirmed",
+              "note": "App 累计下载超 9000 万次，申领人数 4000 万，累计匿名认证 1.2 亿次。"
+            },
+            {
+              "id": "src_mof_data_accounting",
+              "title": "《企业数据资源相关会计处理暂行规定》",
+              "publisher": "财政部",
+              "date": "2023-08 发布 / 2024-01-01 施行",
+              "url": "https://www.gov.cn/gongbao/2023/issue_10746/202310/content_6907744.html",
+              "type": "official",
+              "verificationStatus": "confirmed",
+              "note": "在存货、无形资产、开发支出项目下增设“其中：数据资源”，数据资产首次进入财务报表语言。"
+            },
+            {
+              "id": "src_caict_cn_data_2025",
+              "title": "上市公司 2025 年度数据资源入表情况和信息披露示例",
+              "publisher": "新浪财经（转载行业统计）",
+              "date": "2026",
+              "url": "https://cj.sina.cn/articles/view/2537998230/9746c79600101a2ws",
+              "type": "financial",
+              "verificationStatus": "reported",
+              "note": "2025 年报披露数据资源入表的上市公司 136 家（2024 年 98 家），合计 37.92 亿元，同比 +77.20%。属媒体统计口径，非官方汇总。"
+            },
+            {
+              "id": "src_mckinsey_ai_2025",
+              "title": "2025 麦肯锡 AI 应用现状调研",
+              "publisher": "McKinsey Greater China",
+              "date": "2025",
+              "url": "https://www.mckinsey.com.cn/2025%e9%ba%a6%e8%82%af%e9%94%a1ai%e5%ba%94%e7%94%a8%e7%8e%b0%e7%8a%b6%e8%b0%83%e7%a0%94%ef%bc%9a%e4%bb%856%e4%bc%81%e4%b8%9a%e6%88%90%e4%b8%ba%e9%ab%98%e7%bb%a9%e6%95%88%e8%b5%a2%e5%ae%b6%ef%bc%8c/",
+              "type": "media",
+              "verificationStatus": "reported",
+              "note": "中国大陆 83% 的受访企业在至少一个职能中常态化使用生成式 AI；45% 实现规模化或全面部署。"
+            },
+            {
+              "id": "src_capgemini_agents_2026",
+              "title": "Rise of agentic AI: How trust is the key to human-AI collaboration",
+              "publisher": "Capgemini Research Institute",
+              "date": "2026-02",
+              "url": "https://www.capgemini.com/no-no/wp-content/uploads/sites/23/2026/02/AI-Agents_web_160226-1.pdf",
+              "type": "media",
+              "verificationStatus": "reported",
+              "note": "14% 的组织已部分（12%）或全面（2%）部署 AI 智能体，23% 已启动试点，61% 在准备或探索。"
+            },
+            {
+              "id": "src_eu_eudi_qa",
+              "title": "Q&A Digital Identity（欧洲数字身份钱包）",
+              "publisher": "European Commission",
+              "date": "2026",
+              "url": "https://digital-strategy.ec.europa.eu/en/faqs/qa-digital-identity",
+              "type": "official",
+              "verificationStatus": "confirmed",
+              "note": "欧盟要求各成员国在 2026 年底前向公民与居民提供数字身份钱包；实际认证进度见各国公开进展。"
+            },
+            {
+              "id": "src_miit_auto_2009",
+              "title": "2009 年汽车工业经济运行报告",
+              "publisher": "工业和信息化部",
+              "date": "2010",
+              "url": "https://wap.miit.gov.cn/jgsj/zbys/qcgy/art/2020/art_c7fc325e45eb4c6083ee4cd5ccc3105e.html",
+              "type": "official",
+              "verificationStatus": "confirmed",
+              "note": "2009 年汽车产销 1379.10 万辆 / 1364.48 万辆，产销量居世界第一。"
+            }
+          ],
+          "showType": true,
+          "showPublisher": true,
+          "showVerificationStatus": true,
+          "showNumber": true,
+          "listFontSize": 13,
+          "accentColor": ""
+        },
+        {
+          "id": "callout_d728bb58-bc79-44a0-accb-e2d7385d5521",
+          "type": "callout",
+          "name": "二次编辑说明",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E6EAF2",
+          "borderWidth": 1,
+          "borderStyle": "solid",
+          "backgroundColor": "#FFFFFF",
+          "content": "本页所有内容都由组件承载：选中图表 → 右侧「图表属性」即可修改类目、数值与配色；数字看板、对照板、表格支持逐项编辑；章节标题的锚点供目录跳转；信源编号与正文引用会自动联动。修改后保存，再点「预览」即可看到最终效果。",
+          "boxBorderRadius": 12,
+          "parentId": "container_bd7d1155-480b-45c1-bc04-ebdc1826f2b6",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "variant": "tip",
+          "title": "这篇文章是怎么“可编辑”的",
+          "showIcon": true,
+          "accentColor": ""
+        }
+      ]
+    }
+  ]
+}

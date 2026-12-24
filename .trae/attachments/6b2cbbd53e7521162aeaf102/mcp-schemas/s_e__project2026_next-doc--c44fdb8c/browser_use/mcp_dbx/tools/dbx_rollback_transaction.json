@@ -1,0 +1,16 @@
+{
+  "name": "dbx_rollback_transaction",
+  "description": "Roll back the active transaction. Cleanup remains available after write-policy revocation.",
+  "arguments": {
+    "type": "object",
+    "properties": {
+      "session_id": {
+        "description": "Transaction-enabled session ID returned by dbx_open_session",
+        "type": "string"
+      }
+    },
+    "required": [
+      "session_id"
+    ]
+  }
+}

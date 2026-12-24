@@ -22,8 +22,11 @@ import html2canvas from 'html2canvas';
 import { getArticleById, saveArticle, StorageQuotaError } from '../utils/storage';
 import {
   ARTICLE_ROOT_KEY,
+  collectOutlineHeadings,
   escapeSelectorValue,
 } from '../utils/layout';
+import { collectDocumentAnchorMap, dispatchAnchorExpand } from '../utils/anchors';
+import { collectArticleNotes, syncNoteDom } from '../utils/noteBadges';
 import {
   getSourceNumberMap,
   scrollAndFlash,
@@ -35,6 +38,7 @@ import {
   type ArticlePage,
   type ArticlePageChrome,
   type ComponentProps,
+  type NoteListProps,
   type RichTextProps,
   type SourceListProps,
 } from '../types/article';
@@ -218,14 +222,7 @@ async function nextTwoFrames(): Promise<void> {
 
 function findAnchorPageId(anchorId: string): string | null {
   if (!anchorId) return null;
-  for (const page of pages.value) {
-    const found = (page.components ?? []).some((item) => {
-      const anchor = (item as ComponentProps & { anchorId?: string }).anchorId;
-      return anchor === anchorId;
-    });
-    if (found) return page.id;
-  }
-  return null;
+  return collectDocumentAnchorMap(pages.value).get(anchorId)?.pageId ?? null;
 }
 
 function findSourcePageId(sourceId: string): string | null {
@@ -280,6 +277,45 @@ function findCitationPageId(sourceId: string): string | null {
     if (htmlList.some((html) => htmlHasCitation(html, sourceId))) {
       return page.id;
     }
+  }
+  return null;
+}
+
+function findNotePageId(noteId: string): string | null {
+  if (!noteId) return null;
+  for (const page of pages.value) {
+    const found = (page.components ?? []).some((item) => {
+      if (item.type !== ComponentType.NoteList) return false;
+      return (item as NoteListProps).items?.some((note) => note.id === noteId);
+    });
+    if (found) return page.id;
+  }
+  return null;
+}
+
+function htmlHasNoteId(html: string, noteId: string): boolean {
+  if (!html || !html.includes('data-note-id')) return false;
+  if (typeof DOMParser !== 'undefined') {
+    try {
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      const nodes = doc.querySelectorAll('[data-note-id]');
+      for (const node of nodes) {
+        if (node.getAttribute('data-note-id') === noteId) return true;
+      }
+      return false;
+    } catch {
+      // 回退正则匹配
+    }
+  }
+  const escaped = noteId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`data-note-id\\s*=\\s*["']${escaped}["']`).test(html);
+}
+
+function findNoteReferencePageId(noteId: string): string | null {
+  if (!noteId) return null;
+  for (const page of pages.value) {
+    const htmlList = collectRichTextHtml(page.components ?? []);
+    if (htmlList.some((html) => htmlHasNoteId(html, noteId))) return page.id;
   }
   return null;
 }
@@ -397,6 +433,9 @@ async function navigateToAnchor(anchorId: string): Promise<void> {
     await nextTick();
   }
 
+  dispatchAnchorExpand(cleanId);
+  await nextTick();
+
   let target: HTMLElement | null = null;
   const currentSheet = getVisibleSheetRoot(activePageId.value);
   target =
@@ -472,28 +511,101 @@ async function navigateToCitation(sourceId: string): Promise<void> {
   }
 }
 
+async function navigateToNote(noteId: string): Promise<void> {
+  if (!noteId) return;
+  const ownerPageId = findNotePageId(noteId);
+  if (ownerPageId) {
+    if (viewMode.value === 'slide' && ownerPageId !== activePageId.value) {
+      await ensurePageRendered(ownerPageId, true);
+      await nextTwoFrames();
+    } else {
+      await nextTick();
+    }
+  }
+  syncPreviewCitations();
+  const selector = `[data-note-item-id="${escapeSelectorValue(noteId)}"]`;
+  const currentSheet = getVisibleSheetRoot(ownerPageId ?? activePageId.value);
+  const target =
+    currentSheet?.querySelector<HTMLElement>(selector) ??
+    pagesContainerRef.value?.querySelector<HTMLElement>(selector) ??
+    null;
+  if (target) scrollAndFlash(target, { block: 'center' });
+}
+
+async function navigateToNoteReference(noteId: string): Promise<void> {
+  if (!noteId) return;
+  const ownerPageId = findNoteReferencePageId(noteId);
+  if (ownerPageId) {
+    if (viewMode.value === 'slide' && ownerPageId !== activePageId.value) {
+      await ensurePageRendered(ownerPageId, true);
+      await nextTwoFrames();
+    } else {
+      await nextTick();
+    }
+  }
+  syncPreviewCitations();
+  const escaped = escapeSelectorValue(noteId);
+  const selector = `sup[data-note-id="${escaped}"], .rich-text-note[data-note-id="${escaped}"]`;
+  const currentSheet = getVisibleSheetRoot(ownerPageId ?? activePageId.value);
+  const target =
+    currentSheet?.querySelector<HTMLElement>(selector) ??
+    pagesContainerRef.value?.querySelector<HTMLElement>(selector) ??
+    null;
+  if (target) scrollAndFlash(target, { block: 'center' });
+}
+
 provide(ARTICLE_NAVIGATOR_KEY, {
   navigateToPage: (pageId: string) => navigateToPage(pageId),
   navigateToAnchor,
   navigateToSource,
   navigateToCitation,
+  navigateToNote,
+  navigateToNoteReference,
 });
 
 function syncPreviewCitations(): void {
-  if (!pagesContainerRef.value || !article.value) return;
+  if (!article.value) return;
   const numberMap = getSourceNumberMap(allDocumentComponents.value);
-  syncCitationDom(pagesContainerRef.value, numberMap, new Set(numberMap.keys()));
+  if (pagesContainerRef.value) {
+    syncCitationDom(pagesContainerRef.value, numberMap, new Set(numberMap.keys()));
+  }
+  syncNoteDom(previewRootRef.value ?? pagesContainerRef.value, collectArticleNotes(allDocumentComponents.value));
 }
+
+watch(printRenderAll, (renderAll) => {
+  if (renderAll) nextTick(() => syncPreviewCitations());
+});
 
 function handlePreviewCaptureClick(event: MouseEvent): void {
   const target = event.target as HTMLElement | null;
-  const sup = target?.closest<HTMLElement>('sup[data-cite-id], .rich-text-cite[data-cite-id]');
-  if (!sup) return;
-  event.preventDefault();
-  event.stopPropagation();
-  const sourceId = sup.dataset.citeId ?? '';
-  if (!sourceId || sup.classList.contains('is-dangling')) return;
-  void navigateToSource(sourceId);
+  if (!target || typeof target.closest !== 'function') return;
+  const sup = target.closest<HTMLElement>('sup[data-cite-id], .rich-text-cite[data-cite-id]');
+  if (sup) {
+    event.preventDefault();
+    event.stopPropagation();
+    const sourceId = sup.dataset.citeId ?? '';
+    if (!sourceId || sup.classList.contains('is-dangling')) return;
+    void navigateToSource(sourceId);
+    return;
+  }
+  const noteEl = target.closest<HTMLElement>('sup[data-note-id], .rich-text-note[data-note-id]');
+  if (noteEl) {
+    event.preventDefault();
+    event.stopPropagation();
+    const noteId = noteEl.dataset.noteId ?? '';
+    if (!noteId || noteEl.classList.contains('is-dangling')) return;
+    void navigateToNote(noteId);
+    return;
+  }
+  const hashLink = target.closest<HTMLAnchorElement>('a[href^="#"]');
+  if (hashLink) {
+    const rawHref = hashLink.getAttribute('href') ?? '';
+    const cleanHash = rawHref.slice(1).trim();
+    if (!cleanHash) return;
+    event.preventDefault();
+    event.stopPropagation();
+    void navigateToAnchor(cleanHash);
+  }
 }
 
 /** 缩放与外层占位 */
@@ -596,8 +708,19 @@ function updateActiveAnchorFromDom(scrollerRect?: DOMRect, readingLineOverride?:
   if (viewMode.value === 'slide') {
     scope = getVisibleSheetRoot(activePageId.value) ?? container;
   }
-  const headings = Array.from(scope.querySelectorAll<HTMLElement>('.section-heading[id]')).filter(
-    (el) => el.getBoundingClientRect().height > 0,
+  const outlineAnchors = new Set<string>();
+  const scopePages = pages.value.filter((page) =>
+    viewMode.value !== 'slide' || page.id === activePageId.value,
+  );
+  for (const page of scopePages) {
+    for (const heading of collectOutlineHeadings(page.components ?? [], 3, true)) {
+      outlineAnchors.add(heading.anchorId);
+    }
+  }
+  const headings = Array.from(
+    scope.querySelectorAll<HTMLElement>('.section-heading[id], h2[id], h3[id], [data-toc-level][id]'),
+  ).filter(
+    (el) => el.getBoundingClientRect().height > 0 && (el.classList.contains('section-heading') || outlineAnchors.has(el.id)),
   );
   if (headings.length === 0) {
     activeAnchorId.value = '';

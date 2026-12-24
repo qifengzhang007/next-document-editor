@@ -29,6 +29,8 @@ import {
 import { downloadJsonFile, downloadTextFile } from '../../utils/fileDownload';
 import { generateArticleId, saveArticle, StorageQuotaError } from '../../utils/storage';
 import { getSourceNumberMap, normalizeCitationHtml } from '../../utils/citations';
+import { collectArticleNotes, normalizeNoteHtml } from '../../utils/noteBadges';
+import { paginatePagesByPaperHeight } from '../../utils/paperPagination';
 
 const props = withDefaults(
   defineProps<{
@@ -180,6 +182,7 @@ const validationResult = ref<ImportValidationResult | null>(null);
 const lastParsedText = ref('');
 const hasParsed = ref(false);
 const saving = ref(false);
+const autoPaginateByPaper = ref(true);
 const quotaErrorText = ref('');
 const lastCandidateArticle = ref<Article | null>(null);
 
@@ -211,6 +214,25 @@ const canSubmit = computed(() => {
   if (!result || !result.ok || !result.normalized) return false;
   if (jsonText.value !== lastParsedText.value) return false;
   return !saving.value;
+});
+
+const paginationPreview = computed(() => {
+  const result = validationResult.value;
+  if (!result || !result.ok || !result.normalized) return null;
+  if (!autoPaginateByPaper.value) {
+    const original = result.normalized.pages.length;
+    return {
+      originalPageCount: original,
+      pageCount: original,
+      splitSourcePages: 0,
+      oversizedCount: 0,
+      keptAbsoluteCount: 0,
+      warnings: [] as string[],
+    };
+  }
+  return paginatePagesByPaperHeight(result.normalized.pages, {
+    chrome: result.normalized.pageChrome,
+  });
 });
 
 const isApplyToCanvasMode = computed(
@@ -286,17 +308,28 @@ function normalizePagesCitations(pages: ArticlePage[]): ArticlePage[] {
   const allComponents = cloned.flatMap((page) => page.components);
   const numberMap = getSourceNumberMap(allComponents);
   const validIds = new Set<string>(numberMap.keys());
+  const notes = collectArticleNotes(allComponents);
 
   const visit = (comp: ComponentProps): void => {
     if (comp.type === ComponentType.RichText) {
       const rt = comp as RichTextProps;
-      rt.content = normalizeCitationHtml(rt.content, numberMap, validIds);
-      rt.embeds.forEach(visit);
+      rt.content = normalizeNoteHtml(normalizeCitationHtml(rt.content, numberMap, validIds), notes);
+      if (Array.isArray(rt.embeds)) rt.embeds.forEach(visit);
     }
   };
 
   cloned.forEach((page) => page.components.forEach(visit));
   return cloned;
+}
+
+/** 统一落库/上画布最终页构建：先按开关做纸高自动分页，再按最终页序规范化引用与说明编号 */
+function buildFinalImportPages(normalizedPages: ArticlePage[]): ArticlePage[] {
+  const pages = autoPaginateByPaper.value
+    ? paginatePagesByPaperHeight(normalizedPages, {
+        chrome: validationResult.value?.normalized?.pageChrome,
+      }).pages
+    : normalizedPages;
+  return normalizePagesCitations(pages);
 }
 
 function buildNewDocumentFromResult(result: ImportValidationResult): Article {
@@ -312,7 +345,7 @@ function buildNewDocumentFromResult(result: ImportValidationResult): Article {
     createdAt: nowIso,
     updatedAt: nowIso,
     schemaVersion: CURRENT_ARTICLE_SCHEMA_VERSION,
-    pages: normalizePagesCitations(normalized.pages),
+    pages: buildFinalImportPages(normalized.pages),
     status: targetStatus.value,
     reviewComment: '',
     origin: 'ai',
@@ -342,9 +375,13 @@ async function handlePrimaryAction(): Promise<void> {
   if (!result || !result.ok || !result.normalized || !canSubmit.value) return;
 
   if (isApplyToCanvasMode.value) {
+    const previewPages =
+      paginationPreview.value && autoPaginateByPaper.value
+        ? `（将按纸高自动拆分为 ${paginationPreview.value.pageCount} 页）`
+        : '';
     try {
       await ElMessageBox.confirm(
-        `确认将《${result.normalized.title}》应用到当前编辑器画布吗？此操作将替换当前画布标题与全部页面（保留原文章 ID、创建者与审核状态，可撤销），且不会立即写入 localStorage，需检查后点击保存。`,
+        `确认将《${result.normalized.title}》应用到当前编辑器画布吗${previewPages}？此操作将替换当前画布标题与全部页面（保留原文章 ID、创建者与审核状态，可撤销），且不会立即写入 localStorage，需检查后点击保存。`,
         '应用到当前画布确认',
         {
           type: 'warning',
@@ -358,7 +395,7 @@ async function handlePrimaryAction(): Promise<void> {
 
     emit('applied-to-canvas', {
       title: result.normalized.title,
-      pages: deepClone(result.normalized.pages),
+      pages: buildFinalImportPages(result.normalized.pages),
     });
     emit('update:modelValue', false);
     ElMessage.success('已应用到当前画布（尚未写入本地存储），请检查后点击保存');
@@ -698,6 +735,40 @@ async function handlePrimaryAction(): Promise<void> {
             class="mb-10"
             :title="`结构与引用校验通过（${validationResult.summary.warningCount} 条警告提示不阻止导入，可放心入库）`"
           />
+
+          <div
+            v-if="validationResult.ok && paginationPreview"
+            class="auto-paginate-panel mb-10"
+          >
+            <el-checkbox v-model="autoPaginateByPaper">
+              按纸高自动拆分超页流式页（整组件拆分，不切断内部）
+            </el-checkbox>
+            <div class="auto-paginate-preview">
+              原 {{ paginationPreview.originalPageCount }} 页 → 分页后 {{ paginationPreview.pageCount }} 页
+              <template v-if="autoPaginateByPaper && paginationPreview.pageCount > paginationPreview.originalPageCount">
+                （拆分 {{ paginationPreview.splitSourcePages }} 个超页源页）
+              </template>
+              <template v-else-if="autoPaginateByPaper">
+                （当前无需新增页面）
+              </template>
+              <template v-else>（已关闭自动分页，保持原页数）</template>
+            </div>
+            <div v-if="autoPaginateByPaper && paginationPreview.oversizedCount > 0" class="auto-paginate-meta">
+              {{ paginationPreview.oversizedCount }} 个超大组件估算高度超过单页可用高度，已各自独占一页（不会切断组件内部）。
+            </div>
+            <div v-if="autoPaginateByPaper && paginationPreview.keptAbsoluteCount > 0" class="auto-paginate-meta">
+              {{ paginationPreview.keptAbsoluteCount }} 个局部悬浮组件保留在原第 1 页，请分页后检查是否与续页内容协调。
+            </div>
+            <div v-if="autoPaginateByPaper && paginationPreview.warnings.length" class="auto-paginate-warn-box">
+              <div class="auto-paginate-warn-title">自动分页提示（{{ paginationPreview.warnings.length }} 条，非阻断、不影响导入）：</div>
+              <ul>
+                <li v-for="(warn, idx) in paginationPreview.warnings.slice(0, 10)" :key="idx">{{ warn }}</li>
+              </ul>
+              <div v-if="paginationPreview.warnings.length > 10" class="auto-paginate-meta">
+                …其余 {{ paginationPreview.warnings.length - 10 }} 条提示省略
+              </div>
+            </div>
+          </div>
           <el-alert
             v-else
             type="error"
@@ -963,6 +1034,47 @@ async function handlePrimaryAction(): Promise<void> {
   font-size: 13px;
   color: #303133;
   margin-bottom: 10px;
+}
+
+.auto-paginate-panel {
+  padding: 10px 12px;
+  background: #f7faff;
+  border: 1px solid #d9e6ff;
+  border-radius: 6px;
+}
+
+.auto-paginate-preview {
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #303133;
+}
+
+.auto-paginate-meta {
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #606266;
+}
+
+.auto-paginate-warn-box {
+  margin-top: 8px;
+  padding: 6px 10px;
+  background: #fffaf0;
+  border: 1px solid #f5dab1;
+  border-radius: 4px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #8a5a00;
+}
+
+.auto-paginate-warn-box ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+
+.auto-paginate-warn-title {
+  font-weight: 600;
 }
 
 .type-counts {

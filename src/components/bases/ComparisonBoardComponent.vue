@@ -8,13 +8,17 @@ import type {
   ComparisonSection,
 } from '../../types/article';
 
+import ComparisonCellBody from './ComparisonCellBody.vue';
+
 const props = defineProps<{
   component: ComparisonBoardProps;
   readonly?: boolean;
+  selectedId?: string;
 }>();
 
 const emit = defineEmits<{
   autoHeight: [height: number];
+  select: [id: string];
 }>();
 
 const rootRef = ref<HTMLElement | null>(null);
@@ -47,9 +51,28 @@ const gridStyle = computed<Record<string, string>>(() => ({
       .join(' ') || 'minmax(0, 1fr)',
 }));
 
+const customColumnMinWidth = computed(() => {
+  const raw = props.component.columnMinWidth ?? 0;
+  return typeof raw === 'number' && Number.isFinite(raw) && raw > 0 ? Math.min(400, raw) : 0;
+});
+
+const needsHorizontalScroll = computed(
+  () =>
+    !isStacked.value &&
+    (columns.value.length > 4 || customColumnMinWidth.value > 0 || mobileLayout.value === 'scroll'),
+);
+
 const scrollInnerStyle = computed<Record<string, string>>(() => {
   const style: Record<string, string> = {};
-  if (isScroll.value) {
+  if (isStacked.value) return style;
+  const minColPx = customColumnMinWidth.value > 0 ? customColumnMinWidth.value : 150;
+  if (columns.value.length > 4 || customColumnMinWidth.value > 0) {
+    const totalMin = columns.value.reduce((sum, col) => {
+      const weight = typeof col.width === 'number' && col.width > 0 ? col.width : 1;
+      return sum + Math.max(minColPx, Math.min(400, weight * 90));
+    }, 0);
+    style.minWidth = `${Math.max(240, Math.ceil(totalMin))}px`;
+  } else if (isScroll.value || needsHorizontalScroll.value) {
     style.minWidth = `${Math.max(240, 160 * Math.max(1, columns.value.length))}px`;
   }
   return style;
@@ -124,19 +147,6 @@ function getCell(row: ComparisonRow, colId: string): ComparisonCellData {
   return row.cells?.[colId] ?? { title: '' };
 }
 
-function getLogos(row: ComparisonRow, colId: string): string[] {
-  const logos = getCell(row, colId).logos;
-  return (logos ?? []).map((logo) => logo.trim()).filter(Boolean);
-}
-
-/** 判断媒体标识是否为图片 URL（支持 http/https/data/blob/本地路径与常见图片后缀） */
-function isLogoImage(logo: string): boolean {
-  return (
-    /^(https?:|data:image\/|blob:|\/|\.\/)/i.test(logo) ||
-    /\.(png|jpe?g|gif|svg|webp)(\?.*)?$/i.test(logo)
-  );
-}
-
 function measureContentWidth(): void {
   const root = rootRef.value;
   if (!root) return;
@@ -188,7 +198,7 @@ onBeforeUnmount(() => {
       <div class="cb-title-accent" :style="{ backgroundColor: accentColor }" />
     </header>
 
-    <div class="cb-body-scroll" :class="{ 'is-scroll': isScroll }">
+    <div class="cb-body-scroll" :class="{ 'is-scroll': isScroll || needsHorizontalScroll }">
       <div class="cb-body-inner" :style="scrollInnerStyle">
         <!-- 顶部列头（top 或 eachSection 首分区前渲染一次） -->
         <div
@@ -270,16 +280,12 @@ onBeforeUnmount(() => {
                   <span class="cb-stack-label-text">{{ col.title }}</span>
                 </div>
                 <div class="cb-cell cb-cell-stacked" :style="getCellContentStyle(col)">
-                  <div class="cb-cell-title">{{ getCell(row, col.id).title }}</div>
-                  <div v-if="getCell(row, col.id).subtitle" class="cb-cell-subtitle">
-                    {{ getCell(row, col.id).subtitle }}
-                  </div>
-                  <div v-if="getLogos(row, col.id).length > 0" class="cb-logos">
-                    <template v-for="(logo, index) in getLogos(row, col.id)" :key="index">
-                      <img v-if="isLogoImage(logo)" class="cb-logo-img" :src="logo" alt="" draggable="false" />
-                      <span v-else class="cb-logo">{{ logo }}</span>
-                    </template>
-                  </div>
+                  <ComparisonCellBody
+                    :cell="getCell(row, col.id)"
+                    :selected-id="selectedId"
+                    :readonly="readonly"
+                    @select="emit('select', $event)"
+                  />
                 </div>
               </div>
               <div v-if="row.source?.trim()" class="cb-row-source cb-stack-source">
@@ -295,16 +301,12 @@ onBeforeUnmount(() => {
                 class="cb-cell"
                 :style="getCellStyle(row, col)"
               >
-                <div class="cb-cell-title">{{ getCell(row, col.id).title }}</div>
-                <div v-if="getCell(row, col.id).subtitle" class="cb-cell-subtitle">
-                  {{ getCell(row, col.id).subtitle }}
-                </div>
-                <div v-if="getLogos(row, col.id).length > 0" class="cb-logos">
-                  <template v-for="(logo, index) in getLogos(row, col.id)" :key="index">
-                    <img v-if="isLogoImage(logo)" class="cb-logo-img" :src="logo" alt="" draggable="false" />
-                    <span v-else class="cb-logo">{{ logo }}</span>
-                  </template>
-                </div>
+                <ComparisonCellBody
+                  :cell="getCell(row, col.id)"
+                  :selected-id="selectedId"
+                  :readonly="readonly"
+                  @select="emit('select', $event)"
+                />
               </div>
               <div v-if="row.source?.trim()" class="cb-row-source">
                 来源：{{ row.source }}
@@ -316,7 +318,7 @@ onBeforeUnmount(() => {
     </div>
 
     <div v-if="columns.length === 0" class="cb-empty">
-      请添加对照列（支持 2–4 列）与对照内容
+      请添加对照列（支持 2–8 列）与对照内容
     </div>
     <div v-else-if="sections.length === 0" class="cb-empty">
       请添加对照分区与对照内容

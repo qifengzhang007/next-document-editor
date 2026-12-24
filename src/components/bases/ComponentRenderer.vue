@@ -22,6 +22,7 @@ import type {
   HandDrawnRelationGraphProps,
   HorizontalHierarchyProps,
   MindMapProps,
+  NoteListProps,
   ProfileGroupGraphProps,
   IconAggregationProps,
   ImageProps,
@@ -78,6 +79,7 @@ import ProfileCardComponent from './ProfileCardComponent.vue';
 import SectionHeadingComponent from './SectionHeadingComponent.vue';
 import TocComponent from './TocComponent.vue';
 import SourceListComponent from './SourceListComponent.vue';
+import NoteListComponent from './NoteListComponent.vue';
 import StatGridComponent from './StatGridComponent.vue';
 import QuoteCardComponent from './QuoteCardComponent.vue';
 const ChartComponent = defineAsyncComponent(() => import('./ChartComponent.vue'));
@@ -172,6 +174,7 @@ const profileCardProps = computed(() => props.component as ProfileCardProps);
 const sectionHeadingProps = computed(() => props.component as SectionHeadingProps);
 const tocProps = computed(() => props.component as TocProps);
 const sourceListProps = computed(() => props.component as SourceListProps);
+const noteListProps = computed(() => props.component as NoteListProps);
 const statGridProps = computed(() => props.component as StatGridProps);
 const quoteCardProps = computed(() => props.component as QuoteCardProps);
 const chartProps = computed(() => props.component as ChartProps);
@@ -781,7 +784,9 @@ async function handleDelete(): Promise<void> {
       v-else-if="componentType === ComponentType.ComparisonBoard"
       :component="comparisonBoardProps"
       :readonly="readonly"
+      :selected-id="selectedId"
       @autoHeight="handleInnerAutoHeight"
+      @select="forwardSelect"
     />
     <SocialPostCardComponent
       v-else-if="componentType === ComponentType.SocialPostCard"
@@ -811,6 +816,13 @@ async function handleDelete(): Promise<void> {
     <SourceListComponent
       v-else-if="componentType === ComponentType.SourceList"
       :component="sourceListProps"
+      :readonly="readonly"
+      :all-components="allComponents"
+      @autoHeight="handleInnerAutoHeight"
+    />
+    <NoteListComponent
+      v-else-if="componentType === ComponentType.NoteList"
+      :component="noteListProps"
       :readonly="readonly"
       :all-components="allComponents"
       @autoHeight="handleInnerAutoHeight"

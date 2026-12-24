@@ -1,0 +1,52 @@
+{
+  "name": "dbx_query",
+  "description": "Run a single read-only SQL statement and return its result. Only SELECT, SHOW, DESC/DESCRIBE, EXPLAIN and WITH ... SELECT are accepted; INSERT/UPDATE/DELETE/DDL, multi-statement scripts, EXPLAIN ANALYZE, locking reads (FOR UPDATE/SHARE, LOCK IN SHARE MODE), SELECT ... INTO OUTFILE and USE/database switching are rejected. This tool has no session_id: use dbx_execute_query for stateful sessions, transactions or writes.",
+  "arguments": {
+    "type": "object",
+    "properties": {
+      "connection_id": {
+        "description": "Unique ID of the DBX connection",
+        "type": "string"
+      },
+      "connection_name": {
+        "description": "Name of the DBX connection",
+        "type": "string"
+      },
+      "database": {
+        "description": "Database name",
+        "type": "string"
+      },
+      "sql": {
+        "description": "Single read-only SQL statement. Only SELECT, SHOW, DESC/DESCRIBE, EXPLAIN and WITH ... SELECT are accepted; writes, DDL, multi-statement scripts, EXPLAIN ANALYZE, locking reads and SELECT ... INTO OUTFILE are rejected.",
+        "type": "string"
+      },
+      "cell_char_offset": {
+        "description": "Start character offset for every string cell in the text content (default 0, max 1000000). Use the next offset reported by a truncated text result to slide through a long value; narrow the query to the target row and column first.",
+        "type": "integer",
+        "format": "uint64",
+        "minimum": 0
+      },
+      "cell_char_limit": {
+        "description": "Maximum characters shown in the text content for each string cell (default 200, max 4000). On query tools a window is applied only when cell_char_offset or cell_char_limit is set, and string cells are returned in full when both are omitted; on script tools the default window applies to every statement's result. This controls text rendering; structuredContent retains the raw query result.",
+        "type": "integer",
+        "format": "uint64",
+        "minimum": 0
+      },
+      "max_rows": {
+        "description": "Maximum rows returned for this call (default 100, max 1000; larger values are clamped).",
+        "type": "integer",
+        "format": "uint64",
+        "minimum": 0
+      },
+      "timeout_secs": {
+        "description": "Optional per-call timeout in seconds (1 to 3600). Overrides the MCP policy and connection query timeout for this call; 0 (unlimited) is rejected. The read query is cancelled when the timeout elapses.",
+        "type": "integer",
+        "format": "uint64",
+        "minimum": 0
+      }
+    },
+    "required": [
+      "sql"
+    ]
+  }
+}

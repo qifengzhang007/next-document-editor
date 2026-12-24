@@ -3,6 +3,7 @@ import type { Article, ArticleListItem } from '../types/article';
 import dreameJdPreset from '../data/presetArticles/dreameJdArticle.json';
 import yuHaoProfilePreset from '../data/presetArticles/yuHaoDreameArticle.json';
 import ascend950DtComparePreset from '../data/presetArticles/ascend950DtCompareArticle.json';
+import visibleWealthPreset from '../data/presetArticles/visibleWealthAiEraArticle.json';
 import { normalizeArticle } from './articleValidation';
 
 /** localStorage 存储键 */
@@ -10,7 +11,12 @@ const STORAGE_KEY = 'next_event_show_articles';
 /** 已注入过的内置文章 ID 记录（防止删除后再次自动出现） */
 const BUILTIN_SEEDED_IDS_KEY = 'next_event_show_builtin_seeded_ids';
 
-const BUILTIN_PRESET_ARTICLES: unknown[] = [dreameJdPreset, yuHaoProfilePreset, ascend950DtComparePreset];
+const BUILTIN_PRESET_ARTICLES: unknown[] = [
+  dreameJdPreset,
+  yuHaoProfilePreset,
+  ascend950DtComparePreset,
+  visibleWealthPreset,
+];
 
 /** localStorage 配额超限错误（供编辑器/导入/状态流转统一识别并提供导出备份） */
 export class StorageQuotaError extends Error {

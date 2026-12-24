@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed, inject, onBeforeUnmount, onMounted, ref } from 'vue';
-import type { SectionHeadingProps, TocProps } from '../../types/article';
+import type { TocProps } from '../../types/article';
 import type { ComponentProps } from '../../types/article';
-import { ARTICLE_ROOT_KEY, collectSectionHeadings, escapeSelectorValue } from '../../utils/layout';
+import { ARTICLE_ROOT_KEY, collectOutlineHeadings, escapeSelectorValue } from '../../utils/layout';
+import type { OutlineHeadingItem } from '../../utils/layout';
 import {
   ARTICLE_DOCUMENT_COMPONENTS_KEY,
   ARTICLE_DOCUMENT_PAGES_KEY,
@@ -37,16 +38,17 @@ const accentColor = computed(
   () => props.component.accentColor?.trim() || 'var(--article-accent, #2f6bff)',
 );
 
-const headings = computed<SectionHeadingProps[]>(() => {
+const headings = computed<OutlineHeadingItem[]>(() => {
   const maxLevel = props.component.maxLevel ?? 3;
+  const includeRichText = props.component.includeRichTextHeadings !== false;
   if (documentPages?.value) {
-    return collectDocumentHeadings(documentPages.value, maxLevel).map((item) => item.heading);
+    return collectDocumentHeadings(documentPages.value, maxLevel, includeRichText);
   }
   const source =
     documentComponents?.value && documentComponents.value.length > 0
       ? documentComponents.value
       : props.allComponents ?? [];
-  return collectSectionHeadings(source, maxLevel);
+  return collectOutlineHeadings(source, maxLevel, includeRichText);
 });
 
 function getRootElement(): HTMLElement | null {
@@ -98,7 +100,7 @@ function scheduleScrollUpdate(): void {
   rafId = requestAnimationFrame(updateScrollState);
 }
 
-function handleItemClick(heading: SectionHeadingProps, event: MouseEvent | KeyboardEvent): void {
+function handleItemClick(heading: OutlineHeadingItem, event: MouseEvent | KeyboardEvent): void {
   event.preventDefault();
   event.stopPropagation();
   if (event instanceof MouseEvent && pointerDownPos.value) {
@@ -195,7 +197,7 @@ onBeforeUnmount(() => {
           <span class="toc-item-text">{{ heading.title }}</span>
         </div>
       </div>
-      <div v-else class="toc-empty">正文中添加「章节标题」组件后自动生成目录</div>
+      <div v-else class="toc-empty">正文中添加「章节标题」或富文本 H2/H3 后自动生成目录</div>
     </div>
   </div>
 </template>

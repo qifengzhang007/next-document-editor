@@ -1,0 +1,28 @@
+{
+  "name": "dbx_execute_and_show",
+  "description": "Execute a SQL query in DBX desktop app UI and show results there. Requires DBX to be running.",
+  "arguments": {
+    "type": "object",
+    "properties": {
+      "connection_id": {
+        "description": "Unique ID of the DBX connection",
+        "type": "string"
+      },
+      "connection_name": {
+        "description": "Name of the DBX connection",
+        "type": "string"
+      },
+      "sql": {
+        "description": "SQL query to execute and display in the DBX desktop application UI.",
+        "type": "string"
+      },
+      "database": {
+        "description": "Database in which to execute the query; omit to use the connection's default database.",
+        "type": "string"
+      }
+    },
+    "required": [
+      "sql"
+    ]
+  }
+}

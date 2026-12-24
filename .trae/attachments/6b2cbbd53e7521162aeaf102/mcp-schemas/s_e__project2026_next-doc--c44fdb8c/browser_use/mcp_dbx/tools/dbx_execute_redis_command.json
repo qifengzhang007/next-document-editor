@@ -1,0 +1,30 @@
+{
+  "name": "dbx_execute_redis_command",
+  "description": "Execute a Redis command on a Redis connection. Use the db argument to select a logical database instead of sending SELECT. Use SCAN rather than KEYS when enumerating keys.",
+  "arguments": {
+    "type": "object",
+    "properties": {
+      "connection_id": {
+        "description": "Unique ID of the DBX connection",
+        "type": "string"
+      },
+      "connection_name": {
+        "description": "Name of the DBX connection",
+        "type": "string"
+      },
+      "db": {
+        "description": "Redis logical database number. Use this argument instead of the SELECT command.",
+        "type": "integer",
+        "format": "uint32",
+        "minimum": 0
+      },
+      "command": {
+        "description": "Redis command to execute, for example GET mykey or INFO",
+        "type": "string"
+      }
+    },
+    "required": [
+      "command"
+    ]
+  }
+}

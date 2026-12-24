@@ -56,4 +56,5 @@ export const COMPONENT_PREVIEW_MAP: Record<ComponentType, string> = {
   [ComponentType.ImageGallery]: '/component-previews/image-gallery.svg',
   [ComponentType.Audio]: '/component-previews/audio.svg',
   [ComponentType.Cover]: '/component-previews/cover.svg',
+  [ComponentType.NoteList]: '/component-previews/note-list.svg',
 };

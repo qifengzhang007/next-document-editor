@@ -7,28 +7,41 @@ import {
   DEFAULT_CONTAINER_THEME,
   PagePaperPreset,
   ComponentType,
+  isComparisonCellEmbeddableType,
 } from '../types/article';
 import type {
+  AccordionItem,
+  AccordionProps,
   Article,
   ArticlePage,
   ArticlePageChrome,
   BoxSpacing,
+  ChartProps,
+  ComparisonCellData,
+  ComparisonColumn,
+  ComparisonRow,
+  ComparisonSection,
   ComponentProps,
   ContainerProps,
+  NoteItem,
+  NoteListProps,
   PageOrientation,
   PagePaperPreset as PagePaperPresetType,
   RichTextProps,
   SectionHeadingProps,
   SourceItem,
   SourceListProps,
+  TableCell,
 } from '../types/article';
 import {
   createDefaultPropsForComponentType,
   createRootContainerForPaper,
   inferPagePaperPreset,
 } from './articlePages';
-import { getTopLevelComponents } from './layout';
+import { ensureRichTextHeadingAnchorIds, getTopLevelComponents } from './layout';
+import { collectDocumentAnchorMap } from './anchors';
 import { getSourceNumberMap, normalizeCitationHtml } from './citations';
+import { collectArticleNotes, normalizeNoteHtml } from './noteBadges';
 
 export { DEFAULT_ARTICLE_PAGE_CHROME, CURRENT_ARTICLE_SCHEMA_VERSION } from '../types/article';
 
@@ -441,7 +454,7 @@ function normalizeStringArray(value: unknown): string[] {
 const DOMPURIFY_CONFIG = {
   FORBID_TAGS: ['script', 'style', 'iframe', 'object', 'embed', 'link', 'meta', 'form', 'base'],
   FORBID_ATTR: ['srcdoc', 'formaction'],
-  ADD_ATTR: ['data-cite-id', 'data-embed-id', 'contenteditable', 'target'],
+  ADD_ATTR: ['data-cite-id', 'data-embed-id', 'data-note-id', 'id', 'data-toc-level', 'contenteditable', 'target'],
   ALLOW_DATA_ATTR: true,
 };
 
@@ -513,8 +526,14 @@ function postProcessHtmlLinksByRegex(html: string): string {
       next = setTagAttr(next, 'target', '_blank');
     }
     const target = readTagAttr(next, 'target');
-    if (target && target.toLowerCase() === '_blank' && !hasSafeRelTokens(readTagAttr(next, 'rel'))) {
-      next = setTagAttr(next, 'rel', 'noopener noreferrer');
+    if (target && target.toLowerCase() === '_blank') {
+      const tokens = (readTagAttr(next, 'rel') || '')
+        .split(/\s+/)
+        .filter(Boolean);
+      for (const required of ['noopener', 'noreferrer']) {
+        if (!tokens.includes(required)) tokens.push(required);
+      }
+      next = setTagAttr(next, 'rel', tokens.join(' '));
     }
     return next;
   });
@@ -911,6 +930,8 @@ export function parseAndValidateImport(input: string | unknown): ImportValidatio
   const seenSourceIds = new Set<string>();
   const validSourceIds = new Set<string>();
   const sourceIdOverrides = new Map<object, string>();
+  const seenNoteIds = new Set<string>();
+  const noteIdOverrides = new Map<object, string>();
 
   const ensureComponentFinalId = (
     comp: Record<string, unknown>,
@@ -977,7 +998,7 @@ export function parseAndValidateImport(input: string | unknown): ImportValidatio
     }
   };
 
-  const resolveExplicitAnchor = (rawAnchor: string, path: string): string => {
+  const resolveExplicitAnchor = (rawAnchor: string, path: string, duplicateAsWarning = false): string => {
     let candidate = rawAnchor;
     if (!ANCHOR_ID_REGEX.test(candidate)) {
       candidate = candidate.replace(/[^A-Za-z0-9_-]/g, '-');
@@ -988,7 +1009,7 @@ export function parseAndValidateImport(input: string | unknown): ImportValidatio
       );
     }
     if (usedAnchors.has(candidate)) {
-      if (candidate === rawAnchor) {
+      if (candidate === rawAnchor && !duplicateAsWarning) {
         addError(path, `锚点 ID 全文档重复：${rawAnchor}（anchorId 必须全局唯一）`);
       } else {
         addWarning(path, `锚点 ID「${candidate}」与已有锚点冲突，已自动追加后缀去重`);
@@ -1163,6 +1184,30 @@ export function parseAndValidateImport(input: string | unknown): ImportValidatio
         });
       }
 
+      // 折叠面板分组与条目显式 anchorId 检查（重复自动去重并给非阻断 warning）
+      if (componentType === ComponentType.Accordion) {
+        if (Array.isArray(rawItem.groups)) {
+          rawItem.groups.forEach((rawGroup, k) => {
+            if (isPlainObject(rawGroup) && typeof rawGroup.anchorId === 'string' && rawGroup.anchorId) {
+              anchorOverrides.set(
+                rawGroup,
+                resolveExplicitAnchor(rawGroup.anchorId, `${compPath}.groups[${k}].anchorId`, true),
+              );
+            }
+          });
+        }
+        if (Array.isArray(rawItem.items)) {
+          rawItem.items.forEach((rawEntry, k) => {
+            if (isPlainObject(rawEntry) && typeof rawEntry.anchorId === 'string' && rawEntry.anchorId) {
+              anchorOverrides.set(
+                rawEntry,
+                resolveExplicitAnchor(rawEntry.anchorId, `${compPath}.items[${k}].anchorId`, true),
+              );
+            }
+          });
+        }
+      }
+
       // SourceList 信源条目 ID 检查
       if (componentType === ComponentType.SourceList) {
         if (rawItem.items !== undefined && !Array.isArray(rawItem.items)) {
@@ -1194,6 +1239,84 @@ export function parseAndValidateImport(input: string | unknown): ImportValidatio
             }
           });
         }
+      }
+
+      // NoteList 说明条目 ID 检查
+      if (componentType === ComponentType.NoteList) {
+        if (rawItem.items !== undefined && !Array.isArray(rawItem.items)) {
+          addError(`${compPath}.items`, 'noteList.items 必须是数组');
+        }
+        if (Array.isArray(rawItem.items)) {
+          rawItem.items.forEach((rawNote, k) => {
+            const notePath = `${compPath}.items[${k}]`;
+            if (!isPlainObject(rawNote)) {
+              addWarning(notePath, '说明条目不是 JSON 对象，规范化时已忽略该无效项');
+              return;
+            }
+            const rawNoteId = rawNote.id;
+            if (typeof rawNoteId !== 'string' || rawNoteId.trim() === '') {
+              let generated = `note_${uuidv4()}`;
+              while (seenNoteIds.has(generated)) generated = `note_${uuidv4()}`;
+              seenNoteIds.add(generated);
+              noteIdOverrides.set(rawNote, generated);
+              addWarning(`${notePath}.id`, 'NoteItem 缺少非空 id，已自动补建唯一说明 ID');
+            } else {
+              noteIdOverrides.set(rawNote, rawNoteId);
+              if (seenNoteIds.has(rawNoteId)) {
+                addError(`${notePath}.id`, `NoteItem.id 全文档重复：${rawNoteId}（跨 NoteList 也不允许重复）`);
+              } else {
+                seenNoteIds.add(rawNoteId);
+              }
+            }
+          });
+        }
+      }
+
+      // ComparisonBoard 单元格内嵌图表 embeds 白名单与全局组件 ID 查重
+      if (componentType === ComponentType.ComparisonBoard && Array.isArray(rawItem.sections)) {
+        rawItem.sections.forEach((section, si) => {
+          if (!isPlainObject(section) || !Array.isArray(section.rows)) return;
+          section.rows.forEach((row, ri) => {
+            if (!isPlainObject(row) || !isPlainObject(row.cells)) return;
+            for (const colId of Object.keys(row.cells)) {
+              const cell = row.cells[colId];
+              if (!isPlainObject(cell)) continue;
+              const baseCellPath = `${compPath}.sections[${si}].rows[${ri}].cells[${colId}]`;
+              if (cell.embeds !== undefined && cell.embeds !== null && !Array.isArray(cell.embeds)) {
+                addWarning(`${baseCellPath}.embeds`, '对照板单元格 embeds 非数组，规范化时已忽略');
+                continue;
+              }
+              if (!Array.isArray(cell.embeds)) continue;
+              cell.embeds.forEach((rawEmbed, ei) => {
+                const embedPath = `${baseCellPath}.embeds[${ei}]`;
+                if (!isPlainObject(rawEmbed)) {
+                  addError(embedPath, '对照板单元格 embeds 每项必须是 JSON 对象');
+                  return;
+                }
+                validateComponentCommon(rawEmbed, embedPath);
+                if (!isComparisonCellEmbeddableType(rawEmbed.type)) {
+                  addError(
+                    `${embedPath}.type`,
+                    `对照板单元格 embeds 仅支持 10 种图表组件（当前 type=${String(rawEmbed.type)}）`,
+                  );
+                }
+                if (
+                  rawEmbed.parentId !== undefined &&
+                  rawEmbed.parentId !== null &&
+                  rawEmbed.parentId !== ''
+                ) {
+                  addWarning(`${embedPath}.parentId`, '对照板单元格内嵌图表归属由 cell.embeds 决定，已清空其 parentId');
+                }
+                if (typeof rawEmbed.anchorId === 'string' && rawEmbed.anchorId) {
+                  anchorOverrides.set(
+                    rawEmbed,
+                    resolveExplicitAnchor(rawEmbed.anchorId, `${embedPath}.anchorId`),
+                  );
+                }
+              });
+            }
+          });
+        });
       }
     });
   }
@@ -1279,7 +1402,7 @@ export function parseAndValidateImport(input: string | unknown): ImportValidatio
       const rawContent = typeof rawComp.content === 'string' ? rawComp.content : '';
       const cleaned = sanitizeRichTextHtml(rawContent);
       if (cleaned.changed) sanitizedRichTextCount += 1;
-      merged.content = cleaned.html;
+      merged.content = ensureRichTextHeadingAnchorIds(cleaned.html, finalId);
 
       const rawEmbeds = Array.isArray(rawComp.embeds) ? rawComp.embeds : [];
       const nextEmbeds: ComponentProps[] = [];
@@ -1328,10 +1451,142 @@ export function parseAndValidateImport(input: string | unknown): ImportValidatio
       merged.items = nextSources;
     }
 
+    if (type === ComponentType.NoteList) {
+      const rawNotes = Array.isArray(rawComp.items) ? rawComp.items : [];
+      const nextNotes: NoteItem[] = [];
+      for (const rawNote of rawNotes) {
+        if (!isPlainObject(rawNote)) continue;
+        const nid =
+          noteIdOverrides.get(rawNote) ??
+          (typeof rawNote.id === 'string' && rawNote.id
+            ? rawNote.id
+            : `note_${uuidv4()}`);
+        const nextNote: NoteItem = {
+          id: nid,
+          kind: rawNote.kind === 'inference' ? 'inference' : 'unverified',
+          content: typeof rawNote.content === 'string' ? rawNote.content : '',
+        };
+        if (typeof rawNote.label === 'string' && rawNote.label) {
+          nextNote.label = rawNote.label;
+        }
+        if (typeof rawNote.sourceId === 'string' && rawNote.sourceId) {
+          nextNote.sourceId = rawNote.sourceId;
+        }
+        nextNotes.push(nextNote);
+      }
+      merged.items = nextNotes;
+      merged.title = typeof rawComp.title === 'string' ? rawComp.title : '推断与未核实说明';
+      merged.showSource = typeof rawComp.showSource === 'boolean' ? rawComp.showSource : true;
+      merged.showBodyLocate = typeof rawComp.showBodyLocate === 'boolean' ? rawComp.showBodyLocate : true;
+      merged.accentColor = typeof rawComp.accentColor === 'string' ? rawComp.accentColor : '';
+      merged.autoHeight =
+        typeof rawComp.autoHeight === 'number' && Number.isFinite(rawComp.autoHeight)
+          ? rawComp.autoHeight
+          : 0;
+    }
+
+    if (type === ComponentType.ComparisonBoard) {
+      const boardRecord = merged as Record<string, unknown>;
+      if (typeof rawComp.columnMinWidth === 'number' && Number.isFinite(rawComp.columnMinWidth)) {
+        boardRecord.columnMinWidth = Math.min(400, Math.max(0, rawComp.columnMinWidth));
+      } else {
+        delete boardRecord.columnMinWidth;
+      }
+
+      let normalizedCols: ComparisonColumn[] = Array.isArray(boardRecord.columns)
+        ? (boardRecord.columns as ComparisonColumn[])
+        : [];
+      if (Array.isArray(rawComp.columns)) {
+        normalizedCols = [];
+        rawComp.columns.forEach((rawCol, idx) => {
+          if (!isPlainObject(rawCol)) return;
+          const col: ComparisonColumn = {
+            ...deepClone(rawCol),
+            id: typeof rawCol.id === 'string' && rawCol.id ? rawCol.id : `col_${uuidv4()}`,
+            title: typeof rawCol.title === 'string' ? rawCol.title : `列 ${idx + 1}`,
+          };
+          normalizedCols.push(col);
+        });
+        boardRecord.columns = normalizedCols;
+      }
+
+      const rawSections = Array.isArray(rawComp.sections) ? rawComp.sections : [];
+      const nextSections: ComparisonSection[] = [];
+      for (const rawSection of rawSections) {
+        if (!isPlainObject(rawSection)) continue;
+        const rawRows = Array.isArray(rawSection.rows) ? rawSection.rows : [];
+        const nextRows: ComparisonRow[] = [];
+        for (const rawRow of rawRows) {
+          if (!isPlainObject(rawRow)) continue;
+          const rawCells = isPlainObject(rawRow.cells) ? rawRow.cells : {};
+          const nextCells: Record<string, ComparisonCellData> = {};
+          const keys = new Set<string>([
+            ...Object.keys(rawCells),
+            ...normalizedCols.map((col) => col.id),
+          ]);
+          for (const colId of keys) {
+            const rawCell = rawCells[colId];
+            if (rawCell !== undefined && !isPlainObject(rawCell)) {
+              addWarning(
+                `pages.components.comparisonBoard.cells[${colId}]`,
+                '对照板单元格值不是 JSON 对象，已重置为空单元格',
+              );
+            }
+            const cellObj = isPlainObject(rawCell) ? rawCell : {};
+            const nextCell: ComparisonCellData = {
+              title: typeof cellObj.title === 'string' ? cellObj.title : '',
+              subtitle: typeof cellObj.subtitle === 'string' ? cellObj.subtitle : '',
+              logos: Array.isArray(cellObj.logos) ? normalizeStringArray(cellObj.logos) : [],
+            };
+            if (typeof cellObj.richText === 'string' && cellObj.richText.trim()) {
+              const cleaned = sanitizeRichTextHtml(cellObj.richText);
+              if (cleaned.changed) sanitizedRichTextCount += 1;
+              if (cleaned.html.trim()) nextCell.richText = cleaned.html;
+            }
+            const rawEmbeds = Array.isArray(cellObj.embeds) ? cellObj.embeds : [];
+            const nextEmbeds: ComponentProps[] = [];
+            for (const rawEmbed of rawEmbeds) {
+              if (!isPlainObject(rawEmbed) || !isComparisonCellEmbeddableType(rawEmbed.type)) continue;
+              const normalizedEmbed = normalizeComponentTree(rawEmbed, true);
+              if (normalizedEmbed) nextEmbeds.push(normalizedEmbed);
+            }
+            if (Array.isArray(cellObj.embeds) || nextEmbeds.length > 0) {
+              nextCell.embeds = nextEmbeds;
+            }
+            nextCells[colId] = nextCell;
+          }
+          const nextRow: ComparisonRow = {
+            ...deepClone(rawRow),
+            id: typeof rawRow.id === 'string' && rawRow.id ? rawRow.id : `row_${uuidv4()}`,
+            cells: nextCells,
+          } as ComparisonRow;
+          nextRows.push(nextRow);
+        }
+        const nextSection: ComparisonSection = {
+          ...deepClone(rawSection),
+          id: typeof rawSection.id === 'string' && rawSection.id ? rawSection.id : `section_${uuidv4()}`,
+          title: typeof rawSection.title === 'string' ? rawSection.title : '',
+          rows: nextRows,
+        } as ComparisonSection;
+        nextSections.push(nextSection);
+      }
+      boardRecord.sections = nextSections;
+    }
+
     const chartKind = CHART_KIND_BY_TYPE[type];
     if (chartKind) {
       const chartRecord = merged as Record<string, unknown>;
       chartRecord.chartType = chartKind;
+      if (typeof rawComp.sourceNote === 'string') {
+        chartRecord.sourceNote = rawComp.sourceNote;
+      } else {
+        delete chartRecord.sourceNote;
+      }
+      if (typeof rawComp.sourceUrl === 'string') {
+        chartRecord.sourceUrl = isDangerousUrl(rawComp.sourceUrl) ? '' : rawComp.sourceUrl;
+      } else {
+        delete chartRecord.sourceUrl;
+      }
       chartRecord.categories = normalizeStringArray(rawComp.categories ?? chartRecord.categories);
       chartRecord.yCategories = normalizeStringArray(rawComp.yCategories ?? chartRecord.yCategories);
       const rawSeries = Array.isArray(rawComp.series)
@@ -1349,7 +1604,12 @@ export function parseAndValidateImport(input: string | unknown): ImportValidatio
                 .map((value) => Number(value))
                 .filter((value) => Number.isFinite(value))
             : [],
+          yAxisIndex: (item.yAxisIndex === 1 ? 1 : 0) as 0 | 1,
         }));
+      chartRecord.yAxisType = rawComp.yAxisType === 'log' ? 'log' : 'value';
+      chartRecord.dualYAxis = rawComp.dualYAxis === true;
+      chartRecord.secondaryYAxisType = rawComp.secondaryYAxisType === 'log' ? 'log' : 'value';
+      chartRecord.secondaryUnit = typeof rawComp.secondaryUnit === 'string' ? rawComp.secondaryUnit : '';
       chartRecord.series =
         series.length > 0
           ? series
@@ -1367,14 +1627,160 @@ export function parseAndValidateImport(input: string | unknown): ImportValidatio
     }
 
     if (type === ComponentType.Accordion) {
+      const accRecord = merged as Record<string, unknown>;
+      const accPath = `components[${finalId}]`;
+      const rawGroups = Array.isArray(rawComp.groups) ? rawComp.groups.filter(isPlainObject) : [];
+      const seenGroupIds = new Set<string>();
+      const nextGroups: Array<{ id: string; title: string; anchorId?: string }> = [];
+      rawGroups.forEach((rawGroup, index) => {
+        let groupId = typeof rawGroup.id === 'string' ? rawGroup.id.trim() : '';
+        if (!groupId || seenGroupIds.has(groupId)) {
+          addWarning(`${accPath}.groups[${index}].id`, '折叠面板分组 id 缺失或重复，已自动补建唯一分组 ID');
+          do {
+            groupId = `accgroup_${uuidv4()}`;
+          } while (seenGroupIds.has(groupId));
+        }
+        seenGroupIds.add(groupId);
+        const groupItem: { id: string; title: string; anchorId?: string } = {
+          id: groupId,
+          title: typeof rawGroup.title === 'string' ? rawGroup.title : `分组 ${index + 1}`,
+        };
+        const groupAnchor =
+          anchorOverrides.get(rawGroup) ??
+          (typeof rawGroup.anchorId === 'string' && ANCHOR_ID_REGEX.test(rawGroup.anchorId)
+            ? rawGroup.anchorId
+            : '');
+        if (groupAnchor) groupItem.anchorId = groupAnchor;
+        nextGroups.push(groupItem);
+      });
+      if (nextGroups.length > 0) {
+        accRecord.groups = nextGroups;
+      } else if (Array.isArray(rawComp.groups)) {
+        accRecord.groups = [];
+      } else {
+        delete accRecord.groups;
+      }
+      const validGroupIds = new Set(nextGroups.map((group) => group.id));
+
       const rawItems = Array.isArray(rawComp.items) ? rawComp.items : [];
-      const items = rawItems.filter(isPlainObject).map((item, index) => ({
-        id: typeof item.id === 'string' && item.id ? item.id : `acc_${uuidv4()}`,
-        title: typeof item.title === 'string' ? item.title : `条目 ${index + 1}`,
-        content: typeof item.content === 'string' ? item.content : '',
-      }));
-      if (items.length > 0) {
-        (merged as Record<string, unknown>).items = items;
+      const items = rawItems.filter(isPlainObject).map((item, index) => {
+        const nextItem: AccordionItem = {
+          id: typeof item.id === 'string' && item.id ? item.id : `acc_${uuidv4()}`,
+          title: typeof item.title === 'string' ? item.title : `条目 ${index + 1}`,
+          content: typeof item.content === 'string' ? item.content : '',
+        };
+        if (typeof item.groupId === 'string' && item.groupId.trim()) {
+          const candidateGroupId = item.groupId.trim();
+          if (validGroupIds.has(candidateGroupId)) {
+            nextItem.groupId = candidateGroupId;
+          } else {
+            addWarning(
+              `${accPath}.items[${index}].groupId`,
+              `条目所属分组 groupId「${candidateGroupId}」不存在，已归入未分组`,
+            );
+          }
+        }
+        const itemAnchor =
+          anchorOverrides.get(item) ??
+          (typeof item.anchorId === 'string' && ANCHOR_ID_REGEX.test(item.anchorId)
+            ? item.anchorId
+            : '');
+        if (itemAnchor) nextItem.anchorId = itemAnchor;
+        if (Array.isArray(item.relatedAnchors)) {
+          const related = Array.from(
+            new Set(
+              item.relatedAnchors
+                .filter((entry): entry is string => typeof entry === 'string')
+                .map((entry) => entry.trim())
+                .filter(Boolean),
+            ),
+          );
+          if (related.length > 0) nextItem.relatedAnchors = related;
+        }
+        return nextItem;
+      });
+      if (items.length > 0 || Array.isArray(rawComp.items)) {
+        accRecord.items = items;
+      }
+    }
+
+    if (type === ComponentType.Timeline && Array.isArray(rawComp.tracks)) {
+      const tlRecord = merged as Record<string, unknown>;
+      const seenTrackIds = new Set<string>();
+      const nextTracks: Array<{ id: string; name: string; color?: string }> = [];
+      rawComp.tracks.forEach((rawTrack, index) => {
+        if (!isPlainObject(rawTrack)) {
+          addWarning(`components[${finalId}].tracks[${index}]`, '时间线轨道项不是对象，规范化时已忽略');
+          return;
+        }
+        let trackId = typeof rawTrack.id === 'string' && rawTrack.id.trim() ? rawTrack.id : '';
+        if (!trackId || seenTrackIds.has(trackId)) {
+          addWarning(
+            `components[${finalId}].tracks[${index}].id`,
+            trackId ? `时间线轨道 id「${trackId}」重复，已自动重生成唯一轨道 ID` : '时间线轨道缺少非空 id，已自动补建唯一轨道 ID',
+          );
+          do {
+            trackId = `track_${uuidv4()}`;
+          } while (seenTrackIds.has(trackId));
+        }
+        seenTrackIds.add(trackId);
+        const nextTrack: { id: string; name: string; color?: string } = {
+          id: trackId,
+          name: typeof rawTrack.name === 'string' ? rawTrack.name : `轨道 ${index + 1}`,
+        };
+        if (typeof rawTrack.color === 'string') nextTrack.color = rawTrack.color;
+        nextTracks.push(nextTrack);
+      });
+      tlRecord.tracks = nextTracks;
+    }
+
+    if (type === ComponentType.Table) {
+      const tableRecord = merged as Record<string, unknown>;
+      const colCount = Array.isArray(tableRecord.columns) ? tableRecord.columns.length : 0;
+      const rawRows = Array.isArray(rawComp.rows)
+        ? rawComp.rows
+        : Array.isArray(tableRecord.rows)
+          ? tableRecord.rows
+          : [];
+      let adjustedRows = 0;
+      const nextRows: Array<{ id: string; cells: TableCell[] }> = [];
+      for (const rawRow of rawRows) {
+        if (!isPlainObject(rawRow)) continue;
+        const rawCells = Array.isArray(rawRow.cells) ? rawRow.cells : [];
+        if (rawCells.length !== colCount) adjustedRows += 1;
+        const cells: TableCell[] = [];
+        for (let c = 0; c < colCount; c += 1) {
+          const rawCell: Record<string, unknown> = isPlainObject(rawCells[c]) ? rawCells[c] : {};
+          const cell = {
+            ...deepClone(rawCell),
+            id: typeof rawCell.id === 'string' && rawCell.id ? rawCell.id : `cell_${uuidv4()}`,
+            title: typeof rawCell.title === 'string' ? rawCell.title : '',
+            subtitle: typeof rawCell.subtitle === 'string' ? rawCell.subtitle : '',
+            iconUrl: typeof rawCell.iconUrl === 'string' ? rawCell.iconUrl : '',
+            titleColor: typeof rawCell.titleColor === 'string' ? rawCell.titleColor : '',
+            subtitleColor: typeof rawCell.subtitleColor === 'string' ? rawCell.subtitleColor : '',
+          } as TableCell;
+          for (const spanKey of ['rowspan', 'colspan'] as const) {
+            const spanVal = rawCell[spanKey];
+            if (typeof spanVal === 'number' && Number.isFinite(spanVal) && spanVal >= 1) {
+              cell[spanKey] = Math.floor(spanVal);
+            } else {
+              delete cell[spanKey];
+            }
+          }
+          cells.push(cell);
+        }
+        nextRows.push({
+          id: typeof rawRow.id === 'string' && rawRow.id ? rawRow.id : `row_${uuidv4()}`,
+          cells,
+        });
+      }
+      tableRecord.rows = nextRows;
+      if (adjustedRows > 0) {
+        addWarning(
+          `components[${finalId}].rows`,
+          `表格有 ${adjustedRows} 行 cells 数量与列数（${colCount}）不一致，已自动补齐/截断对齐`,
+        );
       }
     }
 
@@ -1519,11 +1925,15 @@ export function parseAndValidateImport(input: string | unknown): ImportValidatio
   const allPageComponents = normalizedPages.flatMap((page) => page.components);
   const numberMap = getSourceNumberMap(allPageComponents);
   const validNumberedIds = new Set<string>(numberMap.keys());
+  const allNotes = collectArticleNotes(allPageComponents);
 
   const applyCitationNormalization = (comp: ComponentProps): void => {
     if (comp.type === ComponentType.RichText) {
       const rt = comp as RichTextProps;
-      rt.content = normalizeCitationHtmlSafe(rt.content, numberMap, validNumberedIds);
+      rt.content = normalizeNoteHtml(
+        normalizeCitationHtmlSafe(rt.content, numberMap, validNumberedIds),
+        allNotes,
+      );
       if (Array.isArray(rt.embeds)) {
         rt.embeds.forEach(applyCitationNormalization);
       }
@@ -1533,6 +1943,71 @@ export function parseAndValidateImport(input: string | unknown): ImportValidatio
   for (const page of normalizedPages) {
     page.components.forEach(applyCitationNormalization);
     // 最后同步 containerConfig 为主根容器深拷贝（吸收 URL 清理结果）
+    const root = mainRootByPageId.get(page.id);
+    if (root) page.containerConfig = deepClone(root);
+  }
+
+  // 10.5 RichText HTML 内 id 与全篇锚点冲突去重（冲突自动追加后缀写回 HTML 并给非阻断 warning）
+  const renameRichTextHtmlIdConflicts = (html: string, path: string): string => {
+    if (!html || !html.includes('id')) return html;
+    const claimId = (rawId: string): { id: string; renamed: boolean } => {
+      const trimmed = rawId.trim();
+      if (!trimmed) return { id: rawId, renamed: false };
+      if (!usedAnchors.has(trimmed)) {
+        usedAnchors.add(trimmed);
+        return { id: trimmed, renamed: false };
+      }
+      let seq = 2;
+      let candidate = `${trimmed}-${seq}`;
+      while (usedAnchors.has(candidate)) {
+        seq += 1;
+        candidate = `${trimmed}-${seq}`;
+      }
+      usedAnchors.add(candidate);
+      addWarning(
+        path,
+        `富文本内元素 id「${trimmed}」与已有锚点或其他元素 id 冲突，已自动重命名为「${candidate}」`,
+      );
+      return { id: candidate, renamed: true };
+    };
+
+    if (typeof document !== 'undefined') {
+      const wrapper = document.createElement('div');
+      wrapper.innerHTML = html;
+      let changed = false;
+      wrapper.querySelectorAll<HTMLElement>('[id]').forEach((el) => {
+        const currentId = el.getAttribute('id') ?? '';
+        if (!currentId.trim()) return;
+        const result = claimId(currentId);
+        if (result.renamed || result.id !== currentId) {
+          el.setAttribute('id', result.id);
+          changed = true;
+        }
+      });
+      return changed ? wrapper.innerHTML : html;
+    }
+
+    return html.replace(
+      /<([a-zA-Z][a-zA-Z0-9-]*)\b[^>]*?\sid\s*=\s*(?:"[^"]*"|'[^']*')[^>]*>/g,
+      (tag) => {
+        const currentId = readTagAttr(tag, 'id');
+        if (!currentId || !currentId.trim()) return tag;
+        const result = claimId(currentId);
+        return result.renamed || result.id !== currentId ? setTagAttr(tag, 'id', result.id) : tag;
+      },
+    );
+  };
+
+  for (const page of normalizedPages) {
+    for (const comp of page.components) {
+      if (comp.type === ComponentType.RichText) {
+        const rt = comp as RichTextProps;
+        rt.content = renameRichTextHtmlIdConflicts(rt.content || '', `pages.${page.id}.components[${comp.id}]`);
+      }
+    }
+  }
+  // 同步根引用避免 containerConfig 不一致
+  for (const page of normalizedPages) {
     const root = mainRootByPageId.get(page.id);
     if (root) page.containerConfig = deepClone(root);
   }
@@ -1579,6 +2054,96 @@ export function parseAndValidateImport(input: string | unknown): ImportValidatio
       `共有 ${danglingCiteCount} 处正文引用找不到对应信源（缺失 data-cite-id：${sample} 等），保存后将显示为 [!]，请补充信源或修正引用`,
     );
   }
+
+  // 非阻断提示：绑定对数轴的系列含 <=0 数据点时给出精确路径警告
+  normalizedPages.forEach((page, pageIndex) => {
+    page.components.forEach((comp, compIndex) => {
+      if (!CHART_KIND_BY_TYPE[comp.type]) return;
+      const chart = comp as unknown as ChartProps;
+      if (!['line', 'bar', 'area'].includes(chart.chartType)) return;
+      const isHorizontal = chart.chartType === 'bar' && chart.horizontal === true;
+      const dualActive = chart.dualYAxis === true && !isHorizontal;
+      (chart.series ?? []).forEach((seriesItem, seriesIndex) => {
+        const axisType = isHorizontal
+          ? chart.yAxisType
+          : dualActive && seriesItem.yAxisIndex === 1
+            ? chart.secondaryYAxisType
+            : chart.yAxisType;
+        if (axisType !== 'log') return;
+        const nonPositiveCount = (seriesItem.data ?? []).filter((value) => value <= 0).length;
+        if (nonPositiveCount > 0) {
+          const axisLabel = isHorizontal ? '横向数值轴（xAxis）' : dualActive && seriesItem.yAxisIndex === 1 ? '右轴' : '左轴';
+          addWarning(
+            `pages[${pageIndex}].components[${compIndex}].series[${seriesIndex}].data`,
+            `系列「${seriesItem.name}」绑定的${axisLabel}为对数轴，包含 ${nonPositiveCount} 个 ≤0 数据点：对数轴包含 ≤0 数据点，对应点在图中不显示`,
+          );
+        }
+      });
+    });
+  });
+
+  // 折叠面板 relatedAnchors 断链非阻断警告
+  const finalAnchorIds = new Set(collectDocumentAnchorMap(normalizedPages).keys());
+  normalizedPages.forEach((page, pageIndex) => {
+    page.components.forEach((comp, compIndex) => {
+      if (comp.type !== ComponentType.Accordion) return;
+      (comp as AccordionProps).items?.forEach((item, itemIndex) => {
+        const missing = (item.relatedAnchors ?? []).filter((anchor) => !finalAnchorIds.has(anchor));
+        if (missing.length > 0) {
+          addWarning(
+            `pages[${pageIndex}].components[${compIndex}].items[${itemIndex}].relatedAnchors`,
+            `折叠面板条目「${item.title}」的相关互链目标锚点不存在（断链：${missing.join('、')}），点击时将无法定位`,
+          );
+        }
+      });
+    });
+  });
+
+  // 推断/未核实说明断链与关联信源失效警告（非阻断）
+  const validNoteIds = new Set(allNotes.map((note) => note.id));
+  const DATA_NOTE_ID_REGEX = /data-note-id\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>"']+))/gi;
+  let danglingNoteCount = 0;
+  const missingNoteIds = new Set<string>();
+  const collectNoteIdsFromHtml = (html: string): void => {
+    if (!html || !html.includes('data-note-id')) return;
+    DATA_NOTE_ID_REGEX.lastIndex = 0;
+    let match: RegExpExecArray | null;
+    while ((match = DATA_NOTE_ID_REGEX.exec(html)) !== null) {
+      const noteId = match[1] ?? match[2] ?? match[3] ?? '';
+      if (noteId && !validNoteIds.has(noteId)) {
+        danglingNoteCount += 1;
+        missingNoteIds.add(noteId);
+      }
+    }
+  };
+  const scanRichTextNotes = (comp: ComponentProps): void => {
+    if (comp.type === ComponentType.RichText) {
+      const rt = comp as RichTextProps;
+      collectNoteIdsFromHtml(rt.content || '');
+      if (Array.isArray(rt.embeds)) rt.embeds.forEach(scanRichTextNotes);
+    }
+  };
+  normalizedPages.forEach((page) => page.components.forEach(scanRichTextNotes));
+  if (danglingNoteCount > 0) {
+    const sample = Array.from(missingNoteIds).slice(0, 5).join('、');
+    addWarning(
+      'pages',
+      `共有 ${danglingNoteCount} 处正文说明角标找不到对应说明条目（缺失 data-note-id：${sample} 等），显示为 [!]，请补充 noteList 条目或修正角标`,
+    );
+  }
+  normalizedPages.forEach((page, pageIndex) => {
+    page.components.forEach((comp, compIndex) => {
+      if (comp.type !== ComponentType.NoteList) return;
+      ((comp as NoteListProps).items ?? []).forEach((note, noteIndex) => {
+        if (note.sourceId && !numberMap.has(note.sourceId)) {
+          addWarning(
+            `pages[${pageIndex}].components[${compIndex}].items[${noteIndex}].sourceId`,
+            `NoteItem「${note.id}」的关联信源 sourceId=${note.sourceId} 不存在，对应信源角标无法跳转`,
+          );
+        }
+      });
+    });
+  });
 
   // 12. 组装 canonical v2 Article（去除旧顶层 components / containerConfig）
   const nowIso = new Date().toISOString();

@@ -1,0 +1,32 @@
+{
+  "name": "dbx_open_table",
+  "description": "Open a table in DBX desktop app. Requires DBX to be running.",
+  "arguments": {
+    "type": "object",
+    "properties": {
+      "connection_id": {
+        "description": "Unique ID of the DBX connection",
+        "type": "string"
+      },
+      "connection_name": {
+        "description": "Name of the DBX connection",
+        "type": "string"
+      },
+      "table": {
+        "description": "Table to open in the DBX desktop application.",
+        "type": "string"
+      },
+      "database": {
+        "description": "Database containing the table; omit to use the connection's default database.",
+        "type": "string"
+      },
+      "schema": {
+        "description": "Schema containing the table; omit to use the database's default schema.",
+        "type": "string"
+      }
+    },
+    "required": [
+      "table"
+    ]
+  }
+}

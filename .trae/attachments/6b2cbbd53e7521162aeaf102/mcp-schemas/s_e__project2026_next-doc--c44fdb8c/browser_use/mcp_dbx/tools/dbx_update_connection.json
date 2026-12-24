@@ -1,0 +1,40 @@
+{
+  "name": "dbx_update_connection",
+  "description": "Update saved credentials (non-empty username and/or password) on a writable DBX connection by connection_id/connection_name, or batch-refresh matching writable in-scope connections by host (with optional port and database_type filters). Omitted fields stay unchanged; empty strings are rejected. Requires effective Write access on each target connection and preserves connection IDs, names, JDBC URLs, driver paths, tunnels, sidebar groups, and MCP policies.",
+  "arguments": {
+    "type": "object",
+    "properties": {
+      "connection_id": {
+        "description": "ID of a single saved DBX connection to update. Mutually exclusive with host batch mode.",
+        "type": "string"
+      },
+      "connection_name": {
+        "description": "Name of a single saved DBX connection to update when connection_id is not provided. Mutually exclusive with host batch mode.",
+        "type": "string"
+      },
+      "host": {
+        "description": "Target database server hostname or address for batch credential updates across matching in-scope connections (case-insensitive). Mutually exclusive with connection_id/connection_name.",
+        "type": "string"
+      },
+      "port": {
+        "description": "Optional database server port filter when batch updating by host.",
+        "type": "integer",
+        "format": "uint16",
+        "minimum": 0,
+        "maximum": 65535
+      },
+      "database_type": {
+        "description": "Optional database type filter (such as mysql, postgres, oracle, jdbc) when batch updating by host.",
+        "type": "string"
+      },
+      "username": {
+        "description": "New non-empty database username to save; omit to keep the existing username.",
+        "type": "string"
+      },
+      "password": {
+        "description": "New non-empty database password or secret to save; omit to keep the existing password.",
+        "type": "string"
+      }
+    }
+  }
+}

@@ -38,6 +38,7 @@ import {
   createDefaultRichTextProps,
   createDefaultSectionHeadingProps,
   createDefaultSocialPostCardProps,
+  createDefaultNoteListProps,
   createDefaultSourceListProps,
   createDefaultStatGridProps,
   createDefaultTableProps,
@@ -51,6 +52,7 @@ import {
 import type {
   ArticlePage,
   BoxSpacing,
+  ComparisonBoardProps,
   ComponentProps,
   ContainerProps,
   PageOrientation,
@@ -401,6 +403,26 @@ export function remapRichTextEmbedIds(
   );
 }
 
+function getNestedEmbedArrays(component: ComponentProps): ComponentProps[][] {
+  const result: ComponentProps[][] = [];
+  if (!component) return result;
+  if (component.type === ComponentType.RichText) {
+    const embeds = (component as RichTextProps).embeds;
+    if (Array.isArray(embeds)) result.push(embeds);
+  } else if (component.type === ComponentType.ComparisonBoard) {
+    const board = component as ComparisonBoardProps;
+    for (const section of board.sections ?? []) {
+      for (const row of section?.rows ?? []) {
+        if (!row || !row.cells) continue;
+        for (const cell of Object.values(row.cells)) {
+          if (cell && Array.isArray(cell.embeds)) result.push(cell.embeds);
+        }
+      }
+    }
+  }
+  return result;
+}
+
 function collectComponentAndEmbedIds(
   component: ComponentProps,
   idMap: Record<string, string>,
@@ -410,16 +432,13 @@ function collectComponentAndEmbedIds(
       idMap[component.id] = `${component.type}_${uuidv4()}`;
     }
   }
-  if (component.type === ComponentType.RichText) {
-    const richText = component as RichTextProps;
-    if (Array.isArray(richText.embeds)) {
-      for (const embed of richText.embeds) {
-        if (!embed || typeof embed.id !== 'string' || !embed.id) continue;
-        if (!idMap[embed.id]) {
-          idMap[embed.id] = `${embed.type}_${uuidv4()}`;
-        }
-        collectComponentAndEmbedIds(embed, idMap);
+  for (const embeds of getNestedEmbedArrays(component)) {
+    for (const embed of embeds) {
+      if (!embed || typeof embed.id !== 'string' || !embed.id) continue;
+      if (!idMap[embed.id]) {
+        idMap[embed.id] = `${embed.type}_${uuidv4()}`;
       }
+      collectComponentAndEmbedIds(embed, idMap);
     }
   }
 }
@@ -446,14 +465,15 @@ function remapSingleComponentTree(
 
   if (component.type === ComponentType.RichText) {
     const richText = component as RichTextProps;
-    if (Array.isArray(richText.embeds)) {
-      for (const embed of richText.embeds) {
-        if (!embed) continue;
-        remapSingleComponentTree(embed, false, listIds, idMap);
-      }
-    }
     if (typeof richText.content === 'string') {
       richText.content = remapRichTextEmbedIds(richText.content, idMap);
+    }
+  }
+
+  for (const embeds of getNestedEmbedArrays(component)) {
+    for (const embed of embeds) {
+      if (!embed) continue;
+      remapSingleComponentTree(embed, false, listIds, idMap);
     }
   }
 }
@@ -626,6 +646,7 @@ const componentDefaultFactories: Record<ComponentType, (id: string) => Component
   [ComponentType.SectionHeading]: createDefaultSectionHeadingProps,
   [ComponentType.Toc]: createDefaultTocProps,
   [ComponentType.SourceList]: createDefaultSourceListProps,
+  [ComponentType.NoteList]: createDefaultNoteListProps,
   [ComponentType.StatGrid]: createDefaultStatGridProps,
   [ComponentType.QuoteCard]: createDefaultQuoteCardProps,
   [ComponentType.LineChart]: createDefaultLineChartProps,

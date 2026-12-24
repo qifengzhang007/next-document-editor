@@ -1,0 +1,16 @@
+{
+  "name": "dbx_close_session",
+  "description": "Close a stateful query session and release its pinned backend connection",
+  "arguments": {
+    "type": "object",
+    "properties": {
+      "session_id": {
+        "description": "Session ID returned by dbx_open_session",
+        "type": "string"
+      }
+    },
+    "required": [
+      "session_id"
+    ]
+  }
+}

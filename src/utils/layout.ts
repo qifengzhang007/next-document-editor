@@ -26,6 +26,7 @@ export const AUTO_HEIGHT_COMPONENT_TYPES: ComponentType[] = [
   ComponentType.Accordion,
   ComponentType.ImageGallery,
   ComponentType.Audio,
+  ComponentType.NoteList,
 ];
 
 /** 判断组件类型是否属于自动高度类型 */
@@ -283,6 +284,256 @@ export function collectSectionHeadings(
         const heading = item as SectionHeadingProps;
         if ((heading.level ?? 2) <= maxLevel) {
           result.push(heading);
+        }
+      }
+      if (item.type === ComponentType.Container) {
+        const container = item as ContainerProps;
+        const children = allComponents.filter(
+          (child) =>
+            child.id !== container.id &&
+            child.parentId === container.id &&
+            resolveValidParentId(child, byId) === container.id,
+        );
+        walkList(children, container.layoutMode === 'flow');
+      }
+    }
+  };
+
+  walkList(validTop, false);
+  return result;
+}
+
+export interface OutlineHeadingItem {
+  id: string;
+  title: string;
+  level: 2 | 3;
+  anchorId: string;
+  source: 'sectionHeading' | 'richText';
+}
+
+interface RichTextHeadingBlockMatch {
+  anchorId: string;
+  title: string;
+  level: 2 | 3;
+  ordinal: number;
+}
+
+function decodeBasicHtmlEntities(text: string): string {
+  return text
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&amp;/gi, '&');
+}
+
+function stripHtmlToPlainText(html: string): string {
+  return decodeBasicHtmlEntities(html.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
+}
+
+function resolveRichTextHeadingLevel(tagName: string, dataTocLevel: string | null | undefined): 2 | 3 | null {
+  if (dataTocLevel === '2') return 2;
+  if (dataTocLevel === '3') return 3;
+  if (dataTocLevel) return null;
+  if (tagName === 'h2') return 2;
+  if (tagName === 'h3') return 3;
+  return null;
+}
+
+function buildFallbackRichTextAnchorId(componentId: string, ordinal: number): string {
+  const cleanId = (componentId || '').replace(/[^A-Za-z0-9_-]/g, '').slice(-10);
+  return `rt-${cleanId || 'richtext'}-h${ordinal}`;
+}
+
+function extractRichTextHeadingBlocks(html: string, componentId: string): RichTextHeadingBlockMatch[] {
+  const source = typeof html === 'string' ? html : '';
+  if (!source || typeof DOMParser === 'undefined') {
+    if (!source) return [];
+    const VOID_TAGS = new Set([
+      'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr',
+    ]);
+    const attrOf = (token: string, name: string): string => {
+      const m = new RegExp(`${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>"']+))`, 'i').exec(token);
+      return m ? (m[1] ?? m[2] ?? m[3] ?? '') : '';
+    };
+    type Frame = { tag: string; level: 2 | 3 | null; isCandidate: boolean; token: string; parts: string[] };
+    const stack: Frame[] = [];
+    const results: RichTextHeadingBlockMatch[] = [];
+    const closeTopFramesUntil = (stopTag: string | null): void => {
+      while (stack.length > 0) {
+        const frame = stack.pop()!;
+        const inner = frame.parts.join('');
+        if (stack.length > 0) stack[stack.length - 1].parts.push(inner);
+        if (frame.isCandidate && frame.level) {
+          const title = stripHtmlToPlainText(inner);
+          if (title) {
+            const ordinal = results.length + 1;
+            const explicitId = attrOf(frame.token, 'id').trim();
+            results.push({
+              anchorId: explicitId || buildFallbackRichTextAnchorId(componentId, ordinal),
+              title,
+              level: frame.level,
+              ordinal,
+            });
+          }
+        }
+        if (stopTag === null || frame.tag === stopTag) break;
+      }
+    };
+
+    const tokenRegex = /<[^>]+>|[^<]+/g;
+    let tokenMatch: RegExpExecArray | null;
+    while ((tokenMatch = tokenRegex.exec(source)) !== null) {
+      const chunk = tokenMatch[0];
+      if (!chunk.startsWith('<')) {
+        if (stack.length > 0) stack[stack.length - 1].parts.push(chunk);
+        continue;
+      }
+      const closeMatch = /^<\/\s*([a-zA-Z][a-zA-Z0-9-]*)/.exec(chunk);
+      if (closeMatch) {
+        closeTopFramesUntil(closeMatch[1].toLowerCase());
+        continue;
+      }
+      const openMatch = /^<\s*([a-zA-Z][a-zA-Z0-9-]*)/.exec(chunk);
+      if (!openMatch) continue;
+      const tagName = openMatch[1].toLowerCase();
+      if (VOID_TAGS.has(tagName) || /\/>$/.test(chunk)) {
+        if (stack.length > 0) stack[stack.length - 1].parts.push(chunk);
+        continue;
+      }
+      const level = resolveRichTextHeadingLevel(tagName, attrOf(chunk, 'data-toc-level'));
+      const hasCandidateAncestor = stack.some((frame) => frame.isCandidate);
+      stack.push({
+        tag: tagName,
+        level: level && !hasCandidateAncestor ? level : null,
+        isCandidate: Boolean(level && !hasCandidateAncestor),
+        token: chunk,
+        parts: [],
+      });
+    }
+    if (stack.length > 0) closeTopFramesUntil(null);
+    return results;
+  }
+
+  const doc = new DOMParser().parseFromString(`<div id="__rt_root">${source}</div>`, 'text/html');
+  const root = doc.getElementById('__rt_root');
+  if (!root) return [];
+  const candidates = Array.from(root.querySelectorAll('h2, h3, [data-toc-level]'));
+  const matchedSet = new Set<Element>();
+  for (const el of candidates) {
+    const tagName = el.tagName.toLowerCase();
+    const dataTocLevel = el.getAttribute('data-toc-level');
+    const level = resolveRichTextHeadingLevel(tagName, dataTocLevel);
+    if (!level) continue;
+    if (candidates.some((other) => other !== el && matchedSet.has(other) && other.contains(el))) {
+      continue;
+    }
+    const title = (el.textContent ?? '').replace(/\s+/g, ' ').trim();
+    if (!title) continue;
+    matchedSet.add(el);
+  }
+
+  const results: RichTextHeadingBlockMatch[] = [];
+  for (const el of candidates) {
+    if (!matchedSet.has(el)) continue;
+    const tagName = el.tagName.toLowerCase();
+    const level = resolveRichTextHeadingLevel(tagName, el.getAttribute('data-toc-level')) ?? 3;
+    const title = (el.textContent ?? '').replace(/\s+/g, ' ').trim();
+    const ordinal = results.length + 1;
+    const explicitId = (el.getAttribute('id') ?? '').trim();
+    results.push({
+      anchorId: explicitId || buildFallbackRichTextAnchorId(componentId, ordinal),
+      title,
+      level,
+      ordinal,
+    });
+  }
+  return results;
+}
+
+/**
+ * 为 RichText 内会被目录收录但缺少非空 id 的标题/标记小标题写入确定性 id。
+ * 无 DOMParser 环境原样返回（不破坏纯 Node 调用）。
+ */
+function collectAcceptedHeadingElements(root: ParentNode): Element[] {
+  const candidates = Array.from(root.querySelectorAll('h2, h3, [data-toc-level]'));
+  const accepted: Element[] = [];
+  for (const el of candidates) {
+    const level = resolveRichTextHeadingLevel(el.tagName.toLowerCase(), el.getAttribute('data-toc-level'));
+    if (!level) continue;
+    if (accepted.some((parent) => parent.contains(el))) continue;
+    const title = (el.textContent ?? '').replace(/\s+/g, ' ').trim();
+    if (!title) continue;
+    accepted.push(el);
+  }
+  return accepted;
+}
+
+/** 在已挂载 DOM 上原地补齐缺失的标题 id（不重建 innerHTML，不破坏光标选区） */
+export function ensureRichTextHeadingDomIds(root: ParentNode | null, componentId: string): void {
+  if (!root) return;
+  const accepted = collectAcceptedHeadingElements(root);
+  accepted.forEach((el, index) => {
+    if ((el.getAttribute('id') ?? '').trim()) return;
+    el.setAttribute('id', buildFallbackRichTextAnchorId(componentId, index + 1));
+  });
+}
+
+export function ensureRichTextHeadingAnchorIds(html: string, componentId: string): string {
+  if (!html || typeof DOMParser === 'undefined') {
+    return html;
+  }
+  const doc = new DOMParser().parseFromString(`<div id="__rt_root">${html}</div>`, 'text/html');
+  const root = doc.getElementById('__rt_root');
+  if (!root) return html;
+  ensureRichTextHeadingDomIds(root, componentId);
+  return root.innerHTML;
+}
+
+/** 按文档流阅读顺序交错收集 SectionHeading 与 RichText 内标题/标记小标题 */
+export function collectOutlineHeadings(
+  allComponents: ComponentProps[],
+  maxLevel: 2 | 3 = 3,
+  includeRichTextHeadings = true,
+): OutlineHeadingItem[] {
+  const byId = buildComponentMap(allComponents);
+  const validTop = getTopLevelComponents(allComponents);
+  const sortByPosition = (list: ComponentProps[]): ComponentProps[] =>
+    [...list].sort((a, b) => a.y - b.y || a.x - b.x);
+
+  const result: OutlineHeadingItem[] = [];
+  const visited = new Set<string>();
+
+  const walkList = (list: ComponentProps[], flowOrdered: boolean): void => {
+    const ordered = flowOrdered ? list : sortByPosition(list);
+    for (const item of ordered) {
+      if (visited.has(item.id)) continue;
+      visited.add(item.id);
+      if (item.type === ComponentType.SectionHeading) {
+        const heading = item as SectionHeadingProps;
+        const level = (heading.level ?? 2) === 3 ? 3 : 2;
+        if (level <= maxLevel && heading.anchorId) {
+          result.push({
+            id: heading.id,
+            title: heading.title,
+            level,
+            anchorId: heading.anchorId,
+            source: 'sectionHeading',
+          });
+        }
+      } else if (item.type === ComponentType.RichText && includeRichTextHeadings) {
+        const blocks = extractRichTextHeadingBlocks((item as { content?: string }).content ?? '', item.id);
+        for (const block of blocks) {
+          if (block.level <= maxLevel) {
+            result.push({
+              id: `${item.id}:${block.anchorId}`,
+              title: block.title,
+              level: block.level,
+              anchorId: block.anchorId,
+              source: 'richText',
+            });
+          }
         }
       }
       if (item.type === ComponentType.Container) {

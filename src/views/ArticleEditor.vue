@@ -71,6 +71,7 @@ import {
   createDefaultLineChartProps,
   createDefaultMatrixChartProps,
   createDefaultMindMapProps,
+  createDefaultNoteListProps,
   createDefaultOrgRelationGraphProps,
   createDefaultPictorialBarChartProps,
   createDefaultPieChartProps,
@@ -101,6 +102,8 @@ import type {
   ComponentProps,
   ContainerProps,
   EventStreamProps,
+  NoteItem,
+  NoteListProps,
   RichTextProps,
   SectionHeadingProps,
   SourceItem,
@@ -153,6 +156,13 @@ import {
   syncCitationDom,
 } from '../utils/citations';
 import type { CitationHost } from '../utils/citations';
+import {
+  NOTE_HOST_KEY,
+  collectArticleNotes,
+  syncNoteDom,
+} from '../utils/noteBadges';
+import type { NoteHost } from '../utils/noteBadges';
+import { collectDocumentAnchorMap, dispatchAnchorExpand } from '../utils/anchors';
 import ComponentRenderer from '../components/bases/ComponentRenderer.vue';
 import PropertyPanel from '../components/bases/PropertyPanel.vue';
 import PageTabStrip from '../components/editor/PageTabStrip.vue';
@@ -173,6 +183,7 @@ import type {
   FlowChildRectMeasurement,
   PageSettingsApplyPayload,
 } from '../utils/editorPagination';
+import { paginatePagesByPaperHeight } from '../utils/paperPagination';
 import { COMPONENT_PREVIEW_MAP } from '../config/componentPreviews';
 
 /** 新建文章时的默认创建者 */
@@ -274,6 +285,7 @@ const componentLibrary: ComponentLibraryItem[] = [
   { type: ComponentType.SectionHeading, label: '章节标题', icon: Document },
   { type: ComponentType.Toc, label: '目录', icon: Collection },
   { type: ComponentType.SourceList, label: '信源列表', icon: Collection },
+  { type: ComponentType.NoteList, label: '推断/未核实说明', icon: ChatLineSquare },
   { type: ComponentType.StatGrid, label: '数字看板', icon: Grid },
   { type: ComponentType.QuoteCard, label: '引文卡片', icon: Document },
   { type: ComponentType.CodeBlock, label: '代码块', icon: Tickets },
@@ -373,6 +385,7 @@ const componentFactories: Record<ComponentType, (id: string) => ComponentProps> 
   [ComponentType.SectionHeading]: createDefaultSectionHeadingProps,
   [ComponentType.Toc]: createDefaultTocProps,
   [ComponentType.SourceList]: createDefaultSourceListProps,
+  [ComponentType.NoteList]: createDefaultNoteListProps,
   [ComponentType.StatGrid]: createDefaultStatGridProps,
   [ComponentType.QuoteCard]: createDefaultQuoteCardProps,
   [ComponentType.LineChart]: createDefaultLineChartProps,
@@ -393,49 +406,92 @@ const componentFactories: Record<ComponentType, (id: string) => ComponentProps> 
   [ComponentType.Cover]: createDefaultCoverProps,
 };
 
-/** 在顶层组件与富文本嵌入组件中递归查找指定组件 */
+/** 遍历组件内嵌集合（RichText.embeds 或 ComparisonBoard cell.embeds） */
+function forEachNestedEmbedOwner(
+  list: ComponentProps[],
+  visit: (ownerList: ComponentProps[], owner: ComponentProps) => void,
+): void {
+  for (const component of list) {
+    if (!component) continue;
+    if (component.type === ComponentType.RichText) {
+      const embeds = (component as RichTextProps).embeds;
+      if (Array.isArray(embeds)) visit(embeds, component);
+    } else if (component.type === ComponentType.ComparisonBoard) {
+      const board = component as unknown as {
+        sections?: Array<{ rows?: Array<{ cells?: Record<string, { embeds?: ComponentProps[] } | undefined> }> }>;
+      };
+      for (const section of board.sections ?? []) {
+        for (const row of section?.rows ?? []) {
+          for (const cell of Object.values(row?.cells ?? {})) {
+            if (cell && Array.isArray(cell.embeds)) visit(cell.embeds, component);
+          }
+        }
+      }
+    }
+  }
+}
+
+/** 在顶层组件、富文本嵌入组件与对照板单元格内嵌图表中递归查找指定组件 */
 function findComponentDeep(list: ComponentProps[], id: string): ComponentProps | undefined {
-  if (!id) {
+  if (!id || !Array.isArray(list)) {
     return undefined;
   }
   for (const component of list) {
     if (component.id === id) {
       return component;
     }
-    if (component.type === ComponentType.RichText) {
-      const found = findComponentDeep((component as RichTextProps).embeds, id);
-      if (found) {
-        return found;
-      }
-    }
   }
-  return undefined;
+  let found: ComponentProps | undefined;
+  forEachNestedEmbedOwner(list, (ownerList) => {
+    if (found) return;
+    found = findComponentDeep(ownerList, id);
+  });
+  return found;
 }
 
-/** 递归替换顶层组件或富文本嵌入组件 */
+/** 递归替换顶层组件、富文本嵌入组件或对照板单元格内嵌图表 */
 function replaceComponentDeep(list: ComponentProps[], updated: ComponentProps): boolean {
+  if (!Array.isArray(list)) return false;
   const index = list.findIndex((item) => item.id === updated.id);
   if (index >= 0) {
     list[index] = updated;
     return true;
   }
-  for (const component of list) {
-    if (component.type === ComponentType.RichText) {
-      if (replaceComponentDeep((component as RichTextProps).embeds, updated)) {
-        return true;
-      }
-    }
-  }
-  return false;
+  let replaced = false;
+  forEachNestedEmbedOwner(list, (ownerList) => {
+    if (replaced) return;
+    replaced = replaceComponentDeep(ownerList, updated);
+  });
+  return replaced;
 }
 
-/** 从富文本嵌入组件中递归移除指定组件，并同步移除正文中的锚点 */
+/** 从富文本 embeds 或对照板单元格 embeds 中递归移除指定组件（富文本嵌入同步移除正文锚点） */
 function removeEmbedComponentDeep(list: ComponentProps[], id: string): boolean {
+  if (!Array.isArray(list)) return false;
   for (const component of list) {
+    if (!component) continue;
+    if (component.type === ComponentType.ComparisonBoard) {
+      const board = component as unknown as {
+        sections?: Array<{ rows?: Array<{ cells?: Record<string, { embeds?: ComponentProps[] } | undefined> }> }>;
+      };
+      for (const section of board.sections ?? []) {
+        for (const row of section?.rows ?? []) {
+          for (const cell of Object.values(row?.cells ?? {})) {
+            if (!cell || !Array.isArray(cell.embeds)) continue;
+            const embedIndex = cell.embeds.findIndex((embed) => embed.id === id);
+            if (embedIndex >= 0) {
+              cell.embeds.splice(embedIndex, 1);
+              return true;
+            }
+          }
+        }
+      }
+    }
     if (component.type !== ComponentType.RichText) {
       continue;
     }
     const richText = component as RichTextProps;
+    if (!Array.isArray(richText.embeds)) continue;
     const embedIndex = richText.embeds.findIndex((embed) => embed.id === id);
     if (embedIndex >= 0) {
       richText.embeds.splice(embedIndex, 1);
@@ -2076,9 +2132,11 @@ provide(ARTICLE_ROOT_KEY, articleRootRef);
 
 /** 同步已渲染 DOM 中的引用编号与断链状态（按全篇页序计算信源编号） */
 function syncAllCitations(): void {
-  const numberMap = getSourceNumberMap(flattenPageComponents(pages.value));
+  const allFlat = flattenPageComponents(pages.value);
+  const numberMap = getSourceNumberMap(allFlat);
   const validIds = new Set(numberMap.keys());
   syncCitationDom(articleRootRef.value, numberMap, validIds);
+  syncNoteDom(articleRootRef.value, collectArticleNotes(allFlat));
 }
 
 function scheduleCitationSync(): void {
@@ -2175,6 +2233,10 @@ async function navigateToSourceImpl(sourceId: string): Promise<void> {
 
 function findAnchorPageIndex(anchorId: string): number {
   if (!anchorId) return -1;
+  const mapped = collectDocumentAnchorMap(pages.value).get(anchorId);
+  if (mapped && mapped.pageIndex >= 0 && mapped.pageIndex < pages.value.length) {
+    return mapped.pageIndex;
+  }
   return pages.value.findIndex((page) =>
     page.components.some((item) => {
       if (item.type === ComponentType.SectionHeading) {
@@ -2195,16 +2257,25 @@ function findAnchorPageIndex(anchorId: string): number {
 }
 
 async function navigateToAnchorImpl(anchorId: string): Promise<void> {
-  if (!anchorId) return;
-  const pageIndex = findAnchorPageIndex(anchorId);
+  let cleanId = (anchorId || '').replace(/^#/, '').trim();
+  try {
+    cleanId = decodeURIComponent(cleanId);
+  } catch {
+    // 保留原始字符串
+  }
+  if (!cleanId) return;
+  const pageIndex = findAnchorPageIndex(cleanId);
   if (pageIndex >= 0 && pages.value[pageIndex].id !== activePageId.value) {
     await switchPageForNavigation(pages.value[pageIndex].id);
   } else {
     await nextTick();
     await waitForDoubleRaf();
   }
+  dispatchAnchorExpand(cleanId);
+  await nextTick();
+  await waitForDoubleRaf();
   const target = articleRootRef.value?.querySelector<HTMLElement>(
-    `#${escapeSelectorValue(anchorId)}`,
+    `#${escapeSelectorValue(cleanId)}`,
   );
   if (target) {
     target.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -2242,16 +2313,92 @@ async function navigateToCitationImpl(sourceId: string): Promise<void> {
   }
 }
 
-/** 捕获阶段处理引用上标点击（绕过富文本/外壳的 click.stop，支持跨页信源定位） */
+async function navigateToNoteImpl(noteId: string): Promise<void> {
+  if (!noteId) return;
+  const targetPage = pages.value.find((page) =>
+    page.components.some(
+      (item) =>
+        item.type === ComponentType.NoteList &&
+        ((item as NoteListProps).items ?? []).some((note) => note.id === noteId),
+    ),
+  );
+  if (targetPage && targetPage.id !== activePageId.value) {
+    await switchPageForNavigation(targetPage.id);
+  } else {
+    await nextTick();
+    await waitForDoubleRaf();
+  }
+  const target = articleRootRef.value?.querySelector<HTMLElement>(
+    `[data-note-item-id="${escapeSelectorValue(noteId)}"]`,
+  );
+  if (target) {
+    scrollAndFlash(target, { block: 'center' });
+  } else {
+    ElMessage.info('未找到对应的推断/未核实说明条目');
+  }
+}
+
+async function navigateToNoteReferenceImpl(noteId: string): Promise<void> {
+  if (!noteId) return;
+  const escapedPattern = noteId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const notePattern = new RegExp(`data-note-id\\s*=\\s*["']${escapedPattern}["']`, 'i');
+  const hasNoteInComponents = (list: ComponentProps[]): boolean =>
+    list.some(
+      (item) =>
+        item.type === ComponentType.RichText &&
+        (notePattern.test((item as RichTextProps).content || '') ||
+          hasNoteInComponents((item as RichTextProps).embeds ?? [])),
+    );
+  const pageIndex = pages.value.findIndex((page) => hasNoteInComponents(page.components));
+  if (pageIndex >= 0 && pages.value[pageIndex].id !== activePageId.value) {
+    await switchPageForNavigation(pages.value[pageIndex].id);
+  } else {
+    await nextTick();
+    await waitForDoubleRaf();
+  }
+  syncAllCitations();
+  const escaped = escapeSelectorValue(noteId);
+  const target =
+    articleRootRef.value?.querySelector<HTMLElement>(`sup[data-note-id="${escaped}"]`) ??
+    articleRootRef.value?.querySelector<HTMLElement>(`.rich-text-note[data-note-id="${escaped}"]`);
+  if (target) {
+    scrollAndFlash(target, { block: 'center' });
+  } else {
+    ElMessage.info('正文暂未引用该说明');
+  }
+}
+
+/** 捕获阶段处理引用/说明上标点击（绕过富文本/外壳的 click.stop，支持跨页定位） */
 function handleRootCaptureClick(event: MouseEvent): void {
   const target = event.target as HTMLElement | null;
-  const citeEl = target?.closest<HTMLElement>('sup[data-cite-id], .rich-text-cite[data-cite-id]');
-  if (!citeEl) return;
-  event.preventDefault();
-  event.stopPropagation();
-  const sourceId = citeEl.dataset.citeId ?? '';
-  if (!sourceId || citeEl.classList.contains('is-dangling')) return;
-  void navigateToSourceImpl(sourceId);
+  if (!target || typeof target.closest !== 'function') return;
+  const citeEl = target.closest<HTMLElement>('sup[data-cite-id], .rich-text-cite[data-cite-id]');
+  if (citeEl) {
+    event.preventDefault();
+    event.stopPropagation();
+    const sourceId = citeEl.dataset.citeId ?? '';
+    if (!sourceId || citeEl.classList.contains('is-dangling')) return;
+    void navigateToSourceImpl(sourceId);
+    return;
+  }
+  const noteEl = target.closest<HTMLElement>('sup[data-note-id], .rich-text-note[data-note-id]');
+  if (noteEl) {
+    event.preventDefault();
+    event.stopPropagation();
+    const noteId = noteEl.dataset.noteId ?? '';
+    if (!noteId || noteEl.classList.contains('is-dangling')) return;
+    void navigateToNoteImpl(noteId);
+    return;
+  }
+  const hashLink = target.closest<HTMLAnchorElement>('a[href^="#"]');
+  if (hashLink) {
+    const rawHref = hashLink.getAttribute('href') ?? '';
+    const cleanHash = rawHref.slice(1).trim();
+    if (!cleanHash) return;
+    event.preventDefault();
+    event.stopPropagation();
+    void navigateToAnchorImpl(cleanHash);
+  }
 }
 
 const citationHost: CitationHost = {
@@ -2331,6 +2478,86 @@ const citationHost: CitationHost = {
 };
 provide(CITATION_HOST_KEY, citationHost);
 
+const noteHost: NoteHost = {
+  getNotes(): NoteItem[] {
+    return collectArticleNotes(flattenPageComponents(pages.value));
+  },
+  ensureNote(draft: Omit<NoteItem, 'id'> & { id?: string }): string {
+    const allNotes = collectArticleNotes(flattenPageComponents(pages.value));
+    const existing = draft.id ? allNotes.find((note) => note.id === draft.id) : undefined;
+    if (existing) {
+      return existing.id;
+    }
+
+    pushHistorySnapshot();
+    lastCoalesceKey = '';
+
+    const newItem: NoteItem = {
+      id: draft.id && !allNotes.some((note) => note.id === draft.id) ? draft.id : `note_${uuidv4()}`,
+      kind: draft.kind === 'inference' ? 'inference' : 'unverified',
+      content: draft.content ?? '',
+    };
+    if (draft.label && draft.label.trim()) newItem.label = draft.label.trim();
+    if (draft.sourceId && draft.sourceId.trim()) newItem.sourceId = draft.sourceId.trim();
+
+    let firstNoteList: NoteListProps | undefined;
+    let ownerPageIndex = -1;
+    for (let i = 0; i < pages.value.length; i += 1) {
+      const found = pages.value[i].components.find(
+        (item) => item.type === ComponentType.NoteList,
+      ) as NoteListProps | undefined;
+      if (found) {
+        firstNoteList = found;
+        ownerPageIndex = i;
+        break;
+      }
+    }
+
+    if (firstNoteList) {
+      if (!Array.isArray(firstNoteList.items)) {
+        firstNoteList.items = [];
+      }
+      firstNoteList.items.push(newItem);
+      applyAutoHeightExpansions();
+      scheduleCitationSync();
+      if (ownerPageIndex >= 0 && ownerPageIndex !== activePageIndex.value) {
+        ElMessage.info(`说明已追加到第 ${ownerPageIndex + 1} 页的推断/未核实说明列表`);
+      }
+      return newItem.id;
+    }
+
+    const created = createDefaultNoteListProps(generateComponentId(ComponentType.NoteList));
+    created.title = '推断与未核实说明';
+    created.items = [newItem];
+    created.height = 0;
+    created.autoHeight = 0;
+    const mainFlow = getTopLevelComponents(components.value).find(
+      (item): item is ContainerProps =>
+        item.type === ComponentType.Container && (item as ContainerProps).layoutMode === 'flow',
+    );
+    if (mainFlow) {
+      created.parentId = mainFlow.id;
+      created.flowPlacement = 'flow';
+      created.margin = { ...created.margin, top: 0, bottom: 0 };
+      const innerWidth = mainFlow.width - mainFlow.padding.left - mainFlow.padding.right;
+      created.width = innerWidth > 0 ? innerWidth : mainFlow.width;
+    } else {
+      const maxBottom = components.value.reduce(
+        (max, item) => Math.max(max, item.y + getComponentLayoutHeight(item)),
+        0,
+      );
+      created.x = 40;
+      created.y = maxBottom + 24;
+    }
+    components.value = [...components.value, created];
+    applyAutoHeightExpansions();
+    scheduleCitationSync();
+    ElMessage.info(`已在第 ${activePageIndex.value + 1} 页创建推断/未核实说明列表`);
+    return newItem.id;
+  },
+};
+provide(NOTE_HOST_KEY, noteHost);
+
 const documentComponents = computed(() => flattenPageComponents(pages.value));
 const documentPages = computed(() => pages.value);
 provide(ARTICLE_DOCUMENT_COMPONENTS_KEY, documentComponents);
@@ -2348,6 +2575,12 @@ const navigationHost: ArticleNavigationHost = {
   },
   navigateToCitation(sourceId: string): Promise<void> {
     return navigateToCitationImpl(sourceId);
+  },
+  navigateToNote(noteId: string): Promise<void> {
+    return navigateToNoteImpl(noteId);
+  },
+  navigateToNoteReference(noteId: string): Promise<void> {
+    return navigateToNoteReferenceImpl(noteId);
   },
 };
 provide(ARTICLE_NAVIGATOR_KEY, navigationHost);
@@ -2955,6 +3188,34 @@ function handleAutoSplitCurrentPage(): void {
   ElMessage.success(message);
 }
 
+/** 按纸高估算拆分全部超页流式页（纯数据估算，一步撤销，保留原 DOM 实测入口） */
+function handleAutoSplitAllOverflowPages(): void {
+  const prevActivePageId = activePageId.value;
+  const result = paginatePagesByPaperHeight(pages.value, { chrome: pageChrome.value });
+  if (result.splitSourcePages === 0 || result.pageCount === result.originalPageCount) {
+    ElMessage.info('所有流式页面均在纸高可用范围内（或无需拆分），未新增页面');
+    return;
+  }
+
+  pushHistorySnapshot();
+  pages.value = result.pages;
+  const nextActiveId = result.pages.some((page) => page.id === prevActivePageId)
+    ? prevActivePageId
+    : result.pages[0].id;
+  performPageSwitch(nextActiveId, { force: true });
+  applyAutoHeightExpansions();
+  scheduleCitationSync();
+
+  let message = `已按纸高估算将 ${result.splitSourcePages} 个超页源页拆分，总页数 ${result.originalPageCount} → ${result.pageCount} 页`;
+  if (result.oversizedCount > 0) {
+    message += `；${result.oversizedCount} 个超大组件各自独占一页`;
+  }
+  if (result.keptAbsoluteCount > 0) {
+    message += `；${result.keptAbsoluteCount} 个局部悬浮组件保留在原第 1 页`;
+  }
+  ElMessage.success(message);
+}
+
 const crossPageTargetId = ref('');
 
 watch(activePageId, () => {
@@ -2978,7 +3239,7 @@ const crossPageBlockReason = computed(() => {
   }
   const inCurrentPageList = components.value.some((item) => item.id === selectedComponentId.value);
   if (!inCurrentPageList) {
-    return '富文本内嵌组件不支持跨页移动 / 复制';
+    return '嵌入组件（富文本内嵌或对照板内嵌图表）不支持跨页移动 / 复制，请移动/复制宿主组件整体';
   }
   const root = activeRootContainer.value;
   if (
@@ -3589,6 +3850,14 @@ onBeforeUnmount(() => {
             @click="handleAutoSplitCurrentPage"
           >
             按纸高自动拆分本页
+          </el-button>
+          <el-button
+            size="small"
+            class="auto-split-all-pages-btn"
+            title="按纸张估算高度将全部超页纵向流式页整组件拆分（保留业务组件 ID，一步可撤销）"
+            @click="handleAutoSplitAllOverflowPages"
+          >
+            按纸高拆分全部超页（估算）
           </el-button>
 
           <div class="page-tools-section-title">跨页移动 / 复制</div>

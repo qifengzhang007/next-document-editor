@@ -1,0 +1,24 @@
+{
+  "name": "screencast_start",
+  "description": "Starts recording a screencast (video) of the target page, or of its browser window when browserWindow is true.",
+  "arguments": {
+    "type": "object",
+    "properties": {
+      "pageId": {
+        "type": "number",
+        "description": "Targets a specific page by ID."
+      },
+      "filePath": {
+        "description": "Output file path (.mp4). Uses mkdtemp to generate a unique path if not provided.",
+        "type": "string"
+      },
+      "browserWindow": {
+        "description": "Set to true to record the browser window that shows the target page instead of only the page viewport, including browser UI and docked DevTools. Shows the active tab of the window. Requires Chrome 159 or later; older versions ignore this parameter and record only the page. Not supported in chrome-headless-shell or for undocked DevTools windows. Defaults to false.",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "pageId"
+    ]
+  }
+}

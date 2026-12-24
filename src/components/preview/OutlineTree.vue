@@ -1,14 +1,15 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { ArrowDown, CaretRight, Document } from '@element-plus/icons-vue';
-import type { ArticlePage, SectionHeadingProps } from '../../types/article';
-import { collectSectionHeadings } from '../../utils/layout';
+import type { ArticlePage } from '../../types/article';
+import { collectOutlineHeadings } from '../../utils/layout';
+import type { OutlineHeadingItem } from '../../utils/layout';
 
 interface OutlineGroup {
   page: ArticlePage;
   pageIndex: number;
   title: string;
-  headings: SectionHeadingProps[];
+  headings: OutlineHeadingItem[];
 }
 
 const props = defineProps<{
@@ -27,7 +28,7 @@ const expandedMap = ref<Record<string, boolean>>({});
 
 const groups = computed<OutlineGroup[]>(() =>
   props.pages.map((page, pageIndex) => {
-    const headings = collectSectionHeadings(page.components ?? [], 3).filter(
+    const headings = collectOutlineHeadings(page.components ?? [], 3, true).filter(
       (heading) => heading.level === 2 || heading.level === 3,
     );
     const title =

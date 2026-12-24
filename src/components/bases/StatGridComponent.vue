@@ -2,6 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import type { CSSProperties } from 'vue';
 import type { StatGridProps, StatItem } from '../../types/article';
+import { resolveStatTrend } from '../../utils/statGrid';
 
 const props = defineProps<{
   component: StatGridProps;
@@ -19,6 +20,9 @@ let lastHeight = -1;
 let disposed = false;
 
 const items = computed(() => props.component.items ?? []);
+const resolvedItems = computed(() =>
+  items.value.map((item) => ({ item, trendResult: resolveStatTrend(item) })),
+);
 const variant = computed(() => props.component.variant ?? 'card');
 const align = computed(() => props.component.align ?? 'center');
 const accentColor = computed(() => props.component.accentColor?.trim() || '');
@@ -186,21 +190,21 @@ function itemStyle(index: number): CSSProperties {
   };
 }
 
-function trendClass(item: StatItem): string {
-  if (item.trendDirection === 'up') return 'is-up';
-  if (item.trendDirection === 'down') return 'is-down';
+function trendClass(direction: 'up' | 'down' | 'flat'): string {
+  if (direction === 'up') return 'is-up';
+  if (direction === 'down') return 'is-down';
   return 'is-flat';
 }
 
-function trendColor(item: StatItem): string {
-  if (item.trendDirection === 'up') return 'var(--article-success, #15803d)';
-  if (item.trendDirection === 'down') return 'var(--article-danger, #dc2626)';
+function trendColor(direction: 'up' | 'down' | 'flat'): string {
+  if (direction === 'up') return 'var(--article-success, #15803d)';
+  if (direction === 'down') return 'var(--article-danger, #dc2626)';
   return 'var(--article-muted, #6b7280)';
 }
 
-function trendArrow(item: StatItem): string {
-  if (item.trendDirection === 'up') return '↑';
-  if (item.trendDirection === 'down') return '↓';
+function trendArrow(direction: 'up' | 'down' | 'flat'): string {
+  if (direction === 'up') return '↑';
+  if (direction === 'down') return '↓';
   return '→';
 }
 
@@ -265,7 +269,7 @@ onBeforeUnmount(() => {
       :style="{ gridTemplateColumns: `repeat(${effectiveColumns}, minmax(0, 1fr))` }"
     >
       <div
-        v-for="(item, index) in items"
+        v-for="({ item, trendResult }, index) in resolvedItems"
         :key="item.id || index"
         class="sg-item"
         :style="itemStyle(index)"
@@ -280,10 +284,10 @@ onBeforeUnmount(() => {
           {{ item.label }}
         </div>
 
-        <div v-if="item.trend" class="sg-trend-row">
-          <span class="sg-trend" :class="trendClass(item)" :style="{ color: trendColor(item) }">
-            <span class="sg-trend-arrow" aria-hidden="true">{{ trendArrow(item) }}</span>
-            <span class="sg-trend-text">{{ item.trend }}</span>
+        <div v-if="trendResult" class="sg-trend-row">
+          <span class="sg-trend" :class="trendClass(trendResult.direction)" :style="{ color: trendColor(trendResult.direction) }">
+            <span class="sg-trend-arrow" aria-hidden="true">{{ trendArrow(trendResult.direction) }}</span>
+            <span class="sg-trend-text">{{ trendResult.text }}</span>
           </span>
         </div>
 

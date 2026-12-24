@@ -1,0 +1,38 @@
+{
+  "name": "dbx_explain_query",
+  "description": "Get the estimated execution plan for a single read-only SQL query using DBX's dialect-aware planner (no EXPLAIN ANALYZE; the query is never executed). Pass the underlying SELECT or WITH query without an EXPLAIN prefix. Returns both a concise summary and structured plan details (mode, db_type, format, summary, raw_plan, truncated, warnings) in structuredContent.",
+  "arguments": {
+    "type": "object",
+    "properties": {
+      "connection_id": {
+        "description": "Unique ID of the DBX connection",
+        "type": "string"
+      },
+      "connection_name": {
+        "description": "Name of the DBX connection",
+        "type": "string"
+      },
+      "database": {
+        "description": "Database name",
+        "type": "string"
+      },
+      "schema": {
+        "description": "Schema name",
+        "type": "string"
+      },
+      "sql": {
+        "description": "Single read-only SQL query to explain (such as SELECT or WITH ... SELECT). Do not prefix with EXPLAIN or EXPLAIN ANALYZE; DBX generates the dialect-specific estimated EXPLAIN statement automatically without executing the query.",
+        "type": "string"
+      },
+      "timeout_secs": {
+        "description": "Optional timeout in seconds for acquiring the estimated plan (1 to 60). Overrides the MCP policy and connection timeout up to 60 seconds; 0 (unlimited) is rejected.",
+        "type": "integer",
+        "format": "uint64",
+        "minimum": 0
+      }
+    },
+    "required": [
+      "sql"
+    ]
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "name": "dbx_add_connection",
+  "description": "Add a new database connection to DBX",
+  "arguments": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "description": "Display name for the new DBX connection.",
+        "type": "string"
+      },
+      "db_type": {
+        "description": "Database type identifier, such as mysql, postgres, nacos, or redis.",
+        "type": "string"
+      },
+      "host": {
+        "description": "Database server hostname or address.",
+        "type": "string"
+      },
+      "port": {
+        "description": "Database server port; omit to use the database-type default.",
+        "type": "integer",
+        "format": "uint16",
+        "minimum": 0,
+        "maximum": 65535
+      },
+      "username": {
+        "description": "Database username; omit for connections that do not require authentication.",
+        "type": "string",
+        "default": ""
+      },
+      "password": {
+        "description": "Database password or secret used for authentication.",
+        "type": "string",
+        "default": ""
+      },
+      "database": {
+        "description": "Default database, schema, or namespace selected for the connection when applicable.",
+        "type": "string"
+      },
+      "ssl": {
+        "description": "Use TLS/SSL when connecting to the database.",
+        "type": "boolean",
+        "default": false
+      },
+      "driver_profile": {
+        "description": "Optional DBX driver profile used instead of the built-in driver.",
+        "type": "string"
+      },
+      "external_config": {
+        "description": "Dialect-specific external configuration. Nacos: camelCase admin config\n(`implementation`, `versionMode`, `contextPath`, `serverAddr`,\n`namespace`, `auth`, …). Omitted Nacos fields are filled from\nhost/port/username/password/database with the desktop defaults\n(`implementation=nacos`, `versionMode=v2`, `contextPath=/nacos`).",
+        "type": "object"
+      }
+    },
+    "required": [
+      "name",
+      "db_type",
+      "host"
+    ]
+  }
+}

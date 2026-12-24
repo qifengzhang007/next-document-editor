@@ -35,6 +35,12 @@ import type {
 } from '../../types/article';
 import { CITATION_HOST_KEY, collectArticleSources } from '../../utils/citations';
 import {
+  NOTE_HOST_KEY,
+  collectArticleNotes,
+  createNoteSupElement,
+  syncNoteDom,
+} from '../../utils/noteBadges';
+import {
   applyBlockAlignment,
   applyBlockLineHeight,
   applyInlineTextStyle,
@@ -42,6 +48,7 @@ import {
   clearFormattingInRange,
   createRichTextAnchor,
   findClosestAnchor,
+  getIntersectingBlocks,
   getRichTextEmbedLayout,
   isEmbeddableComponentType,
   isRangeWithinEditor,
@@ -49,6 +56,7 @@ import {
   saveSelection,
 } from '../../utils/richText';
 import type { InlineTextStyleProp, TextAlignment } from '../../utils/richText';
+import { ensureRichTextHeadingAnchorIds, ensureRichTextHeadingDomIds } from '../../utils/layout';
 import ImageComponent from './ImageComponent.vue';
 import VideoComponent from './VideoComponent.vue';
 import TimelineComponent from './TimelineComponent.vue';
@@ -81,6 +89,7 @@ const emit = defineEmits<{
 }>();
 
 const citationHost = inject(CITATION_HOST_KEY, null);
+const noteHost = inject(NOTE_HOST_KEY, null);
 
 const rootRef = ref<HTMLElement | null>(null);
 const bodyRef = ref<HTMLElement | null>(null);
@@ -99,6 +108,7 @@ const underlineActive = ref(false);
 const unorderedListActive = ref(false);
 const orderedListActive = ref(false);
 const strikeActive = ref(false);
+const smallHeadingActive = ref(false);
 
 const fontFamilyOptions = [
   { label: '微软雅黑', value: 'Microsoft YaHei' },
@@ -199,6 +209,7 @@ function renderEditorContent(): void {
   if (editor.innerHTML !== content) {
     editor.innerHTML = content;
   }
+  ensureRichTextHeadingDomIds(editor, props.component.id);
   applyAllAnchorStyles();
   scheduleOverlayUpdate();
   scheduleAutoHeight();
@@ -424,6 +435,108 @@ function confirmInsertCitation(): void {
   scheduleAutoHeight();
 }
 
+const noteDialogVisible = ref(false);
+const noteMode = ref<'existing' | 'new'>('existing');
+const noteSelectedId = ref('');
+const noteDraft = ref<{
+  kind: 'inference' | 'unverified';
+  label: string;
+  content: string;
+  sourceId: string;
+}>({
+  kind: 'inference',
+  label: '',
+  content: '',
+  sourceId: '',
+});
+
+const availableNotes = computed(() =>
+  noteHost ? noteHost.getNotes() : collectArticleNotes(props.allComponents ?? []),
+);
+
+function openNoteDialog(): void {
+  if (props.readonly) return;
+  const editor = editorRef.value;
+  if (editor) {
+    const currentRange = saveSelection(editor);
+    if (currentRange) savedRange = currentRange;
+  }
+  clearCustomSelectionHighlight();
+  keepSelectionHighlight = false;
+  if (availableNotes.value.length > 0) {
+    noteMode.value = 'existing';
+    if (!noteSelectedId.value || !availableNotes.value.some((n) => n.id === noteSelectedId.value)) {
+      noteSelectedId.value = availableNotes.value[0].id;
+    }
+  } else {
+    noteMode.value = noteHost ? 'new' : 'existing';
+  }
+  noteDialogVisible.value = true;
+}
+
+function getNoteOptionLabel(item: { id: string; kind: string; label?: string; content: string }, index: number): string {
+  const kindLabel = item.kind === 'inference' ? '推断' : '未核实';
+  const custom = item.label?.trim() ? `·${item.label.trim()}` : '';
+  const summary = item.content.length > 36 ? `${item.content.slice(0, 36)}…` : item.content;
+  return `[${index + 1}] ${kindLabel}${custom}：${summary}`;
+}
+
+function confirmInsertNote(): void {
+  if (props.readonly) return;
+  const editor = editorRef.value;
+  if (!editor) return;
+
+  let noteId = '';
+  if (noteMode.value === 'existing' && noteSelectedId.value) {
+    noteId = noteSelectedId.value;
+  } else {
+    if (!noteHost) {
+      ElMessage.warning('当前环境不支持新建说明，请选择已有说明');
+      return;
+    }
+    if (!noteDraft.value.content.trim()) {
+      ElMessage.warning('请填写说明内容');
+      return;
+    }
+    noteId = noteHost.ensureNote({
+      kind: noteDraft.value.kind,
+      label: noteDraft.value.label.trim() || undefined,
+      content: noteDraft.value.content.trim(),
+      sourceId: noteDraft.value.sourceId || undefined,
+    });
+  }
+
+  if (!noteId) return;
+  const notes = noteHost ? noteHost.getNotes() : collectArticleNotes(props.allComponents ?? []);
+  const sup = createNoteSupElement(noteId, notes);
+
+  let range: Range;
+  if (isRangeWithinEditor(editor, savedRange)) {
+    range = savedRange.cloneRange();
+    range.collapse(false);
+  } else {
+    range = document.createRange();
+    range.selectNodeContents(editor);
+    range.collapse(false);
+  }
+  range.insertNode(sup);
+
+  const afterRange = document.createRange();
+  afterRange.setStartAfter(sup);
+  afterRange.collapse(true);
+  savedRange = afterRange.cloneRange();
+  restoreEditorSelection(afterRange);
+
+  syncNoteDom(editor, notes);
+  noteDialogVisible.value = false;
+  noteDraft.value.content = '';
+  noteDraft.value.label = '';
+  emitUpdate();
+  applyAllAnchorStyles();
+  scheduleOverlayUpdate();
+  scheduleAutoHeight();
+}
+
 function handleWindowResize(): void {
   scheduleOverlayUpdate();
 }
@@ -448,6 +561,26 @@ function refreshFormatState(): void {
     unorderedListActive.value = false;
     orderedListActive.value = false;
   }
+  const editor = editorRef.value;
+  const range = editor
+    ? isRangeWithinEditor(editor, savedRange)
+      ? savedRange
+      : saveSelection(editor)
+    : null;
+  let cursor: HTMLElement | null = range
+    ? range.startContainer.nodeType === Node.ELEMENT_NODE
+      ? (range.startContainer as HTMLElement)
+      : range.startContainer.parentElement
+    : null;
+  let marked: HTMLElement | null = null;
+  while (cursor && cursor !== editor) {
+    if (cursor.getAttribute('data-toc-level') === '3') {
+      marked = cursor;
+      break;
+    }
+    cursor = cursor.parentElement;
+  }
+  smallHeadingActive.value = Boolean(marked);
 }
 
 /** 保存编辑器内文本选区 */
@@ -595,6 +728,8 @@ function handleEditorInput(): void {
   if (!nextEmbeds) {
     return;
   }
+  const editor = editorRef.value;
+  if (editor) ensureRichTextHeadingDomIds(editor, props.component.id);
   emitUpdate({ embeds: nextEmbeds });
   applyAllAnchorStyles();
   scheduleOverlayUpdate();
@@ -765,6 +900,103 @@ function handleUnorderedListToggle(): void {
 
 function handleOrderedListToggle(): void {
   applyEditorCommand('insertOrderedList', false);
+}
+
+function persistHeadingIdsAndSync(): void {
+  const editor = editorRef.value;
+  if (!editor) return;
+  ensureRichTextHeadingDomIds(editor, props.component.id);
+  const ensuredHtml = ensureRichTextHeadingAnchorIds(editor.innerHTML, props.component.id);
+  if (ensuredHtml !== editor.innerHTML) {
+    editor.innerHTML = ensuredHtml;
+  }
+  const nextRange = saveSelection(editor);
+  if (nextRange) savedRange = nextRange.cloneRange();
+  emitUpdate();
+  applyAllAnchorStyles();
+  scheduleOverlayUpdate();
+  scheduleAutoHeight();
+  if (nextRange) {
+    restoreEditorSelection(nextRange);
+  } else {
+    editor.focus({ preventScroll: true });
+    const endRange = document.createRange();
+    endRange.selectNodeContents(editor);
+    endRange.collapse(false);
+    restoreEditorSelection(endRange);
+  }
+  refreshFormatState();
+}
+
+function applyBlockFormat(tag: 'p' | 'h2' | 'h3'): void {
+  if (props.readonly) return;
+  const editor = editorRef.value;
+  if (!editor) return;
+  const range = isRangeWithinEditor(editor, savedRange) ? savedRange : saveSelection(editor);
+  if (!range) {
+    ElMessage.warning('请将光标置于需要设置格式的段落中');
+    return;
+  }
+  editor.focus({ preventScroll: true });
+  restoreSelection(range);
+  document.execCommand('styleWithCSS', false, 'false');
+  document.execCommand('formatBlock', false, tag);
+  persistHeadingIdsAndSync();
+}
+
+function findInnermostSelectedBlocks(editor: HTMLElement, range: Range): HTMLElement[] {
+  let blocks = getIntersectingBlocks(editor, range);
+  if (blocks.length === 0) {
+    let node: Node | null = range.startContainer;
+    while (node && node !== editor) {
+      if (
+        node.nodeType === Node.ELEMENT_NODE &&
+        /^(P|DIV|H1|H2|H3|H4|H5|H6|LI|BLOCKQUOTE)$/i.test((node as HTMLElement).tagName)
+      ) {
+        blocks = [node as HTMLElement];
+        break;
+      }
+      node = node.parentNode;
+    }
+  }
+  return blocks.filter(
+    (block) => !blocks.some((other) => other !== block && block.contains(other)),
+  );
+}
+
+function toggleSmallTocHeading(): void {
+  if (props.readonly) return;
+  const editor = editorRef.value;
+  if (!editor) return;
+  const range = isRangeWithinEditor(editor, savedRange) ? savedRange : saveSelection(editor);
+  if (!range) {
+    ElMessage.warning('请将光标置于需要设置为小标题的段落中');
+    return;
+  }
+  editor.focus({ preventScroll: true });
+  restoreSelection(range);
+  let blocks = findInnermostSelectedBlocks(editor, range);
+  if (blocks.length === 0) {
+    document.execCommand('styleWithCSS', false, 'false');
+    document.execCommand('formatBlock', false, 'p');
+    const nextRange = saveSelection(editor) ?? range;
+    blocks = findInnermostSelectedBlocks(editor, nextRange);
+  }
+  if (blocks.length === 0) {
+    ElMessage.warning('未找到可设置的段落块');
+    return;
+  }
+  for (const block of blocks) {
+    if (block.getAttribute('data-toc-level') === '3') {
+      block.removeAttribute('data-toc-level');
+      block.style.removeProperty('font-weight');
+      if (!(block.getAttribute('style') ?? '').trim()) block.removeAttribute('style');
+    } else {
+      block.setAttribute('data-toc-level', '3');
+      block.style.fontWeight = '600';
+    }
+  }
+  persistHeadingIdsAndSync();
 }
 
 /** 为选中文本插入链接（弹窗输入地址，取消不改动正文） */
@@ -1158,6 +1390,7 @@ watch(
     if (editor.innerHTML !== (value || '')) {
       editor.innerHTML = value || '';
     }
+    ensureRichTextHeadingDomIds(editor, props.component.id);
     applyAllAnchorStyles();
     scheduleOverlayUpdate();
     scheduleAutoHeight();
@@ -1247,7 +1480,7 @@ onBeforeUnmount(() => {
     }"
   >
     <!-- 文本样式工具栏（浮层绝对定位，不占正文高度；选中或焦点进入时显示） -->
-    <div v-if="!readonly" class="rich-text-toolbar">
+    <div v-if="!readonly" class="rich-text-toolbar export-hide">
       <span class="rich-text-drag-handle" title="按住拖动富文本组件">⋮⋮</span>
       <div class="rich-text-toolbar-controls">
         <span class="rich-text-toolbar-item">
@@ -1494,14 +1727,54 @@ onBeforeUnmount(() => {
               </svg>
             </button>
           </span>
+          <span class="rich-text-control rich-text-no-drag export-hide rt-block-format-buttons" @mousedown.stop>
+            <button
+              type="button"
+              class="rt-cite-btn rich-text-no-drag export-hide"
+              title="正文段落（P）"
+              @mousedown.prevent
+              @click.stop="applyBlockFormat('p')"
+            >正文</button>
+            <button
+              type="button"
+              class="rt-cite-btn rich-text-no-drag export-hide"
+              title="二级标题（H2）"
+              @mousedown.prevent
+              @click.stop="applyBlockFormat('h2')"
+            >H2</button>
+            <button
+              type="button"
+              class="rt-cite-btn rich-text-no-drag export-hide"
+              title="三级标题（H3）"
+              @mousedown.prevent
+              @click.stop="applyBlockFormat('h3')"
+            >H3</button>
+            <button
+              type="button"
+              class="rt-cite-btn rich-text-no-drag export-hide"
+              :class="{ 'is-active': smallHeadingActive }"
+              title="设为加粗小标题并收录进目录（3 级），再次点击取消"
+              @mousedown.prevent
+              @click.stop="toggleSmallTocHeading"
+            >小标题</button>
+          </span>
           <button
             type="button"
-            class="rt-cite-btn rich-text-no-drag"
+            class="rt-cite-btn rich-text-no-drag export-hide"
             title="插入信源引用上标"
             @mousedown.stop.prevent
             @click.stop="openCitationDialog"
           >
             引用 [n]
+          </button>
+          <button
+            type="button"
+            class="rt-cite-btn rich-text-no-drag export-hide"
+            title="插入推断/未核实说明角标"
+            @mousedown.stop.prevent
+            @click.stop="openNoteDialog"
+          >
+            标注
           </button>
         </span>
       </div>
@@ -1682,6 +1955,75 @@ onBeforeUnmount(() => {
         <el-button type="primary" @click="confirmInsertCitation">插入引用</el-button>
       </template>
     </el-dialog>
+
+    <!-- 插入推断/未核实说明弹窗 -->
+    <el-dialog
+      v-model="noteDialogVisible"
+      title="插入推断/未核实说明角标"
+      width="520px"
+      append-to-body
+      class="rich-text-no-drag"
+    >
+      <el-radio-group v-model="noteMode" class="cite-mode-switch">
+        <el-radio-button value="existing" :disabled="availableNotes.length === 0">
+          选择已有说明（{{ availableNotes.length }}）
+        </el-radio-button>
+        <el-radio-button value="new" :disabled="!noteHost">新建说明</el-radio-button>
+      </el-radio-group>
+      <p v-if="!noteHost" style="margin: -4px 0 12px; font-size: 12px; color: #6b7280;">当前环境仅支持插入已有说明，不支持新建。</p>
+
+      <div v-if="noteMode === 'existing'" class="cite-existing-list">
+        <el-select v-model="noteSelectedId" placeholder="选择要引用的说明" filterable class="cite-source-select">
+          <el-option
+            v-for="(item, index) in availableNotes"
+            :key="item.id"
+            :label="getNoteOptionLabel(item, index)"
+            :value="item.id"
+          />
+        </el-select>
+      </div>
+
+      <el-form v-else label-width="80px" size="default">
+        <el-form-item label="类型" required>
+          <el-select v-model="noteDraft.kind">
+            <el-option label="推断" value="inference" />
+            <el-option label="未核实" value="unverified" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="短标签">
+          <el-input v-model="noteDraft.label" placeholder="可选，留空显示 推断/未核实" />
+        </el-form-item>
+        <el-form-item label="说明内容" required>
+          <el-input
+            v-model="noteDraft.content"
+            type="textarea"
+            :rows="4"
+            placeholder="填写推断依据或未核实说明正文（将同步到说明列表）"
+          />
+        </el-form-item>
+        <el-form-item label="关联信源">
+          <el-select v-model="noteDraft.sourceId" clearable filterable placeholder="可选，关联全篇信源">
+            <el-option
+              v-for="(source, index) in availableSources"
+              :key="source.id"
+              :label="`[${index + 1}] ${source.title}`"
+              :value="source.id"
+            />
+          </el-select>
+        </el-form-item>
+      </el-form>
+
+      <template #footer>
+        <el-button @click="noteDialogVisible = false">取消</el-button>
+        <el-button
+          type="primary"
+          :disabled="noteMode === 'existing' ? !noteSelectedId : !noteHost"
+          @click="confirmInsertNote"
+        >
+          插入说明角标
+        </el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -1742,6 +2084,19 @@ onBeforeUnmount(() => {
 .rt-cite-btn:hover {
   color: #2f6bff;
   border-color: #2f6bff;
+}
+
+.rt-cite-btn.is-active {
+  color: #2f6bff;
+  background-color: rgba(47, 107, 255, 0.1);
+  border-color: #2f6bff;
+}
+
+.rt-block-format-buttons {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
 }
 
 .cite-mode-switch {

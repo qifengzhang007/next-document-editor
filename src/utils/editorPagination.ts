@@ -10,9 +10,7 @@ import type {
   ArticlePageChrome,
   ComponentProps,
   ContainerProps,
-  EventStreamProps,
   RichTextProps,
-  SectionHeadingProps,
 } from '../types/article';
 import {
   collectComponentSubtree,
@@ -24,6 +22,7 @@ import {
   resolvePaperDimensions,
 } from './articlePages';
 import { getSourceNumberMap, normalizeCitationHtml } from './citations';
+import { collectArticleNotes, normalizeNoteHtml } from './noteBadges';
 import {
   computeAutoHeightUpdates,
   getComponentLayoutHeight,
@@ -32,7 +31,9 @@ import {
   isAutoHeightComponentType,
   isFlowPlacedChild,
   normalizeContainerHeight,
+  ensureRichTextHeadingAnchorIds,
 } from './layout';
+import { collectDocumentAnchorMap } from './anchors';
 
 /** 页面设置对话框确认后抛出的应用参数 */
 export interface PageSettingsApplyPayload {
@@ -172,23 +173,9 @@ export function resolveDirectFlowTarget(
   };
 }
 
-/** 收集全篇已使用的章节与事件流锚点 ID */
+/** 收集全篇已使用的锚点 ID（与统一锚点索引口径一致：章节/事件流/折叠面板三级/组件根/富文本标题） */
 export function collectAllAnchorIds(pages: ArticlePage[]): Set<string> {
-  const result = new Set<string>();
-  for (const page of pages ?? []) {
-    for (const item of page.components ?? []) {
-      if (item.type === ComponentType.SectionHeading) {
-        const anchor = (item as SectionHeadingProps).anchorId?.trim();
-        if (anchor) result.add(anchor);
-      } else if (item.type === ComponentType.EventStream) {
-        for (const entry of (item as EventStreamProps).items ?? []) {
-          const anchor = entry.anchorId?.trim();
-          if (anchor) result.add(anchor);
-        }
-      }
-    }
-  }
-  return result;
+  return new Set(collectDocumentAnchorMap(pages ?? []).keys());
 }
 
 function applyAutoHeightConvergence(components: ComponentProps[]): void {
@@ -234,11 +221,15 @@ export function buildNormalizedPagesForSave(sourcePages: ArticlePage[]): Article
   const draftPages = deepClone(sourcePages ?? []).map((page) => finalizePage(page, page.components));
   const numberMap = getSourceNumberMap(flattenPageComponents(draftPages));
   const validIds = new Set(numberMap.keys());
+  const notes = collectArticleNotes(flattenPageComponents(draftPages));
   for (const page of draftPages) {
     for (const item of page.components) {
       if (item.type === ComponentType.RichText) {
         const richText = item as RichTextProps;
-        richText.content = normalizeCitationHtml(richText.content, numberMap, validIds);
+        richText.content = ensureRichTextHeadingAnchorIds(
+          normalizeNoteHtml(normalizeCitationHtml(richText.content, numberMap, validIds), notes),
+          richText.id,
+        );
       }
     }
     const root = getPageRootContainer(page);

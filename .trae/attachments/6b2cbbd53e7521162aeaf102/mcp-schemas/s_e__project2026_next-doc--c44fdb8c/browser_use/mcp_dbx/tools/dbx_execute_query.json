@@ -1,0 +1,56 @@
+{
+  "name": "dbx_execute_query",
+  "description": "Execute a SQL query on a database connection (default 100 rows; pass max_rows to return up to 1000 rows; larger values are clamped; MongoDB shell commands and multi-statement scripts routed through the batch executor stay at 100 rows). For backwards compatibility, multi-statement scripts and stored-procedure scripts are routed through the dialect-aware batch executor. This tool can write, so it stays annotated destructive; for read-only queries use dbx_query, which is annotated read-only and rejects writes server-side.",
+  "arguments": {
+    "type": "object",
+    "properties": {
+      "connection_id": {
+        "description": "Unique ID of the DBX connection",
+        "type": "string"
+      },
+      "connection_name": {
+        "description": "Name of the DBX connection",
+        "type": "string"
+      },
+      "database": {
+        "description": "Database name",
+        "type": "string"
+      },
+      "sql": {
+        "description": "SQL query to execute",
+        "type": "string"
+      },
+      "session_id": {
+        "description": "Session ID from dbx_open_session. When set, the query runs on the session's pinned connection, preserving USE/SET and other session state across calls.",
+        "type": "string"
+      },
+      "cell_char_offset": {
+        "description": "Start character offset for every string cell (default 0, max 1000000). Use the next offset reported by a truncated result to slide through a long value; narrow the query to the target row and column first.",
+        "type": "integer",
+        "format": "uint64",
+        "minimum": 0
+      },
+      "cell_char_limit": {
+        "description": "Maximum characters shown in the text content for each string cell (default 200, max 4000). A window is applied only when cell_char_offset or cell_char_limit is set; when both are omitted, string cells are returned in full. This controls text rendering; structuredContent retains the raw query result. Increase for an explicit long-value expansion.",
+        "type": "integer",
+        "format": "uint64",
+        "minimum": 0
+      },
+      "max_rows": {
+        "description": "Maximum rows returned for this call (default 100, max 1000; larger values are clamped). SQL connections only - MongoDB shell commands always return at most 100 rows, and multi-statement scripts routed to the batch executor return at most 100 rows per statement.",
+        "type": "integer",
+        "format": "uint64",
+        "minimum": 0
+      },
+      "timeout_secs": {
+        "description": "Optional per-call timeout in seconds (1 to 3600). Overrides the MCP policy and connection query timeout for this call; 0 (unlimited) is rejected. Read queries are cancelled when the timeout elapses; writes and DDL follow DBX's write-safety policy.",
+        "type": "integer",
+        "format": "uint64",
+        "minimum": 0
+      }
+    },
+    "required": [
+      "sql"
+    ]
+  }
+}

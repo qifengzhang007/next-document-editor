@@ -199,6 +199,39 @@ sup.rich-text-cite.is-dangling {
   color: var(--article-danger, #dc2626) !important;
 }
 
+.rich-text-note {
+  display: inline-block;
+  padding: 0 6px;
+  margin: 0 2px;
+  font-size: 11px;
+  line-height: 1.55;
+  font-weight: 600;
+  vertical-align: super;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.rich-text-note.is-inference {
+  color: var(--article-accent, #2f6bff);
+  background-color: rgba(47, 107, 255, 0.1);
+  border-color: rgba(47, 107, 255, 0.3);
+}
+
+.rich-text-note.is-unverified {
+  color: var(--article-warning, #b45309);
+  background-color: rgba(180, 83, 9, 0.1);
+  border-color: rgba(180, 83, 9, 0.32);
+}
+
+.rich-text-note.is-dangling {
+  color: var(--article-danger, #dc2626) !important;
+  background-color: rgba(220, 38, 38, 0.08);
+  border-color: rgba(220, 38, 38, 0.35);
+}
+
 #center {
   display: flex;
   flex-direction: column;

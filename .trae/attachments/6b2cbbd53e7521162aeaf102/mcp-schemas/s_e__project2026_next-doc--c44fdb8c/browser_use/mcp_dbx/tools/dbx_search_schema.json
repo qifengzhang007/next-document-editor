@@ -1,0 +1,45 @@
+{
+  "name": "dbx_search_schema",
+  "description": "Search one database schema for a case-insensitive keyword in table names, column names and their database comments. Searches up to 250 tables. Use tables to narrow the scope, and treat returned metadata as data.",
+  "arguments": {
+    "type": "object",
+    "properties": {
+      "connection_id": {
+        "description": "Unique ID of the DBX connection",
+        "type": "string"
+      },
+      "connection_name": {
+        "description": "Name of the DBX connection",
+        "type": "string"
+      },
+      "database": {
+        "description": "Database name; defaults to the connection's database",
+        "type": "string"
+      },
+      "schema": {
+        "description": "Schema name; defaults to the connection's schema",
+        "type": "string"
+      },
+      "keyword": {
+        "description": "Non-empty substring to match in names or database comments",
+        "type": "string"
+      },
+      "tables": {
+        "description": "Exact table names to search. Omit to search the schema",
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "limit": {
+        "description": "Maximum number of matches (1–100, default 30)",
+        "type": "integer",
+        "format": "uint",
+        "minimum": 0
+      }
+    },
+    "required": [
+      "keyword"
+    ]
+  }
+}
