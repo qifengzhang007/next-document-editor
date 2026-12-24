@@ -132,6 +132,15 @@ function fitView(): void {
   if (!instance) {
     return;
   }
+  // 预览/缩略图在 CSS transform: scale 下，库的 resetViewSize 取 getBoundingClientRect 会得到缩放后的宽高，
+  // 导致 zoomToFit 与 setCanvasCenter 按缩小后的视口计算；这里改用未缩放的 clientWidth/clientHeight。
+  const logicalWidth = rootRef.value?.clientWidth ?? 0;
+  const logicalHeight = rootRef.value?.clientHeight ?? 0;
+  if (logicalWidth > 0 && logicalHeight > 0) {
+    instance.updateOptions({
+      viewSize: { width: logicalWidth, height: logicalHeight },
+    });
+  }
   instance.moveToCenter();
   if (props.fitToBox === false) {
     return;
