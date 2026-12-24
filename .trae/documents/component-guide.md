@@ -1,6 +1,6 @@
 # 组件功能介绍（Component Guide）
 
-> 本文件按「基础组件 / 关系图」分类介绍项目已集成的 **29 种组件**（基础组件 19 种 + 关系图 10 种，已含 P0 档案卡/章节标题/目录/信源列表与 P1 数字看板/引文卡片），并给出每类组件的功能说明、源码目录与全部属性的代码位置，供 AI 与开发者快速定位。
+> 本文件按「基础与内容组件 / 图表组件 / 关系图组件」分类介绍项目已集成的 **45 种组件**（基础与内容组件 25 种 + 图表组件 10 种 + 关系图组件 10 种），并给出每类组件的功能说明、源码目录与全部属性的代码位置，供 AI 与开发者快速定位。
 >
 > 所有组件属性均以 `src/types/article.ts` 为唯一数据契约；右侧属性编辑面板位于 `src/components/bases/PropertyPanel.vue`；外壳交互与渲染分发位于 `src/components/bases/ComponentRenderer.vue`。
 
@@ -8,7 +8,7 @@
 
 | 内容 | 代码位置 |
 | --- | --- |
-| 组件类型常量 `ComponentType`（29 种） | [src/types/article.ts](../../src/types/article.ts) |
+| 组件类型常量 `ComponentType`（45 种） | [src/types/article.ts](../../src/types/article.ts) |
 | 公共属性 `BaseComponentProps`（含 `parentId`、`flowPlacement`、`flowFullBleed`、`flowSticky`/`flowStickyTop`） | [src/types/article.ts](../../src/types/article.ts) |
 | 组件属性联合类型 `ComponentProps` | [src/types/article.ts](../../src/types/article.ts) |
 | 外壳渲染、流式/绝对定位分发 `ComponentRenderer.vue` | [src/components/bases/ComponentRenderer.vue](../../src/components/bases/ComponentRenderer.vue) |
@@ -22,7 +22,7 @@
 
 ---
 
-## 一、基础组件（19 种）
+## 一、基础与内容组件（25 种）
 
 ### 1、页面容器组件（Container）
 
@@ -242,7 +242,62 @@
 
 ---
 
-## 二、关系图组件（10 种）
+### 20、代码块组件（CodeBlock）（P0 新增）
+
+- **基本功能**：展示技术文档、配置片段、接口示例；使用 `highlight.js` 按需注册常用语言（plaintext/javascript/typescript/json/html/css/bash/python/sql/java/go/rust/yaml/markdown）进行语法高亮；支持标题、语言标识、行号、自动换行、深色/浅色主题、字号、复制代码按钮（`.export-hide`）；自动高度。
+- **所在目录**：[src/components/bases/CodeBlockComponent.vue](../../src/components/bases/CodeBlockComponent.vue)
+- **属性面板**：`PropertyPanel.vue` 的 `代码块属性` 分组（`codeBlockComponent`）。
+
+### 21、提示标注卡组件（Callout）（P0 新增）
+
+- **基本功能**：提示、建议、注意、警告、结论等强调信息；纯 CSS 卡片，支持 `variant`（info/tip/warning/danger/success）、标题、正文换行、图标开关、强调色覆盖；自动高度，可嵌入富文本混排白名单。
+- **所在目录**：[src/components/bases/CalloutComponent.vue](../../src/components/bases/CalloutComponent.vue)
+- **属性面板**：`PropertyPanel.vue` 的 `提示标注卡属性` 分组（`calloutComponent`）。
+
+### 22、折叠面板组件（Accordion）（P0 新增）
+
+- **基本功能**：常见问题、补充说明、长详情收纳；支持条目增删改、默认展开首项、允许多项展开、`card/plain/separator` 样式、强调色；内容 DOM 常驻并沿用 `.is-collapsed` + `.export-hide` 约定，导出长图/打印自动展开全部条目；自动高度，可嵌入富文本混排白名单。
+- **所在目录**：[src/components/bases/AccordionComponent.vue](../../src/components/bases/AccordionComponent.vue)
+- **属性面板**：`PropertyPanel.vue` 的 `折叠面板属性` 分组（`accordionComponent`）。
+
+### 23、图片画廊组件（ImageGallery）（P0 新增）
+
+- **基本功能**：多图现场、产品图集、证据截图组；支持图片增删、图注/版权/来源链接、列数（auto/2/3/4）、间距、图片比例（auto/1:1/4:3/3:4/16:9）、圆角、图注显示与对齐；自动高度。
+- **所在目录**：[src/components/bases/ImageGalleryComponent.vue](../../src/components/bases/ImageGalleryComponent.vue)
+- **属性面板**：`PropertyPanel.vue` 的 `图片画廊属性` 分组（`imageGalleryComponent`）。
+
+### 24、音频组件（Audio）（P0 新增）
+
+- **基本功能**：采访录音、播客片段、现场声音；支持网络音频 URL 或本地音频（≤2.5MB DataURL）、标题、讲述人/来源、封面图、说明文字、控制条/自动播放/循环播放；原生 `<audio>` 在导出/打印时隐藏（`.export-hide`），保留封面与文字说明；自动高度，可嵌入富文本混排白名单。
+- **所在目录**：[src/components/bases/AudioComponent.vue](../../src/components/bases/AudioComponent.vue)
+- **属性面板**：`PropertyPanel.vue` 的 `音频属性` 分组（`audioComponent`）。
+
+### 25、封面头图组件（Cover）（P0 新增）
+
+- **基本功能**：文档首页、专题头图、演示封面；支持眉题/主标题/副标题/元信息、背景图片、`image/gradient/minimal` 三种样式、遮罩透明度、左右/居中对齐、强调色；固定高度（默认 360）。
+- **所在目录**：[src/components/bases/CoverComponent.vue](../../src/components/bases/CoverComponent.vue)
+- **属性面板**：`PropertyPanel.vue` 的 `封面头图属性` 分组（`coverComponent`）。
+
+## 二、图表组件（10 种）
+
+> 统一由 [ChartComponent.vue](../../src/components/bases/ChartComponent.vue) 渲染，基于 `echarts@6` 按需注册图表与组件（Canvas 渲染、关闭动画以保证导出稳定），组件在 `ComponentRenderer.vue` 中异步加载；公共类型为 `ChartProps`（[src/types/article.ts](../../src/types/article.ts)），属性面板为 `图表属性` 分组。图表为固定高度组件（默认 360，建议 320–420）。
+
+| 组件 | type | 说明与关键字段 |
+| --- | --- | --- |
+| 折线图 | `lineChart` | `categories` 类目 + 多 `series` 数值；`smooth` 平滑曲线、`showLabel` 数据标签、`showGrid` 网格线、`showLegend` 图例 |
+| 柱状图 | `barChart` | 多系列类目对比；`horizontal` 横向柱状、`stacked` 堆叠 |
+| 面积图 | `areaChart` | 折线 + 面积填充；`smooth`、`stacked`、`showLabel` |
+| K线图 | `candlestickChart` | `categories` 日期 + `ohlc` 数组（每项 `[开盘, 收盘, 最低, 最高]`） |
+| 矩形面积图 | `treemapChart` | 矩形树图；`categories` 条目名 + `series[0].data` 数值；`treemapShowBreadcrumb` 面包屑 |
+| 饼状图 | `pieChart` | `categories` 条目名 + `series[0].data` 数值；`donut` 环形、`showLabel` 百分比标签 |
+| 雷达图 | `radarChart` | `categories` 维度 + 多 `series` 数值；`showGrid` 分区底色、`showLegend` |
+| 仪表盘 | `gaugeChart` | `categories[0]` 指标名 + `series[0].data[0]` 当前值；`gaugeMin`/`gaugeMax`/`unit` |
+| 矩阵坐标图 | `matrixChart` | `categories` X 类目 + `yCategories` Y 类目 + `series[0].data` 行优先数值；矩阵单元格热力着色与数值标签 |
+| 象形柱图 | `pictorialBarChart` | `categories` + `series[0].data`；`pictorialSymbol`（roundRect/circle/rect/triangle/diamond/pin）、`pictorialSymbolSize` |
+
+> 通用字段：`title`、`subtitle`、`unit`、`showLegend`、`showLabel`、`showGrid`、`showTooltip`、`colorPalette`（逗号分隔色值）、`accentColor`。图表渲染组件为固定高度，不加入 `AUTO_HEIGHT_COMPONENT_TYPES`。
+
+## 三、关系图组件（10 种）
 
 > 关系图组件统一位于 `src/components/relations/`，共用关系图数据结构（`RelationGraphNode` / `RelationGraphLine` / `RelationGraphGroup` / `RelationGraphBaseProps`，见 [src/types/article.ts#L396-L469](../../src/types/article.ts#L396-L469)）与公共属性面板「关系图属性」（[PropertyPanel.vue#L2929-L4164](../../src/components/bases/PropertyPanel.vue#L2929-L4164)）。  
 > 公共节点/连线/分组编辑区：[PropertyPanel.vue#L2932-L3394](../../src/components/bases/PropertyPanel.vue#L2932-L3394)；恢复示例数据位于 [PropertyPanel.vue#L1015](../../src/components/bases/PropertyPanel.vue#L1015)。  
@@ -365,7 +420,14 @@
   - 渲染组件：[EventOpinionGraph.vue](../../src/components/relations/EventOpinionGraph.vue)
   - 组件库入口 / 工厂：[ArticleEditor.vue#L180](../../src/views/ArticleEditor.vue#L180) / [L217](../../src/views/ArticleEditor.vue#L217)
 
-## 三、编辑器辅助能力（P2）
+## 四、编辑器辅助能力（P0 增强 + P2）
+
+- **P0 编辑器增强**：
+  - 列表页支持标题/创建者关键词搜索（与状态筛选组合、自动重置页码）；
+  - 左侧组件库支持当前分类关键词搜索过滤，新增「图表库」分类；
+  - 富文本工具栏新增斜体、下划线、无序/有序列表、插入链接；
+  - 编辑器快捷键：`Delete/Backspace` 删除选中组件、`Ctrl/Cmd+C` 复制组件、`Ctrl/Cmd+V` 粘贴组件、`Ctrl/Cmd+S` 保存、`Ctrl/Cmd+P` 打开预览；输入框/文本域/富文本编辑区聚焦时不拦截原生快捷键。
+
 
 - **撤销 / 重做（Undo/Redo，P2-5）**：
   - 编辑器右上角提供撤销（`↶`）与重做（`↷`）图标按钮（无可撤销/重做步骤时禁用）。

@@ -141,6 +141,7 @@ export function buildAiAgentPrompt(brief: AiCreationBrief): string {
   const autoHeightList = AUTO_HEIGHT_COMPONENT_TYPES.join(' / ');
   const embedWhitelist = EMBEDDABLE_RICH_TEXT_TYPES.join(' / ');
   const allTypes = Object.values(ComponentType).join('、');
+  const allTypeCount = Object.values(ComponentType).length;
 
   return [
     '你是「事件与人物深度研究 + 可视化长文/演示文稿架构师」智能体。请在当前环境完成真实联网检索、交叉核验、信息去重分类，最终输出可直接被本系统 NextDocCreator 导入的多页文章纯 JSON。',
@@ -222,13 +223,13 @@ export function buildAiAgentPrompt(brief: AiCreationBrief): string {
     '1. 首选流式长文 layoutMode:"flow" 而非绝对定位海报：流式按 components 数组顺序自上而下排列，不需要你推算文字像素高度，不会文字重叠。每页恰好 1 个顶层根容器（type:"container"，不设 parentId、不设 flowPlacement），建议根容器配置：layoutMode:"flow"、flowDirection:"vertical"、flowGap:24（20–24 之间）、flowStackOnNarrow:true、width 为纸张宽度、minWidth 与 width 相同、minHeight 为纸张高度、height:0、padding 按纸张（A4 约 56，16:9 约 40–48，mobile 约 20–24）。',
     '2. 扁平 components + 显式 parentId：每页 components 是扁平数组，必须同时包含根容器自身与归属于它的所有子组件（含嵌套子容器的后代，不要再往对象里塞 children 字段）。所有非根组件必须显式写 "parentId": "所属容器的id"，严禁把子组件只放 components 里不写 parentId（会变成画布顶层散件），严禁跨页 parentId（parentId 只能指向本页 components 内的 container 组件 id），严禁自引用或循环 parentId。',
     '3. flow 子组件通用写法：设 "flowPlacement":"flow"，垂直 margin 归零（"margin":{"top":0,"right":0,"bottom":0,"left":0}），组件间距统一由父容器 flowGap 控制，不要给 flow 子组件写上下 margin 或左右大 margin（如需左右留白可在卡片 padding 内处理）。"zIndex" 取父容器 zIndex+1（根 zIndex=1 时子组件 zIndex=2）。组件 width 建议设为父容器内容宽（约等于父容器 width − 左右 padding；嵌套子容器内同理），渲染受 maxWidth:100% 约束。',
-    `4. 自动高度组件（设 "height":0，可同时写 "autoHeight":0 或省略 autoHeight 让其自动测量）共 ${AUTO_HEIGHT_COMPONENT_TYPES.length} 种：${autoHeightList}。另外纵向 flow 的 container 容器也写 height:0 随文档流自然撑开（合计 14 类 height:0 场景）。非自动高度组件（text/image/video/connectionLine/qrcode 以及各关系图等）必须给合理固定的 height（px 数字），例如 image 300–420、video 360、关系图 480–620。`,
+    `4. 自动高度组件（设 "height":0，可同时写 "autoHeight":0 或省略 autoHeight 让其自动测量）共 ${AUTO_HEIGHT_COMPONENT_TYPES.length} 种：${autoHeightList}。另外纵向 flow 的 container 容器也写 height:0 随文档流自然撑开（合计 ${AUTO_HEIGHT_COMPONENT_TYPES.length + 1} 类 height:0 场景）。非自动高度组件（text/image/video/connectionLine/qrcode、各图表组件、cover 封面头图、各关系图等）必须给合理固定的 height（px 数字），例如 image 300–420、video 360、图表 320–420、cover 300–420、关系图 480–620。`,
     '5. 局部多栏并排（双栏/多栏卡片）：不要在 flow 里嵌套 layoutMode:"absolute" 子容器！而是在纵向 flow 里放一个嵌套横向 flow 子容器（它本身也是 page.components 中的一项，parentId 指向外层根容器）：layoutMode:"flow"、flowDirection:"horizontal"、flowGap:20（16–24）、flowStackOnNarrow:true、backgroundColor:"transparent"、borderWidth:0、padding:{top:0,right:0,bottom:0,left:0}、height:0、minHeight:200、width 为外层内容宽。再把并排的卡片（如左 profileCard、右 quoteCard/小 richText）的 parentId 设为该横向子容器的 id，横向流里各子项的 width 作为 flex 权重按比例分配宽度（例如左右等宽都给 300 或左 2 右 1 权重思路下用 400/200 等比例数值），系统会自动按比例分配并受窄屏堆叠保护。',
     '6. ID 与 anchorId 唯一性：组件 id 格式 "组件type_UUID"（如 richText_3f8a1b2c-1111-4222-8333-abcdefabcdef、container_、statGrid_ 等），含 RichText.embeds 内嵌组件在内全文档所有组件 id 绝不重复；页 id 格式 page_UUID 唯一；子条目 id 用 source_UUID（信源）、node_UUID（时间线/关系图节点）、line_UUID（连线）、stat_UUID（指标）、row_UUID（行）/cell_UUID（表格单元格）/column_UUID（表格列）、col_UUID（对照板列）/section_UUID（对照板分区）/field_UUID（档案字段）/item_UUID（事件流条目）/category_UUID（事件流分类）/icon_UUID（图标）等带前缀字符串。所有 anchorId（尤其 sectionHeading.anchorId 及任何显式 anchorId）全文档唯一且只能包含英文字母、数字、下划线、连字符（正则 ^[A-Za-z0-9_-]+$），推荐 sec-01、sec-02、sec-03… 递增命名。',
     '7. 仅当明确做短篇幅固定海报才用根容器 layoutMode:"absolute"（本任务非必要不用）：此时子组件 x/y 采用相对画布内容盒的统一坐标口径而非纯局部 left/top——渲染 left ≈ child.x − (parent.x + parent.margin.left + borderWidth + padding.left)。例如 parent 在 (60,80)、margin 归零、padding 40，想让子项距容器内边缘左 40 上 120，则 child.x 约写 60+40=100、child.y 约写 80+120=200（margin 归零），非自动高度组件必须给准确 height，自动高度组件 height:0 按自然高度渲染；所有子组件仍显式写 parentId。',
     '',
-    `六、完整 29 种组件清单与选型决策（type 必须严格取自以下值：${allTypes}）`,
-    'A. 通用与内容组件（19 种）：',
+    `六、完整 ${allTypeCount} 种组件清单与选型决策（type 必须严格取自以下值：${allTypes}）`,
+    'A. 通用与内容组件（25 种）：',
     '1. container 页面容器/分组子容器：仅用于页面根容器或 flow 分组/多栏容器，不直接填文字（文字用子组件）。',
     '2. richText 富文本（首选正文载体）：长段叙述、背景分析、段落论点、图文混排。字段 { content:"<p>HTML</p>", embeds:[] }，height:0。支持安全标签 p/div/span/h3/h4/strong/em/u/s/br/hr/ul/ol/li/blockquote/a/img/table/thead/tbody/tr/th/td，内联样式 style 支持 font-size/color/font-weight/text-align/line-height 等；禁止 script/style 标签、iframe、form、on* 事件属性与 javascript: 链接。',
     '3. sectionHeading 章节标题：章节切分。字段 { level:2|3, title:"章节名", index:"01", englishLabel:"", intro:"可选导语", anchorId:"sec-01", divider:true, accentColor:"" }，height:0。主章节用 level:2，子节用 level:3。',
@@ -248,6 +249,25 @@ export function buildAiAgentPrompt(brief: AiCreationBrief): string {
     '17. qrcode 二维码：放置官方原文/报告链接扫码入口。字段 { url:"https://真实链接", size:128, color:"#000000", bgColor:"#FFFFFF", caption:"扫码查看原文" }，固定 height（如 160，含 caption 略高）。',
     '18. iconAggregation 图标聚合：多机构/多平台 Logo 组合（也可展示名称标签）。字段 { icons:[{id:"icon_UUID",src:"图标URL或空",link:"https://官网或空",name:"机构名",bgColor:"#E5E7EB",textColor:"#1F2937"}], overlapRatio:0.3, iconSize:48, shape:"circle"|"rounded"|"rect", showLabel:true, labelPosition:"bottom" }，height:0（showLabel=true 时自适应）。',
     '19. connectionLine 连接线：流程或版式中的分隔/指向线。字段 { direction:"horizontal"|"vertical", lineWidth:2, color:"#9aa7c7", startArrow:false, endArrow:true, arrowStyle:"solid", lineShape:"straight", lineDashed:false, label:"可选连线标签" }，width/height 给明确像素。',
+    '20. codeBlock 代码块：技术文档、配置片段、接口示例。字段 { code:"代码文本（换行用\\n）", language:"plaintext"|"javascript"|"typescript"|"json"|"html"|"css"|"bash"|"python"|"sql"|"java"|"go"|"rust"|"yaml"|"markdown", title:"可选标题", showLineNumbers:true, wrapLines:false, theme:"dark"|"light", fontSize:13 }，height:0。',
+    '21. callout 提示标注卡：提示、注意、警告、结论、编者按。字段 { variant:"info"|"tip"|"warning"|"danger"|"success", title:"可选标题", content:"正文（支持\\n换行）", showIcon:true, accentColor:"" }，height:0。',
+    '22. accordion 折叠面板/FAQ：常见问题、补充说明、长详情收纳。字段 { items:[{ id:"acc_UUID", title:"条目标题", content:"条目内容" }], defaultOpenFirst:true, allowMultiple:false, variant:"card"|"plain"|"separator", accentColor:"" }，height:0。',
+    '23. imageGallery 图片画廊：多图现场、产品图集、证据截图组。字段 { items:[{ id:"img_UUID", src:"https 图片URL", caption:"图注", credit:"版权/摄影方", sourceUrl:"来源链接" }], columns:"auto"|2|3|4, gap:12, aspectRatio:"auto"|"1:1"|"4:3"|"3:4"|"16:9", imageRadius:10, showCaption:true, captionAlign:"left"|"center" }，height:0。',
+    '24. audio 音频：采访录音、播客片段、现场声音。字段 { src:"https 音频URL", title:"音频标题", artist:"讲述人/来源", cover:"封面图URL或空", caption:"可选说明", autoplay:false, controls:true, loop:false }，height:0。',
+    '25. cover 封面/文档头图：文档首页、专题头图、演示封面。字段 { eyebrow:"眉题/栏目标签", title:"主标题", subtitle:"副标题/导语", meta:"作者/日期", backgroundImage:"背景图URL或空", variant:"image"|"gradient"|"minimal", overlayOpacity:0.45, align:"left"|"center", accentColor:"" }，固定 height（如 360）。',
+    '',
+    'C. 10 种图表组件（type 为下列固定值，统一字段结构，固定 height 如 360）：',
+    '   - 字段：{ chartType:"由组件类型决定", title:"可选标题", subtitle:"可选副标题", unit:"数值单位（如 万/%/人）", categories:["类目1","类目2"], yCategories:["矩阵行类目"], series:[{ id:"series_UUID", name:"系列名", data:[数值数组] }], ohlc:[[开盘,收盘,最低,最高]], showLegend:true, showLabel:false, showGrid:true, showTooltip:true, smooth:true, horizontal:false, stacked:false, donut:false, gaugeMin:0, gaugeMax:100, pictorialSymbol:"roundRect"|"circle"|"rect"|"triangle"|"diamond"|"pin", pictorialSymbolSize:18, treemapShowBreadcrumb:false, colorPalette:"", accentColor:"" }。',
+    '   1. lineChart 折线图：趋势变化、多系列对比。',
+    '   2. barChart 柱状图：类目对比、排名（horizontal:true 可横向）。',
+    '   3. areaChart 面积图：趋势与累计量（stacked:true 可堆叠）。',
+    '   4. candlestickChart K线图：股票/价格波动，ohlc 与 categories 一一对应。',
+    '   5. treemapChart 矩形面积图（矩形树图）：占比与层级，categories 为条目名、series[0].data 为对应数值。',
+    '   6. pieChart 饼状图：占比结构，categories 为条目名、series[0].data 为对应数值，donut:true 为环形。',
+    '   7. radarChart 雷达图：多维能力对比，categories 为维度名、各系列 data 与维度一一对应。',
+    '   8. gaugeChart 仪表盘：单值完成率/评分，categories[0] 为指标名、series[0].data[0] 为当前值，配 gaugeMin/gaugeMax/unit。',
+    '   9. matrixChart 矩阵坐标图：矩阵/热力对比，categories 为 X 类目、yCategories 为 Y 类目、series[0].data 按行优先展开。',
+    '   10. pictorialBarChart 象形柱图：带图形符号的柱状对比，配 pictorialSymbol/pictorialSymbolSize。',
     '',
     'B. 10 种关系图组件（type 属于以下列表时 nodes/lines 均为扁平对象数组；节点统一用 { id:"node_UUID", text:"节点名", subtitle:"副标题/身份", color:"#2f6bff", borderColor:"", icon:"头像URL或空", description:"描述", level:0, groupId:"所属分组id或空", tags:[], fontColor:"", backgroundColor:"" }，lines 用 { id:"line_UUID", from:"起始节点id", to:"目标节点id", text:"关系标签（如 持股51% / 父子 / 反对）", color:"", width:2, dashed:false, startArrow:false, endArrow:true }；关系图必须给非零固定 height 如 520–620，width 设为内容宽，fitToBox:true，showControls 可 true，layoutMode 通常 "auto"（树形固定布局类型可沿用工厂习惯或设 auto））：',
     '1. personRelationGraph 人物关系图：人物之间多样的社会关系、亲缘/师承/商业往来总览（自由网状关系，曲线/直线）。',
@@ -262,7 +282,7 @@ export function buildAiAgentPrompt(brief: AiCreationBrief): string {
     '10. eventOpinionGraph 事件观点关系图：中心一个核心事件（rootId 指向中心节点）+ 周边各利益相关方/不同阵营观点卡及带立场标签的箭头（谁支持/质疑/回应了这一事件）——舆情立场图谱首选。',
     '',
     `七、富文本嵌入（RichText.embeds）白名单与锚点规则（极易出错，严格遵守）`,
-    `1. 嵌入白名单仅 7 种类型：${embedWhitelist}。严禁把 richText、table、statGrid、sourceList、profileCard、关系图等放进 embeds！（数字看板、表格、关系图请直接作为页面级组件放在外层容器里。）`,
+    `1. 嵌入白名单仅 ${EMBEDDABLE_RICH_TEXT_TYPES.length} 种类型：${embedWhitelist}。严禁把 richText、table、statGrid、sourceList、profileCard、图表、关系图等放进 embeds！（数字看板、表格、图表、关系图请直接作为页面级组件放在外层容器里。）`,
     '2. 嵌入组件数据存放在所属 RichText 组件的 embeds 数组中，不要重复放进 page.components 顶层列表（否则会在页面上额外再渲染一次）；嵌入组件本身不要写 parentId（或留空），并携带混排布局 "richTextLayout":{"wrapMode":"avoid"|"around","floatSide":"left"|"right","blockAlign":"left"|"center"|"right"}（环绕 around 建议 floatSide:left/right 且 width 约 260–340；整行避让 avoid 是默认推荐）。',
     `3. 正文占位锚点：在 RichText.content 需要插入该嵌入组件的位置写空 span 锚点：<span class="${RICH_TEXT_ANCHOR_CLASS}" data-embed-id="嵌入组件的id" contenteditable="false"></span>（class 固定为 ${RICH_TEXT_ANCHOR_CLASS}，span 内为空，不要自己往 span 里塞内容或图片）。锚点的 data-embed-id 必须与 embeds 数组里某个嵌入组件的 id 完全一致且一一对应；embeds 里有几个组件，content 里就应有对应个数的 data-embed-id 锚点（不需要混排锚点的普通正文段落不受限）。`,
     '',
@@ -281,12 +301,12 @@ export function buildAiAgentPrompt(brief: AiCreationBrief): string {
     '1. JSON 可被 JSON.parse 直接解析：首字符是 {、尾字符是 }，无 Markdown 围栏、无解释文字、无注释、无尾逗号、字符串内双引号已转义。',
     '2. 顶层 schemaVersion===2、title 非空、status:"pending_review"、origin:"ai"；pages 非空且页数符合期望范围（或内容逻辑），每页 id（page_...）唯一、paperPreset/orientation 全篇统一合法。',
     '3. 每页 components 包含且仅包含 1 个无 parentId 的顶层根容器（type:"container"），且 page.containerConfig 为该根容器的完整深拷贝；其余所有子组件 parentId 均指向本页某个 container 的 id（无跨页 parentId、无自引用、无环、无指向非容器）。',
-    '4. 全文档所有组件 id（含 RichText.embeds 内组件）互不重复且符合 组件type_UUID；组件 type 全部在 29 种白名单内（不含任何臆造类型名）；所有 x/y/width/height/zIndex 及 margin/padding 四方向值都是有限数字。',
-    '5. 流式子组件均有 flowPlacement:"flow"、垂直 margin 为 0；13 种自动高度组件 height:0（flow 根容器也 height:0），非自动高度组件给了合理固定 height；多栏使用横向 flow 子容器而非 absolute 子容器。',
+    `4. 全文档所有组件 id（含 RichText.embeds 内组件）互不重复且符合 组件type_UUID；组件 type 全部在 ${allTypeCount} 种白名单内（不含任何臆造类型名）；所有 x/y/width/height/zIndex 及 margin/padding 四方向值都是有限数字。`,
+    `5. 流式子组件均有 flowPlacement:"flow"、垂直 margin 为 0；${AUTO_HEIGHT_COMPONENT_TYPES.length} 种自动高度组件 height:0（flow 根容器也 height:0），非自动高度组件给了合理固定 height；多栏使用横向 flow 子容器而非 absolute 子容器。`,
     '6. 所有 sectionHeading 的 anchorId（及任何显式 anchorId）非空、全文档唯一且只含 [A-Za-z0-9_-]。',
     '7. 全文至少包含 1 个 sourceList，信源总数满足 minSources 要求；所有 SourceItem.id 全文档非空唯一，url 均为真实检索到的链接；每个 SourceItem.verificationStatus 已按 confirmed/reported/disputed/unverified 如实标注，传闻与争议显著标注（timeline status:"rumor"/"unverified"）。',
     '8. 正文每个 <sup class="rich-text-cite" data-cite-id="..." contenteditable="false">[n]</sup> 的 data-cite-id 都能在 SourceList.items[].id 中找到（0 断链），引用上标放在对应事实/数字/引语之后；严禁编造事实、数字、引语或 URL。',
-    '9. 富文本 content 无 script/style 标签、无 iframe/form、无 on* 事件属性、无 javascript: 链接；所有图片/视频/链接字段无 javascript:/vbscript: 协议；若使用富文本嵌入，仅用 7 种白名单类型，嵌入组件仅在 embeds 中，且每个 embed 在正文有对应 data-embed-id 锚点（或明确知晓锚点数量对应关系）。',
+    `9. 富文本 content 无 script/style 标签、无 iframe/form、无 on* 事件属性、无 javascript: 链接；所有图片/视频/链接字段无 javascript:/vbscript: 协议；若使用富文本嵌入，仅用 ${EMBEDDABLE_RICH_TEXT_TYPES.length} 种白名单类型，嵌入组件仅在 embeds 中，且每个 embed 在正文有对应 data-embed-id 锚点（或明确知晓锚点数量对应关系）。`,
     '10. 各页根容器 theme 8 色令牌一致，组件 accentColor 大多留空跟随主题；排版整洁，无大段重复内容。',
   ].join('\n');
 }
@@ -309,13 +329,13 @@ export function buildArticleJsonSchema(): Record<string, unknown> {
     required: ['id', 'type'],
     additionalProperties: true,
     description:
-      '组件通用结构。id 全文档唯一（建议 type_UUID，含 RichText.embeds 内嵌组件）；type 限 29 种。所有非根组件必须写 parentId 指向本页某 container.id（禁止跨页/自引用/循环）。flow 子组件写 flowPlacement="flow"、垂直 margin=0；自动高度组件（richText/table/eventStream/comparisonBoard/socialPostCard/timeline/profileCard/sectionHeading/toc/sourceList/statGrid/quoteCard/iconAggregation）与 flow 容器 height 写 0，非自动高度组件写准确像素高度。content 对 richText 为 HTML 正文（引用写 <sup class="rich-text-cite" data-cite-id="sourceId" contenteditable="false">[n]</sup>），对 text/socialPostCard 为文本。embeds 仅允许 image/video/timeline/connectionLine/qrcode/iconAggregation/quoteCard。',
+      '组件通用结构。id 全文档唯一（建议 type_UUID，含 RichText.embeds 内嵌组件）；type 限全部组件白名单。所有非根组件必须写 parentId 指向本页某 container.id（禁止跨页/自引用/循环）。flow 子组件写 flowPlacement="flow"、垂直 margin=0；自动高度组件与 flow 容器 height 写 0，非自动高度组件（图片/视频/图表/封面/关系图等）写准确像素高度。content 对 richText 为 HTML 正文（引用写 <sup class="rich-text-cite" data-cite-id="sourceId" contenteditable="false">[n]</sup>），对 text/socialPostCard 为文本。embeds 仅允许白名单类型。',
     properties: {
       id: { type: 'string', minLength: 1, description: '全局唯一组件 ID（type_UUID）' },
       type: {
         type: 'string',
         enum: Object.values(ComponentType),
-        description: '29 种组件类型之一',
+        description: '组件白名单类型之一',
       },
       name: { type: 'string' },
       parentId: {
@@ -343,7 +363,7 @@ export function buildArticleJsonSchema(): Record<string, unknown> {
       },
       embeds: {
         type: 'array',
-        description: 'RichText 内嵌组件数组（仅 7 种白名单类型，组件 id 与正文 data-embed-id 锚点对应）',
+        description: `RichText 内嵌组件数组（仅 ${EMBEDDABLE_RICH_TEXT_TYPES.length} 种白名单类型，组件 id 与正文 data-embed-id 锚点对应）`,
         items: { type: 'object', required: ['id', 'type'] },
       },
       items: { type: 'array', description: 'statGrid / sourceList / eventStream 等的条目数组' },

@@ -5,25 +5,39 @@ import { useRoute, useRouter } from 'vue-router';
 import { v4 as uuidv4 } from 'uuid';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import {
+  Aim,
   ArrowDown,
   Avatar,
   Box,
   Brush,
+  ChatLineSquare,
   Check,
   Collection,
   Connection,
+  DataAnalysis,
+  DataBoard,
+  DataLine,
   Document,
   EditPen,
   Folder,
   Grid,
+  Headset,
+  Histogram,
   MagicStick,
   MoreFilled,
+  Odometer,
   OfficeBuilding,
+  Operation,
   Picture,
+  PictureFilled,
+  PieChart,
+  Postcard,
   RefreshLeft,
   RefreshRight,
   Share,
+  Tickets,
   Timer,
+  TrendCharts,
   User,
   VideoCamera,
   View,
@@ -34,23 +48,38 @@ import {
   ComponentType,
   DEFAULT_ARTICLE_PAGE_CHROME,
   PagePaperPreset,
+  createDefaultAccordionProps,
+  createDefaultAreaChartProps,
+  createDefaultAudioProps,
+  createDefaultBarChartProps,
+  createDefaultCalloutProps,
+  createDefaultCandlestickChartProps,
+  createDefaultCodeBlockProps,
   createDefaultComparisonBoardProps,
   createDefaultConnectionLineProps,
   createDefaultContainerProps,
+  createDefaultCoverProps,
   createDefaultEventOpinionGraphProps,
   createDefaultEventStreamProps,
   createDefaultFamilyTreeProps,
+  createDefaultGaugeChartProps,
   createDefaultHandDrawnRelationGraphProps,
   createDefaultHorizontalHierarchyProps,
   createDefaultIconAggregationProps,
+  createDefaultImageGalleryProps,
   createDefaultImageProps,
+  createDefaultLineChartProps,
+  createDefaultMatrixChartProps,
   createDefaultMindMapProps,
   createDefaultOrgRelationGraphProps,
+  createDefaultPictorialBarChartProps,
+  createDefaultPieChartProps,
   createDefaultProfileCardProps,
   createDefaultProfileGroupGraphProps,
   createDefaultPersonMultiRelationProps,
   createDefaultPersonRelationGraphProps,
   createDefaultQRCodeProps,
+  createDefaultRadarChartProps,
   createDefaultRichTextProps,
   createDefaultSectionHeadingProps,
   createDefaultSocialPostCardProps,
@@ -61,6 +90,7 @@ import {
   createDefaultTextProps,
   createDefaultTimelineProps,
   createDefaultTocProps,
+  createDefaultTreemapChartProps,
   createDefaultTreeRelationProps,
   createDefaultVideoProps,
 } from '../types/article';
@@ -82,10 +112,12 @@ import { StorageQuotaError, generateArticleId, getArticleById, saveArticle } fro
 import { normalizeArticle } from '../utils/articleValidation';
 import {
   clonePageWithNewIds,
+  collectComponentSubtree,
   createArticlePage,
   flattenPageComponents,
   getPageContentMinHeight,
   getPagePreviewWidth,
+  remapClonedComponents,
   resolvePaperDimensions,
 } from '../utils/articlePages';
 import { buildStatusTransition, getArticleStatusMeta } from '../utils/articleWorkflow';
@@ -147,7 +179,7 @@ import { COMPONENT_PREVIEW_MAP } from '../config/componentPreviews';
 const DEFAULT_CREATOR = '当前用户';
 
 /** 左侧组件分类 */
-type ComponentCategoryKey = 'basic' | 'relation' | 'extended';
+type ComponentCategoryKey = 'basic' | 'chart' | 'relation' | 'extended';
 
 interface ComponentCategoryItem {
   key: ComponentCategoryKey;
@@ -158,6 +190,7 @@ interface ComponentCategoryItem {
 /** 左侧组件分类导航 */
 const componentCategories: ComponentCategoryItem[] = [
   { key: 'basic', label: '基础组件', icon: Grid },
+  { key: 'chart', label: '图表库', icon: TrendCharts },
   { key: 'relation', label: '关系图', icon: Share },
   { key: 'extended', label: '扩展组件', icon: Box },
 ];
@@ -243,6 +276,26 @@ const componentLibrary: ComponentLibraryItem[] = [
   { type: ComponentType.SourceList, label: '信源列表', icon: Collection },
   { type: ComponentType.StatGrid, label: '数字看板', icon: Grid },
   { type: ComponentType.QuoteCard, label: '引文卡片', icon: Document },
+  { type: ComponentType.CodeBlock, label: '代码块', icon: Tickets },
+  { type: ComponentType.Callout, label: '提示标注卡', icon: ChatLineSquare },
+  { type: ComponentType.Accordion, label: '折叠面板', icon: Operation },
+  { type: ComponentType.ImageGallery, label: '图片画廊', icon: PictureFilled },
+  { type: ComponentType.Audio, label: '音频', icon: Headset },
+  { type: ComponentType.Cover, label: '封面头图', icon: Postcard },
+];
+
+/** 图表库（10 种常用 ECharts 图表） */
+const chartLibrary: ComponentLibraryItem[] = [
+  { type: ComponentType.LineChart, label: '折线图', icon: TrendCharts },
+  { type: ComponentType.BarChart, label: '柱状图', icon: Histogram },
+  { type: ComponentType.AreaChart, label: '面积图', icon: DataLine },
+  { type: ComponentType.CandlestickChart, label: 'K线图', icon: DataAnalysis },
+  { type: ComponentType.TreemapChart, label: '矩形面积图', icon: Grid },
+  { type: ComponentType.PieChart, label: '饼状图', icon: PieChart },
+  { type: ComponentType.RadarChart, label: '雷达图', icon: Aim },
+  { type: ComponentType.GaugeChart, label: '仪表盘', icon: Odometer },
+  { type: ComponentType.MatrixChart, label: '矩阵坐标图', icon: DataBoard },
+  { type: ComponentType.PictorialBarChart, label: '象形柱图', icon: Histogram },
 ];
 
 /** 关系图组件库 */
@@ -259,15 +312,37 @@ const relationGraphLibrary: ComponentLibraryItem[] = [
   { type: ComponentType.EventOpinionGraph, label: '事件观点关系图', icon: User },
 ];
 
-/** 当前分类展示的组件库列表 */
-const activeComponentLibrary = computed<ComponentLibraryItem[]>(() =>
-  activeCategory.value === 'relation' ? relationGraphLibrary : componentLibrary,
+/** 组件库搜索关键词 */
+const libraryKeyword = ref('');
+
+/** 当前分类的完整组件库列表 */
+const currentComponentLibrary = computed<ComponentLibraryItem[]>(() => {
+  if (activeCategory.value === 'relation') return relationGraphLibrary;
+  if (activeCategory.value === 'chart') return chartLibrary;
+  return componentLibrary;
+});
+
+/** 当前分类展示的组件库列表（支持关键词过滤） */
+const activeComponentLibrary = computed<ComponentLibraryItem[]>(() => {
+  const keyword = libraryKeyword.value.trim().toLowerCase();
+  if (!keyword) return currentComponentLibrary.value;
+  return currentComponentLibrary.value.filter(
+    (item) =>
+      item.label.toLowerCase().includes(keyword) || item.type.toLowerCase().includes(keyword),
+  );
+});
+
+/** 当前分类是否为组件库分类（基础组件 / 图表库 / 关系图） */
+const isLibraryCategory = computed(
+  () =>
+    activeCategory.value === 'basic' ||
+    activeCategory.value === 'chart' ||
+    activeCategory.value === 'relation',
 );
 
-/** 当前分类是否为组件库分类（基础组件 / 关系图） */
-const isLibraryCategory = computed(
-  () => activeCategory.value === 'basic' || activeCategory.value === 'relation',
-);
+watch(activeCategory, () => {
+  libraryKeyword.value = '';
+});
 
 /** 组件类型对应的默认属性工厂函数 */
 const componentFactories: Record<ComponentType, (id: string) => ComponentProps> = {
@@ -300,6 +375,22 @@ const componentFactories: Record<ComponentType, (id: string) => ComponentProps> 
   [ComponentType.SourceList]: createDefaultSourceListProps,
   [ComponentType.StatGrid]: createDefaultStatGridProps,
   [ComponentType.QuoteCard]: createDefaultQuoteCardProps,
+  [ComponentType.LineChart]: createDefaultLineChartProps,
+  [ComponentType.BarChart]: createDefaultBarChartProps,
+  [ComponentType.AreaChart]: createDefaultAreaChartProps,
+  [ComponentType.CandlestickChart]: createDefaultCandlestickChartProps,
+  [ComponentType.TreemapChart]: createDefaultTreemapChartProps,
+  [ComponentType.PieChart]: createDefaultPieChartProps,
+  [ComponentType.RadarChart]: createDefaultRadarChartProps,
+  [ComponentType.GaugeChart]: createDefaultGaugeChartProps,
+  [ComponentType.MatrixChart]: createDefaultMatrixChartProps,
+  [ComponentType.PictorialBarChart]: createDefaultPictorialBarChartProps,
+  [ComponentType.CodeBlock]: createDefaultCodeBlockProps,
+  [ComponentType.Callout]: createDefaultCalloutProps,
+  [ComponentType.Accordion]: createDefaultAccordionProps,
+  [ComponentType.ImageGallery]: createDefaultImageGalleryProps,
+  [ComponentType.Audio]: createDefaultAudioProps,
+  [ComponentType.Cover]: createDefaultCoverProps,
 };
 
 /** 在顶层组件与富文本嵌入组件中递归查找指定组件 */
@@ -754,6 +845,7 @@ onMounted(() => {
   }
   window.addEventListener('keydown', handleGuideKeydown);
   window.addEventListener('keydown', handleUndoRedoKeydown);
+  window.addEventListener('keydown', handleEditorShortcutKeydown);
 
   applyAutoHeightExpansions();
   nextTick(() => {
@@ -768,6 +860,7 @@ onBeforeUnmount(() => {
   canvasResizeObserver = null;
   window.removeEventListener('keydown', handleGuideKeydown);
   window.removeEventListener('keydown', handleUndoRedoKeydown);
+  window.removeEventListener('keydown', handleEditorShortcutKeydown);
   document.removeEventListener('mousemove', handleDragMove);
   document.removeEventListener('mouseup', handleDragEnd);
 });
@@ -1748,6 +1841,146 @@ function handleDeleteComponent(id: string): void {
   }
   applyAutoHeightExpansions();
   scheduleCitationSync();
+}
+
+/** 组件剪贴板（仅内部复制粘贴，保存原始子树与落点信息） */
+interface ComponentClipboardPayload {
+  components: ComponentProps[];
+  rootId: string;
+  parentId?: string;
+  isFlow: boolean;
+}
+
+const componentClipboard = ref<ComponentClipboardPayload | null>(null);
+
+/** 复制当前选中的顶层组件子树（富文本内嵌组件暂不支持） */
+function copySelectedComponent(): void {
+  const id = selectedComponentId.value;
+  if (!id) return;
+  const root = components.value.find((item) => item.id === id);
+  if (!root) {
+    if (findComponentDeep(components.value, id)) {
+      ElMessage.warning('富文本内嵌组件暂不支持复制粘贴');
+    }
+    return;
+  }
+  const subtree = collectComponentSubtree(root.id, components.value).map(
+    (item) => JSON.parse(JSON.stringify(item)) as ComponentProps,
+  );
+  if (subtree.length === 0) return;
+  componentClipboard.value = {
+    components: subtree,
+    rootId: root.id,
+    parentId: root.parentId,
+    isFlow: isFlowPlacedChild(root, components.value),
+  };
+  ElMessage.success('已复制组件');
+}
+
+/** 将剪贴板组件粘贴到当前页面（优先原父容器，其次当前页根容器） */
+function pasteCopiedComponent(): void {
+  const clip = componentClipboard.value;
+  if (!clip) return;
+  const rootContainer = activeRootContainer.value;
+  const originalParentId = clip.parentId;
+  const parentExists =
+    Boolean(originalParentId) &&
+    components.value.some(
+      (item) => item.id === originalParentId && item.type === ComponentType.Container,
+    );
+  const targetParentId = parentExists ? (originalParentId as string) : rootContainer?.id;
+  if (!targetParentId) {
+    ElMessage.warning('当前页面缺少可用容器，无法粘贴');
+    return;
+  }
+  const targetParent = components.value.find(
+    (item) => item.id === targetParentId,
+  ) as ContainerProps | undefined;
+  const pasted = remapClonedComponents(clip.components, targetParentId).components;
+  if (pasted.length === 0) return;
+  const pastedRoot = pasted.find((item) => item.parentId === targetParentId) ?? pasted[0];
+  const useFlow = clip.isFlow || targetParent?.layoutMode === 'flow';
+  if (useFlow) {
+    pastedRoot.flowPlacement = 'flow';
+  } else {
+    pastedRoot.flowPlacement = 'absolute';
+    pastedRoot.x = Math.round((pastedRoot.x ?? 0) + 24);
+    pastedRoot.y = Math.round((pastedRoot.y ?? 0) + 24);
+  }
+  pushHistorySnapshot();
+  const arr = components.value;
+  let insertAt = arr.length;
+  const originalIndex = arr.findIndex((item) => item.id === clip.rootId);
+  if (originalIndex >= 0) {
+    const originalIds = new Set(
+      collectComponentSubtree(clip.rootId, arr).map((item) => item.id),
+    );
+    let lastIndex = originalIndex;
+    arr.forEach((item, index) => {
+      if (originalIds.has(item.id)) lastIndex = Math.max(lastIndex, index);
+    });
+    insertAt = lastIndex + 1;
+  } else {
+    let lastChildIndex = -1;
+    arr.forEach((item, index) => {
+      if (item.parentId === targetParentId) lastChildIndex = Math.max(lastChildIndex, index);
+    });
+    if (lastChildIndex >= 0) insertAt = lastChildIndex + 1;
+  }
+  arr.splice(insertAt, 0, ...pasted);
+  selectedComponentId.value = pastedRoot.id;
+  selectedGuideId.value = '';
+  tableSelection.value = null;
+  applyAutoHeightExpansions();
+  scheduleCitationSync();
+  ElMessage.success('已粘贴组件');
+}
+
+function isEditableShortcutTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  return (
+    target.tagName === 'INPUT' ||
+    target.tagName === 'TEXTAREA' ||
+    target.tagName === 'SELECT' ||
+    target.isContentEditable ||
+    Boolean(target.closest('[contenteditable="true"]'))
+  );
+}
+
+/** 编辑器通用快捷键：删除选中组件、复制/粘贴组件、保存、预览 */
+function handleEditorShortcutKeydown(event: KeyboardEvent): void {
+  if (isEditableShortcutTarget(event.target)) return;
+  if (selectedGuideId.value) return;
+  const key = event.key.toLowerCase();
+  const mod = event.ctrlKey || event.metaKey;
+  if (!mod && (event.key === 'Delete' || event.key === 'Backspace')) {
+    if (!selectedComponentId.value) return;
+    event.preventDefault();
+    handleDeleteComponent(selectedComponentId.value);
+    return;
+  }
+  if (!mod || event.altKey) return;
+  if (key === 's') {
+    event.preventDefault();
+    void handleSave();
+    return;
+  }
+  if (key === 'c') {
+    if (!selectedComponentId.value) return;
+    event.preventDefault();
+    copySelectedComponent();
+    return;
+  }
+  if (key === 'v') {
+    if (!componentClipboard.value) return;
+    event.preventDefault();
+    pasteCopiedComponent();
+    return;
+  }
+  if (key === 'p') {
+    event.preventDefault();
+    handlePreview();
+  }
 }
 
 /** 移动组件位置 */
@@ -3098,7 +3331,16 @@ onBeforeUnmount(() => {
             </span>
           </div>
 
-          <div v-if="isLibraryCategory" class="component-grid">
+          <div v-if="isLibraryCategory" class="library-search">
+            <el-input
+              v-model="libraryKeyword"
+              size="small"
+              clearable
+              placeholder="搜索组件名称"
+            />
+          </div>
+
+          <div v-if="isLibraryCategory && activeComponentLibrary.length > 0" class="component-grid">
             <div
               v-for="item in activeComponentLibrary"
               :key="item.type"
@@ -3121,6 +3363,10 @@ onBeforeUnmount(() => {
               </div>
               <div class="component-name">{{ item.label }}</div>
             </div>
+          </div>
+
+          <div v-else-if="isLibraryCategory" class="library-empty">
+            未找到匹配组件，请尝试其他关键词
           </div>
 
           <div v-else class="extended-empty">
@@ -3827,6 +4073,19 @@ onBeforeUnmount(() => {
 .panel-count {
   font-size: 11px;
   color: #a3abbd;
+}
+
+.library-search {
+  flex-shrink: 0;
+  margin-bottom: 8px;
+}
+
+.library-empty {
+  padding: 28px 8px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #a3abbd;
+  text-align: center;
 }
 
 .component-grid {

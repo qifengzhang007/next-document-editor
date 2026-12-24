@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { Close } from '@element-plus/icons-vue';
-import { ElMessage } from 'element-plus';
+import { ElMessage, ElMessageBox } from 'element-plus';
 import { v4 as uuidv4 } from 'uuid';
 import {
   ComponentType,
+  createDefaultAccordionProps,
+  createDefaultAudioProps,
+  createDefaultCalloutProps,
   createDefaultConnectionLineProps,
   createDefaultIconAggregationProps,
   createDefaultImageProps,
@@ -14,6 +17,9 @@ import {
   createDefaultVideoProps,
 } from '../../types/article';
 import type {
+  AccordionProps,
+  AudioProps,
+  CalloutProps,
   ComponentProps,
   ConnectionLineProps,
   IconAggregationProps,
@@ -50,6 +56,9 @@ import ConnectionLineComponent from './ConnectionLineComponent.vue';
 import QRCodeComponent from './QRCodeComponent.vue';
 import IconAggregationComponent from './IconAggregationComponent.vue';
 import QuoteCardComponent from './QuoteCardComponent.vue';
+import CalloutComponent from './CalloutComponent.vue';
+import AccordionComponent from './AccordionComponent.vue';
+import AudioComponent from './AudioComponent.vue';
 
 interface OverlayRect {
   left: number;
@@ -85,6 +94,10 @@ const fontColor = ref('#333333');
 const textBgColor = ref('');
 /** 当前选区加粗/删除线激活状态（用于工具栏按钮高亮） */
 const boldActive = ref(false);
+const italicActive = ref(false);
+const underlineActive = ref(false);
+const unorderedListActive = ref(false);
+const orderedListActive = ref(false);
 const strikeActive = ref(false);
 
 const fontFamilyOptions = [
@@ -422,10 +435,18 @@ function refreshFormatState(): void {
   }
   try {
     boldActive.value = document.queryCommandState('bold');
+    italicActive.value = document.queryCommandState('italic');
+    underlineActive.value = document.queryCommandState('underline');
     strikeActive.value = document.queryCommandState('strikeThrough');
+    unorderedListActive.value = document.queryCommandState('insertUnorderedList');
+    orderedListActive.value = document.queryCommandState('insertOrderedList');
   } catch {
     boldActive.value = false;
+    italicActive.value = false;
+    underlineActive.value = false;
     strikeActive.value = false;
+    unorderedListActive.value = false;
+    orderedListActive.value = false;
   }
 }
 
@@ -700,7 +721,7 @@ function applyEditorCommand(command: string, requireTextSelection: boolean): voi
       : saveSelection(editor);
   if (!range) {
     if (!requireTextSelection) {
-      ElMessage.warning('请将光标置于需要设置对齐方式的段落中');
+      ElMessage.warning('请将光标置于需要设置格式的段落中');
     }
     return;
   }
@@ -726,8 +747,69 @@ function handleBoldToggle(): void {
   applyEditorCommand('bold', true);
 }
 
+function handleItalicToggle(): void {
+  applyEditorCommand('italic', true);
+}
+
+function handleUnderlineToggle(): void {
+  applyEditorCommand('underline', true);
+}
+
 function handleStrikeToggle(): void {
   applyEditorCommand('strikeThrough', true);
+}
+
+function handleUnorderedListToggle(): void {
+  applyEditorCommand('insertUnorderedList', false);
+}
+
+function handleOrderedListToggle(): void {
+  applyEditorCommand('insertOrderedList', false);
+}
+
+/** 为选中文本插入链接（弹窗输入地址，取消不改动正文） */
+async function handleLinkInsert(): Promise<void> {
+  if (props.readonly) {
+    return;
+  }
+  const editor = editorRef.value;
+  if (!editor) {
+    return;
+  }
+  const range = ensureTextSelection();
+  if (!range) {
+    return;
+  }
+  try {
+    const result = await ElMessageBox.prompt('请输入链接地址（https://、http://、mailto: 或站内路径）', '插入链接', {
+      confirmButtonText: '插入',
+      cancelButtonText: '取消',
+      inputPlaceholder: 'https://example.com',
+      inputValidator: (value) => {
+        const text = (value ?? '').trim();
+        if (!text) return '请输入链接地址';
+        return /^(https?:\/\/|mailto:|tel:|\/|#)/i.test(text) ? true : '请输入有效的链接地址';
+      },
+    });
+    const url = (result.value ?? '').trim();
+    if (!url) {
+      return;
+    }
+    editor.focus({ preventScroll: true });
+    restoreSelection(range);
+    document.execCommand('styleWithCSS', false, 'false');
+    document.execCommand('createLink', false, url);
+    const nextRange = saveSelection(editor) ?? range;
+    savedRange = nextRange.cloneRange();
+    emitUpdate();
+    applyAllAnchorStyles();
+    scheduleOverlayUpdate();
+    scheduleAutoHeight();
+    restoreEditorSelection(nextRange);
+    refreshFormatState();
+  } catch {
+    // 用户取消弹窗
+  }
 }
 
 function handleAlignChange(align: TextAlignment): void {
@@ -855,6 +937,18 @@ function createEmbedComponent(type: ComponentType): ComponentProps | null {
       break;
     case ComponentType.QuoteCard:
       component = createDefaultQuoteCardProps(id);
+      component.width = 460;
+      break;
+    case ComponentType.Callout:
+      component = createDefaultCalloutProps(id);
+      component.width = 520;
+      break;
+    case ComponentType.Accordion:
+      component = createDefaultAccordionProps(id);
+      component.width = 520;
+      break;
+    case ComponentType.Audio:
+      component = createDefaultAudioProps(id);
       component.width = 460;
       break;
     default:
@@ -1032,6 +1126,15 @@ function asIconAggregationProps(component: ComponentProps): IconAggregationProps
 }
 function asQuoteCardProps(component: ComponentProps): QuoteCardProps {
   return component as QuoteCardProps;
+}
+function asCalloutProps(component: ComponentProps): CalloutProps {
+  return component as CalloutProps;
+}
+function asAccordionProps(component: ComponentProps): AccordionProps {
+  return component as AccordionProps;
+}
+function asAudioProps(component: ComponentProps): AudioProps {
+  return component as AudioProps;
 }
 
 function handleEmbedAutoHeight(embedId: string, height: number): void {
@@ -1241,6 +1344,28 @@ onBeforeUnmount(() => {
             </button>
             <button
               type="button"
+              class="rt-icon-btn rt-btn-italic"
+              :class="{ 'is-active': italicActive }"
+              title="斜体"
+              aria-label="斜体"
+              @mousedown.prevent
+              @click.stop="handleItalicToggle"
+            >
+              I
+            </button>
+            <button
+              type="button"
+              class="rt-icon-btn rt-btn-underline"
+              :class="{ 'is-active': underlineActive }"
+              title="下划线"
+              aria-label="下划线"
+              @mousedown.prevent
+              @click.stop="handleUnderlineToggle"
+            >
+              U
+            </button>
+            <button
+              type="button"
               class="rt-icon-btn rt-btn-strike"
               :class="{ 'is-active': strikeActive }"
               title="删除线"
@@ -1271,6 +1396,51 @@ onBeforeUnmount(() => {
                 <path d="M11 2.5v4.5" />
                 <path d="M8 7h6l1.5 6.5h-9z" />
                 <path d="M9 9.5v2.9M11 9.5v2.9M13 9.5v2.9" />
+              </svg>
+            </button>
+          </span>
+          <span class="rich-text-control rich-text-no-drag rt-list-buttons" @mousedown.stop>
+            <button
+              type="button"
+              class="rt-icon-btn"
+              :class="{ 'is-active': unorderedListActive }"
+              title="无序列表"
+              aria-label="无序列表"
+              @mousedown.prevent
+              @click.stop="handleUnorderedListToggle"
+            >
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+                <circle cx="2.5" cy="4" r="0.9" fill="currentColor" stroke="none" />
+                <circle cx="2.5" cy="8" r="0.9" fill="currentColor" stroke="none" />
+                <circle cx="2.5" cy="12" r="0.9" fill="currentColor" stroke="none" />
+                <path d="M5.5 4h8M5.5 8h8M5.5 12h8" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              class="rt-icon-btn"
+              :class="{ 'is-active': orderedListActive }"
+              title="有序列表"
+              aria-label="有序列表"
+              @mousedown.prevent
+              @click.stop="handleOrderedListToggle"
+            >
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+                <path d="M2 3.5h1.5M2.5 5V2.5M2 7.5h1.5l-1.5 2h1.5M2 12h1.5M2 10.5h1.5V13H2" stroke-width="1.1" />
+                <path d="M6 4h7.5M6 8h7.5M6 12h7.5" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              class="rt-icon-btn"
+              title="插入链接"
+              aria-label="插入链接"
+              @mousedown.prevent
+              @click.stop="handleLinkInsert"
+            >
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6.5 9.5a3 3 0 0 0 4.24 0l1.8-1.8a3 3 0 0 0-4.24-4.24l-1 1" />
+                <path d="M9.5 6.5a3 3 0 0 0-4.24 0l-1.8 1.8a3 3 0 0 0 4.24 4.24l1-1" />
               </svg>
             </button>
           </span>
@@ -1424,6 +1594,24 @@ onBeforeUnmount(() => {
           <QuoteCardComponent
             v-else-if="embed.type === ComponentType.QuoteCard"
             :component="asQuoteCardProps(embed)"
+            :readonly="readonly"
+            @autoHeight="handleEmbedAutoHeight(embed.id, $event)"
+          />
+          <CalloutComponent
+            v-else-if="embed.type === ComponentType.Callout"
+            :component="asCalloutProps(embed)"
+            :readonly="readonly"
+            @autoHeight="handleEmbedAutoHeight(embed.id, $event)"
+          />
+          <AccordionComponent
+            v-else-if="embed.type === ComponentType.Accordion"
+            :component="asAccordionProps(embed)"
+            :readonly="readonly"
+            @autoHeight="handleEmbedAutoHeight(embed.id, $event)"
+          />
+          <AudioComponent
+            v-else-if="embed.type === ComponentType.Audio"
+            :component="asAudioProps(embed)"
             :readonly="readonly"
             @autoHeight="handleEmbedAutoHeight(embed.id, $event)"
           />
@@ -1642,6 +1830,14 @@ onBeforeUnmount(() => {
   color: #409eff;
   background-color: #e6f0ff;
   border-color: #79bbff;
+}
+
+.rt-btn-italic {
+  font-style: italic;
+}
+
+.rt-btn-underline {
+  text-decoration: underline;
 }
 
 .rt-btn-bold {

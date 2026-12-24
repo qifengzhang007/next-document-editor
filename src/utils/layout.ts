@@ -21,6 +21,11 @@ export const AUTO_HEIGHT_COMPONENT_TYPES: ComponentType[] = [
   ComponentType.StatGrid,
   ComponentType.QuoteCard,
   ComponentType.IconAggregation,
+  ComponentType.CodeBlock,
+  ComponentType.Callout,
+  ComponentType.Accordion,
+  ComponentType.ImageGallery,
+  ComponentType.Audio,
 ];
 
 /** 判断组件类型是否属于自动高度类型 */

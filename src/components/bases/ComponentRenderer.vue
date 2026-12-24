@@ -1,11 +1,19 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import type { CSSProperties } from 'vue';
 import { Close } from '@element-plus/icons-vue';
 import { ElMessageBox } from 'element-plus';
+import { CHART_COMPONENT_TYPES } from '../../types/article';
 import type {
   ComponentProps,
+  AccordionProps,
+  AudioProps,
+  CalloutProps,
+  ChartProps,
+  CodeBlockProps,
   ComparisonBoardProps,
+  CoverProps,
+  ImageGalleryProps,
   ConnectionLineProps,
   ContainerProps,
   EventOpinionGraphProps,
@@ -72,6 +80,13 @@ import TocComponent from './TocComponent.vue';
 import SourceListComponent from './SourceListComponent.vue';
 import StatGridComponent from './StatGridComponent.vue';
 import QuoteCardComponent from './QuoteCardComponent.vue';
+const ChartComponent = defineAsyncComponent(() => import('./ChartComponent.vue'));
+const CodeBlockComponent = defineAsyncComponent(() => import('./CodeBlockComponent.vue'));
+import CalloutComponent from './CalloutComponent.vue';
+import AccordionComponent from './AccordionComponent.vue';
+import ImageGalleryComponent from './ImageGalleryComponent.vue';
+import AudioComponent from './AudioComponent.vue';
+import CoverComponent from './CoverComponent.vue';
 
 const props = withDefaults(
   defineProps<{
@@ -159,6 +174,16 @@ const tocProps = computed(() => props.component as TocProps);
 const sourceListProps = computed(() => props.component as SourceListProps);
 const statGridProps = computed(() => props.component as StatGridProps);
 const quoteCardProps = computed(() => props.component as QuoteCardProps);
+const chartProps = computed(() => props.component as ChartProps);
+const codeBlockProps = computed(() => props.component as CodeBlockProps);
+const calloutProps = computed(() => props.component as CalloutProps);
+const accordionProps = computed(() => props.component as AccordionProps);
+const imageGalleryProps = computed(() => props.component as ImageGalleryProps);
+const audioProps = computed(() => props.component as AudioProps);
+const coverProps = computed(() => props.component as CoverProps);
+const isChartComponent = computed(() =>
+  (CHART_COMPONENT_TYPES as string[]).includes(props.component.type),
+);
 
 /** 关系图只读态「查看大图」弹窗（统一覆盖全部 10 种关系图组件） */
 const isRelationGraphType = computed(() => RELATION_GRAPH_TYPES.includes(props.component.type));
@@ -801,6 +826,46 @@ async function handleDelete(): Promise<void> {
       :component="quoteCardProps"
       :readonly="readonly"
       @autoHeight="handleInnerAutoHeight"
+    />
+    <ChartComponent
+      v-else-if="isChartComponent"
+      :component="chartProps"
+      :readonly="readonly"
+    />
+    <CodeBlockComponent
+      v-else-if="componentType === ComponentType.CodeBlock"
+      :component="codeBlockProps"
+      :readonly="readonly"
+      @autoHeight="handleInnerAutoHeight"
+    />
+    <CalloutComponent
+      v-else-if="componentType === ComponentType.Callout"
+      :component="calloutProps"
+      :readonly="readonly"
+      @autoHeight="handleInnerAutoHeight"
+    />
+    <AccordionComponent
+      v-else-if="componentType === ComponentType.Accordion"
+      :component="accordionProps"
+      :readonly="readonly"
+      @autoHeight="handleInnerAutoHeight"
+    />
+    <ImageGalleryComponent
+      v-else-if="componentType === ComponentType.ImageGallery"
+      :component="imageGalleryProps"
+      :readonly="readonly"
+      @autoHeight="handleInnerAutoHeight"
+    />
+    <AudioComponent
+      v-else-if="componentType === ComponentType.Audio"
+      :component="audioProps"
+      :readonly="readonly"
+      @autoHeight="handleInnerAutoHeight"
+    />
+    <CoverComponent
+      v-else-if="componentType === ComponentType.Cover"
+      :component="coverProps"
+      :readonly="readonly"
     />
     <PersonRelationGraph
       v-else-if="componentType === ComponentType.PersonRelationGraph"

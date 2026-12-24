@@ -969,8 +969,11 @@ async function handleExportImage(): Promise<void> {
               el.style.height = 'auto';
             }
           });
-        clonedDoc.querySelectorAll<HTMLElement>('.image-export-stage .es-detail, .image-export-stage .tl-detail').forEach((el) => {
+        clonedDoc.querySelectorAll<HTMLElement>('.image-export-stage .es-detail, .image-export-stage .tl-detail, .image-export-stage .acc-body').forEach((el) => {
           el.classList.remove('is-collapsed');
+          el.style.display = 'block';
+        });
+        clonedDoc.querySelectorAll<HTMLElement>('.image-export-stage .acc-body-title').forEach((el) => {
           el.style.display = 'block';
         });
         clonedDoc.querySelectorAll<HTMLElement>('.image-export-stage .component-wrapper').forEach((el) => {

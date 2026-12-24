@@ -2,13 +2,13 @@
 import { computed, ref } from 'vue';
 import { FolderOpened, Plus } from '@element-plus/icons-vue';
 import { ElMessage } from 'element-plus';
-import { LOCAL_DEMO_IMAGES, readImageFileAsDataUrl, readVideoFileAsDataUrl } from '../../utils/localMedia';
+import { LOCAL_DEMO_IMAGES, readAudioFileAsDataUrl, readImageFileAsDataUrl, readVideoFileAsDataUrl } from '../../utils/localMedia';
 
 const props = withDefaults(
   defineProps<{
     modelValue?: string;
     placeholder?: string;
-    mediaType?: 'image' | 'video';
+    mediaType?: 'image' | 'video' | 'audio';
     /** 仅用于向多值字段追加资源（隐藏 URL 输入框，选中后触发 picked） */
     appendOnly?: boolean;
   }>(),
@@ -29,12 +29,17 @@ const fileInputRef = ref<HTMLInputElement | null>(null);
 const loading = ref(false);
 const demoPopoverVisible = ref(false);
 
-const accept = computed(() => (props.mediaType === 'video' ? 'video/*' : 'image/*'));
+const accept = computed(() =>
+  props.mediaType === 'video' ? 'video/*' : props.mediaType === 'audio' ? 'audio/*' : 'image/*',
+);
 const isEmbedded = computed(() => (props.modelValue ?? '').startsWith('data:'));
+const mediaLabel = computed(() =>
+  props.mediaType === 'video' ? '视频' : props.mediaType === 'audio' ? '音频' : '图片',
+);
 const embeddedHint = computed(() => {
   const len = (props.modelValue ?? '').length;
   const kb = Math.max(1, Math.round((len * 3) / 4 / 1024));
-  return `已内嵌本地${props.mediaType === 'video' ? '视频' : '图片'}（约 ${kb} KB），可直接预览与导出`;
+  return `已内嵌本地${mediaLabel.value}（约 ${kb} KB），可直接预览与导出`;
 });
 
 function applyPicked(url: string): void {
@@ -57,7 +62,9 @@ async function handleFileChange(event: Event): Promise<void> {
   try {
     const url = props.mediaType === 'video'
       ? await readVideoFileAsDataUrl(file)
-      : await readImageFileAsDataUrl(file);
+      : props.mediaType === 'audio'
+        ? await readAudioFileAsDataUrl(file)
+        : await readImageFileAsDataUrl(file);
     applyPicked(url);
     ElMessage.success('本地文件已载入');
   } catch (err) {
@@ -98,7 +105,7 @@ function selectDemoAsset(url: string): void {
     <div class="media-url-actions" :class="{ 'is-append-only': appendOnly }">
       <el-button size="small" :loading="loading" @click="triggerLocalFile">
         <el-icon><Plus /></el-icon>
-        <span>{{ mediaType === 'video' ? '选择本地视频' : '选择本地图片' }}</span>
+        <span>选择本地{{ mediaLabel }}</span>
       </el-button>
 
       <el-popover

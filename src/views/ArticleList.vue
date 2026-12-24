@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Edit, MagicStick, Plus, View, Warning } from '@element-plus/icons-vue'
+import { Edit, MagicStick, Plus, Search, View, Warning } from '@element-plus/icons-vue'
 import {
   StorageQuotaError,
   deleteArticle,
@@ -49,6 +49,7 @@ const fullArticles = ref<Article[]>(getAllArticles())
 
 /** 当前状态筛选与页码 */
 const filterStatus = ref<FilterStatus>('all')
+const keyword = ref('')
 const currentPage = ref(1)
 const aiDialogVisible = ref(false)
 
@@ -68,11 +69,19 @@ const statusCounts = computed(() => {
   return counts
 })
 
-/** 先按状态筛选，再按 updatedAt 倒序（无效日期按 0 处理，同值保持原顺序） */
+/** 先按状态与关键词筛选，再按 updatedAt 倒序（无效日期按 0 处理，同值保持原顺序） */
 const filteredArticles = computed(() => {
   const status = filterStatus.value
+  const kw = keyword.value.trim().toLowerCase()
   return articleList.value
-    .filter((item) => status === 'all' || item.status === status)
+    .filter((item) => {
+      if (status !== 'all' && item.status !== status) return false
+      if (!kw) return true
+      return (
+        (item.title ?? '').toLowerCase().includes(kw) ||
+        (item.creator ?? '').toLowerCase().includes(kw)
+      )
+    })
     .map((article, index) => ({ article, index }))
     .sort((a, b) => {
       const timeA = Date.parse(a.article.updatedAt)
@@ -103,6 +112,10 @@ function clampCurrentPage(): void {
 }
 
 watch(filterStatus, () => {
+  currentPage.value = 1
+})
+
+watch(keyword, () => {
   currentPage.value = 1
 })
 
@@ -349,6 +362,13 @@ function handleMenuCommand(row: ArticleListItem, command: string | number | obje
             已发布 ({{ statusCounts.published }})
           </el-radio-button>
         </el-radio-group>
+        <el-input
+          v-model="keyword"
+          class="keyword-search"
+          clearable
+          placeholder="搜索标题或创建者"
+          :prefix-icon="Search"
+        />
       </div>
 
       <div v-if="filteredArticles.length > 0" class="table-container">
@@ -361,8 +381,8 @@ function handleMenuCommand(row: ArticleListItem, command: string | number | obje
                     type="primary"
                     link
                     class="title-link"
-                    :title="row.title"
-                    @click="handleEdit(row.id)"
+                    :title="row.title + '（点击在新页面预览）'"
+                    @click="handlePreview(row.id)"
                   >
                     <span class="title-text">{{ row.title }}</span>
                   </el-button>
@@ -583,10 +603,18 @@ function handleMenuCommand(row: ArticleListItem, command: string | number | obje
 }
 
 .filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
   max-width: 100%;
   margin-bottom: 16px;
-  overflow-x: auto;
-  padding-bottom: 2px;
+}
+
+.keyword-search {
+  width: 240px;
+  max-width: 100%;
 }
 
 .status-filter {

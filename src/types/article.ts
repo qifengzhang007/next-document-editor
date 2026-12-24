@@ -51,6 +51,22 @@ export const ComponentType = {
   SourceList: 'sourceList',
   StatGrid: 'statGrid',
   QuoteCard: 'quoteCard',
+  LineChart: 'lineChart',
+  BarChart: 'barChart',
+  AreaChart: 'areaChart',
+  CandlestickChart: 'candlestickChart',
+  TreemapChart: 'treemapChart',
+  PieChart: 'pieChart',
+  RadarChart: 'radarChart',
+  GaugeChart: 'gaugeChart',
+  MatrixChart: 'matrixChart',
+  PictorialBarChart: 'pictorialBarChart',
+  CodeBlock: 'codeBlock',
+  Callout: 'callout',
+  Accordion: 'accordion',
+  ImageGallery: 'imageGallery',
+  Audio: 'audio',
+  Cover: 'cover',
 } as const;
 
 export type ComponentType = (typeof ComponentType)[keyof typeof ComponentType];
@@ -620,6 +636,153 @@ export interface QuoteCardProps extends BaseComponentProps {
   autoHeight?: number;
 }
 
+/** 图表类型（10 种常用 ECharts 图表） */
+export type ChartKind =
+  | 'line'
+  | 'bar'
+  | 'area'
+  | 'candlestick'
+  | 'treemap'
+  | 'pie'
+  | 'radar'
+  | 'gauge'
+  | 'matrix'
+  | 'pictorialBar';
+
+/** 图表数据系列 */
+export interface ChartSeries {
+  id: string;                    // 系列ID（series_UUID）
+  name: string;                  // 系列名称
+  data: number[];                // 数值数组（折线/柱状/面积/饼图/矩形面积/雷达/仪表盘/矩阵/象形柱）
+}
+
+/** 图表组件公共属性（10 种图表共用，chartType 由具体组件类型决定） */
+export interface ChartProps extends BaseComponentProps {
+  chartType: ChartKind;
+  title?: string;                // 图表标题（可选）
+  subtitle?: string;             // 副标题（可选）
+  categories: string[];          // 类目 / 指标名称（饼图/矩形面积图用作条目名）
+  yCategories: string[];         // 矩阵坐标图 Y 轴类目
+  series: ChartSeries[];         // 数据系列
+  ohlc: number[][];              // K 线数据 [开盘, 收盘, 最低, 最高]（与 categories 对齐）
+  unit?: string;                 // 数值单位（提示框/标签展示）
+  showLegend?: boolean;          // 显示图例（默认 true）
+  showLabel?: boolean;           // 显示数据标签
+  showGrid?: boolean;            // 显示网格线（默认 true）
+  showTooltip?: boolean;         // 显示提示框（默认 true）
+  smooth?: boolean;              // 折线/面积图平滑曲线
+  horizontal?: boolean;          // 柱状图横向展示
+  stacked?: boolean;             // 柱状/面积图堆叠
+  donut?: boolean;               // 饼图环形展示
+  gaugeMin?: number;             // 仪表盘最小值
+  gaugeMax?: number;             // 仪表盘最大值
+  pictorialSymbol?: 'circle' | 'rect' | 'roundRect' | 'triangle' | 'diamond' | 'pin';
+  pictorialSymbolSize?: number;  // 象形柱图符号大小 px
+  treemapShowBreadcrumb?: boolean; // 矩形面积图显示面包屑
+  colorPalette?: string;         // 自定义配色（逗号分隔色值，留空使用默认主题色板）
+  accentColor?: string;          // 强调色（留空沿用 --article-accent）
+}
+
+/** 代码块组件 */
+export interface CodeBlockProps extends BaseComponentProps {
+  code: string;                  // 代码文本
+  language: string;              // 语言标识（highlight.js）
+  title?: string;                // 代码块标题（可选）
+  showLineNumbers?: boolean;     // 显示行号（默认 true）
+  wrapLines?: boolean;           // 自动换行（默认 false）
+  theme?: 'dark' | 'light';      // 主题（默认 dark）
+  fontSize?: number;             // 字号 px（默认 13）
+  autoHeight?: number;
+}
+
+/** 提示 / 标注卡组件 */
+export interface CalloutProps extends BaseComponentProps {
+  variant: 'info' | 'tip' | 'warning' | 'danger' | 'success';
+  title?: string;                // 标题（可选）
+  content: string;               // 正文（支持换行）
+  showIcon?: boolean;            // 显示类型图标（默认 true）
+  accentColor?: string;          // 强调色覆盖（留空按类型取色）
+  autoHeight?: number;
+}
+
+/** 折叠面板条目 */
+export interface AccordionItem {
+  id: string;                    // 条目ID（acc_UUID）
+  title: string;                 // 条目标题
+  content: string;               // 条目内容（支持换行）
+}
+
+/** 折叠面板 / FAQ 组件 */
+export interface AccordionProps extends BaseComponentProps {
+  items: AccordionItem[];
+  defaultOpenFirst?: boolean;    // 默认展开第一项
+  allowMultiple?: boolean;       // 允许同时展开多项
+  variant?: 'card' | 'plain' | 'separator';
+  accentColor?: string;
+  autoHeight?: number;
+}
+
+/** 图片画廊条目 */
+export interface GalleryImageItem {
+  id: string;                    // 条目ID（img_UUID）
+  src: string;                   // 图片地址
+  caption?: string;              // 图注
+  credit?: string;               // 版权/摄影方
+  sourceUrl?: string;            // 来源链接
+}
+
+/** 图片画廊组件 */
+export interface ImageGalleryProps extends BaseComponentProps {
+  items: GalleryImageItem[];
+  columns?: 2 | 3 | 4 | 'auto';  // 列数
+  gap?: number;                  // 图片间距 px
+  aspectRatio?: 'auto' | '1:1' | '4:3' | '3:4' | '16:9';
+  imageRadius?: number;          // 图片圆角 px
+  showCaption?: boolean;         // 显示图注
+  captionAlign?: 'left' | 'center';
+  autoHeight?: number;
+}
+
+/** 音频组件 */
+export interface AudioProps extends BaseComponentProps {
+  src: string;                   // 音频地址（URL 或本地 DataURL）
+  title?: string;                // 音频标题
+  artist?: string;               // 讲述人/来源
+  cover?: string;                // 封面图
+  caption?: string;              // 说明文字
+  autoplay?: boolean;            // 自动播放
+  controls?: boolean;            // 显示原生控制条（默认 true）
+  loop?: boolean;                // 循环播放
+  autoHeight?: number;
+}
+
+/** 封面 / 文档头图组件 */
+export interface CoverProps extends BaseComponentProps {
+  eyebrow?: string;              // 眉题/栏目标签
+  title: string;                 // 主标题
+  subtitle?: string;             // 副标题/导语
+  meta?: string;                 // 作者/日期等元信息
+  backgroundImage?: string;      // 背景图
+  variant?: 'image' | 'gradient' | 'minimal';
+  overlayOpacity?: number;       // 遮罩透明度 0-1
+  align?: 'left' | 'center';
+  accentColor?: string;
+}
+
+/** 图表类组件类型列表 */
+export const CHART_COMPONENT_TYPES: ComponentType[] = [
+  ComponentType.LineChart,
+  ComponentType.BarChart,
+  ComponentType.AreaChart,
+  ComponentType.CandlestickChart,
+  ComponentType.TreemapChart,
+  ComponentType.PieChart,
+  ComponentType.RadarChart,
+  ComponentType.GaugeChart,
+  ComponentType.MatrixChart,
+  ComponentType.PictorialBarChart,
+];
+
 /** 信源类型 */
 export type SourceType = 'media' | 'official' | 'registry' | 'financial' | 'other';
 
@@ -1017,7 +1180,14 @@ export type ComponentProps =
   | TocProps
   | SourceListProps
   | StatGridProps
-  | QuoteCardProps;
+  | QuoteCardProps
+  | ChartProps
+  | CodeBlockProps
+  | CalloutProps
+  | AccordionProps
+  | ImageGalleryProps
+  | AudioProps
+  | CoverProps;
 
 /** 当前文章数据结构版本 */
 export const CURRENT_ARTICLE_SCHEMA_VERSION = 2;
@@ -2000,5 +2170,314 @@ export function createDefaultQuoteCardProps(id: string): QuoteCardProps {
     showSource: true,
     showQuoteMark: true,
     autoHeight: 0,
+  };
+}
+
+function createChartProps(
+  id: string,
+  type: ComponentType,
+  chartType: ChartKind,
+  name: string,
+  overrides: Partial<ChartProps> = {},
+): ChartProps {
+  return {
+    ...createBaseProps(id, type, name, 640, 360),
+    padding: { top: 12, right: 12, bottom: 12, left: 12 },
+    backgroundColor: '#FFFFFF',
+    boxBorderRadius: 12,
+    chartType,
+    title: '',
+    subtitle: '',
+    categories: ['1月', '2月', '3月', '4月', '5月', '6月'],
+    yCategories: [],
+    series: [
+      {
+        id: `series_${uuidv4()}`,
+        name: '系列 1',
+        data: [120, 132, 101, 134, 90, 230],
+      },
+    ],
+    ohlc: [],
+    unit: '',
+    showLegend: true,
+    showLabel: false,
+    showGrid: true,
+    showTooltip: true,
+    smooth: true,
+    horizontal: false,
+    stacked: false,
+    donut: false,
+    gaugeMin: 0,
+    gaugeMax: 100,
+    pictorialSymbol: 'roundRect',
+    pictorialSymbolSize: 18,
+    treemapShowBreadcrumb: false,
+    colorPalette: '',
+    accentColor: '',
+    ...overrides,
+  };
+}
+
+/** 折线图默认属性 */
+export function createDefaultLineChartProps(id: string): ChartProps {
+  return createChartProps(id, ComponentType.LineChart, 'line', '折线图', {
+    series: [
+      { id: `series_${uuidv4()}`, name: '营收', data: [120, 132, 101, 134, 90, 230] },
+      { id: `series_${uuidv4()}`, name: '成本', data: [80, 92, 85, 94, 70, 120] },
+    ],
+  });
+}
+
+/** 柱状图默认属性 */
+export function createDefaultBarChartProps(id: string): ChartProps {
+  return createChartProps(id, ComponentType.BarChart, 'bar', '柱状图', {
+    categories: ['华东', '华北', '华南', '西南', '海外'],
+    series: [
+      { id: `series_${uuidv4()}`, name: '2025', data: [320, 240, 180, 150, 120] },
+      { id: `series_${uuidv4()}`, name: '2026', data: [380, 280, 210, 190, 170] },
+    ],
+  });
+}
+
+/** 面积图默认属性 */
+export function createDefaultAreaChartProps(id: string): ChartProps {
+  return createChartProps(id, ComponentType.AreaChart, 'area', '面积图', {
+    series: [
+      { id: `series_${uuidv4()}`, name: '访问量', data: [150, 220, 180, 260, 300, 360] },
+    ],
+  });
+}
+
+/** K 线图默认属性 */
+export function createDefaultCandlestickChartProps(id: string): ChartProps {
+  return createChartProps(id, ComponentType.CandlestickChart, 'candlestick', 'K线图', {
+    categories: ['01-02', '01-03', '01-04', '01-05', '01-06', '01-07'],
+    ohlc: [
+      [20, 24, 19, 25],
+      [24, 22, 21, 25],
+      [22, 26, 21, 27],
+      [26, 28, 25, 29],
+      [28, 25, 24, 29],
+      [25, 30, 24, 31],
+    ],
+    series: [],
+    showLegend: false,
+    smooth: false,
+  });
+}
+
+/** 矩形面积图（矩形树图）默认属性 */
+export function createDefaultTreemapChartProps(id: string): ChartProps {
+  return createChartProps(id, ComponentType.TreemapChart, 'treemap', '矩形面积图', {
+    categories: ['芯片', '机器人', '清洁家电', '汽车', '其他'],
+    series: [
+      { id: `series_${uuidv4()}`, name: '业务占比', data: [420, 300, 180, 120, 80] },
+    ],
+    showLegend: false,
+    showGrid: false,
+    showLabel: true,
+    smooth: false,
+  });
+}
+
+/** 饼状图默认属性 */
+export function createDefaultPieChartProps(id: string): ChartProps {
+  return createChartProps(id, ComponentType.PieChart, 'pie', '饼状图', {
+    categories: ['线上', '线下', '代理', '其他'],
+    series: [
+      { id: `series_${uuidv4()}`, name: '渠道占比', data: [45, 30, 18, 7] },
+    ],
+    showLegend: true,
+    showGrid: false,
+    showLabel: true,
+    smooth: false,
+  });
+}
+
+/** 雷达图默认属性 */
+export function createDefaultRadarChartProps(id: string): ChartProps {
+  return createChartProps(id, ComponentType.RadarChart, 'radar', '雷达图', {
+    categories: ['研发', '品牌', '渠道', '供应链', '资金', '人才'],
+    series: [
+      { id: `series_${uuidv4()}`, name: '本公司', data: [85, 72, 68, 78, 64, 80] },
+      { id: `series_${uuidv4()}`, name: '行业均值', data: [70, 75, 72, 70, 72, 68] },
+    ],
+    showGrid: true,
+    smooth: false,
+  });
+}
+
+/** 仪表盘默认属性 */
+export function createDefaultGaugeChartProps(id: string): ChartProps {
+  return createChartProps(id, ComponentType.GaugeChart, 'gauge', '仪表盘', {
+    categories: ['目标完成率'],
+    series: [
+      { id: `series_${uuidv4()}`, name: '完成率', data: [72] },
+    ],
+    unit: '%',
+    gaugeMin: 0,
+    gaugeMax: 100,
+    showLegend: false,
+    showGrid: false,
+    showLabel: true,
+    smooth: false,
+  });
+}
+
+/** 矩阵坐标图默认属性 */
+export function createDefaultMatrixChartProps(id: string): ChartProps {
+  return createChartProps(id, ComponentType.MatrixChart, 'matrix', '矩阵坐标图', {
+    categories: ['Q1', 'Q2', 'Q3', 'Q4'],
+    yCategories: ['产品', '渠道', '品牌', '服务'],
+    series: [
+      {
+        id: `series_${uuidv4()}`,
+        name: '得分',
+        data: [80, 72, 65, 90, 60, 75, 70, 85, 55, 68, 74, 82, 70, 78, 66, 88],
+      },
+    ],
+    showLegend: false,
+    showLabel: true,
+    showGrid: false,
+    smooth: false,
+  });
+}
+
+/** 象形柱图默认属性 */
+export function createDefaultPictorialBarChartProps(id: string): ChartProps {
+  return createChartProps(id, ComponentType.PictorialBarChart, 'pictorialBar', '象形柱图', {
+    categories: ['手机', '耳机', '手表', '平板', '笔记本'],
+    series: [
+      { id: `series_${uuidv4()}`, name: '销量', data: [120, 90, 70, 50, 30] },
+    ],
+    pictorialSymbol: 'roundRect',
+    pictorialSymbolSize: 18,
+    showLegend: false,
+    showLabel: true,
+    smooth: false,
+  });
+}
+
+/** 代码块默认属性 */
+export function createDefaultCodeBlockProps(id: string): CodeBlockProps {
+  return {
+    ...createBaseProps(id, ComponentType.CodeBlock, '代码块', 720, 0),
+    padding: { top: 16, right: 18, bottom: 16, left: 18 },
+    boxBorderRadius: 12,
+    code: `function greet(name: string): string {\n  return \`Hello, \${name}!\`;\n}\n\nconsole.log(greet('NextDocCreator'));`,
+    language: 'typescript',
+    title: '示例代码',
+    showLineNumbers: true,
+    wrapLines: false,
+    theme: 'dark',
+    fontSize: 13,
+    autoHeight: 0,
+  };
+}
+
+/** 提示 / 标注卡默认属性 */
+export function createDefaultCalloutProps(id: string): CalloutProps {
+  return {
+    ...createBaseProps(id, ComponentType.Callout, '提示标注卡', 720, 0),
+    padding: { top: 16, right: 18, bottom: 16, left: 18 },
+    boxBorderRadius: 12,
+    variant: 'info',
+    title: '提示',
+    content: '在这里填写需要强调的说明、注意事项或结论。',
+    showIcon: true,
+    accentColor: '',
+    autoHeight: 0,
+  };
+}
+
+/** 折叠面板默认属性 */
+export function createDefaultAccordionProps(id: string): AccordionProps {
+  return {
+    ...createBaseProps(id, ComponentType.Accordion, '折叠面板', 720, 0),
+    defaultOpenFirst: true,
+    allowMultiple: false,
+    variant: 'card',
+    accentColor: '',
+    items: [
+      {
+        id: `acc_${uuidv4()}`,
+        title: '问题一：这个面板适合放什么内容？',
+        content: '适合收纳常见问题、补充说明、术语解释等次要但完整的信息。',
+      },
+      {
+        id: `acc_${uuidv4()}`,
+        title: '问题二：导出时会展开吗？',
+        content: '导出长图与打印时会自动展开全部条目，保证内容完整呈现。',
+      },
+    ],
+    autoHeight: 0,
+  };
+}
+
+/** 图片画廊默认属性 */
+export function createDefaultImageGalleryProps(id: string): ImageGalleryProps {
+  return {
+    ...createBaseProps(id, ComponentType.ImageGallery, '图片画廊', 720, 0),
+    items: [
+      {
+        id: `img_${uuidv4()}`,
+        src: '',
+        caption: '示例图片一',
+        credit: '',
+        sourceUrl: '',
+      },
+      {
+        id: `img_${uuidv4()}`,
+        src: '',
+        caption: '示例图片二',
+        credit: '',
+        sourceUrl: '',
+      },
+    ],
+    columns: 'auto',
+    gap: 12,
+    aspectRatio: '4:3',
+    imageRadius: 10,
+    showCaption: true,
+    captionAlign: 'center',
+    autoHeight: 0,
+  };
+}
+
+/** 音频组件默认属性 */
+export function createDefaultAudioProps(id: string): AudioProps {
+  return {
+    ...createBaseProps(id, ComponentType.Audio, '音频', 640, 0),
+    padding: { top: 14, right: 16, bottom: 14, left: 16 },
+    boxBorderRadius: 12,
+    backgroundColor: '#FFFFFF',
+    src: '',
+    title: '音频标题',
+    artist: '讲述人 / 来源',
+    cover: '',
+    caption: '',
+    autoplay: false,
+    controls: true,
+    loop: false,
+    autoHeight: 0,
+  };
+}
+
+/** 封面 / 文档头图默认属性 */
+export function createDefaultCoverProps(id: string): CoverProps {
+  return {
+    ...createBaseProps(id, ComponentType.Cover, '封面头图', 800, 360),
+    padding: { top: 36, right: 40, bottom: 36, left: 40 },
+    boxBorderRadius: 16,
+    backgroundColor: 'transparent',
+    eyebrow: '专题报道',
+    title: '在这里填写文档主标题',
+    subtitle: '用一句话概括核心主题、结论或阅读价值。',
+    meta: '作者 / 日期',
+    backgroundImage: '',
+    variant: 'gradient',
+    overlayOpacity: 0.45,
+    align: 'left',
+    accentColor: '',
   };
 }

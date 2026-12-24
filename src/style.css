@@ -468,7 +468,12 @@ sup.rich-text-cite.is-dangling {
   }
 
   .es-detail.is-collapsed,
-  .tl-detail.is-collapsed {
+  .tl-detail.is-collapsed,
+  .acc-body.is-collapsed {
+    display: block !important;
+  }
+
+  .acc-body-title {
     display: block !important;
   }
 

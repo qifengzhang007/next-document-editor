@@ -10,6 +10,9 @@ export const EMBEDDABLE_RICH_TEXT_TYPES: ComponentType[] = [
   ComponentType.QRCode,
   ComponentType.IconAggregation,
   ComponentType.QuoteCard,
+  ComponentType.Callout,
+  ComponentType.Accordion,
+  ComponentType.Audio,
 ];
 
 /** 判断组件类型是否可嵌入富文本 */

@@ -416,7 +416,27 @@ const URL_FIELD_NAMES = new Set([
   'listIcon',
   'sourceAvatar',
   'videoCover',
+  'cover',
 ]);
+
+/** 图表组件类型到 chartType 的固定映射 */
+const CHART_KIND_BY_TYPE: Partial<Record<ComponentType, string>> = {
+  [ComponentType.LineChart]: 'line',
+  [ComponentType.BarChart]: 'bar',
+  [ComponentType.AreaChart]: 'area',
+  [ComponentType.CandlestickChart]: 'candlestick',
+  [ComponentType.TreemapChart]: 'treemap',
+  [ComponentType.PieChart]: 'pie',
+  [ComponentType.RadarChart]: 'radar',
+  [ComponentType.GaugeChart]: 'gauge',
+  [ComponentType.MatrixChart]: 'matrix',
+  [ComponentType.PictorialBarChart]: 'pictorialBar',
+};
+
+function normalizeStringArray(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return value.map((item) => (typeof item === 'string' ? item : String(item ?? '')));
+}
 
 const DOMPURIFY_CONFIG = {
   FORBID_TAGS: ['script', 'style', 'iframe', 'object', 'embed', 'link', 'meta', 'form', 'base'],
@@ -992,7 +1012,7 @@ export function parseAndValidateImport(input: string | unknown): ImportValidatio
     if (typeof comp.type !== 'string' || !VALID_COMPONENT_TYPE_SET.has(comp.type)) {
       addError(
         `${compPath}.type`,
-        `未知组件类型：${String(comp.type)}（必须是 29 种合法 ComponentType 之一）`,
+        `未知组件类型：${String(comp.type)}（必须是 ${Object.values(ComponentType).length} 种合法 ComponentType 之一）`,
       );
     }
     ensureComponentFinalId(comp, compPath);
@@ -1306,6 +1326,70 @@ export function parseAndValidateImport(input: string | unknown): ImportValidatio
         nextSources.push(nextSource);
       }
       merged.items = nextSources;
+    }
+
+    const chartKind = CHART_KIND_BY_TYPE[type];
+    if (chartKind) {
+      const chartRecord = merged as Record<string, unknown>;
+      chartRecord.chartType = chartKind;
+      chartRecord.categories = normalizeStringArray(rawComp.categories ?? chartRecord.categories);
+      chartRecord.yCategories = normalizeStringArray(rawComp.yCategories ?? chartRecord.yCategories);
+      const rawSeries = Array.isArray(rawComp.series)
+        ? rawComp.series
+        : Array.isArray(chartRecord.series)
+          ? chartRecord.series
+          : [];
+      const series = rawSeries
+        .filter(isPlainObject)
+        .map((item, index) => ({
+          id: typeof item.id === 'string' && item.id ? item.id : `series_${uuidv4()}`,
+          name: typeof item.name === 'string' ? item.name : `系列 ${index + 1}`,
+          data: Array.isArray(item.data)
+            ? item.data
+                .map((value) => Number(value))
+                .filter((value) => Number.isFinite(value))
+            : [],
+        }));
+      chartRecord.series =
+        series.length > 0
+          ? series
+          : [{ id: `series_${uuidv4()}`, name: '系列 1', data: [] }];
+      const rawOhlc = Array.isArray(rawComp.ohlc) ? rawComp.ohlc : [];
+      chartRecord.ohlc = rawOhlc
+        .filter(Array.isArray)
+        .map((row) =>
+          row
+            .map((value) => Number(value))
+            .filter((value) => Number.isFinite(value))
+            .slice(0, 4),
+        )
+        .filter((row) => row.length === 4);
+    }
+
+    if (type === ComponentType.Accordion) {
+      const rawItems = Array.isArray(rawComp.items) ? rawComp.items : [];
+      const items = rawItems.filter(isPlainObject).map((item, index) => ({
+        id: typeof item.id === 'string' && item.id ? item.id : `acc_${uuidv4()}`,
+        title: typeof item.title === 'string' ? item.title : `条目 ${index + 1}`,
+        content: typeof item.content === 'string' ? item.content : '',
+      }));
+      if (items.length > 0) {
+        (merged as Record<string, unknown>).items = items;
+      }
+    }
+
+    if (type === ComponentType.ImageGallery) {
+      const rawItems = Array.isArray(rawComp.items) ? rawComp.items : [];
+      const items = rawItems.filter(isPlainObject).map((item, index) => ({
+        id: typeof item.id === 'string' && item.id ? item.id : `img_${uuidv4()}`,
+        src: typeof item.src === 'string' ? item.src : '',
+        caption: typeof item.caption === 'string' ? item.caption : `图片 ${index + 1}`,
+        credit: typeof item.credit === 'string' ? item.credit : '',
+        sourceUrl: typeof item.sourceUrl === 'string' ? item.sourceUrl : '',
+      }));
+      if (items.length > 0) {
+        (merged as Record<string, unknown>).items = items;
+      }
     }
 
     return merged as unknown as ComponentProps;

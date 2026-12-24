@@ -14,6 +14,7 @@ import {
   DEFAULT_TIMELINE_MEDIA_HEIGHT,
   DEFAULT_TIMELINE_MEDIA_WIDTH,
   RELATION_GRAPH_TYPES,
+  CHART_COMPONENT_TYPES,
   createDefaultEventOpinionGraphProps,
   createDefaultFamilyTreeProps,
   createDefaultHandDrawnRelationGraphProps,
@@ -26,8 +27,15 @@ import {
   createDefaultTreeRelationProps,
 } from '../../types/article';
 import type {
+  AccordionProps,
+  AudioProps,
   BaseComponentProps,
   BoxSpacing,
+  CalloutProps,
+  ChartProps,
+  CodeBlockProps,
+  CoverProps,
+  ImageGalleryProps,
   ComparisonBoardProps,
   ComponentProps,
   ConnectionLineProps,
@@ -159,6 +167,16 @@ const tocProps = computed(() => localComponent.value as TocProps);
 const sourceListProps = computed(() => localComponent.value as SourceListProps);
 const statGridProps = computed(() => localComponent.value as StatGridProps);
 const quoteCardProps = computed(() => localComponent.value as QuoteCardProps);
+const chartProps = computed(() => localComponent.value as ChartProps);
+const codeBlockProps = computed(() => localComponent.value as CodeBlockProps);
+const calloutProps = computed(() => localComponent.value as CalloutProps);
+const accordionProps = computed(() => localComponent.value as AccordionProps);
+const imageGalleryProps = computed(() => localComponent.value as ImageGalleryProps);
+const audioProps = computed(() => localComponent.value as AudioProps);
+const coverProps = computed(() => localComponent.value as CoverProps);
+const isChartComponent = computed(() =>
+  Boolean(componentType.value && (CHART_COMPONENT_TYPES as string[]).includes(componentType.value)),
+);
 
 /** 可选信源列表（供时间线节点 sourceId 下拉选择） */
 const availableSourceOptions = computed<SourceItem[]>(() => {
@@ -375,6 +393,162 @@ function handleIconShowLabelChange(value: boolean | string | number): void {
 const setTableField = createFieldSetter<TableProps>();
 const setStatGridField = createFieldSetter<StatGridProps>();
 const setQuoteCardField = createFieldSetter<QuoteCardProps>();
+const setChartField = createFieldSetter<ChartProps>();
+const setCodeBlockField = createFieldSetter<CodeBlockProps>();
+const setCalloutField = createFieldSetter<CalloutProps>();
+const setAccordionField = createFieldSetter<AccordionProps>();
+const setImageGalleryField = createFieldSetter<ImageGalleryProps>();
+const setAudioField = createFieldSetter<AudioProps>();
+const setCoverField = createFieldSetter<CoverProps>();
+
+/** 将多行文本解析为字符串列表（优先按行，单行时兼容逗号分隔） */
+function parseTextList(value: string): string[] {
+  const lines = value
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+  if (lines.length <= 1) {
+    return (lines[0] ?? '')
+      .split(/[,，]/)
+      .map((item) => item.trim())
+      .filter(Boolean);
+  }
+  return lines;
+}
+
+/** 将文本解析为数字列表（支持空格、逗号、换行分隔） */
+function parseNumberList(value: string): number[] {
+  return value
+    .split(/[\s,，]+/)
+    .map((item) => Number(item))
+    .filter((item) => Number.isFinite(item));
+}
+
+/** 图表类目文本 */
+function getChartCategoriesText(): string {
+  return (chartProps.value.categories ?? []).join('\n');
+}
+
+function setChartCategoriesText(value: string): void {
+  commit((draft) => {
+    (draft as ChartProps).categories = parseTextList(value);
+  });
+}
+
+function getChartYCategoriesText(): string {
+  return (chartProps.value.yCategories ?? []).join('\n');
+}
+
+function setChartYCategoriesText(value: string): void {
+  commit((draft) => {
+    (draft as ChartProps).yCategories = parseTextList(value);
+  });
+}
+
+function getChartSeriesDataText(index: number): string {
+  const series = chartProps.value.series?.[index];
+  return (series?.data ?? []).join(', ');
+}
+
+function setChartSeriesDataText(index: number, value: string): void {
+  commit((draft) => {
+    const chart = draft as ChartProps;
+    if (!chart.series[index]) return;
+    chart.series[index].data = parseNumberList(value);
+  });
+}
+
+function addChartSeries(): void {
+  commit((draft) => {
+    const chart = draft as ChartProps;
+    chart.series.push({
+      id: `series_${uuidv4()}`,
+      name: `系列 ${chart.series.length + 1}`,
+      data: chart.categories.map(() => 0),
+    });
+  });
+}
+
+function removeChartSeries(index: number): void {
+  commit((draft) => {
+    const chart = draft as ChartProps;
+    if (chart.series.length <= 1) return;
+    chart.series.splice(index, 1);
+  });
+}
+
+function getChartOhlcText(): string {
+  return (chartProps.value.ohlc ?? []).map((row) => row.join(', ')).join('\n');
+}
+
+function setChartOhlcText(value: string): void {
+  commit((draft) => {
+    const chart = draft as ChartProps;
+    chart.ohlc = value
+      .split(/\r?\n/)
+      .map((line) => parseNumberList(line))
+      .filter((row) => row.length >= 4)
+      .map((row) => row.slice(0, 4));
+  });
+}
+
+function addAccordionItem(): void {
+  commit((draft) => {
+    const accordion = draft as AccordionProps;
+    accordion.items.push({
+      id: `acc_${uuidv4()}`,
+      title: `新条目 ${accordion.items.length + 1}`,
+      content: '请填写条目内容',
+    });
+  });
+}
+
+function removeAccordionItem(index: number): void {
+  commit((draft) => {
+    const accordion = draft as AccordionProps;
+    accordion.items.splice(index, 1);
+  });
+}
+
+function updateAccordionItem(index: number, field: 'title' | 'content', value: string): void {
+  commit((draft) => {
+    const item = (draft as AccordionProps).items[index];
+    if (!item) return;
+    item[field] = value;
+  });
+}
+
+function addGalleryItem(): void {
+  commit((draft) => {
+    const gallery = draft as ImageGalleryProps;
+    gallery.items.push({
+      id: `img_${uuidv4()}`,
+      src: '',
+      caption: `图片 ${gallery.items.length + 1}`,
+      credit: '',
+      sourceUrl: '',
+    });
+  });
+}
+
+function removeGalleryItem(index: number): void {
+  commit((draft) => {
+    const gallery = draft as ImageGalleryProps;
+    gallery.items.splice(index, 1);
+  });
+}
+
+function updateGalleryItem(
+  index: number,
+  field: 'src' | 'caption' | 'credit' | 'sourceUrl',
+  value: string,
+): void {
+  commit((draft) => {
+    const item = (draft as ImageGalleryProps).items[index];
+    if (!item) return;
+    item[field] = value;
+  });
+}
 const setEventStreamField = createFieldSetter<EventStreamProps>();
 const setComparisonBoardField = createFieldSetter<ComparisonBoardProps>();
 const setSocialPostCardField = createFieldSetter<SocialPostCardProps>();
@@ -5315,6 +5489,679 @@ function handleCollapseChange(value: string | number | Array<string | number>): 
         </el-collapse-item>
 
         <el-collapse-item
+          v-if="isChartComponent"
+          title="图表属性"
+          name="chartComponent"
+        >
+          <el-form-item label="图表标题">
+            <el-input
+              :model-value="chartProps.title || ''"
+              placeholder="可选，显示在图表上方"
+              @update:model-value="(value: string) => setChartField('title', value)"
+            />
+          </el-form-item>
+          <el-form-item label="副标题">
+            <el-input
+              :model-value="chartProps.subtitle || ''"
+              placeholder="可选"
+              @update:model-value="(value: string) => setChartField('subtitle', value)"
+            />
+          </el-form-item>
+          <el-form-item label="数值单位">
+            <el-input
+              :model-value="chartProps.unit || ''"
+              placeholder="如：万、%、人"
+              @update:model-value="(value: string) => setChartField('unit', value)"
+            />
+          </el-form-item>
+
+          <template v-if="chartProps.chartType === 'candlestick'">
+            <el-form-item label="日期类目">
+              <el-input
+                type="textarea"
+                :rows="4"
+                placeholder="每行一个日期/类目"
+                :model-value="getChartCategoriesText()"
+                @update:model-value="(value: string) => setChartCategoriesText(value)"
+              />
+            </el-form-item>
+            <el-form-item label="K线数据">
+              <el-input
+                type="textarea"
+                :rows="6"
+                placeholder="每行：开盘, 收盘, 最低, 最高"
+                :model-value="getChartOhlcText()"
+                @update:model-value="(value: string) => setChartOhlcText(value)"
+              />
+              <div class="table-selection-hint">每行一条，依次填写 开盘、收盘、最低、最高（英文逗号或空格分隔）。</div>
+            </el-form-item>
+          </template>
+
+          <template v-else-if="chartProps.chartType === 'gauge'">
+            <el-form-item label="指标名称">
+              <el-input
+                :model-value="chartProps.categories?.[0] || ''"
+                @update:model-value="(value: string) => setChartField('categories', value ? [value] : [])"
+              />
+            </el-form-item>
+            <el-form-item label="当前值">
+              <el-input-number
+                :model-value="chartProps.series?.[0]?.data?.[0] ?? 0"
+                @update:model-value="(value: number | undefined) => setChartField('series', [{ id: chartProps.series?.[0]?.id || `series_${uuidv4()}`, name: chartProps.series?.[0]?.name || '数值', data: [toNumber(value)] }])"
+              />
+            </el-form-item>
+            <el-form-item label="最小值">
+              <el-input-number
+                :model-value="chartProps.gaugeMin ?? 0"
+                @update:model-value="(value: number | undefined) => setChartField('gaugeMin', toNumber(value))"
+              />
+            </el-form-item>
+            <el-form-item label="最大值">
+              <el-input-number
+                :model-value="chartProps.gaugeMax ?? 100"
+                @update:model-value="(value: number | undefined) => setChartField('gaugeMax', toNumber(value))"
+              />
+            </el-form-item>
+          </template>
+
+          <template v-else>
+            <el-form-item :label="chartProps.chartType === 'matrix' ? 'X 轴类目' : chartProps.chartType === 'pie' || chartProps.chartType === 'treemap' ? '条目名称' : '类目/横轴'">
+              <el-input
+                type="textarea"
+                :rows="4"
+                :placeholder="chartProps.chartType === 'pie' || chartProps.chartType === 'treemap' ? '每行一个名称，或用逗号分隔' : '每行一个类目，或用逗号分隔'"
+                :model-value="getChartCategoriesText()"
+                @update:model-value="(value: string) => setChartCategoriesText(value)"
+              />
+            </el-form-item>
+            <el-form-item v-if="chartProps.chartType === 'matrix'" label="Y 轴类目">
+              <el-input
+                type="textarea"
+                :rows="4"
+                placeholder="每行一个行类目"
+                :model-value="getChartYCategoriesText()"
+                @update:model-value="(value: string) => setChartYCategoriesText(value)"
+              />
+            </el-form-item>
+            <el-form-item label="数据系列">
+              <div class="chart-series-list">
+                <div
+                  v-for="(series, index) in chartProps.series"
+                  :key="series.id"
+                  class="chart-series-item"
+                >
+                  <div class="chart-series-head">
+                    <el-input
+                      size="small"
+                      placeholder="系列名称"
+                      :model-value="series.name"
+                      @update:model-value="(value: string) => commit((draft) => { const chart = draft as ChartProps; if (chart.series[index]) chart.series[index].name = value; })"
+                    />
+                    <el-button
+                      v-if="['line', 'bar', 'area', 'radar'].includes(chartProps.chartType)"
+                      link
+                      type="danger"
+                      :disabled="chartProps.series.length <= 1"
+                      @click="removeChartSeries(index)"
+                    >删除</el-button>
+                  </div>
+                  <el-input
+                    type="textarea"
+                    :rows="2"
+                    :placeholder="chartProps.chartType === 'matrix' ? '按行优先填写数值（空格/逗号/换行分隔）' : '数值（逗号或空格分隔，与类目一一对应）'"
+                    :model-value="getChartSeriesDataText(index)"
+                    @update:model-value="(value: string) => setChartSeriesDataText(index, value)"
+                  />
+                </div>
+                <el-button
+                  v-if="['line', 'bar', 'area', 'radar'].includes(chartProps.chartType)"
+                  size="small"
+                  plain
+                  @click="addChartSeries"
+                >添加系列</el-button>
+                <div
+                  v-if="chartProps.chartType === 'matrix'"
+                  class="table-selection-hint"
+                >矩阵数值按行优先排列：先填第一行 Y 类目的所有 X 值，再填第二行，以此类推。</div>
+              </div>
+            </el-form-item>
+          </template>
+
+          <el-form-item v-if="['line', 'area'].includes(chartProps.chartType)" label="平滑曲线">
+            <el-switch
+              :model-value="chartProps.smooth !== false"
+              @update:model-value="(value: boolean | string | number) => setChartField('smooth', Boolean(value))"
+            />
+          </el-form-item>
+          <el-form-item v-if="chartProps.chartType === 'bar'" label="横向柱状">
+            <el-switch
+              :model-value="Boolean(chartProps.horizontal)"
+              @update:model-value="(value: boolean | string | number) => setChartField('horizontal', Boolean(value))"
+            />
+          </el-form-item>
+          <el-form-item v-if="['bar', 'area'].includes(chartProps.chartType)" label="堆叠显示">
+            <el-switch
+              :model-value="Boolean(chartProps.stacked)"
+              @update:model-value="(value: boolean | string | number) => setChartField('stacked', Boolean(value))"
+            />
+          </el-form-item>
+          <el-form-item v-if="chartProps.chartType === 'pie'" label="环形饼图">
+            <el-switch
+              :model-value="Boolean(chartProps.donut)"
+              @update:model-value="(value: boolean | string | number) => setChartField('donut', Boolean(value))"
+            />
+          </el-form-item>
+          <el-form-item v-if="chartProps.chartType === 'pictorialBar'" label="象形符号">
+            <el-select
+              :model-value="chartProps.pictorialSymbol || 'roundRect'"
+              @update:model-value="(value: ChartProps['pictorialSymbol']) => setChartField('pictorialSymbol', value)"
+            >
+              <el-option label="圆角矩形" value="roundRect" />
+              <el-option label="圆形" value="circle" />
+              <el-option label="矩形" value="rect" />
+              <el-option label="三角形" value="triangle" />
+              <el-option label="菱形" value="diamond" />
+              <el-option label="气泡针" value="pin" />
+            </el-select>
+          </el-form-item>
+          <el-form-item v-if="chartProps.chartType === 'pictorialBar'" label="符号大小(px)">
+            <el-input-number
+              :model-value="chartProps.pictorialSymbolSize ?? 18"
+              :min="6"
+              :max="48"
+              @update:model-value="(value: number | undefined) => setChartField('pictorialSymbolSize', toNumber(value))"
+            />
+          </el-form-item>
+          <el-form-item v-if="chartProps.chartType === 'treemap'" label="显示面包屑">
+            <el-switch
+              :model-value="Boolean(chartProps.treemapShowBreadcrumb)"
+              @update:model-value="(value: boolean | string | number) => setChartField('treemapShowBreadcrumb', Boolean(value))"
+            />
+          </el-form-item>
+          <el-form-item label="显示图例">
+            <el-switch
+              :model-value="chartProps.showLegend !== false"
+              @update:model-value="(value: boolean | string | number) => setChartField('showLegend', Boolean(value))"
+            />
+          </el-form-item>
+          <el-form-item label="显示数据标签">
+            <el-switch
+              :model-value="Boolean(chartProps.showLabel)"
+              @update:model-value="(value: boolean | string | number) => setChartField('showLabel', Boolean(value))"
+            />
+          </el-form-item>
+          <el-form-item label="显示网格线">
+            <el-switch
+              :model-value="chartProps.showGrid !== false"
+              @update:model-value="(value: boolean | string | number) => setChartField('showGrid', Boolean(value))"
+            />
+          </el-form-item>
+          <el-form-item label="显示提示框">
+            <el-switch
+              :model-value="chartProps.showTooltip !== false"
+              @update:model-value="(value: boolean | string | number) => setChartField('showTooltip', Boolean(value))"
+            />
+          </el-form-item>
+          <el-form-item label="强调色">
+            <div class="table-color-field">
+              <el-color-picker
+                :model-value="chartProps.accentColor || ''"
+                @update:model-value="(value: string | null) => setChartField('accentColor', toText(value))"
+              />
+              <span class="table-color-hint">留空使用默认主题蓝</span>
+            </div>
+          </el-form-item>
+          <el-form-item label="自定义配色">
+            <el-input
+              :model-value="chartProps.colorPalette || ''"
+              placeholder="如：#2f6bff, #13c2c2, #fa8c16"
+              @update:model-value="(value: string) => setChartField('colorPalette', value)"
+            />
+            <div class="table-selection-hint">多个色值用逗号分隔，留空使用默认色板。</div>
+          </el-form-item>
+        </el-collapse-item>
+
+        <el-collapse-item
+          v-if="componentType === ComponentType.CodeBlock"
+          title="代码块属性"
+          name="codeBlockComponent"
+        >
+          <el-form-item label="代码标题">
+            <el-input
+              :model-value="codeBlockProps.title || ''"
+              placeholder="可选"
+              @update:model-value="(value: string) => setCodeBlockField('title', value)"
+            />
+          </el-form-item>
+          <el-form-item label="语言">
+            <el-select
+              :model-value="codeBlockProps.language || 'plaintext'"
+              @update:model-value="(value: string) => setCodeBlockField('language', value)"
+            >
+              <el-option label="纯文本" value="plaintext" />
+              <el-option label="JavaScript" value="javascript" />
+              <el-option label="TypeScript" value="typescript" />
+              <el-option label="JSON" value="json" />
+              <el-option label="HTML" value="html" />
+              <el-option label="CSS" value="css" />
+              <el-option label="Bash" value="bash" />
+              <el-option label="Python" value="python" />
+              <el-option label="SQL" value="sql" />
+              <el-option label="Java" value="java" />
+              <el-option label="Go" value="go" />
+              <el-option label="Rust" value="rust" />
+              <el-option label="YAML" value="yaml" />
+              <el-option label="Markdown" value="markdown" />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="主题">
+            <el-radio-group
+              :model-value="codeBlockProps.theme || 'dark'"
+              @update:model-value="(value: string | number | boolean | undefined) => setCodeBlockField('theme', value === 'light' ? 'light' : 'dark')"
+            >
+              <el-radio value="dark">深色</el-radio>
+              <el-radio value="light">浅色</el-radio>
+            </el-radio-group>
+          </el-form-item>
+          <el-form-item label="字号(px)">
+            <el-input-number
+              :model-value="codeBlockProps.fontSize ?? 13"
+              :min="10"
+              :max="24"
+              @update:model-value="(value: number | undefined) => setCodeBlockField('fontSize', toNumber(value))"
+            />
+          </el-form-item>
+          <el-form-item label="显示行号">
+            <el-switch
+              :model-value="codeBlockProps.showLineNumbers !== false"
+              @update:model-value="(value: boolean | string | number) => setCodeBlockField('showLineNumbers', Boolean(value))"
+            />
+          </el-form-item>
+          <el-form-item label="自动换行">
+            <el-switch
+              :model-value="Boolean(codeBlockProps.wrapLines)"
+              @update:model-value="(value: boolean | string | number) => setCodeBlockField('wrapLines', Boolean(value))"
+            />
+          </el-form-item>
+          <el-form-item label="代码内容">
+            <el-input
+              type="textarea"
+              :rows="12"
+              class="code-textarea"
+              placeholder="在此粘贴或输入代码"
+              :model-value="codeBlockProps.code || ''"
+              @update:model-value="(value: string) => setCodeBlockField('code', value)"
+            />
+          </el-form-item>
+        </el-collapse-item>
+
+        <el-collapse-item
+          v-if="componentType === ComponentType.Callout"
+          title="提示标注卡属性"
+          name="calloutComponent"
+        >
+          <el-form-item label="类型">
+            <el-select
+              :model-value="calloutProps.variant || 'info'"
+              @update:model-value="(value: CalloutProps['variant']) => setCalloutField('variant', value)"
+            >
+              <el-option label="提示（蓝）" value="info" />
+              <el-option label="建议（青）" value="tip" />
+              <el-option label="注意（黄）" value="warning" />
+              <el-option label="警告（红）" value="danger" />
+              <el-option label="结论（绿）" value="success" />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="标题">
+            <el-input
+              :model-value="calloutProps.title || ''"
+              placeholder="可选"
+              @update:model-value="(value: string) => setCalloutField('title', value)"
+            />
+          </el-form-item>
+          <el-form-item label="正文">
+            <el-input
+              type="textarea"
+              :rows="5"
+              placeholder="支持换行"
+              :model-value="calloutProps.content || ''"
+              @update:model-value="(value: string) => setCalloutField('content', value)"
+            />
+          </el-form-item>
+          <el-form-item label="显示图标">
+            <el-switch
+              :model-value="calloutProps.showIcon !== false"
+              @update:model-value="(value: boolean | string | number) => setCalloutField('showIcon', Boolean(value))"
+            />
+          </el-form-item>
+          <el-form-item label="强调色">
+            <div class="table-color-field">
+              <el-color-picker
+                :model-value="calloutProps.accentColor || ''"
+                @update:model-value="(value: string | null) => setCalloutField('accentColor', toText(value))"
+              />
+              <span class="table-color-hint">留空按类型取色</span>
+            </div>
+          </el-form-item>
+        </el-collapse-item>
+
+        <el-collapse-item
+          v-if="componentType === ComponentType.Accordion"
+          title="折叠面板属性"
+          name="accordionComponent"
+        >
+          <el-form-item label="样式">
+            <el-select
+              :model-value="accordionProps.variant || 'card'"
+              @update:model-value="(value: AccordionProps['variant']) => setAccordionField('variant', value)"
+            >
+              <el-option label="卡片" value="card" />
+              <el-option label="简洁" value="plain" />
+              <el-option label="强调竖线" value="separator" />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="默认展开首项">
+            <el-switch
+              :model-value="accordionProps.defaultOpenFirst !== false"
+              @update:model-value="(value: boolean | string | number) => setAccordionField('defaultOpenFirst', Boolean(value))"
+            />
+          </el-form-item>
+          <el-form-item label="允许多项展开">
+            <el-switch
+              :model-value="Boolean(accordionProps.allowMultiple)"
+              @update:model-value="(value: boolean | string | number) => setAccordionField('allowMultiple', Boolean(value))"
+            />
+          </el-form-item>
+          <el-form-item label="强调色">
+            <div class="table-color-field">
+              <el-color-picker
+                :model-value="accordionProps.accentColor || ''"
+                @update:model-value="(value: string | null) => setAccordionField('accentColor', toText(value))"
+              />
+              <span class="table-color-hint">留空跟随主题强调色</span>
+            </div>
+          </el-form-item>
+          <el-form-item label="面板条目">
+            <div class="chart-series-list">
+              <div
+                v-for="(item, index) in accordionProps.items"
+                :key="item.id"
+                class="chart-series-item"
+              >
+                <div class="chart-series-head">
+                  <el-input
+                    size="small"
+                    placeholder="条目标题"
+                    :model-value="item.title"
+                    @update:model-value="(value: string) => updateAccordionItem(index, 'title', value)"
+                  />
+                  <el-button
+                    link
+                    type="danger"
+                    :disabled="accordionProps.items.length <= 1"
+                    @click="removeAccordionItem(index)"
+                  >删除</el-button>
+                </div>
+                <el-input
+                  type="textarea"
+                  :rows="3"
+                  placeholder="条目内容（支持换行）"
+                  :model-value="item.content"
+                  @update:model-value="(value: string) => updateAccordionItem(index, 'content', value)"
+                />
+              </div>
+              <el-button size="small" plain @click="addAccordionItem">添加条目</el-button>
+            </div>
+          </el-form-item>
+        </el-collapse-item>
+
+        <el-collapse-item
+          v-if="componentType === ComponentType.ImageGallery"
+          title="图片画廊属性"
+          name="imageGalleryComponent"
+        >
+          <el-form-item label="列数">
+            <el-select
+              :model-value="String(imageGalleryProps.columns ?? 'auto')"
+              @update:model-value="(value: string) => setImageGalleryField('columns', value === 'auto' ? 'auto' : Number(value) as 2 | 3 | 4)"
+            >
+              <el-option label="自适应" value="auto" />
+              <el-option label="2 列" value="2" />
+              <el-option label="3 列" value="3" />
+              <el-option label="4 列" value="4" />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="图片比例">
+            <el-select
+              :model-value="imageGalleryProps.aspectRatio || '4:3'"
+              @update:model-value="(value: ImageGalleryProps['aspectRatio']) => setImageGalleryField('aspectRatio', value)"
+            >
+              <el-option label="原始比例" value="auto" />
+              <el-option label="1:1" value="1:1" />
+              <el-option label="4:3" value="4:3" />
+              <el-option label="3:4" value="3:4" />
+              <el-option label="16:9" value="16:9" />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="间距(px)">
+            <el-input-number
+              :model-value="imageGalleryProps.gap ?? 12"
+              :min="0"
+              :max="40"
+              @update:model-value="(value: number | undefined) => setImageGalleryField('gap', toNumber(value))"
+            />
+          </el-form-item>
+          <el-form-item label="圆角(px)">
+            <el-input-number
+              :model-value="imageGalleryProps.imageRadius ?? 10"
+              :min="0"
+              :max="32"
+              @update:model-value="(value: number | undefined) => setImageGalleryField('imageRadius', toNumber(value))"
+            />
+          </el-form-item>
+          <el-form-item label="显示图注">
+            <el-switch
+              :model-value="imageGalleryProps.showCaption !== false"
+              @update:model-value="(value: boolean | string | number) => setImageGalleryField('showCaption', Boolean(value))"
+            />
+          </el-form-item>
+          <el-form-item label="图注对齐">
+            <el-radio-group
+              :model-value="imageGalleryProps.captionAlign || 'center'"
+              @update:model-value="(value: string | number | boolean | undefined) => setImageGalleryField('captionAlign', value === 'left' ? 'left' : 'center')"
+            >
+              <el-radio value="left">左对齐</el-radio>
+              <el-radio value="center">居中</el-radio>
+            </el-radio-group>
+          </el-form-item>
+          <el-form-item label="画廊图片">
+            <div class="chart-series-list">
+              <div
+                v-for="(item, index) in imageGalleryProps.items"
+                :key="item.id"
+                class="chart-series-item"
+              >
+                <div class="chart-series-head">
+                  <span class="chart-series-index">图片 {{ index + 1 }}</span>
+                  <el-button
+                    link
+                    type="danger"
+                    :disabled="imageGalleryProps.items.length <= 1"
+                    @click="removeGalleryItem(index)"
+                  >删除</el-button>
+                </div>
+                <MediaUrlPicker
+                  :model-value="item.src"
+                  media-type="image"
+                  @update:model-value="(value: string) => updateGalleryItem(index, 'src', value)"
+                />
+                <el-input
+                  size="small"
+                  placeholder="图注"
+                  :model-value="item.caption || ''"
+                  @update:model-value="(value: string) => updateGalleryItem(index, 'caption', value)"
+                />
+                <el-input
+                  size="small"
+                  placeholder="版权/摄影方（可选）"
+                  :model-value="item.credit || ''"
+                  @update:model-value="(value: string) => updateGalleryItem(index, 'credit', value)"
+                />
+                <el-input
+                  size="small"
+                  placeholder="来源链接（可选）"
+                  :model-value="item.sourceUrl || ''"
+                  @update:model-value="(value: string) => updateGalleryItem(index, 'sourceUrl', value)"
+                />
+              </div>
+              <el-button size="small" plain @click="addGalleryItem">添加图片</el-button>
+            </div>
+          </el-form-item>
+        </el-collapse-item>
+
+        <el-collapse-item
+          v-if="componentType === ComponentType.Audio"
+          title="音频属性"
+          name="audioComponent"
+        >
+          <el-form-item label="音频来源">
+            <MediaUrlPicker
+              :model-value="audioProps.src"
+              media-type="audio"
+              placeholder="输入音频 URL，或选择本地音频"
+              @update:model-value="(value: string) => setAudioField('src', value)"
+            />
+          </el-form-item>
+          <el-form-item label="音频标题">
+            <el-input
+              :model-value="audioProps.title || ''"
+              @update:model-value="(value: string) => setAudioField('title', value)"
+            />
+          </el-form-item>
+          <el-form-item label="讲述人/来源">
+            <el-input
+              :model-value="audioProps.artist || ''"
+              @update:model-value="(value: string) => setAudioField('artist', value)"
+            />
+          </el-form-item>
+          <el-form-item label="封面图">
+            <MediaUrlPicker
+              :model-value="audioProps.cover || ''"
+              media-type="image"
+              placeholder="可选，输入封面图片 URL"
+              @update:model-value="(value: string) => setAudioField('cover', value)"
+            />
+          </el-form-item>
+          <el-form-item label="说明文字">
+            <el-input
+              type="textarea"
+              :rows="3"
+              placeholder="可选，显示在播放器下方"
+              :model-value="audioProps.caption || ''"
+              @update:model-value="(value: string) => setAudioField('caption', value)"
+            />
+          </el-form-item>
+          <el-form-item label="显示控制条">
+            <el-switch
+              :model-value="audioProps.controls !== false"
+              @update:model-value="(value: boolean | string | number) => setAudioField('controls', Boolean(value))"
+            />
+          </el-form-item>
+          <el-form-item label="自动播放">
+            <el-switch
+              :model-value="Boolean(audioProps.autoplay)"
+              @update:model-value="(value: boolean | string | number) => setAudioField('autoplay', Boolean(value))"
+            />
+          </el-form-item>
+          <el-form-item label="循环播放">
+            <el-switch
+              :model-value="Boolean(audioProps.loop)"
+              @update:model-value="(value: boolean | string | number) => setAudioField('loop', Boolean(value))"
+            />
+          </el-form-item>
+        </el-collapse-item>
+
+        <el-collapse-item
+          v-if="componentType === ComponentType.Cover"
+          title="封面头图属性"
+          name="coverComponent"
+        >
+          <el-form-item label="样式">
+            <el-select
+              :model-value="coverProps.variant || 'gradient'"
+              @update:model-value="(value: CoverProps['variant']) => setCoverField('variant', value)"
+            >
+              <el-option label="图片背景" value="image" />
+              <el-option label="渐变背景" value="gradient" />
+              <el-option label="极简白底" value="minimal" />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="眉题/标签">
+            <el-input
+              :model-value="coverProps.eyebrow || ''"
+              placeholder="如：专题报道"
+              @update:model-value="(value: string) => setCoverField('eyebrow', value)"
+            />
+          </el-form-item>
+          <el-form-item label="主标题">
+            <el-input
+              :model-value="coverProps.title || ''"
+              @update:model-value="(value: string) => setCoverField('title', value)"
+            />
+          </el-form-item>
+          <el-form-item label="副标题">
+            <el-input
+              type="textarea"
+              :rows="2"
+              :model-value="coverProps.subtitle || ''"
+              @update:model-value="(value: string) => setCoverField('subtitle', value)"
+            />
+          </el-form-item>
+          <el-form-item label="元信息">
+            <el-input
+              :model-value="coverProps.meta || ''"
+              placeholder="作者 / 日期"
+              @update:model-value="(value: string) => setCoverField('meta', value)"
+            />
+          </el-form-item>
+          <el-form-item label="背景图片">
+            <MediaUrlPicker
+              :model-value="coverProps.backgroundImage || ''"
+              media-type="image"
+              placeholder="输入背景图 URL，或选择本地图片"
+              @update:model-value="(value: string) => setCoverField('backgroundImage', value)"
+            />
+          </el-form-item>
+          <el-form-item label="遮罩透明度">
+            <el-slider
+              :model-value="coverProps.overlayOpacity ?? 0.45"
+              :min="0"
+              :max="0.9"
+              :step="0.05"
+              @update:model-value="(value: number | number[]) => setCoverField('overlayOpacity', toSliderNumber(value))"
+            />
+          </el-form-item>
+          <el-form-item label="对齐方式">
+            <el-radio-group
+              :model-value="coverProps.align || 'left'"
+              @update:model-value="(value: string | number | boolean | undefined) => setCoverField('align', value === 'center' ? 'center' : 'left')"
+            >
+              <el-radio value="left">左对齐</el-radio>
+              <el-radio value="center">居中</el-radio>
+            </el-radio-group>
+          </el-form-item>
+          <el-form-item label="强调色">
+            <div class="table-color-field">
+              <el-color-picker
+                :model-value="coverProps.accentColor || ''"
+                @update:model-value="(value: string | null) => setCoverField('accentColor', toText(value))"
+              />
+              <span class="table-color-hint">用于渐变背景与装饰线</span>
+            </div>
+          </el-form-item>
+        </el-collapse-item>
+
+        <el-collapse-item
           v-if="isRelationGraphComponent && relationGraphProps"
           title="关系图属性"
           name="relationGraphComponent"
@@ -7047,5 +7894,41 @@ function handleCollapseChange(value: string | number | Array<string | number>): 
   font-size: 12px;
   font-weight: 600;
   color: #409eff;
+}
+
+.chart-series-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.chart-series-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  background: #f8fafc;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+}
+
+.chart-series-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.chart-series-index {
+  flex: 1;
+  font-size: 12px;
+  font-weight: 600;
+  color: #4b5563;
+}
+
+.code-textarea :deep(textarea) {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Courier New', monospace;
+  font-size: 12px;
+  line-height: 1.6;
 }
 </style>

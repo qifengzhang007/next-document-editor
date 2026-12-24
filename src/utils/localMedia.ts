@@ -99,3 +99,17 @@ export async function readVideoFileAsDataUrl(file: File): Promise<string> {
   }
   return readFileAsDataUrl(file);
 }
+
+/**
+ * 读取本地音频文件为 DataURL。
+ * 受浏览器 localStorage 容量限制，仅支持不超过 2.5MB 的音频片段；更大音频建议使用网络 URL。
+ */
+export async function readAudioFileAsDataUrl(file: File): Promise<string> {
+  if (!file.type.startsWith('audio/')) {
+    throw new Error('请选择音频文件（如 MP3/WAV/OGG/M4A）');
+  }
+  if (file.size > 2.5 * 1024 * 1024) {
+    throw new Error('本地音频超过 2.5MB，内嵌后将超出浏览器 localStorage 保存上限；请压缩音频或填写网络音频链接');
+  }
+  return readFileAsDataUrl(file);
+}
