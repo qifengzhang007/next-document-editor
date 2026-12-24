@@ -3176,7 +3176,7 @@
       "borderWidth": 0,
       "borderStyle": "solid",
       "backgroundColor": "transparent",
-      "content": "本文为公开信息整理，不构成投资建议。所有引述均标注来源；涉及金额、估值、持股比例的数据以原始报道口径为准。\n编排过程中暴露的组件能力缺口，已另附《组件待升级清单》提交给下一代文档编排引擎工程师。",
+      "content": "本文为公开信息整理，不构成投资建议。所有引述均标注来源；涉及金额、估值、持股比例的数据以原始报道口径为准。\n编排过程中暴露的组件能力缺口，已另附《组件待升级清单》提交给下一代文档创作系统(NextDocCreator)开发团队。",
       "fontFamily": "'Microsoft YaHei', 'PingFang SC', sans-serif",
       "fontSize": 12,
       "color": "#8C8474",

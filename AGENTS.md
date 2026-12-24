@@ -1,14 +1,15 @@
-# AGENTS.md — 下一代文章展示系统（next-event-show）
+# AGENTS.md — 下一代文档创作系统(NextDocCreator)
 本文件供 AI 智能体在开发新功能前快速理解项目结构、职责边界与既有约定，避免重复探索与破坏性改动。
-本项目的核心是开发一套文档/文章创建，编辑器，将互联网信息组件化，把信息分类、整理，让每一种信息都能适配到最佳的展示方式，提升用户阅读信息的友好度、好感度。
+本项目的核心是开发一套文档创作系统，将互联网信息组件化，把信息分类、整理，让每一种信息都能适配到最佳的展示方式，提升用户阅读信息的友好度、好感度。
 因此在创建文档/文章的实战中，遇到当前版本的组件提供的功能细节不满足要求(或者有bug)，请及时记录好待改进的清单，最后反馈给本项目开发团队。
+最后请记得：为了高质量创建文档、文章，创作内容的整体思路按照官方媒体(专业机构)每次对重大事件的调查报告这种级别的叙事逻辑进行创作,请务必确保内容的真实性、准确性，完整性、闭环性，需要经得核查，
 
 
 ---
 
 ## 1. 项目概述
 
-组件化的前端文章编排系统：用户通过拖拽组件完成文章排版，文章以「组件化 JSON」格式保存，支持二次编辑与预览导出长图。
+组件化的前端文档创作系统(NextDocCreator)：用户通过拖拽组件完成文档/文章排版，文档以「组件化 JSON」格式保存，支持二次编辑与预览导出长图。
 展示形式面向两类叙事：**编年体**（时间线驱动）与**纪传体**（人物/事件关系驱动）。
 
 - 当前版本：V1.0 三页骨架 + 第二阶段多页扩展（无登录，仍为 3 个路由页面：列表 / 编排器 / 预览；已扩展为 `schemaVersion: 2` 的 canonical `pages` 多页文档 + 本地审核工作流 `draft → pending_review → published` + 外部 Agent JSON 导入闭环）
@@ -21,7 +22,7 @@
   - `.trae/specs/next-event-show-v1/`（[spec.md](.trae/specs/next-event-show-v1/spec.md)、[tasks.md](.trae/specs/next-event-show-v1/tasks.md)、[checklist.md](.trae/specs/next-event-show-v1/checklist.md)）
   - `.trae/specs/add-relation-graph-components/`（[spec.md](.trae/specs/add-relation-graph-components/spec.md)、[tasks.md](.trae/specs/add-relation-graph-components/tasks.md)、[checklist.md](.trae/specs/add-relation-graph-components/checklist.md)）
   - `.trae/specs/build-multipage-and-ai-publishing/`（[spec.md](.trae/specs/build-multipage-and-ai-publishing/spec.md)、[tasks.md](.trae/specs/build-multipage-and-ai-publishing/tasks.md)、[checklist.md](.trae/specs/build-multipage-and-ai-publishing/checklist.md)：多页面编辑器、AI 创作审核闭环与 Word/PPT 双模式展示）
-  - `.trae/documents/`（[table-component-plan.md](.trae/documents/table-component-plan.md)、[rich-text-component-plan.md](.trae/documents/rich-text-component-plan.md)）
+  - `.trae/documents/`（[table-component-plan.md](.trae/documents/table-component-plan.md)、[rich-text-component-plan.md](.trae/documents/rich-text-component-plan.md)、[nextdoccreator-component-dependency-plan.md](.trae/documents/nextdoccreator-component-dependency-plan.md)：轻量级组件与第三方依赖规划清单）
 
 ## 2. 技术栈
 
@@ -49,7 +50,7 @@ npx vue-tsc -b --force       # 仅执行类型检查（改动后建议先跑）
 ## 4. 目录结构总览
 
 ```
-next-event-show/
+next-event-show/                # 项目仓库目录（系统对外名称：下一代文档创作系统(NextDocCreator)）
 ├── index.html                  # 入口 HTML
 ├── package.json                # 依赖与脚本
 ├── vite.config.ts              # Vite 配置（仅 vue 插件）
@@ -534,7 +535,8 @@ saveArticle -> canonical pages -> ArticlePreview（normalizeArticle 读取 pages
     - `ARTICLE_DOCUMENT_PAGES_KEY`：全文章页面 `ComputedRef<ArticlePage[]>`（配合 `collectDocumentHeadings(pages, maxLevel)` 逐页收集 H2/H3，避免多页根容器 `x/y` 相近导致跨页标题错序）；
     - `ARTICLE_NAVIGATOR_KEY`：跨页导航器 `ArticleNavigationHost`（`navigateToPage` / `navigateToAnchor` / `navigateToSource` / `navigateToCitation`）。`TocComponent` 点击章节、`SourceListComponent`「正文定位」在预览页统一走导航器，分页演示模式先切到目标页再滚动；编辑器内点击引用上标若信源在异页，同样先切 `activePageId` 再下一帧 `scrollAndFlash`。
 23. **复制与跨页复制的 ID 重映射**：复制页面（`clonePageWithNewIds`）、跨页复制组件（`copyComponentSubtreeToPage`）或任何深拷贝组件子树的逻辑，**必须重新生成所有被复制组件 ID 与富文本 `embeds` 内嵌入组件 ID，同步把正文锚点中的 `data-embed-id` 改为新嵌入 ID，同时保留 `data-cite-id` 不变**（继续指向原 `SourceItem.id`）。统一复用 `articlePages.ts` 的 `remapRichTextEmbedIds` / `remapClonedComponents`，禁止只改外层组件 `id` 而漏改 `embeds` 或正文 `data-embed-id`。跨页**移动**（`moveComponentSubtreeToPage`）不重新生成 ID，只把根项 `parentId` 改到目标页合法根容器并保证整棵子树同页归属。
-24. **本地审核发布工作流与保存边界**：状态固定为 `draft`（草稿）→ `pending_review`（待审核）→ `published`（已发布），只能通过显式状态操作流转，统一调用 `articleWorkflow.ts` 的纯函数 `buildStatusTransition(article, action, reviewComment?)` 后由调用方 `saveArticle` 持久化（入口在列表「更多」菜单、编辑器顶栏状态区、预览页审核操作条三处一致）：
+24. **系统统一命名**：对外展示与文档说明中的系统名称统一写作「下一代文档创作系统(NextDocCreator)」，英文标识统一为 `NextDocCreator`；Logo 统一为蓝紫渐变底白色 `N` 标识（`public/favicon.svg`、列表页与编辑器品牌区）。浏览器 `localStorage` 键（`next_event_show_articles` / `next_event_show_builtin_seeded_ids`）与仓库目录名 `next-event-show` 属于历史数据/路径标识，保持不变以免丢失已有数据。
+25. **本地审核发布工作流与保存边界**：状态固定为 `draft`（草稿）→ `pending_review`（待审核）→ `published`（已发布），只能通过显式状态操作流转，统一调用 `articleWorkflow.ts` 的纯函数 `buildStatusTransition(article, action, reviewComment?)` 后由调用方 `saveArticle` 持久化（入口在列表「更多」菜单、编辑器顶栏状态区、预览页审核操作条三处一致）：
 
     | 当前状态 | action / 操作 | 下一状态 | 规则 |
     | --- | --- | --- | --- |

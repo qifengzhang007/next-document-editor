@@ -1,6 +1,6 @@
 # 组件待升级清单（基于《俞浩与追觅九年》编排实测）
 
-> 交付对象：下一代文档编排系统工程师
+> 交付对象：下一代文档创作系统(NextDocCreator)工程师
 > 实测文章：`俞浩与追觅九年：一份可核验的公开履历`
 > 文章 ID：`yuhao-dreame-profile-20261223`
 > 数据文件：`src/data/presetArticles/yuHaoDreameArticle.json`

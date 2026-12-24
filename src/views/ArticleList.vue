@@ -312,8 +312,11 @@ function handleMenuCommand(row: ArticleListItem, command: string | number | obje
     <el-card class="article-list-card" shadow="never">
       <div class="header">
         <div class="header-text">
-          <h2 class="title">文章列表</h2>
-          <p class="subtitle">组件化文档创作、审核与展示</p>
+          <div class="brand-line">
+            <span class="brand-logo">N</span>
+            <h2 class="title">文章列表</h2>
+          </div>
+          <p class="subtitle">下一代文档创作系统(NextDocCreator) · 组件化文档创作、审核与展示</p>
         </div>
         <div class="header-actions">
           <el-button
@@ -531,6 +534,28 @@ function handleMenuCommand(row: ArticleListItem, command: string | number | obje
   justify-content: space-between;
   gap: 12px;
   margin-bottom: 16px;
+}
+
+.brand-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-logo {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  color: #fff;
+  background: linear-gradient(135deg, #2f6bff, #5b8cff);
+  border-radius: 9px;
+  box-shadow: 0 4px 10px rgba(47, 107, 255, 0.28);
 }
 
 .title {

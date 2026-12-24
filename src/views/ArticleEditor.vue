@@ -2902,8 +2902,8 @@ onBeforeUnmount(() => {
       <div class="header-brand" title="返回文章列表" @click="handleGoHome">
         <span class="brand-logo">N</span>
         <div class="brand-text">
-          <span class="brand-title">Next Event Show</span>
-          <span class="brand-subtitle">文章内容编排</span>
+          <span class="brand-title">NextDocCreator</span>
+          <span class="brand-subtitle">下一代文档创作系统</span>
         </div>
       </div>
       <div class="header-center">

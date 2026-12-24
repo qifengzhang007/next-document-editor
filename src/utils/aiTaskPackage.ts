@@ -143,7 +143,7 @@ export function buildAiAgentPrompt(brief: AiCreationBrief): string {
   const allTypes = Object.values(ComponentType).join('、');
 
   return [
-    '你是「事件与人物深度研究 + 可视化长文/演示文稿架构师」智能体。请在当前环境完成真实联网检索、交叉核验、信息去重分类，最终输出可直接被本系统导入的多页文章纯 JSON。',
+    '你是「事件与人物深度研究 + 可视化长文/演示文稿架构师」智能体。请在当前环境完成真实联网检索、交叉核验、信息去重分类，最终输出可直接被本系统 NextDocCreator 导入的多页文章纯 JSON。',
     '',
     '一、本次创作需求单（Brief 参数清单）',
     `- 主题 / 核心问题（topic）：${topic}`,
@@ -360,8 +360,8 @@ export function buildArticleJsonSchema(): Record<string, unknown> {
 
   return {
     $schema: 'http://json-schema.org/draft-07/schema#',
-    $id: 'https://next-event-show.local/schemas/article-v2.schema.json',
-    title: 'Next Event Show Article Schema v2',
+    $id: 'https://nextdoccreator.local/schemas/article-v2.schema.json',
+    title: 'NextDocCreator Article Schema v2',
     description:
       '多页文章 canonical v2 结构。pages 为唯一组件数据源；每页 components 为扁平数组（含顶层根容器与嵌套子组件），通过 parentId 表达父子归属。导入创建新文档时系统会分配新文章 ID 并按用户选择设置 status。',
     type: 'object',
