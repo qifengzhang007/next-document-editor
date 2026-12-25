@@ -17,6 +17,7 @@ import {
   MAX_COMPARISON_COLUMNS,
   RELATION_GRAPH_TYPES,
   CHART_COMPONENT_TYPES,
+  createDefaultChatDialogProps,
   createDefaultEventOpinionGraphProps,
   createDefaultFamilyTreeProps,
   createDefaultHandDrawnRelationGraphProps,
@@ -34,6 +35,8 @@ import type {
   BaseComponentProps,
   BoxSpacing,
   CalloutProps,
+  ChatDialogMessage,
+  ChatDialogProps,
   ChartProps,
   CodeBlockProps,
   CoverProps,
@@ -181,6 +184,7 @@ const tableProps = computed(() => localComponent.value as TableProps);
 const eventStreamProps = computed(() => localComponent.value as EventStreamProps);
 const comparisonBoardProps = computed(() => localComponent.value as ComparisonBoardProps);
 const socialPostCardProps = computed(() => localComponent.value as SocialPostCardProps);
+const chatDialogProps = computed(() => localComponent.value as ChatDialogProps);
 const profileCardProps = computed(() => localComponent.value as ProfileCardProps);
 const sectionHeadingProps = computed(() => localComponent.value as SectionHeadingProps);
 const tocProps = computed(() => localComponent.value as TocProps);
@@ -702,6 +706,59 @@ function updateGalleryItem(
 const setEventStreamField = createFieldSetter<EventStreamProps>();
 const setComparisonBoardField = createFieldSetter<ComparisonBoardProps>();
 const setSocialPostCardField = createFieldSetter<SocialPostCardProps>();
+const setChatDialogField = createFieldSetter<ChatDialogProps>();
+
+function addChatDialogMessage(role: ChatDialogMessage['role'] = 'assistant'): void {
+  commit((draft) => {
+    const chat = draft as ChatDialogProps;
+    if (!Array.isArray(chat.messages)) chat.messages = [];
+    chat.messages.push({
+      id: `msg_${uuidv4()}`,
+      role,
+      type: 'text',
+      senderName: role === 'system' ? '' : role === 'user' ? '我' : '对方',
+      avatar: '',
+      avatarColor: role === 'user' ? '#2f6bff' : '#5b7cfa',
+      content: role === 'system' ? '系统提示' : '请输入对话内容',
+      time: '',
+    });
+  });
+}
+
+function removeChatDialogMessage(index: number): void {
+  commit((draft) => {
+    (draft as ChatDialogProps).messages?.splice(index, 1);
+  });
+}
+
+function moveChatDialogMessage(index: number, offset: number): void {
+  commit((draft) => {
+    const list = (draft as ChatDialogProps).messages;
+    if (!Array.isArray(list)) return;
+    const target = index + offset;
+    if (target < 0 || target >= list.length) return;
+    const [item] = list.splice(index, 1);
+    if (item) list.splice(target, 0, item);
+  });
+}
+
+function updateChatDialogMessage<K extends keyof ChatDialogMessage>(
+  index: number,
+  field: K,
+  value: ChatDialogMessage[K],
+): void {
+  commit((draft) => {
+    const item = (draft as ChatDialogProps).messages?.[index];
+    if (item) item[field] = value;
+  });
+}
+
+function resetChatDialogMessages(): void {
+  const sample = createDefaultChatDialogProps(`chat_${uuidv4()}`).messages;
+  commit((draft) => {
+    (draft as ChatDialogProps).messages = JSON.parse(JSON.stringify(sample)) as ChatDialogMessage[];
+  });
+}
 const setPersonRelationGraphField = createFieldSetter<PersonRelationGraphProps>();
 const setPersonMultiRelationField = createFieldSetter<PersonMultiRelationProps>();
 const setOrgRelationGraphField = createFieldSetter<OrgRelationGraphProps>();
@@ -5450,6 +5507,316 @@ function handleCollapseChange(value: string | number | Array<string | number>): 
           </el-form-item>
         </el-collapse-item>
 
+        <el-collapse-item
+          v-if="componentType === ComponentType.ChatDialog"
+          title="聊天对话属性"
+          name="chatDialogComponent"
+        >
+          <div class="table-sub-title">外观与主题</div>
+          <el-form-item label="对话主题">
+            <el-select
+              :model-value="chatDialogProps.theme || 'light'"
+              @update:model-value="(value: ChatDialogProps['theme']) => setChatDialogField('theme', value)"
+            >
+              <el-option label="简洁浅色" value="light" />
+              <el-option label="微信绿" value="wechat" />
+              <el-option label="深色模式" value="dark" />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="窗口标题">
+            <el-input
+              :model-value="chatDialogProps.title || ''"
+              placeholder="如：产品讨论组"
+              @update:model-value="(value: string) => setChatDialogField('title', value)"
+            />
+          </el-form-item>
+          <el-form-item label="标题副信息">
+            <el-input
+              :model-value="chatDialogProps.subtitle || ''"
+              placeholder="如：3 人在线"
+              @update:model-value="(value: string) => setChatDialogField('subtitle', value)"
+            />
+          </el-form-item>
+          <el-form-item label="显示顶部栏">
+            <el-switch
+              :model-value="chatDialogProps.showHeader !== false"
+              @update:model-value="(value: boolean | string | number) => setChatDialogField('showHeader', Boolean(value))"
+            />
+          </el-form-item>
+          <el-form-item label="显示头像">
+            <el-switch
+              :model-value="chatDialogProps.showAvatar !== false"
+              @update:model-value="(value: boolean | string | number) => setChatDialogField('showAvatar', Boolean(value))"
+            />
+          </el-form-item>
+          <el-form-item label="显示发送人昵称">
+            <el-switch
+              :model-value="chatDialogProps.showSenderName !== false"
+              @update:model-value="(value: boolean | string | number) => setChatDialogField('showSenderName', Boolean(value))"
+            />
+          </el-form-item>
+          <el-form-item label="显示消息时间">
+            <el-switch
+              :model-value="chatDialogProps.showTimestamp !== false"
+              @update:model-value="(value: boolean | string | number) => setChatDialogField('showTimestamp', Boolean(value))"
+            />
+          </el-form-item>
+          <el-form-item label="底部输入栏">
+            <el-switch
+              :model-value="Boolean(chatDialogProps.showInputBar)"
+              @update:model-value="(value: boolean | string | number) => setChatDialogField('showInputBar', Boolean(value))"
+            />
+          </el-form-item>
+          <el-form-item v-if="chatDialogProps.showInputBar" label="输入框占位文字">
+            <el-input
+              :model-value="chatDialogProps.inputPlaceholder || ''"
+              @update:model-value="(value: string) => setChatDialogField('inputPlaceholder', value)"
+            />
+          </el-form-item>
+          <el-form-item label="强调色">
+            <div class="table-color-field">
+              <el-color-picker
+                :model-value="chatDialogProps.accentColor || ''"
+                @update:model-value="(value: string | null) => setChatDialogField('accentColor', toText(value))"
+              />
+              <span class="table-color-hint">留空跟随主题</span>
+            </div>
+          </el-form-item>
+          <el-form-item label="右侧气泡颜色">
+            <div class="table-color-field">
+              <el-color-picker
+                :model-value="chatDialogProps.selfBubbleColor || ''"
+                @update:model-value="(value: string | null) => setChatDialogField('selfBubbleColor', toText(value))"
+              />
+              <span class="table-color-hint">留空使用主题默认</span>
+            </div>
+          </el-form-item>
+          <el-form-item label="左侧气泡颜色">
+            <div class="table-color-field">
+              <el-color-picker
+                :model-value="chatDialogProps.otherBubbleColor || ''"
+                @update:model-value="(value: string | null) => setChatDialogField('otherBubbleColor', toText(value))"
+              />
+              <span class="table-color-hint">留空使用主题默认</span>
+            </div>
+          </el-form-item>
+          <el-form-item label="聊天区背景色">
+            <div class="table-color-field">
+              <el-color-picker
+                :model-value="chatDialogProps.chatBackgroundColor || ''"
+                @update:model-value="(value: string | null) => setChatDialogField('chatBackgroundColor', toText(value))"
+              />
+              <span class="table-color-hint">留空使用主题默认</span>
+            </div>
+          </el-form-item>
+          <el-form-item label="气泡圆角(px)">
+            <el-input-number
+              :model-value="chatDialogProps.bubbleRadius ?? 12"
+              :min="0"
+              :max="28"
+              @update:model-value="(value: number | undefined) => setChatDialogField('bubbleRadius', toNumber(value))"
+            />
+          </el-form-item>
+          <el-form-item label="气泡最大宽度(%)">
+            <el-input-number
+              :model-value="chatDialogProps.bubbleMaxWidth ?? 72"
+              :min="30"
+              :max="92"
+              @update:model-value="(value: number | undefined) => setChatDialogField('bubbleMaxWidth', toNumber(value))"
+            />
+          </el-form-item>
+          <el-form-item label="正文字号(px)">
+            <el-input-number
+              :model-value="chatDialogProps.fontSize ?? 14"
+              :min="11"
+              :max="24"
+              @update:model-value="(value: number | undefined) => setChatDialogField('fontSize', toNumber(value))"
+            />
+          </el-form-item>
+          <el-form-item label="消息间距(px)">
+            <el-input-number
+              :model-value="chatDialogProps.messageGap ?? 16"
+              :min="4"
+              :max="60"
+              @update:model-value="(value: number | undefined) => setChatDialogField('messageGap', toNumber(value))"
+            />
+          </el-form-item>
+          <el-form-item label="底部备注">
+            <el-input
+              :model-value="chatDialogProps.footerNote || ''"
+              placeholder="可选，如：对话内容已脱敏"
+              @update:model-value="(value: string) => setChatDialogField('footerNote', value)"
+            />
+          </el-form-item>
+
+          <div class="table-sub-title">消息列表（{{ (chatDialogProps.messages || []).length }} 条）</div>
+          <div class="table-selection-hint" style="margin-bottom: 8px">
+            右侧角色（user）显示在右侧，左侧角色（assistant）显示在左侧，系统提示居中；支持 **加粗**、`代码` 与列表换行。
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px">
+            <el-button size="small" plain type="primary" @click="addChatDialogMessage('assistant')">添加左侧消息</el-button>
+            <el-button size="small" plain @click="addChatDialogMessage('user')">添加右侧消息</el-button>
+            <el-button size="small" plain @click="addChatDialogMessage('system')">添加系统提示</el-button>
+            <el-button size="small" link type="primary" @click="resetChatDialogMessages">恢复示例对话</el-button>
+          </div>
+          <div class="chart-series-list">
+            <div
+              v-for="(message, index) in chatDialogProps.messages || []"
+              :key="message.id"
+              class="chart-series-item"
+            >
+              <div class="chart-series-head">
+                <span class="chart-series-index">消息 {{ index + 1 }}</span>
+                <div style="display: flex; align-items: center; flex-shrink: 0">
+                  <el-button link size="small" :disabled="index === 0" @click="moveChatDialogMessage(index, -1)">上移</el-button>
+                  <el-button link size="small" :disabled="index >= (chatDialogProps.messages?.length || 0) - 1" @click="moveChatDialogMessage(index, 1)">下移</el-button>
+                  <el-button link type="danger" size="small" @click="removeChatDialogMessage(index)">删除</el-button>
+                </div>
+              </div>
+              <div class="acc-field-row">
+                <span class="acc-field-label">消息位置</span>
+                <el-select
+                  size="small"
+                  :model-value="message.role"
+                  @update:model-value="(value: ChatDialogMessage['role']) => updateChatDialogMessage(index, 'role', value)"
+                >
+                  <el-option label="左侧角色（assistant）" value="assistant" />
+                  <el-option label="右侧角色 / 我（user）" value="user" />
+                  <el-option label="居中系统提示（system）" value="system" />
+                </el-select>
+              </div>
+              <template v-if="message.role !== 'system'">
+                <div class="acc-field-row">
+                  <span class="acc-field-label">消息类型</span>
+                  <el-select
+                    size="small"
+                    :model-value="message.type || 'text'"
+                    @update:model-value="(value: ChatDialogMessage['type']) => updateChatDialogMessage(index, 'type', value)"
+                  >
+                    <el-option label="文字消息" value="text" />
+                    <el-option label="图片消息" value="image" />
+                    <el-option label="语音消息" value="voice" />
+                    <el-option label="文件消息" value="file" />
+                  </el-select>
+                </div>
+                <el-input
+                  size="small"
+                  placeholder="发送人昵称"
+                  :model-value="message.senderName"
+                  style="margin-bottom: 6px"
+                  @update:model-value="(value: string) => updateChatDialogMessage(index, 'senderName', value)"
+                />
+                <div class="acc-field-row">
+                  <span class="acc-field-label">身份标签</span>
+                  <el-input
+                    size="small"
+                    placeholder="可选，如：AI / 主持人"
+                    :model-value="message.badge || ''"
+                    @update:model-value="(value: string) => updateChatDialogMessage(index, 'badge', value)"
+                  />
+                </div>
+                <div class="chat-avatar-field">
+                  <span class="acc-field-label">发送人头像</span>
+                  <MediaUrlPicker
+                    :model-value="message.avatar || ''"
+                    media-type="image"
+                    @update:model-value="(value: string) => updateChatDialogMessage(index, 'avatar', value)"
+                  />
+                </div>
+              </template>
+
+              <template v-if="message.type !== 'image' || message.content">
+                <div class="acc-field-col">
+                  <span class="acc-field-label">{{ message.type === 'voice' ? '语音转文字 / 说明' : message.type === 'file' ? '文件补充说明' : '消息内容' }}</span>
+                  <el-input
+                    type="textarea"
+                    :rows="3"
+                    placeholder="支持换行、**加粗**、`代码` 和 - 列表"
+                    :model-value="message.content"
+                    @update:model-value="(value: string) => updateChatDialogMessage(index, 'content', value)"
+                  />
+                </div>
+              </template>
+
+              <template v-if="message.role !== 'system' && message.type === 'image'">
+                <div class="chat-avatar-field">
+                  <span class="acc-field-label">图片地址</span>
+                  <MediaUrlPicker
+                    :model-value="message.imageUrl || ''"
+                    media-type="image"
+                    @update:model-value="(value: string) => updateChatDialogMessage(index, 'imageUrl', value)"
+                  />
+                </div>
+                <el-input
+                  size="small"
+                  placeholder="图片说明（可选）"
+                  :model-value="message.imageCaption || ''"
+                  style="margin-top: 6px"
+                  @update:model-value="(value: string) => updateChatDialogMessage(index, 'imageCaption', value)"
+                />
+              </template>
+
+              <div v-if="message.role !== 'system' && message.type === 'voice'" class="acc-field-row">
+                <span class="acc-field-label">语音时长(秒)</span>
+                <el-input-number
+                  size="small"
+                  :model-value="message.duration || 1"
+                  :min="1"
+                  :max="600"
+                  @update:model-value="(value: number | undefined) => updateChatDialogMessage(index, 'duration', toNumber(value))"
+                />
+              </div>
+
+              <template v-if="message.role !== 'system' && message.type === 'file'">
+                <el-input
+                  size="small"
+                  placeholder="文件名"
+                  :model-value="message.fileName || ''"
+                  style="margin-bottom: 6px"
+                  @update:model-value="(value: string) => updateChatDialogMessage(index, 'fileName', value)"
+                />
+                <el-input
+                  size="small"
+                  placeholder="文件大小（如：2.4 MB）"
+                  :model-value="message.fileSize || ''"
+                  style="margin-bottom: 6px"
+                  @update:model-value="(value: string) => updateChatDialogMessage(index, 'fileSize', value)"
+                />
+                <el-input
+                  size="small"
+                  placeholder="文件链接（可选）"
+                  :model-value="message.fileUrl || ''"
+                  style="margin-bottom: 6px"
+                  @update:model-value="(value: string) => updateChatDialogMessage(index, 'fileUrl', value)"
+                />
+              </template>
+
+              <template v-if="message.role !== 'system'">
+                <el-input
+                  size="small"
+                  placeholder="时间（如：10:25，可选）"
+                  :model-value="message.time"
+                  style="margin-bottom: 6px"
+                  @update:model-value="(value: string) => updateChatDialogMessage(index, 'time', value)"
+                />
+                <el-input
+                  size="small"
+                  placeholder="引用内容（可选，显示在气泡顶部）"
+                  :model-value="message.replyTo || ''"
+                  style="margin-bottom: 6px"
+                  @update:model-value="(value: string) => updateChatDialogMessage(index, 'replyTo', value)"
+                />
+                <el-input
+                  size="small"
+                  placeholder="表情回应（可选，如：👍 3）"
+                  :model-value="message.reaction || ''"
+                  @update:model-value="(value: string) => updateChatDialogMessage(index, 'reaction', value)"
+                />
+              </template>
+            </div>
+          </div>
+        </el-collapse-item>
+
         <!-- 关系图组件（人物关系图 / 人物多重关系 / 企业组织关系 / 水平层次关系 / 树形关系） -->
         <!-- 主体档案卡 -->
         <el-collapse-item
@@ -8911,6 +9278,13 @@ function handleCollapseChange(value: string | number | Array<string | number>): 
   font-size: 12px;
   font-weight: 600;
   color: #4b5563;
+}
+
+.chat-avatar-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
 }
 
 .code-textarea :deep(textarea) {

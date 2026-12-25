@@ -9,6 +9,7 @@ import type {
   ArticlePage,
   ArticlePageChrome,
   CalloutProps,
+  ChatDialogProps,
   CodeBlockProps,
   ComparisonBoardProps,
   ComponentProps,
@@ -860,6 +861,39 @@ function computeComponentInnerHeight(
         contentH += 240;
       }
       return Math.max(48, contentH + padV);
+    }
+
+    case ComponentType.ChatDialog: {
+      const chatComp = comp as ChatDialogProps;
+      const items = Array.isArray(chatComp.messages) ? chatComp.messages : [];
+      const gap = finiteNonNegative(chatComp.messageGap, 16);
+      const fontSize = Math.min(24, Math.max(11, finiteNonNegative(chatComp.fontSize, 14) || 14));
+      const maxBubbleRatio = Math.min(0.92, Math.max(0.3, (chatComp.bubbleMaxWidth || 72) / 100));
+      const bubbleTextWidth = Math.max(100, (availWidth - 52) * maxBubbleRatio - 28);
+      let contentH = chatComp.showHeader !== false ? 67 : 0;
+      for (const item of items) {
+        if (!item) continue;
+        if (item.role === 'system') {
+          contentH += 30 + gap;
+          continue;
+        }
+        let bubbleH = estimatePlainTextHeight(item.content || item.text || '', bubbleTextWidth, fontSize, 1.65) + 24;
+        if (item.type === 'image' || item.imageUrl) {
+          bubbleH = Math.max(bubbleH, 205 + (item.imageCaption ? 28 : 10));
+        } else if (item.type === 'file') {
+          bubbleH = Math.max(bubbleH, 68 + (item.content ? 24 : 0));
+        } else if (item.type === 'voice') {
+          bubbleH = Math.max(44, bubbleH + 34);
+        }
+        const senderH = chatComp.showSenderName !== false ? 20 : 0;
+        const metaH = (chatComp.showTimestamp !== false && item.time) || item.reaction ? 18 : 0;
+        contentH += Math.max(48, bubbleH + senderH + metaH) + gap;
+      }
+      if (items.length === 0) contentH += 170;
+      contentH += 32; // 消息区上下留白余量
+      if (chatComp.footerNote) contentH += 36;
+      if (chatComp.showInputBar) contentH += 56;
+      return Math.max(80, contentH + padV);
     }
 
     case ComponentType.Toc: {

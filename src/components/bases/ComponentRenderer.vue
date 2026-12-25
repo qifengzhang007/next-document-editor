@@ -9,6 +9,7 @@ import type {
   AccordionProps,
   AudioProps,
   CalloutProps,
+  ChatDialogProps,
   ChartProps,
   CodeBlockProps,
   ComparisonBoardProps,
@@ -75,6 +76,7 @@ import EventOpinionGraph from '../relations/EventOpinionGraph.vue';
 import EventStreamComponent from './EventStreamComponent.vue';
 import ComparisonBoardComponent from './ComparisonBoardComponent.vue';
 import SocialPostCardComponent from './SocialPostCardComponent.vue';
+import ChatDialogComponent from './ChatDialogComponent.vue';
 import ProfileCardComponent from './ProfileCardComponent.vue';
 import SectionHeadingComponent from './SectionHeadingComponent.vue';
 import TocComponent from './TocComponent.vue';
@@ -169,6 +171,7 @@ const mindMapProps = computed(() => props.component as MindMapProps);
 const eventStreamProps = computed(() => props.component as EventStreamProps);
 const comparisonBoardProps = computed(() => props.component as ComparisonBoardProps);
 const socialPostCardProps = computed(() => props.component as SocialPostCardProps);
+const chatDialogProps = computed(() => props.component as ChatDialogProps);
 const eventOpinionGraphProps = computed(() => props.component as EventOpinionGraphProps);
 const profileCardProps = computed(() => props.component as ProfileCardProps);
 const sectionHeadingProps = computed(() => props.component as SectionHeadingProps);
@@ -791,6 +794,12 @@ async function handleDelete(): Promise<void> {
     <SocialPostCardComponent
       v-else-if="componentType === ComponentType.SocialPostCard"
       :component="socialPostCardProps"
+      :readonly="readonly"
+      @autoHeight="handleInnerAutoHeight"
+    />
+    <ChatDialogComponent
+      v-else-if="componentType === ComponentType.ChatDialog"
+      :component="chatDialogProps"
       :readonly="readonly"
       @autoHeight="handleInnerAutoHeight"
     />

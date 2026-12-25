@@ -428,6 +428,7 @@ const URL_FIELD_NAMES = new Set([
   'titleIcon',
   'listIcon',
   'sourceAvatar',
+  'fileUrl',
   'videoCover',
   'cover',
 ]);
@@ -1483,6 +1484,69 @@ export function parseAndValidateImport(input: string | unknown): ImportValidatio
         typeof rawComp.autoHeight === 'number' && Number.isFinite(rawComp.autoHeight)
           ? rawComp.autoHeight
           : 0;
+    }
+
+    if (type === ComponentType.ChatDialog) {
+      const rawMessages = Array.isArray(rawComp.messages) ? rawComp.messages : [];
+      const usedMessageIds = new Set<string>();
+      const roles = new Set(['user', 'assistant', 'system']);
+      const kinds = new Set(['text', 'image', 'voice', 'file']);
+      const sides = new Set(['left', 'right', 'center']);
+      merged.messages = rawMessages
+        .filter((entry): entry is Record<string, unknown> => isPlainObject(entry))
+        .map((rawMessage) => {
+          let id = typeof rawMessage.id === 'string' && rawMessage.id ? rawMessage.id : `msg_${uuidv4()}`;
+          while (usedMessageIds.has(id)) id = `msg_${uuidv4()}`;
+          usedMessageIds.add(id);
+          const role = typeof rawMessage.role === 'string' && roles.has(rawMessage.role)
+            ? rawMessage.role
+            : 'assistant';
+          const kind = typeof rawMessage.type === 'string' && kinds.has(rawMessage.type)
+            ? rawMessage.type
+            : 'text';
+          const normalizedMessage: Record<string, unknown> = {
+            ...deepClone(rawMessage),
+            id,
+            role,
+            type: kind,
+            senderName: typeof rawMessage.senderName === 'string'
+              ? rawMessage.senderName
+              : typeof rawMessage.sender === 'string' ? rawMessage.sender : '',
+            avatar: typeof rawMessage.avatar === 'string' ? rawMessage.avatar : '',
+            content: typeof rawMessage.content === 'string'
+              ? rawMessage.content
+              : typeof rawMessage.text === 'string' ? rawMessage.text : '',
+            time: typeof rawMessage.time === 'string'
+              ? rawMessage.time
+              : typeof rawMessage.timestamp === 'string' ? rawMessage.timestamp : '',
+          };
+          for (const key of ['badge', 'avatarColor', 'imageUrl', 'imageCaption', 'fileName', 'fileSize', 'fileUrl', 'replyTo', 'reaction']) {
+            if (typeof rawMessage[key] !== 'string') delete normalizedMessage[key];
+          }
+          if (typeof rawMessage.duration === 'number' && Number.isFinite(rawMessage.duration)) {
+            normalizedMessage.duration = Math.max(1, Math.round(rawMessage.duration));
+          } else {
+            delete normalizedMessage.duration;
+          }
+          if (typeof rawMessage.side === 'string' && sides.has(rawMessage.side)) {
+            normalizedMessage.side = rawMessage.side;
+          } else {
+            delete normalizedMessage.side;
+          }
+          return normalizedMessage;
+        });
+      if (merged.theme !== 'light' && merged.theme !== 'wechat' && merged.theme !== 'dark') {
+        merged.theme = 'light';
+      }
+      for (const [field, fallback] of [
+        ['bubbleRadius', 12],
+        ['bubbleMaxWidth', 72],
+        ['fontSize', 14],
+        ['messageGap', 16],
+      ] as const) {
+        merged[field] = pickFiniteNumber(rawComp[field], defaultsRecord[field] as number ?? fallback);
+      }
+      merged.autoHeight = pickFiniteNumber(rawComp.autoHeight, 0);
     }
 
     if (type === ComponentType.ComparisonBoard) {
