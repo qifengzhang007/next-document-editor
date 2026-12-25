@@ -8,6 +8,8 @@ import type {
   PageOrientation,
 } from '../../types/article';
 import {
+  COVER_PAPER_LIMITS,
+  DEFAULT_PAPER_LIMITS,
   PAGE_PAPER_PRESET_OPTIONS,
   resolvePaperDimensions,
 } from '../../utils/articlePages';
@@ -24,6 +26,7 @@ const props = defineProps<{
   page: ArticlePage | null;
   totalPages: number;
   chrome?: ArticlePageChrome;
+  isCover?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -66,12 +69,20 @@ const dialogVisible = computed({
 
 const canChangeOrientation = computed(() => supportsLandscapeOrientation(draft.paperPreset));
 const isCustomPaper = computed(() => draft.paperPreset === PagePaperPreset.Custom);
+const paperLimits = computed(() =>
+  props.isCover ? COVER_PAPER_LIMITS : DEFAULT_PAPER_LIMITS,
+);
 
 const candidateDims = computed(() =>
-  resolvePaperDimensions(draft.paperPreset, draft.orientation, {
-    width: draft.width,
-    minHeight: draft.minHeight,
-  }),
+  resolvePaperDimensions(
+    draft.paperPreset,
+    draft.orientation,
+    {
+      width: draft.width,
+      minHeight: draft.minHeight,
+    },
+    paperLimits.value,
+  ),
 );
 
 const estimatedOverflowCount = computed(() =>
@@ -88,10 +99,16 @@ function resetDraft(): void {
   const page = props.page;
   const paperPreset = page?.paperPreset ?? PagePaperPreset.A4;
   const orientation = page?.orientation ?? 'portrait';
-  const fallbackDims = resolvePaperDimensions(paperPreset, orientation, {
-    width: page?.containerConfig?.width,
-    minHeight: page?.containerConfig?.minHeight,
-  });
+  const root = getPageRootContainer(page);
+  const fallbackDims = resolvePaperDimensions(
+    paperPreset,
+    orientation,
+    {
+      width: root?.width ?? page?.containerConfig?.width,
+      minHeight: root?.minHeight ?? page?.containerConfig?.minHeight,
+    },
+    props.isCover ? COVER_PAPER_LIMITS : DEFAULT_PAPER_LIMITS,
+  );
   draft.title = page?.title ?? '';
   draft.paperPreset = paperPreset;
   draft.orientation = orientation;
@@ -118,10 +135,15 @@ watch(
 watch(
   () => draft.paperPreset,
   (preset) => {
-    const dims = resolvePaperDimensions(preset, draft.orientation, {
-      width: draft.width,
-      minHeight: draft.minHeight,
-    });
+    const dims = resolvePaperDimensions(
+      preset,
+      draft.orientation,
+      {
+        width: draft.width,
+        minHeight: draft.minHeight,
+      },
+      props.isCover ? COVER_PAPER_LIMITS : DEFAULT_PAPER_LIMITS,
+    );
     draft.width = dims.width;
     draft.minHeight = dims.minHeight;
   },
@@ -160,8 +182,8 @@ async function handleConfirm(): Promise<void> {
     orientation: draft.orientation,
     width: candidateDims.value.width,
     minHeight: candidateDims.value.minHeight,
-    applyToAllPaper: draft.applyToAllPaper,
-    applyThemeToAll: draft.applyThemeToAll,
+    applyToAllPaper: props.isCover ? false : draft.applyToAllPaper,
+    applyThemeToAll: props.isCover ? false : draft.applyThemeToAll,
     chrome: {
       showHeader: draft.showHeader,
       headerText: draft.headerText,
@@ -176,13 +198,13 @@ async function handleConfirm(): Promise<void> {
 <template>
   <el-dialog
     v-model="dialogVisible"
-    title="页面设置"
+    :title="isCover ? '封面图设置' : '页面设置'"
     width="520px"
     append-to-body
     class="page-settings-dialog"
   >
     <el-form label-width="118px" label-position="left" size="default" class="page-settings-form">
-      <el-form-item label="页标题">
+      <el-form-item :label="isCover ? '封面名称' : '页标题'">
         <el-input
           v-model="draft.title"
           placeholder="留空显示为「未命名页面」"
@@ -208,7 +230,9 @@ async function handleConfirm(): Promise<void> {
             <el-radio value="portrait">纵向</el-radio>
             <el-radio value="landscape">横向</el-radio>
           </el-radio-group>
-          <div v-if="!canChangeOrientation" class="field-tip">仅 A4 / Letter 支持切换纵向 / 横向</div>
+          <div v-if="!canChangeOrientation" class="field-tip">
+            {{ isCover ? '自定义封面可直接调整下方宽高比例（默认 320×540 竖屏）' : '仅 A4 / Letter 支持切换纵向 / 横向' }}
+          </div>
         </div>
       </el-form-item>
 
@@ -216,14 +240,16 @@ async function handleConfirm(): Promise<void> {
         <div class="field-column">
           <el-input-number
             v-model="draft.width"
-            :min="320"
+            :min="isCover ? COVER_PAPER_LIMITS.minWidth : 320"
             :max="2000"
             :step="10"
             :disabled="!isCustomPaper"
             controls-position="right"
             style="width: 100%"
           />
-          <div class="field-tip">仅「自定义」纸张可编辑（320–2000px）</div>
+          <div class="field-tip">
+            仅「自定义」纸张可编辑（{{ isCover ? `${COVER_PAPER_LIMITS.minWidth}–2000` : '320–2000' }}px）
+          </div>
         </div>
       </el-form-item>
 
@@ -231,18 +257,20 @@ async function handleConfirm(): Promise<void> {
         <div class="field-column">
           <el-input-number
             v-model="draft.minHeight"
-            :min="300"
+            :min="isCover ? COVER_PAPER_LIMITS.minHeight : 300"
             :max="3000"
             :step="10"
             :disabled="!isCustomPaper"
             controls-position="right"
             style="width: 100%"
           />
-          <div class="field-tip">仅「自定义」纸张可编辑（300–3000px）</div>
+          <div class="field-tip">
+            仅「自定义」纸张可编辑（{{ isCover ? `${COVER_PAPER_LIMITS.minHeight}–3000` : '300–3000' }}px）
+          </div>
         </div>
       </el-form-item>
 
-      <el-form-item label="应用范围">
+      <el-form-item v-if="!isCover" label="应用范围">
         <div class="field-column">
           <el-checkbox v-model="draft.applyToAllPaper">
             将纸张规格应用到全部页面（共 {{ totalPages }} 页）
@@ -263,32 +291,34 @@ async function handleConfirm(): Promise<void> {
         </div>
       </el-form-item>
 
-      <el-divider content-position="left">页眉页脚</el-divider>
-      <div class="chrome-section-note">页眉、页脚与页码为文档级设置，启用后自动保证页面上 / 下内边距不小于 48px</div>
+      <template v-if="!isCover">
+        <el-divider content-position="left">页眉页脚</el-divider>
+        <div class="chrome-section-note">页眉、页脚与页码为文档级设置，启用后自动保证页面上 / 下内边距不小于 48px</div>
 
-      <el-form-item label="显示页眉">
-        <el-switch v-model="draft.showHeader" />
-      </el-form-item>
+        <el-form-item label="显示页眉">
+          <el-switch v-model="draft.showHeader" />
+        </el-form-item>
 
-      <el-form-item label="页眉文字">
-        <el-input
-          v-model="draft.headerText"
-          placeholder="留空则显示文档标题"
-          maxlength="120"
-          clearable
-        />
-      </el-form-item>
+        <el-form-item label="页眉文字">
+          <el-input
+            v-model="draft.headerText"
+            placeholder="留空则显示文档标题"
+            maxlength="120"
+            clearable
+          />
+        </el-form-item>
 
-      <el-form-item label="显示页脚">
-        <el-switch v-model="draft.showFooter" />
-      </el-form-item>
+        <el-form-item label="显示页脚">
+          <el-switch v-model="draft.showFooter" />
+        </el-form-item>
 
-      <el-form-item label="显示页码">
-        <div class="field-column">
-          <el-switch v-model="draft.showPageNumber" :disabled="!draft.showFooter" />
-          <div v-if="draft.showFooter" class="field-tip">页码格式：第 X / Y 页</div>
-        </div>
-      </el-form-item>
+        <el-form-item label="显示页码">
+          <div class="field-column">
+            <el-switch v-model="draft.showPageNumber" :disabled="!draft.showFooter" />
+            <div v-if="draft.showFooter" class="field-tip">页码格式：第 X / Y 页</div>
+          </div>
+        </el-form-item>
+      </template>
     </el-form>
 
     <template #footer>

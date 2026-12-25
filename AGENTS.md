@@ -10,13 +10,14 @@
 
 将互联网信息组件化，开发一套前端文档创作系统(NextDocCreator)：用户通过拖拽组件完成文档/文章排版，文档以「组件化 JSON」格式保存，支持二次编辑与预览导出长图。
 展示形式面向两类叙事：**编年体**（时间线驱动）与**纪传体**（人物/事件关系驱动）。
-为了内容呈现美观、简洁、主线内容清晰，建议在内容创作时，参考以下策略：
+为了内容呈现美观、简洁、主线内容清晰，在内容创作时，建议参考以下策略：
 1、轻量化呈现用户要求，文档/文章段落层次结构尽可能控制在3级以内呈现，最多不要超过4级。  
 2、文档标题、副标题、卡片、人物档案等需要强调的内容，字体、字号、行间距等都要比正文内容大，以突出重点。
 3、每个段落、文档块中的正文内容字体：微软雅黑、字号:16px,行间距：1.6 倍，对于辅助性的内容则可以自行调整字体大小、行间距等，以小于正文内容的字体大小进行辅助展示。
 4、每种组件都是为了呈现特定形式的内容开发的，因此不同内容的展现，请选择最合适的组件进行承载。  
-5、整篇文档/文章保持主线清晰，前后逻辑严谨、连贯，并不是每篇文档/文章都要使用所有组件，收敛边界，做精致化展示即可。
+5、整篇文档/文章保持主线清晰，前后逻辑严谨、连贯，并不是每篇文档/文章都使用的组件越多越好，这样会导致信息不够聚焦，请收敛边界、轻量化创作、精品化创作。
 6、文档/文章在创作时，如果用户没有特别要求，在保持内容不丢失核心信息前提下，压缩文字在全文的占比，优先使用更加具有引引力的图标、图形、数字卡片等更具有视觉吸引力的元素代替纯文本。
+7、文档/文章的排版根据内容设计统一的主题色调，尽可能为每篇文章做最有个性的排版设计，避免与已有文档/文章的排版设计重复(尽可能少重复排版样式)，以提升用户的视觉体验。
 
 
 - 当前版本：V1.0 三页骨架 + 第二阶段多页扩展（无登录，仍为 3 个路由页面：列表 / 编排器 / 预览；已扩展为 `schemaVersion: 2` 的 canonical `pages` 多页文档 + 本地审核工作流 `draft → pending_review → published` + 外部 Agent JSON 导入闭环）
@@ -101,6 +102,7 @@ next-event-show/                # 项目仓库目录（系统对外名称：下�
 │   │   ├── editorPagination.ts # ★ 全页保存规整、纸高分页拆分辅助与跨页组件移动/复制
 │   │   ├── paperPagination.ts  # ★ 无 DOM 纯数据纸高估算与自动分页 paginatePagesByPaperHeight
 │   │   ├── tableSpan.ts        # ★ 表格非破坏合并跨度矩阵、方向合并/取消/相邻同值合并与行列增删跨度修正
+│   │   ├── articleCover.ts     # 列表封面主图候选提取与安全清洗、竖屏画幅与瀑布流分页/分栏纯函数
 │   │   └── fileDownload.ts     # 文本 / JSON 文件下载（提示词、Schema、示例模板、文章 JSON 备份）
 │   ├── views/                  # ★ 3 个路由页面（承载多页文档与本地审核流）
 │   │   ├── ArticleList.vue
@@ -319,6 +321,7 @@ next-event-show/                # 项目仓库目录（系统对外名称：下�
 | **[paperPagination.ts](src/utils/paperPagination.ts)** | 无 DOM 依赖纯数据自动分页（可在 Node 直接测试）：`estimateComponentFlowHeight(comp, contentWidth, allPageComponents)` 按 CJK≈1 / ASCII≈0.55 折行与条目公式估算高度（非自动高度取固定 `height` 或类型兜底——图表 360/图片 320/视频 360/封面 340/关系图 520；`comparisonBoard` 含 cell `richText`/`embeds` 高、`table` 含跨度与行高取大、`timeline` 单轨求和而 ≥2 轨取最大泳道高、横向 flow 子容器取最大子项高、纵向 flow 递归求和加 `flowGap` 与 padding、`noteList` 按条数与说明行数估高）；`paginatePagesByPaperHeight(pages, { chrome })`（深拷贝不改入参）：仅拆纵向 flow 根容器页，`usableHeight = max(100, 纸高 minHeight - topReserve - bottomReserve)`（`topReserve=max(root.padding.top, showHeader?48:0)`、bottom 同理，`custom` 用根 `minHeight`）；流内直接子项 <2 或估算总高 ≤ 可用高跳过（严格幂等）；贪心整箱装箱 + 孤行 `sectionHeading` 保护 + 超大单组件独占一页计数 warning；局部悬浮直接子项与游离项留原第 1 页计 `keptAbsoluteCount`；第 1 箱保留原 `page.id` 与原标题，后续箱 `createArticlePage` 新建唯一 `page.id` 与新根容器 ID 紧跟原页插入（标题加「（续）」，继承纸张/方向/主题/根配置，`containerConfig` 同步），迁移整棵 `parentId` 子树仅改外层流内根项 `parentId` 为新根 ID（垂直 margin 0、自动高度 `height=0`），**不改任何原业务组件 ID/`data-cite-id`/`data-note-id`/`anchorId`**；返回 `{ pages, originalPageCount, pageCount, splitSourcePages, oversizedCount, keptAbsoluteCount, warnings }` |
 | **[tableSpan.ts](src/utils/tableSpan.ts)** | 表格非破坏合并纯函数：`getTableSpanMatrix` / `getVisibleTableRowCells` / `mergeTableCellDirection` / `unmergeTableCell` / `mergeAdjacentSameColumnValues` / `normalizeTableSpans` / `adjustSpansForRowInsert` / `adjustSpansForRowRemove` / `adjustSpansForColumnInsert` / `adjustSpansForColumnRemove`（被覆盖格原文字保留在 `row.cells` 原索引位置，`cells.length === columns.length`） |
 | **[fileDownload.ts](src/utils/fileDownload.ts)** | 浏览器端下载辅助：`downloadTextFile`、`downloadJsonFile`（用于 Agent 提示词 `.txt`、`.schema.json`、示例模板与文章「导出 JSON」备份） |
+| **[articleCover.ts](src/utils/articleCover.ts)** | 列表封面主图与瀑布流纯函数（无 DOM 依赖）：`MAX_PAGE_SIZE`（=50）、`COVER_ASPECT_WEIGHTS`、`sanitizeCoverImageUrl`（封面图 URL 安全清洗）、`resolveCoverImageCandidates`（候选提取、去重截断）、`resolveCoverAspectRatio`（按文档 ID 确定性哈希生成竖屏为主宽高比）、`resolveListColumnCount`（按容器宽度推导 2–6 列）、`resolveEffectivePageSize`（≤50 且按列数对齐的每页容量）、`distributeArticlesToColumns`（按 `index % colCount` 取模分栏） |
 
 ### 5.3 `src/router/` — 路由
 
@@ -333,12 +336,12 @@ next-event-show/                # 项目仓库目录（系统对外名称：下�
 
 ### 5.4 `src/views/` — 页面
 
-**[ArticleList.vue](src/views/ArticleList.vue)** — 文章列表页（文档库 + 状态筛选 + AI 入口）
-- `PAGE_SIZE = 20` 前台分页（`pagedArticles` 计算属性 + `el-pagination`）；`formatTime()` 格式化为 `YYYY-MM-DD HH:mm`
-- 右上角 `+` 手动新建（`handleCreate()` → `/editor`）与醒目的「AI 创作 / 导入」按钮并排，后者打开 `AiCreateImportDialog`
-- 顶部状态筛选标签：全部 / 待审核 / 草稿 / 已发布，带数量徽标；表格展示标题（AI 文档 `source === 'ai'` 显示轻量「AI」标记，有驳回意见时显示可查看的提示图标）、状态徽标、页数（`pageCount`）、创建者、更新时间（默认按 `updatedAt` 倒序，新导入/新送审自动靠前）
-- 操作列保留眼睛预览 `handlePreview(id)`（`window.open('/preview/:id', '_blank')`）与编辑 `handleEdit(id)`（`/editor/:id`），以及「更多」下拉菜单：按当前状态显示提交审核 / 通过并发布 / 驳回为草稿（`ElMessageBox.prompt` 必填非空意见）/ 撤回送审 / 撤回发布（二次确认），以及「导出 JSON」与「删除」。状态流转经 `buildStatusTransition` 计算后 `saveArticle` 持久化；遇 `StorageQuotaError` 明确提示「本地存储空间不足」并提供「导出 JSON 备份」按钮
-- 空列表用 `el-empty` 提示（按筛选态提供「去 AI 创作」或清空筛选）
+**[ArticleList.vue](src/views/ArticleList.vue)** — 文章列表页（封面卡片瀑布流 + 状态筛选 + AI 入口）
+- **瀑布流布局与分页**：封面卡片瀑布流替代旧 `el-table` 表格；列数由容器宽度经 `ResizeObserver` 与 `resolveListColumnCount` 自适应为 2–6 列（移动端自然落到 2 列），`distributeArticlesToColumns` 按 `index % colCount` 分栏为 `.masonry-column`。每页硬上限 `MAX_PAGE_SIZE = 50`，实际每页容量 `effectivePageSize = resolveEffectivePageSize(colCount)` 为 `floor(50 / colCount) * colCount`（2/3/4/5/6 列分别为 50/48/48/50/48）：非末页各列张数相等满列，最后一页不足时从左到右自然排列、不插假占位卡片。底部保留 `el-pagination`（`layout="total, prev, pager, next"`、`:page-size="effectivePageSize"`），筛选/关键词变化重置第 1 页，数据量或列容量变化自动收敛页码；`formatTime()` 格式化为 `YYYY-MM-DD HH:mm`
+- **封面卡片「上图下文」与封面来源**：上方 `.doc-card-media` 为干净封面主图区（不叠加文档大标题），画幅由 `resolveCoverAspectRatio(article.id)` 按 `COVER_ASPECT_WEIGHTS` 确定性哈希生成（90% 竖屏 `2:3`/`3:4`/`4:5`/`5:7`/`9:16` + 10% `1:1`，同文档比例稳定）；下方 `.doc-card-body` 依次为 2 行截断独立标题、元信息（非空创建者、`pageCount` 页数、更新时间，默认按 `updatedAt` 倒序、新导入/新送审自动靠前）与底部操作栏。封面候选由 `src/utils/articleCover.ts` 从页面已有的 `fullArticles`（`getAllArticles()`）按 id 映射提取（不修改 `ArticleListItem` 与 `storage.ts`）：优先独立封面 `Article.cover`，再按 `article.pages` 前 5 页顺序提取，桶顺序为 `Cover.backgroundImage` → 面积降序 `Image.src` → 画廊 `ImageGallery.items` → `Video.coverImage` → 非 `quote` 社媒卡媒体（`videoCover`/`images`）→ `Audio.cover` → 顶层容器 `backgroundImage`；经 `sanitizeCoverImageUrl` 安全清洗、`Set` 去重后取前 8 个候选。`<img>` 加载失败自动顺延下一候选，无图或全部失败时显示同画幅标题海报兜底（不在列表页挂载 `ComponentRenderer` 渲染整页）
+- **右上角入口、筛选与搜索**：右上角保留 `+` 手动新建（`handleCreate()` → `/editor`）与醒目的「AI 创作 / 导入」按钮（打开 `AiCreateImportDialog`，`handleImported` 导入成功后刷新列表、切回 `all` 并回第 1 页）；顶部保留状态筛选标签（全部 / 待审核 / 草稿 / 已发布，数量徽标基于全量列表）与关键词搜索（匹配标题或创建者）
+- **预览与底部操作栏**：点击封面图片区域或标题调用 `handlePreview(id)`（`window.open('/preview/:id', '_blank')` 新标签页打开预览，点击事件只绑在封面媒体区与标题上，不绑外层卡片容器，操作按钮额外 `.stop`）。底栏左侧保留状态徽标、AI 文档（`source === 'ai'`）轻量「AI」标记与驳回意见 `Warning` 图标 `el-tooltip`（查看 `reviewComment`）；右侧常驻原「编辑」图标按钮（`handleEdit(id)` 通过 `window.open('/editor/:id', '_blank')` 新标签页打开编排器，不替换当前列表页地址）、独立「删除」图标按钮（直接沿用原 `handleDelete(row)`，`ElMessageBox.confirm` 二次确认后删除并刷新）以及精简「更多」下拉：按当前状态显示提交审核 / 通过并发布 / 驳回为草稿（`ElMessageBox.prompt` 必填非空意见）/ 撤回送审 / 撤回发布（二次确认），以及「导出 JSON」（已移除下拉内重复的「删除」项）。状态流转仍经 `buildStatusTransition` 计算后 `saveArticle` 持久化；遇 `StorageQuotaError` 明确提示「本地存储空间不足」并提供「导出 JSON 备份」按钮
+- **空态**：`filteredArticles` 为空时不渲染瀑布流与分页，用原 `el-empty` 提示（全库为空提供「去 AI 创作」打开 `AiCreateImportDialog`；当前筛选/搜索无结果提供「查看全部」，同时重置 `filterStatus = 'all'` 与清空 `keyword`）
 
 **[ArticleEditor.vue](src/views/ArticleEditor.vue)** — ★ 文章内容编辑/编排页面（核心，三栏布局 + 可拖拽分割线 + 多页页签工作区）
 - 顶部栏：品牌 Logo（点击返回列表）、标题输入、状态标签与主状态按钮（按状态提供提交审核 / 通过并发布 / 撤回送审 / 撤回发布等入口，草稿显示上次 `reviewComment`）、AI 创作/导入与导出 JSON 菜单、预览 / 保存按钮；已发布文档显示轻提示「本地模式不做发布快照，继续编辑保存会直接更新预览内容；如需重新走审核请先撤回发布」

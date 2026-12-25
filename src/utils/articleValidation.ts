@@ -34,10 +34,15 @@ import type {
   TableCell,
 } from '../types/article';
 import {
+  COVER_DEFAULT_HEIGHT,
+  COVER_DEFAULT_WIDTH,
+  COVER_PAPER_LIMITS,
   createDefaultPropsForComponentType,
   createRootContainerForPaper,
   inferPagePaperPreset,
+  resolvePaperDimensions,
 } from './articlePages';
+import type { PaperDimensionLimits } from './articlePages';
 import { ensureRichTextHeadingAnchorIds, getTopLevelComponents } from './layout';
 import { collectDocumentAnchorMap } from './anchors';
 import { getSourceNumberMap, normalizeCitationHtml } from './citations';
@@ -153,6 +158,7 @@ function buildFallbackContainerConfig(
   rawContainerConfig: unknown,
   paperPreset: PagePaperPreset,
   orientation: PageOrientation,
+  limits?: PaperDimensionLimits,
 ): ContainerProps {
   const rawCc = isPlainObject(rawContainerConfig)
     ? (rawContainerConfig as unknown as Partial<ContainerProps>)
@@ -163,6 +169,7 @@ function buildFallbackContainerConfig(
     width: typeof rawCc?.width === 'number' ? rawCc.width : undefined,
     minHeight: typeof rawCc?.minHeight === 'number' ? rawCc.minHeight : undefined,
     sourceContainer: rawCc as ContainerProps | undefined,
+    limits,
   });
 
   const merged: ContainerProps = {
@@ -208,7 +215,10 @@ function buildFallbackContainerConfig(
 }
 
 /** 规范化显式 pages 数组中的单页：补齐页基础字段并同步 containerConfig */
-function normalizeExplicitPage(rawPage: unknown): ArticlePage {
+function normalizeExplicitPage(
+  rawPage: unknown,
+  options?: { limits?: PaperDimensionLimits; defaultTitle?: string; fallbackSize?: { width: number; minHeight: number } },
+): ArticlePage {
   const record = isPlainObject(rawPage) ? rawPage : {};
   const components = sanitizeComponentList(record.components);
   const root = findFirstTopLevelRoot(components);
@@ -218,23 +228,67 @@ function normalizeExplicitPage(rawPage: unknown): ArticlePage {
 
   const paperPreset = isValidPagePaperPreset(record.paperPreset)
     ? record.paperPreset
-    : inferPagePaperPreset(
-        root ?? rawCc,
-        root?.width ?? rawCc?.width,
-        root?.minHeight ?? rawCc?.minHeight,
-      );
+    : options?.limits
+      ? PagePaperPreset.Custom
+      : inferPagePaperPreset(
+          root ?? rawCc,
+          root?.width ?? rawCc?.width,
+          root?.minHeight ?? rawCc?.minHeight,
+        );
   const orientation = normalizePageOrientation(record.orientation);
+  const fallbackContainer = buildFallbackContainerConfig(
+    record.containerConfig,
+    paperPreset,
+    orientation,
+    options?.limits,
+  );
+  if (options?.fallbackSize && paperPreset === PagePaperPreset.Custom) {
+    if (typeof rawCc?.width !== 'number' && !root) {
+      fallbackContainer.width = options.fallbackSize.width;
+      fallbackContainer.minWidth = options.fallbackSize.width;
+    }
+    if (typeof rawCc?.minHeight !== 'number' && !root) {
+      fallbackContainer.minHeight = options.fallbackSize.minHeight;
+    }
+  }
 
   return {
     id: typeof record.id === 'string' && record.id ? record.id : `page_${uuidv4()}`,
-    title: typeof record.title === 'string' ? record.title : '',
+    title: typeof record.title === 'string' ? record.title : (options?.defaultTitle ?? ''),
     paperPreset,
     orientation,
-    containerConfig: root
-      ? deepClone(root)
-      : buildFallbackContainerConfig(record.containerConfig, paperPreset, orientation),
+    containerConfig: root ? deepClone(root) : fallbackContainer,
     components,
   };
+}
+
+/** 归一化文档封面图独立编辑区（不在正文 pages 中重复存放） */
+function normalizeCoverPage(rawPage: unknown): ArticlePage | undefined {
+  if (!isPlainObject(rawPage)) return undefined;
+  const page = normalizeExplicitPage(rawPage, {
+    limits: COVER_PAPER_LIMITS,
+    defaultTitle: '封面图',
+    fallbackSize: { width: COVER_DEFAULT_WIDTH, minHeight: COVER_DEFAULT_HEIGHT },
+  });
+  let root = findFirstTopLevelRoot(page.components);
+  if (!root) {
+    root = deepClone(page.containerConfig);
+    page.components.unshift(root);
+  }
+  if (page.paperPreset === PagePaperPreset.Custom) {
+    const dims = resolvePaperDimensions(
+      page.paperPreset,
+      page.orientation,
+      { width: root.width, minHeight: root.minHeight },
+      COVER_PAPER_LIMITS,
+    );
+    root.width = dims.width;
+    root.minWidth = dims.width;
+    root.minHeight = dims.minHeight;
+    if (root.layoutMode === 'flow') root.height = 0;
+  }
+  page.containerConfig = deepClone(root);
+  return page;
 }
 
 /** 将旧版单页 components + containerConfig 包装为单页（无组件时补默认根容器） */
@@ -331,12 +385,14 @@ export function normalizeArticle(raw: unknown): Article {
     Array.isArray(record.pages) && record.pages.length > 0
       ? record.pages.map((rawPage) => normalizeExplicitPage(rawPage))
       : wrapLegacySinglePage(record, title);
+  const cover = normalizeCoverPage(record.cover);
 
   // 通过解构排除旧顶层 components / containerConfig 与被规范化的顶层字段
   const {
     components: _legacyComponents,
     containerConfig: _legacyContainerConfig,
     pages: _rawPages,
+    cover: _rawCover,
     schemaVersion: _rawSchemaVersion,
     id: _rawId,
     title: _rawTitle,
@@ -371,6 +427,7 @@ export function normalizeArticle(raw: unknown): Article {
   if (reviewedAt) result.reviewedAt = reviewedAt;
   if (publishedAt) result.publishedAt = publishedAt;
   if (origin) result.origin = origin;
+  if (cover) result.cover = cover;
 
   return result;
 }
@@ -716,6 +773,7 @@ interface RawPageWorkItem {
   rawComponents: unknown[];
   draftPaperPreset: PagePaperPresetType;
   orientation: PageOrientation;
+  isCover?: boolean;
 }
 
 function buildEmptyImportSummary(
@@ -849,36 +907,51 @@ export function parseAndValidateImport(input: string | unknown): ImportValidatio
     addError('pages', '缺少 pages 数组（v2 文章必须提供非空 pages 数组）');
   }
 
-  // 6. 预收集全页原始 ID 所属页（用于精确识别跨页 parentId）
+  const hasCoverInput = root.cover !== undefined && root.cover !== null;
+  if (hasCoverInput && !isPlainObject(root.cover)) {
+    addError('cover', 'cover 必须是包含 components 数组的封面图对象');
+  }
+
+  // 6. 预收集正文页与封面图原始 ID 所属区域（用于精确识别跨页 parentId）
   const globalRawIdPageIndex = new Map<string, number>();
+  const pagePathByWorkIndex = new Map<number, string>();
   const seenPageIds = new Set<string>();
   const pageDrafts: RawPageWorkItem[] = [];
 
-  rawPagesInput.forEach((rawPage, index) => {
-    const pagePath = `pages[${index}]`;
+  const appendPageDraft = (rawPage: unknown, pagePath: string, isCover = false): void => {
     if (!isPlainObject(rawPage)) {
-      addError(pagePath, '页面必须是 JSON 对象');
+      addError(pagePath, isCover ? '封面图必须是 JSON 对象' : '页面必须是 JSON 对象');
       return;
     }
+    const workIndex = pageDrafts.length;
     if (Array.isArray(rawPage.components)) {
       for (const item of rawPage.components) {
         if (isPlainObject(item) && typeof item.id === 'string' && item.id) {
           if (!globalRawIdPageIndex.has(item.id)) {
-            globalRawIdPageIndex.set(item.id, index);
+            globalRawIdPageIndex.set(item.id, workIndex);
           }
         }
       }
     }
     pageDrafts.push({
-      index,
+      index: workIndex,
       path: pagePath,
       raw: rawPage,
       finalId: '',
       rawComponents: Array.isArray(rawPage.components) ? rawPage.components : [],
-      draftPaperPreset: PagePaperPreset.A4,
+      draftPaperPreset: isCover ? PagePaperPreset.Custom : PagePaperPreset.A4,
       orientation: rawPage.orientation === 'landscape' ? 'landscape' : 'portrait',
+      isCover,
     });
+    pagePathByWorkIndex.set(workIndex, pagePath);
+  };
+
+  rawPagesInput.forEach((rawPage, index) => {
+    appendPageDraft(rawPage, `pages[${index}]`);
   });
+  if (isPlainObject(root.cover)) {
+    appendPageDraft(root.cover, 'cover', true);
+  }
 
   // 计算页 finalId、paperPreset 初猜与页级结构错误
   for (const draft of pageDrafts) {
@@ -916,11 +989,13 @@ export function parseAndValidateImport(input: string | unknown): ImportValidatio
       : undefined;
     draft.draftPaperPreset = isValidPagePaperPreset(raw.paperPreset)
       ? raw.paperPreset
-      : inferPagePaperPreset(
-          rawFirstContainer ?? rawCc,
-          rawFirstContainer?.width ?? rawCc?.width,
-          rawFirstContainer?.minHeight ?? rawCc?.minHeight,
-        );
+      : draft.isCover
+        ? PagePaperPreset.Custom
+        : inferPagePaperPreset(
+            rawFirstContainer ?? rawCc,
+            rawFirstContainer?.width ?? rawCc?.width,
+            rawFirstContainer?.minHeight ?? rawCc?.minHeight,
+          );
   }
 
   // 7. 组件级严格校验（跨页共享组件 ID 集合、锚点集合、信源 ID 集合）
@@ -1106,7 +1181,7 @@ export function parseAndValidateImport(input: string | unknown): ImportValidatio
             addError(
               `${compPath}.parentId`,
               otherPageIndex !== undefined && otherPageIndex !== draft.index
-                ? `父容器不在本页（parentId=${parentId} 指向 pages[${otherPageIndex}]，禁止跨页 parentId）`
+                ? `父容器不在本区域（parentId=${parentId} 指向 ${pagePathByWorkIndex.get(otherPageIndex) ?? '其他区域'}，禁止跨页或跨封面 parentId）`
                 : `父容器不存在（parentId=${parentId} 在本页 components 中找不到）`,
             );
           } else if (directParent.type !== ComponentType.Container) {
@@ -1325,6 +1400,8 @@ export function parseAndValidateImport(input: string | unknown): ImportValidatio
   // 8. 自动规范化（默认值补齐、embeds 递归规范化、根容器收编、DOMPurify 清洗）
   let sanitizedRichTextCount = 0;
   const normalizedPages: ArticlePage[] = [];
+  const normalizedPathByPage = new Map<ArticlePage, string>();
+  let coverNormalizedIndex = -1;
   const mainRootByPageId = new Map<string, ContainerProps>();
 
   const normalizeComponentTree = (
@@ -1543,6 +1620,9 @@ export function parseAndValidateImport(input: string | unknown): ImportValidatio
         ['bubbleMaxWidth', 72],
         ['fontSize', 14],
         ['messageGap', 16],
+        ['avatarWidth', 38],
+        ['avatarHeight', 38],
+        ['avatarRadius', 25],
       ] as const) {
         merged[field] = pickFiniteNumber(rawComp[field], defaultsRecord[field] as number ?? fallback);
       }
@@ -1928,11 +2008,26 @@ export function parseAndValidateImport(input: string | unknown): ImportValidatio
         draft.draftPaperPreset,
         draft.orientation,
         {
-          width: rawCc && typeof rawCc.width === 'number' ? rawCc.width : undefined,
-          minHeight: rawCc && typeof rawCc.minHeight === 'number' ? rawCc.minHeight : undefined,
+          width:
+            rawCc && typeof rawCc.width === 'number'
+              ? rawCc.width
+              : draft.isCover
+                ? COVER_DEFAULT_WIDTH
+                : undefined,
+          minHeight:
+            rawCc && typeof rawCc.minHeight === 'number'
+              ? rawCc.minHeight
+              : draft.isCover
+                ? COVER_DEFAULT_HEIGHT
+                : undefined,
           sourceContainer: rawCc,
+          limits: draft.isCover ? COVER_PAPER_LIMITS : undefined,
         },
       );
+      if (draft.isCover) {
+        newRoot.padding = { top: 12, right: 12, bottom: 12, left: 12 };
+        newRoot.flowGap = 12;
+      }
 
       if (rawCc?.layoutMode === 'absolute') {
         newRoot.layoutMode = 'absolute';
@@ -1963,21 +2058,52 @@ export function parseAndValidateImport(input: string | unknown): ImportValidatio
       ? rawPage.paperPreset
       : draft.draftPaperPreset;
 
+    if (draft.isCover && pagePaperPreset === PagePaperPreset.Custom) {
+      const dims = resolvePaperDimensions(
+        pagePaperPreset,
+        draft.orientation,
+        { width: mainRoot.width, minHeight: mainRoot.minHeight },
+        COVER_PAPER_LIMITS,
+      );
+      mainRoot.width = dims.width;
+      mainRoot.minWidth = dims.width;
+      mainRoot.minHeight = dims.minHeight;
+      if (mainRoot.layoutMode === 'flow') mainRoot.height = 0;
+    }
+
     const page: ArticlePage = {
       id: draft.finalId,
-      title: typeof rawPage.title === 'string' ? rawPage.title : draft.index === 0 && root.pages === undefined ? articleTitle : '',
+      title:
+        typeof rawPage.title === 'string'
+          ? rawPage.title
+          : draft.isCover
+            ? '封面图'
+            : draft.index === 0 && root.pages === undefined
+              ? articleTitle
+              : '',
       paperPreset: pagePaperPreset,
       orientation: draft.orientation,
       containerConfig: deepClone(mainRoot),
       components,
     };
+    if (draft.isCover) coverNormalizedIndex = normalizedPages.length;
     normalizedPages.push(page);
+    normalizedPathByPage.set(page, draft.path);
     mainRootByPageId.set(page.id, mainRoot);
   }
 
+  const normalizedBodyPages = normalizedPages.filter((_, index) => index !== coverNormalizedIndex);
+  const normalizedCover =
+    coverNormalizedIndex >= 0 ? normalizedPages[coverNormalizedIndex] : undefined;
+  const normalizedPathFor = (page: ArticlePage): string =>
+    normalizedPathByPage.get(page) ?? 'pages';
+  const orderedAllPages = normalizedCover
+    ? [normalizedCover, ...normalizedBodyPages]
+    : normalizedBodyPages;
+
   // 9. 非富文本字段危险链接清理
   let dangerousUrlCount = 0;
-  for (const page of normalizedPages) {
+  for (const page of orderedAllPages) {
     for (const comp of page.components) {
       if (isPlainObject(comp)) {
         dangerousUrlCount += cleanDangerousUrlsInObject(comp as unknown as Record<string, unknown>);
@@ -1986,7 +2112,7 @@ export function parseAndValidateImport(input: string | unknown): ImportValidatio
   }
 
   // 10. 全局信源编号与正文引用规范化（在 DOMPurify 之后执行）
-  const allPageComponents = normalizedPages.flatMap((page) => page.components);
+  const allPageComponents = orderedAllPages.flatMap((page) => page.components);
   const numberMap = getSourceNumberMap(allPageComponents);
   const validNumberedIds = new Set<string>(numberMap.keys());
   const allNotes = collectArticleNotes(allPageComponents);
@@ -2004,7 +2130,7 @@ export function parseAndValidateImport(input: string | unknown): ImportValidatio
     }
   };
 
-  for (const page of normalizedPages) {
+  for (const page of orderedAllPages) {
     page.components.forEach(applyCitationNormalization);
     // 最后同步 containerConfig 为主根容器深拷贝（吸收 URL 清理结果）
     const root = mainRootByPageId.get(page.id);
@@ -2062,7 +2188,7 @@ export function parseAndValidateImport(input: string | unknown): ImportValidatio
     );
   };
 
-  for (const page of normalizedPages) {
+  for (const page of orderedAllPages) {
     for (const comp of page.components) {
       if (comp.type === ComponentType.RichText) {
         const rt = comp as RichTextProps;
@@ -2071,7 +2197,7 @@ export function parseAndValidateImport(input: string | unknown): ImportValidatio
     }
   }
   // 同步根引用避免 containerConfig 不一致
-  for (const page of normalizedPages) {
+  for (const page of orderedAllPages) {
     const root = mainRootByPageId.get(page.id);
     if (root) page.containerConfig = deepClone(root);
   }
@@ -2097,7 +2223,7 @@ export function parseAndValidateImport(input: string | unknown): ImportValidatio
       if (Array.isArray(rt.embeds)) rt.embeds.forEach(scanRichTextCites);
     }
   };
-  normalizedPages.forEach((page) => page.components.forEach(scanRichTextCites));
+  orderedAllPages.forEach((page) => page.components.forEach(scanRichTextCites));
 
   if (sanitizedRichTextCount > 0) {
     addWarning(
@@ -2120,7 +2246,8 @@ export function parseAndValidateImport(input: string | unknown): ImportValidatio
   }
 
   // 非阻断提示：绑定对数轴的系列含 <=0 数据点时给出精确路径警告
-  normalizedPages.forEach((page, pageIndex) => {
+  orderedAllPages.forEach((page) => {
+    const pagePath = normalizedPathFor(page);
     page.components.forEach((comp, compIndex) => {
       if (!CHART_KIND_BY_TYPE[comp.type]) return;
       const chart = comp as unknown as ChartProps;
@@ -2138,7 +2265,7 @@ export function parseAndValidateImport(input: string | unknown): ImportValidatio
         if (nonPositiveCount > 0) {
           const axisLabel = isHorizontal ? '横向数值轴（xAxis）' : dualActive && seriesItem.yAxisIndex === 1 ? '右轴' : '左轴';
           addWarning(
-            `pages[${pageIndex}].components[${compIndex}].series[${seriesIndex}].data`,
+            `${pagePath}.components[${compIndex}].series[${seriesIndex}].data`,
             `系列「${seriesItem.name}」绑定的${axisLabel}为对数轴，包含 ${nonPositiveCount} 个 ≤0 数据点：对数轴包含 ≤0 数据点，对应点在图中不显示`,
           );
         }
@@ -2147,15 +2274,16 @@ export function parseAndValidateImport(input: string | unknown): ImportValidatio
   });
 
   // 折叠面板 relatedAnchors 断链非阻断警告
-  const finalAnchorIds = new Set(collectDocumentAnchorMap(normalizedPages).keys());
-  normalizedPages.forEach((page, pageIndex) => {
+  const finalAnchorIds = new Set(collectDocumentAnchorMap(orderedAllPages).keys());
+  orderedAllPages.forEach((page) => {
+    const pagePath = normalizedPathFor(page);
     page.components.forEach((comp, compIndex) => {
       if (comp.type !== ComponentType.Accordion) return;
       (comp as AccordionProps).items?.forEach((item, itemIndex) => {
         const missing = (item.relatedAnchors ?? []).filter((anchor) => !finalAnchorIds.has(anchor));
         if (missing.length > 0) {
           addWarning(
-            `pages[${pageIndex}].components[${compIndex}].items[${itemIndex}].relatedAnchors`,
+            `${pagePath}.components[${compIndex}].items[${itemIndex}].relatedAnchors`,
             `折叠面板条目「${item.title}」的相关互链目标锚点不存在（断链：${missing.join('、')}），点击时将无法定位`,
           );
         }
@@ -2187,7 +2315,7 @@ export function parseAndValidateImport(input: string | unknown): ImportValidatio
       if (Array.isArray(rt.embeds)) rt.embeds.forEach(scanRichTextNotes);
     }
   };
-  normalizedPages.forEach((page) => page.components.forEach(scanRichTextNotes));
+  orderedAllPages.forEach((page) => page.components.forEach(scanRichTextNotes));
   if (danglingNoteCount > 0) {
     const sample = Array.from(missingNoteIds).slice(0, 5).join('、');
     addWarning(
@@ -2195,13 +2323,14 @@ export function parseAndValidateImport(input: string | unknown): ImportValidatio
       `共有 ${danglingNoteCount} 处正文说明角标找不到对应说明条目（缺失 data-note-id：${sample} 等），显示为 [!]，请补充 noteList 条目或修正角标`,
     );
   }
-  normalizedPages.forEach((page, pageIndex) => {
+  orderedAllPages.forEach((page) => {
+    const pagePath = normalizedPathFor(page);
     page.components.forEach((comp, compIndex) => {
       if (comp.type !== ComponentType.NoteList) return;
       ((comp as NoteListProps).items ?? []).forEach((note, noteIndex) => {
         if (note.sourceId && !numberMap.has(note.sourceId)) {
           addWarning(
-            `pages[${pageIndex}].components[${compIndex}].items[${noteIndex}].sourceId`,
+            `${pagePath}.components[${compIndex}].items[${noteIndex}].sourceId`,
             `NoteItem「${note.id}」的关联信源 sourceId=${note.sourceId} 不存在，对应信源角标无法跳转`,
           );
         }
@@ -2221,6 +2350,7 @@ export function parseAndValidateImport(input: string | unknown): ImportValidatio
     components: _legacyComponents,
     containerConfig: _legacyContainerConfig,
     pages: _rawPages,
+    cover: _rawCover,
     schemaVersion: _rawSchemaVersion,
     id: _rawId,
     title: _rawTitle,
@@ -2245,7 +2375,7 @@ export function parseAndValidateImport(input: string | unknown): ImportValidatio
     createdAt,
     updatedAt,
     schemaVersion: CURRENT_ARTICLE_SCHEMA_VERSION,
-    pages: normalizedPages,
+    pages: normalizedBodyPages,
     status: isValidArticleStatus(root.status) ? root.status : ArticleStatus.Draft,
     reviewComment,
     pageChrome: normalizePageChrome(root.pageChrome),
@@ -2255,6 +2385,7 @@ export function parseAndValidateImport(input: string | unknown): ImportValidatio
   if (typeof root.reviewedAt === 'string' && root.reviewedAt) candidate.reviewedAt = root.reviewedAt;
   if (typeof root.publishedAt === 'string' && root.publishedAt) candidate.publishedAt = root.publishedAt;
   if (root.origin === 'ai' || root.origin === 'manual') candidate.origin = root.origin;
+  if (normalizedCover) candidate.cover = normalizedCover;
 
   const normalized = JSON.parse(JSON.stringify(candidate)) as Article;
 

@@ -870,6 +870,9 @@ function computeComponentInnerHeight(
       const fontSize = Math.min(24, Math.max(11, finiteNonNegative(chatComp.fontSize, 14) || 14));
       const maxBubbleRatio = Math.min(0.92, Math.max(0.3, (chatComp.bubbleMaxWidth || 72) / 100));
       const bubbleTextWidth = Math.max(100, (availWidth - 52) * maxBubbleRatio - 28);
+      const avatarH = chatComp.showAvatar !== false
+        ? Math.min(200, Math.max(12, finiteNonNegative(chatComp.avatarHeight, 38) || 38))
+        : 0;
       let contentH = chatComp.showHeader !== false ? 67 : 0;
       for (const item of items) {
         if (!item) continue;
@@ -887,7 +890,7 @@ function computeComponentInnerHeight(
         }
         const senderH = chatComp.showSenderName !== false ? 20 : 0;
         const metaH = (chatComp.showTimestamp !== false && item.time) || item.reaction ? 18 : 0;
-        contentH += Math.max(48, bubbleH + senderH + metaH) + gap;
+        contentH += Math.max(48, avatarH, bubbleH + senderH + metaH) + gap;
       }
       if (items.length === 0) contentH += 170;
       contentH += 32; // 消息区上下留白余量

@@ -116,9 +116,11 @@ import type {
 import { StorageQuotaError, generateArticleId, getArticleById, saveArticle } from '../utils/storage';
 import { normalizeArticle } from '../utils/articleValidation';
 import {
+  COVER_PAPER_LIMITS,
   clonePageWithNewIds,
   collectComponentSubtree,
   createArticlePage,
+  createCoverPage,
   flattenPageComponents,
   getPageContentMinHeight,
   getPagePreviewWidth,
@@ -549,15 +551,39 @@ for (const initialPage of initialPages) {
   initialPage.components.forEach((component) => normalizeContainerHeight(component));
 }
 
+const initialCover = normalizedExisting?.cover
+  ? (JSON.parse(JSON.stringify(normalizedExisting.cover)) as ArticlePage)
+  : null;
+if (initialCover) {
+  initialCover.components.forEach((component) => normalizeContainerHeight(component));
+}
+
 const pages = ref<ArticlePage[]>(initialPages);
+const cover = ref<ArticlePage | null>(initialCover);
 const activePageId = ref<string>(initialPages[0].id);
-const activePage = computed<ArticlePage>(
-  () => pages.value.find((page) => page.id === activePageId.value) ?? pages.value[0],
+const lastBodyPageId = ref<string>(initialPages[0].id);
+const activePage = computed<ArticlePage>(() => {
+  if (cover.value && cover.value.id === activePageId.value) return cover.value;
+  return pages.value.find((page) => page.id === activePageId.value) ?? pages.value[0];
+});
+const isCoverActive = computed(
+  () => Boolean(cover.value && cover.value.id === activePageId.value),
 );
 const activePageIndex = computed(() => {
   const index = pages.value.findIndex((page) => page.id === activePage.value?.id);
-  return index >= 0 ? index : 0;
+  return index;
 });
+const allEditorPages = computed<ArticlePage[]>(() =>
+  cover.value ? [cover.value, ...pages.value] : pages.value,
+);
+const activeLocationLabel = computed(() =>
+  isCoverActive.value ? '封面图' : `第 ${activePageIndex.value + 1} 页`,
+);
+const activePageIndicatorText = computed(() =>
+  isCoverActive.value
+    ? '封面图（独立区域）'
+    : `第 ${activePageIndex.value + 1} / ${pages.value.length} 页`,
+);
 const components = computed<ComponentProps[]>({
   get: () => activePage.value.components,
   set: (value) => {
@@ -635,13 +661,15 @@ let canvasResizeObserver: ResizeObserver | null = null;
 
 /** 当前页纸面基准高度（预设解析后的 minHeight） */
 const paperBaseMinHeight = computed(() => {
+  const root = getPageRootContainer(activePage.value);
   const paper = resolvePaperDimensions(
     activePage.value.paperPreset,
     activePage.value.orientation,
     {
-      width: containerConfig.value?.width,
-      minHeight: containerConfig.value?.minHeight,
+      width: root?.width ?? containerConfig.value?.width,
+      minHeight: root?.minHeight ?? containerConfig.value?.minHeight,
     },
+    isCoverActive.value ? COVER_PAPER_LIMITS : undefined,
   );
   return paper.minHeight > 0 ? paper.minHeight : containerConfig.value?.minHeight || 1123;
 });
@@ -950,7 +978,13 @@ const isActiveFlowRoot = computed(
 );
 
 const activePaperMinHeight = computed(() =>
-  Math.max(1, getPageContentMinHeight(activePage.value)),
+  Math.max(
+    1,
+    getPageContentMinHeight(
+      activePage.value,
+      isCoverActive.value ? COVER_PAPER_LIMITS : undefined,
+    ),
+  ),
 );
 
 const activePaperWidth = computed(() =>
@@ -958,7 +992,9 @@ const activePaperWidth = computed(() =>
 );
 
 const paperGuideTopPx = computed(() =>
-  isActiveFlowRoot.value ? 16 + paperBaseMinHeight.value : paperBaseMinHeight.value,
+  isActiveFlowRoot.value && !isCoverActive.value
+    ? 16 + paperBaseMinHeight.value
+    : paperBaseMinHeight.value,
 );
 
 const activePaperBackground = computed(() => {
@@ -1051,10 +1087,13 @@ let lastCoalesceKey = '';
 let lastCoalesceTime = 0;
 
 function takeHistorySnapshot(includeTitle = false): string {
+  const base = {
+    pages: pages.value,
+    cover: cover.value,
+    activePageId: activePageId.value,
+  };
   return JSON.stringify(
-    includeTitle
-      ? { pages: pages.value, activePageId: activePageId.value, articleTitle: articleTitle.value }
-      : { pages: pages.value, activePageId: activePageId.value },
+    includeTitle ? { ...base, articleTitle: articleTitle.value } : base,
   );
 }
 
@@ -1121,9 +1160,19 @@ function restoreSnapshot(json: string): void {
     nextPages = [basePage];
     nextActiveId = basePage.id;
   } else if (parsed && typeof parsed === 'object') {
-    const record = parsed as { pages?: ArticlePage[]; activePageId?: string; articleTitle?: string };
+    const record = parsed as {
+      pages?: ArticlePage[];
+      cover?: ArticlePage | null;
+      activePageId?: string;
+      articleTitle?: string;
+    };
     if (Array.isArray(record.pages)) {
       nextPages = record.pages;
+    }
+    if ('cover' in record) {
+      cover.value = record.cover
+        ? (JSON.parse(JSON.stringify(record.cover)) as ArticlePage)
+        : null;
     }
     nextActiveId = typeof record.activePageId === 'string' ? record.activePageId : '';
     if (typeof record.articleTitle === 'string') {
@@ -1136,9 +1185,13 @@ function restoreSnapshot(json: string): void {
   }
 
   pages.value = nextPages;
-  activePageId.value = nextPages.some((page) => page.id === nextActiveId)
-    ? nextActiveId
-    : nextPages[0].id;
+  activePageId.value =
+    nextPages.some((page) => page.id === nextActiveId) || cover.value?.id === nextActiveId
+      ? nextActiveId
+      : nextPages[0].id;
+  if (nextPages.some((page) => page.id === activePageId.value)) {
+    lastBodyPageId.value = activePageId.value;
+  }
 
   interactionSnapshot = null;
   lastCoalesceKey = '';
@@ -1207,6 +1260,8 @@ let flowReorderTargetIndex = -1;
 /** 拖拽会话信息 */
 /** 流内/画布拖拽开始阈值（小于该位移视为纯点击，不触发移动或重排） */
 const DRAG_START_THRESHOLD = 5;
+/** 拖拽组件靠近参考线的自动吸附阈值（px） */
+const GUIDE_SNAP_THRESHOLD = 10;
 
 interface DragSession {
   id: string;
@@ -1215,11 +1270,32 @@ interface DragSession {
   startClientY: number;
   startX: number;
   startY: number;
+  /** 拖拽开始时组件视觉左/上边缘相对画布原点的坐标 */
+  startVisualLeft: number;
+  startVisualTop: number;
   moved: boolean;
   startFlowIndex: number;
 }
 
 let dragSession: DragSession | null = null;
+
+/** 查找与组件视觉位置距离小于阈值的最近参考线坐标 */
+function findSnapGuidePosition(
+  visualPosition: number,
+  orientation: GuideOrientation,
+): number | null {
+  let closestPosition: number | null = null;
+  let minDistance = GUIDE_SNAP_THRESHOLD;
+  for (const guide of guides.value) {
+    if (guide.orientation !== orientation) continue;
+    const distance = Math.abs(visualPosition - guide.position);
+    if (distance < minDistance) {
+      minDistance = distance;
+      closestPosition = guide.position;
+    }
+  }
+  return closestPosition;
+}
 
 function getWrapperRectById(id: string): DOMRect | null {
   const root = canvasRef.value;
@@ -1301,6 +1377,8 @@ function handleDragStart(id: string, clientX: number, clientY: number): void {
   flowReorderTargetIndex = -1;
   flowInsertLine.value = null;
   flowDragDelta.value = { dx: 0, dy: 0 };
+  const canvasRect = canvasRef.value?.getBoundingClientRect();
+  const wrapperRect = getWrapperRectById(id);
   dragSession = {
     id,
     kind,
@@ -1308,6 +1386,10 @@ function handleDragStart(id: string, clientX: number, clientY: number): void {
     startClientY: clientY,
     startX: component.x,
     startY: component.y,
+    startVisualLeft:
+      canvasRect && wrapperRect ? wrapperRect.left - canvasRect.left : component.x,
+    startVisualTop:
+      canvasRect && wrapperRect ? wrapperRect.top - canvasRect.top : component.y,
     moved: false,
     startFlowIndex: Math.max(
       0,
@@ -1321,10 +1403,17 @@ function handleDragStart(id: string, clientX: number, clientY: number): void {
 /** 流内拖拽移动：组件实时跟随鼠标偏移，同时更新插入指示线与目标位置 */
 function updateFlowReorderIndicator(clientX: number, clientY: number): void {
   if (!dragSession) return;
-  flowDragDelta.value = {
-    dx: clientX - dragSession.startClientX,
-    dy: clientY - dragSession.startClientY,
-  };
+  let dx = clientX - dragSession.startClientX;
+  let dy = clientY - dragSession.startClientY;
+  const snapX = findSnapGuidePosition(dragSession.startVisualLeft + dx, 'vertical');
+  const snapY = findSnapGuidePosition(dragSession.startVisualTop + dy, 'horizontal');
+  if (snapX !== null) {
+    dx = Math.round(snapX - dragSession.startVisualLeft);
+  }
+  if (snapY !== null) {
+    dy = Math.round(snapY - dragSession.startVisualTop);
+  }
+  flowDragDelta.value = { dx, dy };
   if (!canvasRef.value) return;
   const component = components.value.find((item) => item.id === dragSession?.id);
   const parent = component ? findContainerParent(component, components.value) : null;
@@ -1442,8 +1531,22 @@ function handleDragMove(event: MouseEvent): void {
   if (!component) {
     return;
   }
-  const newX = Math.max(0, dragSession.startX + dx);
-  const newY = Math.max(0, dragSession.startY + dy);
+  let newX = Math.max(0, dragSession.startX + dx);
+  let newY = Math.max(0, dragSession.startY + dy);
+  const snapX = findSnapGuidePosition(
+    dragSession.startVisualLeft + (newX - dragSession.startX),
+    'vertical',
+  );
+  const snapY = findSnapGuidePosition(
+    dragSession.startVisualTop + (newY - dragSession.startY),
+    'horizontal',
+  );
+  if (snapX !== null) {
+    newX = Math.round(dragSession.startX + (snapX - dragSession.startVisualLeft));
+  }
+  if (snapY !== null) {
+    newY = Math.round(dragSession.startY + (snapY - dragSession.startVisualTop));
+  }
   const actualDx = newX - component.x;
   const actualDy = newY - component.y;
 
@@ -1770,10 +1873,11 @@ function appendFlowPreset(containerId: string, preset: 'sectionHeading' | 'flowR
     heading.index = String(count + 1).padStart(2, '0');
     heading.englishLabel = `SECTION ${heading.index}`;
     heading.title = `新章节 ${heading.index}`;
-    const usedAnchors = collectAllAnchorIds(pages.value);
-    let uniqueAnchor = `sec-${activePageIndex.value + 1}-${uuidv4().replace(/-/g, '').slice(0, 8)}`;
+    const usedAnchors = collectAllAnchorIds(allEditorPages.value);
+    const anchorPrefix = isCoverActive.value ? 'cover' : `sec-${activePageIndex.value + 1}`;
+    let uniqueAnchor = `${anchorPrefix}-${uuidv4().replace(/-/g, '').slice(0, 8)}`;
     while (usedAnchors.has(uniqueAnchor)) {
-      uniqueAnchor = `sec-${activePageIndex.value + 1}-${uuidv4().replace(/-/g, '').slice(0, 8)}`;
+      uniqueAnchor = `${anchorPrefix}-${uuidv4().replace(/-/g, '').slice(0, 8)}`;
     }
     heading.anchorId = uniqueAnchor;
     heading.parentId = container.id;
@@ -2136,7 +2240,7 @@ provide(ARTICLE_ROOT_KEY, articleRootRef);
 
 /** 同步已渲染 DOM 中的引用编号与断链状态（按全篇页序计算信源编号） */
 function syncAllCitations(): void {
-  const allFlat = flattenPageComponents(pages.value);
+  const allFlat = flattenPageComponents(allEditorPages.value);
   const numberMap = getSourceNumberMap(allFlat);
   const validIds = new Set(numberMap.keys());
   syncCitationDom(articleRootRef.value, numberMap, validIds);
@@ -2163,10 +2267,12 @@ function clearEditorTransientState(): void {
 
 /** 内部切页（不压入历史，清理跨页交互残留并回滚到画布顶部） */
 function performPageSwitch(id: string, options?: { force?: boolean }): void {
-  if (!pages.value.some((page) => page.id === id)) return;
+  const isBodyPage = pages.value.some((page) => page.id === id);
+  if (!isBodyPage && cover.value?.id !== id) return;
   if (!options?.force && id === activePageId.value) return;
   clearEditorTransientState();
   activePageId.value = id;
+  if (isBodyPage) lastBodyPageId.value = id;
   nextTick(() => {
     const scrollEl = canvasScrollRef.value;
     if (scrollEl) {
@@ -2199,7 +2305,7 @@ function waitForDoubleRaf(): Promise<void> {
 
 async function switchPageForNavigation(pageId: string): Promise<void> {
   if (activePageId.value !== pageId) {
-    performPageSwitch(pageId);
+    performPageSwitch(pageId, { force: true });
   }
   await nextTick();
   await waitForDoubleRaf();
@@ -2220,7 +2326,7 @@ async function navigateToSourceImpl(sourceId: string): Promise<void> {
     scrollAndFlash(localEl, { block: 'center' });
     return;
   }
-  const targetPage = pages.value.find((page) =>
+  const targetPage = allEditorPages.value.find((page) =>
     page.components.some(
       (item) =>
         item.type === ComponentType.SourceList &&
@@ -2407,11 +2513,13 @@ function handleRootCaptureClick(event: MouseEvent): void {
 
 const citationHost: CitationHost = {
   getSources(): SourceItem[] {
-    return collectArticleSources(flattenPageComponents(pages.value)).map((entry) => entry.source);
+    return collectArticleSources(flattenPageComponents(allEditorPages.value)).map(
+      (entry) => entry.source,
+    );
   },
   ensureSource(draft: Omit<SourceItem, 'id'> & { id?: string }): string {
     const existing = draft.id
-      ? collectArticleSources(flattenPageComponents(pages.value)).find(
+      ? collectArticleSources(flattenPageComponents(allEditorPages.value)).find(
           (entry) => entry.source.id === draft.id,
         )
       : undefined;
@@ -2430,7 +2538,7 @@ const citationHost: CitationHost = {
     };
 
     let firstSourceList: SourceListProps | undefined;
-    for (const page of pages.value) {
+    for (const page of allEditorPages.value) {
       const found = page.components.find(
         (item) => item.type === ComponentType.SourceList,
       ) as SourceListProps | undefined;
@@ -2476,7 +2584,7 @@ const citationHost: CitationHost = {
     components.value = [...components.value, created];
     applyAutoHeightExpansions();
     scheduleCitationSync();
-    ElMessage.info(`已在第 ${activePageIndex.value + 1} 页创建信源列表`);
+    ElMessage.info(`已在${activeLocationLabel.value}创建信源列表`);
     return newItem.id;
   },
 };
@@ -2484,10 +2592,10 @@ provide(CITATION_HOST_KEY, citationHost);
 
 const noteHost: NoteHost = {
   getNotes(): NoteItem[] {
-    return collectArticleNotes(flattenPageComponents(pages.value));
+    return collectArticleNotes(flattenPageComponents(allEditorPages.value));
   },
   ensureNote(draft: Omit<NoteItem, 'id'> & { id?: string }): string {
-    const allNotes = collectArticleNotes(flattenPageComponents(pages.value));
+    const allNotes = collectArticleNotes(flattenPageComponents(allEditorPages.value));
     const existing = draft.id ? allNotes.find((note) => note.id === draft.id) : undefined;
     if (existing) {
       return existing.id;
@@ -2505,14 +2613,14 @@ const noteHost: NoteHost = {
     if (draft.sourceId && draft.sourceId.trim()) newItem.sourceId = draft.sourceId.trim();
 
     let firstNoteList: NoteListProps | undefined;
-    let ownerPageIndex = -1;
-    for (let i = 0; i < pages.value.length; i += 1) {
-      const found = pages.value[i].components.find(
+    let ownerPage: ArticlePage | undefined;
+    for (const page of allEditorPages.value) {
+      const found = page.components.find(
         (item) => item.type === ComponentType.NoteList,
       ) as NoteListProps | undefined;
       if (found) {
         firstNoteList = found;
-        ownerPageIndex = i;
+        ownerPage = page;
         break;
       }
     }
@@ -2524,8 +2632,11 @@ const noteHost: NoteHost = {
       firstNoteList.items.push(newItem);
       applyAutoHeightExpansions();
       scheduleCitationSync();
-      if (ownerPageIndex >= 0 && ownerPageIndex !== activePageIndex.value) {
-        ElMessage.info(`说明已追加到第 ${ownerPageIndex + 1} 页的推断/未核实说明列表`);
+      if (ownerPage && ownerPage.id !== activePage.value.id) {
+        const ownerIndex = pages.value.findIndex((page) => page.id === ownerPage?.id);
+        const ownerLabel =
+          ownerIndex >= 0 ? `第 ${ownerIndex + 1} 页` : '封面图';
+        ElMessage.info(`说明已追加到${ownerLabel}的推断/未核实说明列表`);
       }
       return newItem.id;
     }
@@ -2556,13 +2667,13 @@ const noteHost: NoteHost = {
     components.value = [...components.value, created];
     applyAutoHeightExpansions();
     scheduleCitationSync();
-    ElMessage.info(`已在第 ${activePageIndex.value + 1} 页创建推断/未核实说明列表`);
+    ElMessage.info(`已在${activeLocationLabel.value}创建推断/未核实说明列表`);
     return newItem.id;
   },
 };
 provide(NOTE_HOST_KEY, noteHost);
 
-const documentComponents = computed(() => flattenPageComponents(pages.value));
+const documentComponents = computed(() => flattenPageComponents(allEditorPages.value));
 const documentPages = computed(() => pages.value);
 provide(ARTICLE_DOCUMENT_COMPONENTS_KEY, documentComponents);
 provide(ARTICLE_DOCUMENT_PAGES_KEY, documentPages);
@@ -2616,7 +2727,9 @@ function syncMetaFromArticle(article: Article): void {
 
 /** 构造规范 v2 文档草稿（纯构造、不持久化，遍历全部 pages 规整高度与全篇引用编号） */
 function buildCurrentArticleDraft(): Article {
-  const draftPages = buildNormalizedPagesForSave(pages.value);
+  const normalized = buildNormalizedPagesForSave(allEditorPages.value);
+  const draftCover = cover.value ? normalized[0] : undefined;
+  const draftPages = cover.value ? normalized.slice(1) : normalized;
   const now = new Date().toISOString();
   const draft: Article = {
     schemaVersion: CURRENT_ARTICLE_SCHEMA_VERSION,
@@ -2630,6 +2743,7 @@ function buildCurrentArticleDraft(): Article {
     reviewComment: reviewComment.value,
     pageChrome: { ...pageChrome.value },
   };
+  if (draftCover) draft.cover = draftCover;
   if (submittedAt.value) draft.submittedAt = submittedAt.value;
   if (reviewedAt.value) draft.reviewedAt = reviewedAt.value;
   if (publishedAt.value) draft.publishedAt = publishedAt.value;
@@ -2697,7 +2811,7 @@ async function handleStorageSaveError(
 function collectDuplicateAnchorIds(): string[] {
   const seen = new Set<string>();
   const duplicates = new Set<string>();
-  for (const page of pages.value) {
+  for (const page of allEditorPages.value) {
     for (const item of page.components) {
       if (item.type !== ComponentType.SectionHeading) continue;
       const anchor = (item as SectionHeadingProps).anchorId?.trim();
@@ -2821,7 +2935,11 @@ function handleAiImported(article: Article): void {
   ElMessage.success(`新文档已导入并保存到列表（当前状态：${label}）`);
 }
 
-function handleAppliedToCanvas(payload: { title: string; pages: ArticlePage[] }): void {
+function handleAppliedToCanvas(payload: {
+  title: string;
+  pages: ArticlePage[];
+  cover?: ArticlePage;
+}): void {
   if (!payload || !Array.isArray(payload.pages) || payload.pages.length === 0) {
     ElMessage.warning('导入内容没有可用页面，未应用到画布');
     return;
@@ -2832,6 +2950,11 @@ function handleAppliedToCanvas(payload: { title: string; pages: ArticlePage[] })
     page.components.forEach((item) => normalizeContainerHeight(item));
     const root = getPageRootContainer(page);
     if (root) page.containerConfig = JSON.parse(JSON.stringify(root)) as ContainerProps;
+  }
+  if (payload.cover) {
+    const clonedCover = JSON.parse(JSON.stringify(payload.cover)) as ArticlePage;
+    clonedCover.components.forEach((item) => normalizeContainerHeight(item));
+    cover.value = clonedCover;
   }
   pages.value = clonedPages;
   articleTitle.value = payload.title ?? '';
@@ -2852,9 +2975,11 @@ function handleMoreMenuCommand(command: string): void {
 /* ===== 页面管理（页签条交互） ===== */
 const pageSettingsVisible = ref(false);
 const settingsPageId = ref('');
+const settingsPageIsCover = ref(false);
 
 const settingsTargetPage = computed<ArticlePage>(
   () =>
+    (cover.value && cover.value.id === settingsPageId.value ? cover.value : undefined) ??
     pages.value.find((page) => page.id === settingsPageId.value) ??
     activePage.value,
 );
@@ -2862,12 +2987,17 @@ const settingsTargetPage = computed<ArticlePage>(
 function addPage(): void {
   if (draggingComponentId.value) return;
   pushHistorySnapshot();
-  const sourceRoot = activeRootContainer.value;
+  const fallbackBody =
+    pages.value.find((page) => page.id === lastBodyPageId.value) ??
+    pages.value[pages.value.length - 1] ??
+    pages.value[0];
+  const bodySource = isCoverActive.value ? fallbackBody : activePage.value;
+  const sourceRoot = getPageRootContainer(bodySource);
   const sourcePage = sourceRoot
-    ? { ...activePage.value, containerConfig: sourceRoot }
-    : activePage.value;
+    ? { ...bodySource, containerConfig: sourceRoot }
+    : bodySource;
   const nextPage = createArticlePage({ sourcePage, title: '' });
-  const insertIndex = activePageIndex.value + 1;
+  const insertIndex = isCoverActive.value ? pages.value.length : activePageIndex.value + 1;
   const nextPages = pages.value.slice();
   nextPages.splice(insertIndex, 0, nextPage);
   pages.value = nextPages;
@@ -2921,19 +3051,75 @@ function deletePage(pageId: string): void {
   const wasActive = activePageId.value === pageId;
   const nextPages = pages.value.filter((page) => page.id !== pageId);
   pages.value = nextPages;
-  if (wasActive || !nextPages.some((page) => page.id === activePageId.value)) {
+  const activeStillExists =
+    nextPages.some((page) => page.id === activePageId.value) ||
+    cover.value?.id === activePageId.value;
+  if (wasActive || !activeStillExists) {
     const neighbor = nextPages[Math.min(index, nextPages.length - 1)];
     performPageSwitch(neighbor.id, { force: true });
   }
   scheduleCitationSync();
 }
 
+async function handleCreateCover(): Promise<void> {
+  if (draggingComponentId.value) return;
+  if (cover.value) {
+    try {
+      await ElMessageBox.confirm(
+        '当前文档已有封面图。可继续编辑现有封面，或重新创建 320×540 竖屏空白封面（重新创建后可通过撤销恢复）。',
+        '封面图已存在',
+        {
+          confirmButtonText: '重新创建空白封面',
+          cancelButtonText: '继续编辑现有封面',
+          type: 'info',
+          distinguishCancelAndClose: true,
+        },
+      );
+    } catch (action) {
+      if (action === 'cancel' && cover.value) {
+        switchActivePage(cover.value.id);
+      }
+      return;
+    }
+  }
+
+  pushHistorySnapshot();
+  const sourceRoot =
+    getPageRootContainer(
+      pages.value.find((page) => page.id === lastBodyPageId.value) ?? pages.value[0],
+    ) ?? activeRootContainer.value;
+  const nextCover = createCoverPage(sourceRoot);
+  cover.value = nextCover;
+  performPageSwitch(nextCover.id, { force: true });
+  scheduleCitationSync();
+  ElMessage.success('已新建封面图（默认竖屏 320×540）');
+}
+
+function handleDeleteCover(): void {
+  if (!cover.value) return;
+  pushHistorySnapshot();
+  const deletedCoverId = cover.value.id;
+  const fallbackId = pages.value.some((page) => page.id === lastBodyPageId.value)
+    ? lastBodyPageId.value
+    : pages.value[0].id;
+  cover.value = null;
+  if (activePageId.value === deletedCoverId || !pages.value.some((p) => p.id === activePageId.value)) {
+    performPageSwitch(fallbackId, { force: true });
+  }
+  scheduleCitationSync();
+  ElMessage.success('已删除封面图，可通过撤销恢复');
+}
+
 function openPageSettings(pageId?: string): void {
-  const targetId = pageId && pages.value.some((page) => page.id === pageId) ? pageId : activePageId.value;
+  const targetExists = (id: string): boolean =>
+    pages.value.some((page) => page.id === id) || cover.value?.id === id;
+  const fallbackId = activePageId.value;
+  const targetId = pageId && targetExists(pageId) ? pageId : fallbackId;
   if (targetId !== activePageId.value) {
     switchActivePage(targetId);
   }
   settingsPageId.value = targetId;
+  settingsPageIsCover.value = cover.value?.id === targetId;
   pageSettingsVisible.value = true;
 }
 
@@ -2945,10 +3131,42 @@ function handleApplyPageSettings(payload: PageSettingsApplyPayload): void {
   pushHistorySnapshot();
 
   const targetPageId = settingsTargetPage.value.id;
-  const dims = resolvePaperDimensions(payload.paperPreset, payload.orientation, {
-    width: payload.width,
-    minHeight: payload.minHeight,
-  });
+  const targetIsCover = settingsPageIsCover.value && cover.value?.id === targetPageId;
+  const dims = resolvePaperDimensions(
+    payload.paperPreset,
+    payload.orientation,
+    {
+      width: payload.width,
+      minHeight: payload.minHeight,
+    },
+    targetIsCover ? COVER_PAPER_LIMITS : undefined,
+  );
+
+  if (targetIsCover && cover.value) {
+    const nextCover = deepCloneValue(cover.value);
+    nextCover.title = payload.title;
+    nextCover.paperPreset = payload.paperPreset;
+    nextCover.orientation = payload.orientation;
+    const root = getPageRootContainer(nextCover) ?? deepCloneValue(nextCover.containerConfig);
+    root.width = dims.width;
+    root.minWidth = dims.width;
+    root.minHeight = dims.minHeight;
+    root.terminal = payload.paperPreset === PagePaperPreset.Mobile ? 'mobile' : 'pc';
+    normalizeContainerHeight(root);
+    nextCover.containerConfig = deepCloneValue(root);
+    if (!nextCover.components.some((item) => item.id === root.id)) {
+      nextCover.components.unshift(root);
+    }
+    cover.value = nextCover;
+    applyAutoHeightExpansions();
+    scheduleCitationSync();
+    nextTick(() => {
+      updateCanvasMetrics();
+      applyAutoHeightExpansions();
+    });
+    ElMessage.success('封面图设置已应用');
+    return;
+  }
   const themeSourceRoot =
     getPageRootContainer(settingsTargetPage.value) ?? activeRootContainer.value;
   const themeCopy = themeSourceRoot?.theme ? deepCloneValue(themeSourceRoot.theme) : undefined;
@@ -3042,12 +3260,14 @@ const paginationTargetResolution = computed(() =>
 
 const canPaginateAfterSelected = computed(
   () =>
+    !isCoverActive.value &&
     isActiveFlowRoot.value &&
     Boolean(paginationTargetResolution.value.target) &&
     paginationTargetResolution.value.hasNextFlowSibling,
 );
 
 const paginateButtonTip = computed(() => {
+  if (isCoverActive.value) return '封面图为独立单区域，不支持分页操作';
   if (!isActiveFlowRoot.value) return '仅流式（flow）根容器支持此分页操作';
   if (!paginationTargetResolution.value.target) {
     return paginationTargetResolution.value.reason || '请先选中流式子组件';
@@ -3059,12 +3279,17 @@ const paginateButtonTip = computed(() => {
 });
 
 const canAutoSplitCurrentPage = computed(() => {
+  if (isCoverActive.value) return false;
   const root = activeRootContainer.value;
   if (!root || root.layoutMode !== 'flow') return false;
   return getDirectFlowChildren(root, components.value).length >= 2;
 });
 
 function handlePaginateAfterSelected(): void {
+  if (isCoverActive.value) {
+    ElMessage.warning('封面图不支持分页');
+    return;
+  }
   if (!canPaginateAfterSelected.value) {
     ElMessage.warning(paginateButtonTip.value);
     return;
@@ -3130,6 +3355,10 @@ function collectActiveFlowChildMeasurements(rootId: string, root: ContainerProps
 }
 
 function handleAutoSplitCurrentPage(): void {
+  if (isCoverActive.value) {
+    ElMessage.warning('封面图不支持按纸高拆分');
+    return;
+  }
   const root = activeRootContainer.value;
   if (!root || root.layoutMode !== 'flow') {
     ElMessage.warning('仅流式（flow）根容器支持按纸高自动拆分');
@@ -3203,9 +3432,12 @@ function handleAutoSplitAllOverflowPages(): void {
 
   pushHistorySnapshot();
   pages.value = result.pages;
-  const nextActiveId = result.pages.some((page) => page.id === prevActivePageId)
-    ? prevActivePageId
-    : result.pages[0].id;
+  const nextActiveId =
+    cover.value && cover.value.id === prevActivePageId
+      ? cover.value.id
+      : result.pages.some((page) => page.id === prevActivePageId)
+        ? prevActivePageId
+        : result.pages[0].id;
   performPageSwitch(nextActiveId, { force: true });
   applyAutoHeightExpansions();
   scheduleCitationSync();
@@ -3226,20 +3458,24 @@ watch(activePageId, () => {
   crossPageTargetId.value = '';
 });
 
-const crossPageTargetOptions = computed(() =>
-  pages.value
+const crossPageTargetOptions = computed(() => {
+  const bodyOptions = pages.value
     .map((page, index) => ({ page, index }))
     .filter((entry) => entry.page.id !== activePageId.value)
     .map((entry) => ({
       value: entry.page.id,
       label: `第 ${entry.index + 1} 页 · ${entry.page.title || '未命名页面'}`,
-    })),
-);
+    }));
+  if (cover.value && cover.value.id !== activePageId.value) {
+    return [{ value: cover.value.id, label: '封面图' }, ...bodyOptions];
+  }
+  return bodyOptions;
+});
 
 const crossPageBlockReason = computed(() => {
   const selected = selectedComponent.value;
   if (!selected || !selectedComponentId.value) {
-    return '选中非根组件后，可移动或复制到其他页面';
+    return '选中非根组件后，可移动或复制到其他页面或封面图';
   }
   const inCurrentPageList = components.value.some((item) => item.id === selectedComponentId.value);
   if (!inCurrentPageList) {
@@ -3259,10 +3495,29 @@ const canCrossPageSelected = computed(
   () => crossPageBlockReason.value === '' && Boolean(selectedComponentId.value),
 );
 
-function findTargetPageById(targetId: string): { page: ArticlePage; index: number } | null {
-  const index = pages.value.findIndex((page) => page.id === targetId && page.id !== activePageId.value);
-  if (index < 0) return null;
-  return { page: pages.value[index], index };
+function findTargetPageById(targetId: string): { page: ArticlePage } | null {
+  if (!targetId || targetId === activePageId.value) return null;
+  if (cover.value?.id === targetId) return { page: cover.value };
+  const target = pages.value.find((page) => page.id === targetId);
+  return target ? { page: target } : null;
+}
+
+function replaceEditorPage(updated: ArticlePage): void {
+  if (cover.value?.id === updated.id) {
+    cover.value = updated;
+    return;
+  }
+  const index = pages.value.findIndex((page) => page.id === updated.id);
+  if (index < 0) return;
+  const nextPages = pages.value.slice();
+  nextPages[index] = updated;
+  pages.value = nextPages;
+}
+
+function getEditorPageLabel(page: ArticlePage): string {
+  if (cover.value?.id === page.id) return '封面图';
+  const index = pages.value.findIndex((item) => item.id === page.id);
+  return index >= 0 ? `第 ${index + 1} 页` : '目标页';
 }
 
 function handleMoveSelectedToPage(): void {
@@ -3281,13 +3536,10 @@ function handleMoveSelectedToPage(): void {
     return;
   }
 
-  const sourceIndex = activePageIndex.value;
   const movedId = selectedComponentId.value;
   pushHistorySnapshot();
-  const nextPages = pages.value.slice();
-  nextPages[sourceIndex] = result.sourcePage;
-  nextPages[targetEntry.index] = result.targetPage;
-  pages.value = nextPages;
+  replaceEditorPage(result.sourcePage);
+  replaceEditorPage(result.targetPage);
   crossPageTargetId.value = '';
   performPageSwitch(result.targetPage.id, { force: true });
   selectedComponentId.value = movedId;
@@ -3303,7 +3555,7 @@ function handleMoveSelectedToPage(): void {
     wrapper?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   })();
 
-  ElMessage.success(`已移动到第 ${targetEntry.index + 1} 页`);
+  ElMessage.success(`已移动到${getEditorPageLabel(result.targetPage)}`);
 }
 
 function handleCopySelectedToPage(): void {
@@ -3323,11 +3575,9 @@ function handleCopySelectedToPage(): void {
   }
 
   pushHistorySnapshot();
-  const nextPages = pages.value.slice();
-  nextPages[targetEntry.index] = result.targetPage;
-  pages.value = nextPages;
+  replaceEditorPage(result.targetPage);
   scheduleCitationSync();
-  ElMessage.success(`已复制到第 ${targetEntry.index + 1} 页`);
+  ElMessage.success(`已复制到${getEditorPageLabel(result.targetPage)}`);
 }
 
 /* ===== P2-6 自动保存（右上角勾选开启，默认不勾选，默认间隔 10 秒） ===== */
@@ -3654,9 +3904,12 @@ onBeforeUnmount(() => {
       <main class="canvas-area">
         <PageTabStrip
           :pages="pages"
+          :cover="cover"
           :active-page-id="activePageId"
           @select="switchActivePage"
           @add="addPage"
+          @create-cover="handleCreateCover"
+          @remove-cover="handleDeleteCover"
           @rename="renamePage"
           @duplicate="duplicatePage"
           @move="movePage"
@@ -3710,7 +3963,8 @@ onBeforeUnmount(() => {
             <div
               ref="canvasRef"
               class="canvas"
-              :class="{ 'has-flow-root': hasFlowRoot }"
+              :class="{ 'has-flow-root': hasFlowRoot, 'is-cover-canvas': isCoverActive }"
+              :data-testid="isCoverActive ? 'cover-canvas' : 'page-canvas'"
               :style="{
                 '--flow-drag-dx': `${flowDragDelta.dx}px`,
                 '--flow-drag-dy': `${flowDragDelta.dy}px`,
@@ -3725,10 +3979,10 @@ onBeforeUnmount(() => {
               @drop="onDrop"
               @mousedown.self="clearGuideSelection"
             >
-              <div v-if="pageChrome.showHeader" class="canvas-page-header export-hide">
+              <div v-if="!isCoverActive && pageChrome.showHeader" class="canvas-page-header export-hide">
                 {{ pageHeaderPreviewText }}
               </div>
-              <div v-if="pageChrome.showFooter" class="canvas-page-footer export-hide">
+              <div v-if="!isCoverActive && pageChrome.showFooter" class="canvas-page-footer export-hide">
                 <span v-if="pageChrome.showPageNumber">
                   第 {{ activePageIndex + 1 }} / {{ pages.length }} 页
                 </span>
@@ -3741,16 +3995,22 @@ onBeforeUnmount(() => {
               >
                 <div class="paper-height-label">
                   <span>
-                    <template v-if="flowOverflowPx > 0 && isActiveFlowRoot">
+                    <template v-if="isCoverActive">
+                      {{ activePaperWidth }} × {{ paperBaseMinHeight }}px
+                      <template v-if="flowOverflowPx > 0 || absoluteOverflowCount > 0">
+                        · 内容超出封面边界
+                      </template>
+                    </template>
+                    <template v-else-if="flowOverflowPx > 0 && isActiveFlowRoot">
                       内容超出纸面约 {{ flowOverflowPx }} px，预览将加高本页
                     </template>
                     <template v-else>纸面高度 {{ paperBaseMinHeight }}px</template>
-                    <template v-if="absoluteOverflowCount > 0">
+                    <template v-if="!isCoverActive && absoluteOverflowCount > 0">
                       · {{ absoluteOverflowCount }} 个组件超出纸高
                     </template>
                   </span>
                   <button
-                    v-if="flowOverflowPx > 0 && isActiveFlowRoot"
+                    v-if="!isCoverActive && flowOverflowPx > 0 && isActiveFlowRoot"
                     type="button"
                     class="paper-split-btn"
                     @mousedown.stop
@@ -3830,9 +4090,18 @@ onBeforeUnmount(() => {
         <div class="page-tools-card export-hide">
           <div class="page-tools-head">
             <span class="page-tools-title">页面工具</span>
-            <span class="page-tools-sub">第 {{ activePageIndex + 1 }} / {{ pages.length }} 页</span>
+            <span class="page-tools-sub">{{ activePageIndicatorText }}</span>
           </div>
 
+          <div v-if="isCoverActive" class="cover-tools-summary">
+            <div class="cover-tools-size">{{ activePaperWidth }} × {{ paperBaseMinHeight }} px</div>
+            <div class="cover-tools-desc">独立封面编辑区，与正文 pages 分开保存</div>
+            <el-button size="small" class="cover-settings-btn" @click="openPageSettings()">
+              调整封面尺寸
+            </el-button>
+          </div>
+
+          <template v-if="!isCoverActive">
           <div class="page-tools-section-title">分页辅助</div>
           <el-tooltip :content="paginateButtonTip" placement="top" :show-after="200">
             <span class="tool-btn-wrap">
@@ -3863,6 +4132,7 @@ onBeforeUnmount(() => {
           >
             按纸高拆分全部超页（估算）
           </el-button>
+          </template>
 
           <div class="page-tools-section-title">跨页移动 / 复制</div>
           <template v-if="canCrossPageSelected">
@@ -3931,6 +4201,7 @@ onBeforeUnmount(() => {
       :page="settingsTargetPage"
       :total-pages="pages.length"
       :chrome="pageChrome"
+      :is-cover="settingsPageIsCover"
       @apply="handleApplyPageSettings"
     />
 
@@ -4615,6 +4886,19 @@ onBeforeUnmount(() => {
   min-height: 100%;
 }
 
+.canvas.is-cover-canvas {
+  min-height: 540px;
+  padding: 0;
+  border-radius: 4px;
+}
+
+.canvas.is-cover-canvas .canvas-empty {
+  min-height: 540px;
+  padding: 0 12px;
+  font-size: 12px;
+  text-align: center;
+}
+
 .flow-insert-indicator {
   position: fixed;
   z-index: 30000;
@@ -4779,6 +5063,26 @@ onBeforeUnmount(() => {
   margin: 6px 0 5px;
   font-size: 11px;
   color: #6b7280;
+}
+
+.cover-tools-summary {
+  margin: 8px 0 10px;
+  padding: 8px;
+  background: #eef4ff;
+  border-radius: 6px;
+}
+
+.cover-tools-size {
+  font-size: 14px;
+  font-weight: 600;
+  color: #2f6bff;
+}
+
+.cover-tools-desc {
+  margin: 4px 0 8px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: #64748b;
 }
 
 .tool-btn-wrap {

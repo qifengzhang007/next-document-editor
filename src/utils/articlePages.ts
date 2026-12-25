@@ -69,6 +69,30 @@ export interface PagePaperPresetInfo {
   terminal?: 'pc' | 'mobile';
 }
 
+/** 自定义纸张尺寸约束（正文默认 320–2000 × 300–3000，封面图允许更紧凑尺寸） */
+export interface PaperDimensionLimits {
+  minWidth: number;
+  maxWidth: number;
+  minHeight: number;
+  maxHeight: number;
+}
+
+export const DEFAULT_PAPER_LIMITS: PaperDimensionLimits = {
+  minWidth: 320,
+  maxWidth: 2000,
+  minHeight: 300,
+  maxHeight: 3000,
+};
+
+export const COVER_DEFAULT_WIDTH = 320;
+export const COVER_DEFAULT_HEIGHT = 540;
+export const COVER_PAPER_LIMITS: PaperDimensionLimits = {
+  minWidth: 100,
+  maxWidth: 2000,
+  minHeight: 100,
+  maxHeight: 3000,
+};
+
 /**
  * 纸张预设信息表（label/默认宽高/终端类型）。
  * custom 无固定尺寸，其 width/height 仅为默认值（1000×700），实际尺寸由 resolvePaperDimensions 计算并 clamp。
@@ -106,11 +130,17 @@ export function resolvePaperDimensions(
   preset: PagePaperPreset,
   orientation?: PageOrientation,
   custom?: { width?: number; minHeight?: number },
+  limits: PaperDimensionLimits = DEFAULT_PAPER_LIMITS,
 ): { width: number; minHeight: number } {
   if (preset === PagePaperPreset.Custom || !PAGE_PAPER_PRESETS[preset]) {
     return {
-      width: clampNumber(custom?.width, 320, 2000, PAGE_PAPER_PRESETS.custom.width),
-      minHeight: clampNumber(custom?.minHeight, 300, 3000, PAGE_PAPER_PRESETS.custom.height),
+      width: clampNumber(custom?.width, limits.minWidth, limits.maxWidth, PAGE_PAPER_PRESETS.custom.width),
+      minHeight: clampNumber(
+        custom?.minHeight,
+        limits.minHeight,
+        limits.maxHeight,
+        PAGE_PAPER_PRESETS.custom.height,
+      ),
     };
   }
 
@@ -147,14 +177,29 @@ export function createRootContainerForPaper(
     width?: number;
     minHeight?: number;
     sourceContainer?: ContainerProps;
+    limits?: PaperDimensionLimits;
   },
 ): ContainerProps {
   const source = options?.sourceContainer;
-  const dims = resolvePaperDimensions(preset, orientation, {
-    width: options?.width ?? (preset === PagePaperPreset.Custom ? source?.width : undefined),
-    minHeight:
-      options?.minHeight ?? (preset === PagePaperPreset.Custom ? source?.minHeight : undefined),
-  });
+  const dims = resolvePaperDimensions(
+    preset,
+    orientation,
+    {
+      width:
+        options?.width ??
+        (preset === PagePaperPreset.Custom
+          ? (source?.width ??
+            (options?.limits === COVER_PAPER_LIMITS ? COVER_DEFAULT_WIDTH : undefined))
+          : undefined),
+      minHeight:
+        options?.minHeight ??
+        (preset === PagePaperPreset.Custom
+          ? (source?.minHeight ??
+            (options?.limits === COVER_PAPER_LIMITS ? COVER_DEFAULT_HEIGHT : undefined))
+          : undefined),
+    },
+    options?.limits,
+  );
 
   const root = createDefaultContainerProps(id);
   const defaultPadding = defaultPaddingForPreset(preset);
@@ -232,6 +277,7 @@ export function createArticlePage(options?: {
   sourcePage?: ArticlePage;
   width?: number;
   minHeight?: number;
+  limits?: PaperDimensionLimits;
 }): ArticlePage {
   const sourcePage = options?.sourcePage;
   const paperPreset = options?.paperPreset ?? sourcePage?.paperPreset ?? PagePaperPreset.A4;
@@ -245,6 +291,7 @@ export function createArticlePage(options?: {
     width: options?.width,
     minHeight: options?.minHeight,
     sourceContainer,
+    limits: options?.limits,
   });
 
   return {
@@ -255,6 +302,30 @@ export function createArticlePage(options?: {
     containerConfig: deepClone(root),
     components: [root],
   };
+}
+
+/** 创建独立封面图编辑区：默认 320×540 竖屏、紧凑留白，组件结构与普通页面一致 */
+export function createCoverPage(sourceContainer?: ContainerProps): ArticlePage {
+  const page = createArticlePage({
+    title: '封面图',
+    paperPreset: PagePaperPreset.Custom,
+    orientation: 'portrait',
+    width: COVER_DEFAULT_WIDTH,
+    minHeight: COVER_DEFAULT_HEIGHT,
+    limits: COVER_PAPER_LIMITS,
+  });
+  const root = page.components[0] as ContainerProps;
+  root.name = '封面图容器';
+  root.terminal = 'pc';
+  root.pcRatio = 'custom';
+  root.padding = { top: 12, right: 12, bottom: 12, left: 12 };
+  root.flowGap = 12;
+  root.flowStackOnNarrow = true;
+  if (sourceContainer?.theme) {
+    root.theme = deepClone(sourceContainer.theme);
+  }
+  page.containerConfig = deepClone(root);
+  return page;
 }
 
 /** 从既有根容器推断纸张预设（不强制把旧 absolute 海报改成 16:9） */
@@ -311,7 +382,10 @@ export function flattenPageComponents(pages: ArticlePage[]): ComponentProps[] {
 }
 
 /** 预览页宽度口径（沿用原 ArticlePreview 规则：mobile 320–370 收敛，优先真实根容器） */
-export function getPagePreviewWidth(page: ArticlePage): number {
+export function getPagePreviewWidth(
+  page: ArticlePage,
+  limits?: PaperDimensionLimits,
+): number {
   const components = Array.isArray(page?.components) ? page.components : [];
   const containerConfig = page?.containerConfig;
   const topLevel = getTopLevelComponents(components);
@@ -340,17 +414,27 @@ export function getPagePreviewWidth(page: ArticlePage): number {
     if (right > maxRight) maxRight = right;
   }
 
-  const paper = resolvePaperDimensions(page.paperPreset, page.orientation, {
-    width: containerConfig?.width,
-    minHeight: containerConfig?.minHeight,
-  });
+  const paper = resolvePaperDimensions(
+    page.paperPreset,
+    page.orientation,
+    {
+      width: containerConfig?.width,
+      minHeight: containerConfig?.minHeight,
+    },
+    limits,
+  );
   const fallbackMinWidth =
-    containerConfig && containerConfig.minWidth > 0 ? containerConfig.minWidth : paper.width;
+    containerConfig && containerConfig.minWidth > 0
+      ? containerConfig.minWidth
+      : paper.width;
   return Math.max(maxRight, fallbackMinWidth);
 }
 
 /** 预览页最小高度口径：flow 取纸张 minHeight（内容更高自然加高）；absolute 取纸面/根容器/内容最低点最大值 */
-export function getPageContentMinHeight(page: ArticlePage): number {
+export function getPageContentMinHeight(
+  page: ArticlePage,
+  limits?: PaperDimensionLimits,
+): number {
   const components = Array.isArray(page?.components) ? page.components : [];
   const containerConfig = page?.containerConfig;
   const topLevel = getTopLevelComponents(components);
@@ -358,10 +442,15 @@ export function getPageContentMinHeight(page: ArticlePage): number {
     | ContainerProps
     | undefined;
 
-  const paper = resolvePaperDimensions(page.paperPreset, page.orientation, {
-    width: containerConfig?.width,
-    minHeight: containerConfig?.minHeight,
-  });
+  const paper = resolvePaperDimensions(
+    page.paperPreset,
+    page.orientation,
+    {
+      width: root?.width ?? containerConfig?.width,
+      minHeight: root?.minHeight ?? containerConfig?.minHeight,
+    },
+    limits,
+  );
   const paperMinHeight = paper.minHeight > 0 ? paper.minHeight : 600;
 
   const layoutMode = root?.layoutMode ?? containerConfig?.layoutMode ?? 'flow';

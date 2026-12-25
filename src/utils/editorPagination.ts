@@ -554,6 +554,12 @@ function resolvePaperDimensionsForTarget(
   targetPage: ArticlePage,
   targetRoot: ContainerProps,
 ): { width: number; minHeight: number } {
+  if (targetPage.paperPreset === PagePaperPreset.Custom) {
+    return {
+      width: targetRoot.width > 0 ? targetRoot.width : 320,
+      minHeight: targetRoot.minHeight > 0 ? targetRoot.minHeight : 300,
+    };
+  }
   return resolvePaperDimensions(
     targetPage.paperPreset ?? PagePaperPreset.A4,
     targetPage.orientation ?? 'portrait',

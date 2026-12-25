@@ -47,7 +47,7 @@ const props = withDefaults(
 const emit = defineEmits<{
   'update:modelValue': [value: boolean];
   imported: [article: Article];
-  'applied-to-canvas': [payload: { title: string; pages: ArticlePage[] }];
+  'applied-to-canvas': [payload: { title: string; pages: ArticlePage[]; cover?: ArticlePage }];
 }>();
 
 const dialogVisible = computed({
@@ -248,7 +248,10 @@ const footerStatusNote = computed(() => {
     const currentTitle = props.currentArticle?.title
       ? `当前文档《${props.currentArticle.title}》`
       : '当前文档';
-    return `应用到画布：将替换${currentTitle}的标题与全部页面（保留原 id、creator 与审核状态，可撤销），不会立即写 localStorage，保存后生效。`;
+    const coverNote = validationResult.value?.normalized?.cover
+      ? '，并应用导入的封面图'
+      : '，保留当前封面图（如有）';
+    return `应用到画布：将替换${currentTitle}的标题与全部正文页面${coverNote}（保留原 id、creator 与审核状态，可撤销），不会立即写 localStorage，保存后生效。`;
   }
   return targetStatus.value === 'pending_review'
     ? '入库说明：创建全新文档（分配新文章 ID，不复用导入 JSON 自带 id），状态为「待审核」，可在列表/预览继续审核流转。'
@@ -303,9 +306,14 @@ function deepClone<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T;
 }
 
-function normalizePagesCitations(pages: ArticlePage[]): ArticlePage[] {
-  const cloned = deepClone(pages);
-  const allComponents = cloned.flatMap((page) => page.components);
+function normalizePagesCitations(
+  pages: ArticlePage[],
+  cover?: ArticlePage,
+): { pages: ArticlePage[]; cover?: ArticlePage } {
+  const clonedPages = deepClone(pages);
+  const clonedCover = cover ? deepClone(cover) : undefined;
+  const orderedPages = clonedCover ? [clonedCover, ...clonedPages] : clonedPages;
+  const allComponents = orderedPages.flatMap((page) => page.components);
   const numberMap = getSourceNumberMap(allComponents);
   const validIds = new Set<string>(numberMap.keys());
   const notes = collectArticleNotes(allComponents);
@@ -318,18 +326,21 @@ function normalizePagesCitations(pages: ArticlePage[]): ArticlePage[] {
     }
   };
 
-  cloned.forEach((page) => page.components.forEach(visit));
-  return cloned;
+  orderedPages.forEach((page) => page.components.forEach(visit));
+  return { pages: clonedPages, cover: clonedCover };
 }
 
-/** 统一落库/上画布最终页构建：先按开关做纸高自动分页，再按最终页序规范化引用与说明编号 */
-function buildFinalImportPages(normalizedPages: ArticlePage[]): ArticlePage[] {
+/** 统一落库/上画布最终页构建：封面图独立保留，仅正文页做纸高自动分页，引用按封面→正文顺序编号 */
+function buildFinalImportContent(normalized: Article): {
+  pages: ArticlePage[];
+  cover?: ArticlePage;
+} {
   const pages = autoPaginateByPaper.value
-    ? paginatePagesByPaperHeight(normalizedPages, {
-        chrome: validationResult.value?.normalized?.pageChrome,
+    ? paginatePagesByPaperHeight(normalized.pages, {
+        chrome: normalized.pageChrome,
       }).pages
-    : normalizedPages;
-  return normalizePagesCitations(pages);
+    : normalized.pages;
+  return normalizePagesCitations(pages, normalized.cover);
 }
 
 function buildNewDocumentFromResult(result: ImportValidationResult): Article {
@@ -337,15 +348,16 @@ function buildNewDocumentFromResult(result: ImportValidationResult): Article {
   const nowIso = new Date().toISOString();
   const rawCreator = typeof normalized.creator === 'string' ? normalized.creator.trim() : '';
   const creator = rawCreator ? rawCreator.slice(0, 50) : 'AI 生成';
+  const finalContent = buildFinalImportContent(normalized);
 
-  return {
+  const article: Article = {
     id: generateArticleId(),
     title: normalized.title.trim(),
     creator,
     createdAt: nowIso,
     updatedAt: nowIso,
     schemaVersion: CURRENT_ARTICLE_SCHEMA_VERSION,
-    pages: buildFinalImportPages(normalized.pages),
+    pages: finalContent.pages,
     status: targetStatus.value,
     reviewComment: '',
     origin: 'ai',
@@ -354,6 +366,8 @@ function buildNewDocumentFromResult(result: ImportValidationResult): Article {
       ...(normalized.pageChrome ?? {}),
     },
   };
+  if (finalContent.cover) article.cover = finalContent.cover;
+  return article;
 }
 
 function handleDownloadCandidateBackup(): void {
@@ -393,9 +407,11 @@ async function handlePrimaryAction(): Promise<void> {
       return;
     }
 
+    const finalContent = buildFinalImportContent(result.normalized);
     emit('applied-to-canvas', {
       title: result.normalized.title,
-      pages: buildFinalImportPages(result.normalized.pages),
+      pages: finalContent.pages,
+      cover: finalContent.cover,
     });
     emit('update:modelValue', false);
     ElMessage.success('已应用到当前画布（尚未写入本地存储），请检查后点击保存');

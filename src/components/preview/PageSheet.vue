@@ -9,6 +9,7 @@ import {
   type ContainerProps,
 } from '../../types/article';
 import { getPageContentMinHeight, getPagePreviewWidth } from '../../utils/articlePages';
+import type { PaperDimensionLimits } from '../../utils/articlePages';
 import { getTopLevelComponents } from '../../utils/layout';
 import ComponentRenderer from '../bases/ComponentRenderer.vue';
 
@@ -21,6 +22,7 @@ const props = withDefaults(
     totalPages: number;
     documentTitle: string;
     exportMode?: boolean;
+    paperLimits?: PaperDimensionLimits;
   }>(),
   {
     chrome: () => ({ ...DEFAULT_ARTICLE_PAGE_CHROME }),
@@ -49,7 +51,9 @@ const isFlowRoot = computed(
 );
 
 const paperWidth = computed(() => getPagePreviewWidth(props.page));
-const paperMinHeight = computed(() => getPageContentMinHeight(props.page));
+const paperMinHeight = computed(() =>
+  getPageContentMinHeight(props.page, props.paperLimits),
+);
 
 const sheetBackgroundColor = computed(() => {
   const bg = rootContainer.value?.backgroundColor;

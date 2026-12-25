@@ -634,6 +634,9 @@ export interface ChatDialogProps extends BaseComponentProps {
   theme: ChatDialogTheme;
   showHeader: boolean;
   showAvatar: boolean;
+  avatarWidth: number;           // 消息头像宽度 px（默认 38）
+  avatarHeight: number;          // 消息头像高度 px（默认 38）
+  avatarRadius: number;          // 消息头像圆角度百分比 0–100（默认 25，50 为正圆/椭圆）
   showSenderName: boolean;
   showTimestamp: boolean;
   showInputBar: boolean;
@@ -1405,7 +1408,8 @@ export interface Article {
   createdAt: string;             // 创建时间 ISO字符串
   updatedAt: string;             // 更新时间 ISO字符串
   schemaVersion: number;         // 数据结构版本（当前为 2）
-  pages: ArticlePage[];          // 页面列表（canonical 唯一组件数据源）
+  pages: ArticlePage[];          // 正文页面列表（canonical 正文组件数据源）
+  cover?: ArticlePage;           // 文档封面图独立编辑区（与正文 pages 并列，默认 320×540 竖屏）
   status: ArticleStatus;         // 本地审核发布状态（缺省迁移为 draft）
   reviewComment: string;         // 审核意见（驳回原因等，默认 ''）
   submittedAt?: string;          // 提交送审时间 ISO 字符串
@@ -2149,6 +2153,9 @@ export function createDefaultChatDialogProps(id: string): ChatDialogProps {
     theme: 'wechat',
     showHeader: true,
     showAvatar: true,
+    avatarWidth: 38,
+    avatarHeight: 38,
+    avatarRadius: 25,
     showSenderName: true,
     showTimestamp: true,
     showInputBar: false,

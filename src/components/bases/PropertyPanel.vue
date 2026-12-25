@@ -5549,6 +5549,35 @@ function handleCollapseChange(value: string | number | Array<string | number>): 
               @update:model-value="(value: boolean | string | number) => setChatDialogField('showAvatar', Boolean(value))"
             />
           </el-form-item>
+          <template v-if="chatDialogProps.showAvatar !== false">
+            <el-form-item label="头像宽度(px)">
+              <el-input-number
+                :model-value="chatDialogProps.avatarWidth ?? 38"
+                :min="12"
+                :max="200"
+                @update:model-value="(value: number | undefined) => setChatDialogField('avatarWidth', toNumber(value) || 38)"
+              />
+            </el-form-item>
+            <el-form-item label="头像高度(px)">
+              <el-input-number
+                :model-value="chatDialogProps.avatarHeight ?? 38"
+                :min="12"
+                :max="200"
+                @update:model-value="(value: number | undefined) => setChatDialogField('avatarHeight', toNumber(value) || 38)"
+              />
+            </el-form-item>
+            <el-form-item label="头像圆角度(%)">
+              <div class="table-color-field">
+                <el-input-number
+                  :model-value="chatDialogProps.avatarRadius ?? 25"
+                  :min="0"
+                  :max="100"
+                  @update:model-value="(value: number | undefined) => setChatDialogField('avatarRadius', toNumber(value))"
+                />
+                <span class="table-color-hint">50% 为圆形</span>
+              </div>
+            </el-form-item>
+          </template>
           <el-form-item label="显示发送人昵称">
             <el-switch
               :model-value="chatDialogProps.showSenderName !== false"

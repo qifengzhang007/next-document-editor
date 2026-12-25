@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import type { CSSProperties } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Edit, MagicStick, Plus, Search, View, Warning } from '@element-plus/icons-vue'
+import { Delete, Edit, MagicStick, MoreFilled, Plus, Search, Warning } from '@element-plus/icons-vue'
 import {
   StorageQuotaError,
   deleteArticle,
@@ -16,16 +17,35 @@ import {
   getArticleStatusMeta,
   type WorkflowAction,
 } from '../utils/articleWorkflow'
+import {
+  distributeArticlesToColumns,
+  resolveCoverAspectRatio,
+  resolveCoverImageCandidates,
+  resolveEffectivePageSize,
+  resolveListColumnCount,
+} from '../utils/articleCover'
 import { downloadJsonFile } from '../utils/fileDownload'
 import AiCreateImportDialog from '../components/dialogs/AiCreateImportDialog.vue'
 import type { Article, ArticleListItem, ArticleStatus } from '../types/article'
 
 const router = useRouter()
 
-/** 每页展示条数 */
-const PAGE_SIZE = 20
-
 type FilterStatus = 'all' | ArticleStatus
+
+interface DocCardViewModel extends ArticleListItem {
+  coverUrl: string
+  coverAspect: string
+  posterStyle: CSSProperties
+  metaText: string
+}
+
+const POSTER_PALETTES: readonly { paper: string; accent: string; ink: string }[] = [
+  { paper: '#F7F3EA', accent: '#9A6B2F', ink: '#2B261E' },
+  { paper: '#EEF3F8', accent: '#2D5B88', ink: '#182636' },
+  { paper: '#EFF4EF', accent: '#3C6E52', ink: '#1E2E24' },
+  { paper: '#F9EFEA', accent: '#B5533C', ink: '#35201A' },
+  { paper: '#ECEEF2', accent: '#333C4D', ink: '#161B26' },
+]
 
 const WORKFLOW_ACTIONS: readonly WorkflowAction[] = [
   'submit',
@@ -43,7 +63,7 @@ const WORKFLOW_SUCCESS_TEXT: Record<WorkflowAction, string> = {
   unpublish: '已撤回发布',
 }
 
-/** 文章列表摘要与完整对象缓存（完整对象用于状态流转与导出） */
+/** 文章列表摘要与完整对象缓存（完整对象用于状态流转、导出与封面提取） */
 const articleList = ref<ArticleListItem[]>(getArticleList())
 const fullArticles = ref<Article[]>(getAllArticles())
 
@@ -52,6 +72,15 @@ const filterStatus = ref<FilterStatus>('all')
 const keyword = ref('')
 const currentPage = ref(1)
 const aiDialogVisible = ref(false)
+
+/** 瀑布流列数与封面失败记录 */
+const listContentRef = ref<HTMLElement | null>(null)
+const colCount = ref(
+  resolveListColumnCount(typeof window !== 'undefined' ? window.innerWidth : 0),
+)
+const failedCoverUrls = ref<string[]>([])
+
+const effectivePageSize = computed(() => resolveEffectivePageSize(colCount.value))
 
 /** 状态筛选计数：始终基于全部列表统计，不受当前筛选影响 */
 const statusCounts = computed(() => {
@@ -94,14 +123,90 @@ const filteredArticles = computed(() => {
 })
 
 const maxPage = computed(() =>
-  Math.max(1, Math.ceil(filteredArticles.value.length / PAGE_SIZE)),
+  Math.max(1, Math.ceil(filteredArticles.value.length / effectivePageSize.value)),
 )
 
 /** 当前页展示的数据 */
 const pagedArticles = computed(() => {
-  const start = (currentPage.value - 1) * PAGE_SIZE
-  return filteredArticles.value.slice(start, start + PAGE_SIZE)
+  const size = effectivePageSize.value
+  const start = (currentPage.value - 1) * size
+  return filteredArticles.value.slice(start, start + size)
 })
+
+const fullArticleById = computed(() => {
+  const map = new Map<string, Article>()
+  for (const article of fullArticles.value) {
+    map.set(article.id, article)
+  }
+  return map
+})
+
+function hashSeed(seed: string): number {
+  let hash = 0x811c9dc5
+  for (let i = 0; i < seed.length; i += 1) {
+    hash ^= seed.charCodeAt(i)
+    hash = Math.imul(hash, 0x01000193)
+  }
+  return hash >>> 0
+}
+
+function pickNonEmptyString(...values: unknown[]): string {
+  for (const value of values) {
+    if (typeof value === 'string' && value.trim()) {
+      return value.trim()
+    }
+  }
+  return ''
+}
+
+function resolvePosterStyle(full: Article | undefined, seed: string): CSSProperties {
+  const palette = POSTER_PALETTES[hashSeed(seed || 'nextdoc') % POSTER_PALETTES.length]
+  const coverTheme = full?.cover?.containerConfig?.theme
+  const firstPageTheme = full?.pages[0]?.containerConfig?.theme
+  const paper = pickNonEmptyString(coverTheme?.paper, firstPageTheme?.paper) || palette.paper
+  const accent = pickNonEmptyString(coverTheme?.accent, firstPageTheme?.accent) || palette.accent
+  const ink = pickNonEmptyString(coverTheme?.ink, firstPageTheme?.ink) || palette.ink
+  return {
+    '--poster-bg': paper,
+    '--poster-accent': accent,
+    '--poster-ink': ink,
+  } as CSSProperties
+}
+
+/** 仅为当前页文章计算封面展示字段 */
+const cardViewModels = computed<DocCardViewModel[]>(() => {
+  const failed = failedCoverUrls.value
+  const byId = fullArticleById.value
+  return pagedArticles.value.map((row) => {
+    const full = byId.get(row.id)
+    const candidates = full ? resolveCoverImageCandidates(full) : []
+    const coverUrl = candidates.find((url) => !failed.includes(url)) ?? ''
+    const metaParts: string[] = []
+    const creator = row.creator ? row.creator.trim() : ''
+    if (creator) metaParts.push(creator)
+    metaParts.push(`${row.pageCount} 页`)
+    const timeText = formatTime(row.updatedAt)
+    if (timeText) metaParts.push(timeText)
+    const seed = row.id || row.title || 'nextdoc'
+    return {
+      ...row,
+      coverUrl,
+      coverAspect: resolveCoverAspectRatio(seed),
+      posterStyle: resolvePosterStyle(full, seed),
+      metaText: metaParts.join(' · '),
+    }
+  })
+})
+
+const masonryColumns = computed(() =>
+  distributeArticlesToColumns(cardViewModels.value, colCount.value),
+)
+
+function handleCoverError(url: string): void {
+  if (url && !failedCoverUrls.value.includes(url)) {
+    failedCoverUrls.value = [...failedCoverUrls.value, url]
+  }
+}
 
 function clampCurrentPage(): void {
   if (currentPage.value > maxPage.value) {
@@ -126,10 +231,62 @@ watch(
   },
 )
 
+watch(effectivePageSize, () => {
+  clampCurrentPage()
+})
+
+let resizeObserver: ResizeObserver | null = null
+
+function updateColumnCount(width: number): void {
+  const next = resolveListColumnCount(width)
+  if (next !== colCount.value) {
+    colCount.value = next
+  }
+}
+
+function handleWindowResize(): void {
+  if (listContentRef.value) {
+    updateColumnCount(listContentRef.value.clientWidth)
+  } else if (typeof window !== 'undefined') {
+    updateColumnCount(window.innerWidth)
+  }
+}
+
+onMounted(() => {
+  const el = listContentRef.value
+  if (el) {
+    updateColumnCount(el.clientWidth)
+  }
+  if (typeof ResizeObserver !== 'undefined') {
+    if (el) {
+      resizeObserver = new ResizeObserver((entries) => {
+        for (const entry of entries) {
+          const width = entry.contentRect.width || el.clientWidth
+          updateColumnCount(width)
+        }
+      })
+      resizeObserver.observe(el)
+    }
+  } else if (typeof window !== 'undefined') {
+    window.addEventListener('resize', handleWindowResize)
+  }
+})
+
+onBeforeUnmount(() => {
+  if (resizeObserver) {
+    resizeObserver.disconnect()
+    resizeObserver = null
+  }
+  if (typeof window !== 'undefined') {
+    window.removeEventListener('resize', handleWindowResize)
+  }
+})
+
 /** 重新从 storage 读取摘要与完整对象 */
 function refreshList(): void {
   articleList.value = getArticleList()
   fullArticles.value = getAllArticles()
+  failedCoverUrls.value = []
   clampCurrentPage()
 }
 
@@ -202,9 +359,9 @@ function handlePreview(id: string): void {
   window.open(`/preview/${id}`, '_blank')
 }
 
-/** 跳转到文章编排器页面（编辑文章） */
+/** 在新标签页打开文章编排器（编辑文章，保留当前列表页地址） */
 function handleEdit(id: string): void {
-  router.push(`/editor/${id}`)
+  window.open(`/editor/${id}`, '_blank')
 }
 
 /** AI 创作导入成功回调：切回全部并按 updatedAt 置顶展示 */
@@ -312,11 +469,14 @@ function handleMenuCommand(row: ArticleListItem, command: string | number | obje
   const cmd = String(command)
   if (cmd === 'export-json') {
     void handleExportJson(row)
-  } else if (cmd === 'delete') {
-    void handleDelete(row)
   } else if (isWorkflowAction(cmd)) {
     void handleRowAction(row, cmd)
   }
+}
+
+function handleResetFilter(): void {
+  filterStatus.value = 'all'
+  keyword.value = ''
 }
 </script>
 
@@ -352,16 +512,18 @@ function handleMenuCommand(row: ArticleListItem, command: string | number | obje
       </div>
 
       <div class="filter-bar">
-        <el-radio-group v-model="filterStatus" class="status-filter">
-          <el-radio-button value="all">全部 ({{ statusCounts.all }})</el-radio-button>
-          <el-radio-button value="pending_review">
-            待审核 ({{ statusCounts.pending_review }})
-          </el-radio-button>
-          <el-radio-button value="draft">草稿 ({{ statusCounts.draft }})</el-radio-button>
-          <el-radio-button value="published">
-            已发布 ({{ statusCounts.published }})
-          </el-radio-button>
-        </el-radio-group>
+        <div class="status-filter-wrap">
+          <el-radio-group v-model="filterStatus" class="status-filter">
+            <el-radio-button value="all">全部 ({{ statusCounts.all }})</el-radio-button>
+            <el-radio-button value="pending_review">
+              待审核 ({{ statusCounts.pending_review }})
+            </el-radio-button>
+            <el-radio-button value="draft">草稿 ({{ statusCounts.draft }})</el-radio-button>
+            <el-radio-button value="published">
+              已发布 ({{ statusCounts.published }})
+            </el-radio-button>
+          </el-radio-group>
+        </div>
         <el-input
           v-model="keyword"
           class="keyword-search"
@@ -371,161 +533,164 @@ function handleMenuCommand(row: ArticleListItem, command: string | number | obje
         />
       </div>
 
-      <div v-if="filteredArticles.length > 0" class="table-container">
-        <el-table :data="pagedArticles" row-key="id" style="width: 100%">
-          <el-table-column label="文章标题" min-width="280">
-            <template #default="{ row }">
-              <div class="title-cell">
-                <div class="title-row">
-                  <el-button
-                    type="primary"
-                    link
-                    class="title-link"
-                    :title="row.title + '（点击在新页面预览）'"
-                    @click="handlePreview(row.id)"
-                  >
-                    <span class="title-text">{{ row.title }}</span>
-                  </el-button>
-                  <el-tag
-                    v-if="row.source === 'ai'"
-                    size="small"
-                    type="info"
-                    effect="plain"
-                    class="ai-tag"
-                  >
-                    AI
-                  </el-tag>
-                </div>
-                <el-tooltip
-                  v-if="hasReviewComment(row)"
-                  :content="`上次审核意见：${row.reviewComment}`"
-                  placement="top"
-                  :show-after="200"
+      <div ref="listContentRef" class="list-content">
+        <div v-if="filteredArticles.length > 0" class="masonry-container">
+          <div class="masonry-grid">
+            <div
+              v-for="(column, colIndex) in masonryColumns"
+              :key="colIndex"
+              class="masonry-column"
+            >
+              <article v-for="item in column" :key="item.id" class="doc-card">
+                <a
+                  class="doc-card-media"
+                  :href="`/preview/${encodeURIComponent(item.id)}`"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  :aria-label="`预览：${item.title}`"
+                  :title="item.title"
+                  :style="{ aspectRatio: item.coverAspect }"
+                  @click.prevent="handlePreview(item.id)"
+                  @keydown.enter.prevent="handlePreview(item.id)"
                 >
-                  <div class="review-comment-line">上次审核意见：{{ row.reviewComment }}</div>
-                </el-tooltip>
-              </div>
-            </template>
-          </el-table-column>
+                  <img
+                    v-if="item.coverUrl"
+                    :src="item.coverUrl"
+                    :alt="item.title"
+                    loading="lazy"
+                    decoding="async"
+                    class="doc-card-cover"
+                    @error="handleCoverError(item.coverUrl)"
+                  />
+                  <div v-else class="doc-card-cover-fallback" :style="item.posterStyle">
+                    <div class="poster-head">
+                      <span class="poster-eyebrow">NEXTDOC</span>
+                      <span class="poster-bar" aria-hidden="true"></span>
+                    </div>
+                    <div class="poster-body">
+                      <div class="poster-title">{{ item.title }}</div>
+                    </div>
+                    <div class="poster-foot">FEATURE STORY</div>
+                  </div>
+                </a>
 
-          <el-table-column label="状态" width="110">
-            <template #default="{ row }">
-              <div class="status-cell">
-                <el-tag :type="getArticleStatusMeta(row.status).tagType" size="small">
-                  {{ getArticleStatusMeta(row.status).label }}
-                </el-tag>
-                <el-tooltip
-                  v-if="hasReviewComment(row)"
-                  :content="`上次审核意见：${row.reviewComment}`"
-                  placement="top"
-                  :show-after="200"
-                >
-                  <el-icon class="review-warning-icon" aria-label="查看驳回意见">
-                    <Warning />
-                  </el-icon>
-                </el-tooltip>
-              </div>
-            </template>
-          </el-table-column>
-
-          <el-table-column label="页数" width="90">
-            <template #default="{ row }">{{ row.pageCount }} 页</template>
-          </el-table-column>
-
-          <el-table-column
-            prop="creator"
-            label="创建者"
-            width="130"
-            show-overflow-tooltip
-          />
-
-          <el-table-column label="更新时间" width="170">
-            <template #default="{ row }">{{ formatTime(row.updatedAt) }}</template>
-          </el-table-column>
-
-          <el-table-column label="操作" width="260" fixed="right">
-            <template #default="{ row }">
-              <div class="action-cell">
-                <el-button
-                  size="small"
-                  class="preview-btn"
-                  title="预览"
-                  aria-label="预览"
-                  :icon="View"
-                  @click="handlePreview(row.id)"
-                />
-                <el-button
-                  size="small"
-                  class="edit-btn"
-                  title="编辑"
-                  aria-label="编辑"
-                  :icon="Edit"
-                  @click="handleEdit(row.id)"
-                />
-                <el-dropdown
-                  trigger="click"
-                  @command="handleMenuCommand(row, $event)"
-                >
-                  <el-button size="small" aria-label="更多操作" title="更多操作">
-                    更多
-                  </el-button>
-                  <template #dropdown>
-                    <el-dropdown-menu>
-                      <el-dropdown-item v-if="row.status === 'draft'" command="submit">
-                        提交审核
-                      </el-dropdown-item>
-                      <template v-else-if="row.status === 'pending_review'">
-                        <el-dropdown-item command="publish">通过并发布</el-dropdown-item>
-                        <el-dropdown-item command="reject">驳回为草稿</el-dropdown-item>
-                        <el-dropdown-item command="withdraw-review">撤回送审</el-dropdown-item>
-                      </template>
-                      <el-dropdown-item
-                        v-else-if="row.status === 'published'"
-                        command="unpublish"
+                <div class="doc-card-body">
+                  <h3 class="doc-card-title" :title="item.title" @click="handlePreview(item.id)">
+                    {{ item.title }}
+                  </h3>
+                  <div class="doc-card-meta" :title="item.metaText">{{ item.metaText }}</div>
+                  <div class="doc-card-footer">
+                    <div class="card-status-group">
+                      <el-tag :type="getArticleStatusMeta(item.status).tagType" size="small">
+                        {{ getArticleStatusMeta(item.status).label }}
+                      </el-tag>
+                      <el-tag
+                        v-if="item.source === 'ai'"
+                        size="small"
+                        type="info"
+                        effect="plain"
+                        class="ai-tag"
                       >
-                        撤回发布
-                      </el-dropdown-item>
-                      <el-dropdown-item divided command="export-json">
-                        导出 JSON
-                      </el-dropdown-item>
-                      <el-dropdown-item command="delete">
-                        <span class="danger-menu-text">删除文档</span>
-                      </el-dropdown-item>
-                    </el-dropdown-menu>
-                  </template>
-                </el-dropdown>
-              </div>
-            </template>
-          </el-table-column>
-        </el-table>
-      </div>
+                        AI
+                      </el-tag>
+                      <el-tooltip
+                        v-if="hasReviewComment(item)"
+                        :content="`上次审核意见：${item.reviewComment}`"
+                        placement="top"
+                        :show-after="200"
+                      >
+                        <el-icon class="review-warning-icon" aria-label="查看驳回意见">
+                          <Warning />
+                        </el-icon>
+                      </el-tooltip>
+                    </div>
+                    <div class="card-action-group">
+                      <el-button
+                        size="small"
+                        class="edit-btn"
+                        title="编辑"
+                        aria-label="编辑"
+                        :icon="Edit"
+                        @click.stop="handleEdit(item.id)"
+                      />
+                      <el-button
+                        size="small"
+                        class="delete-btn"
+                        title="删除"
+                        aria-label="删除"
+                        :icon="Delete"
+                        @click.stop="handleDelete(item)"
+                      />
+                      <span class="more-action-wrap" @click.stop>
+                        <el-dropdown
+                          trigger="click"
+                          @command="handleMenuCommand(item, $event)"
+                        >
+                          <el-button
+                            size="small"
+                            class="more-btn"
+                            aria-label="更多操作"
+                            title="更多操作"
+                            :icon="MoreFilled"
+                          />
+                          <template #dropdown>
+                            <el-dropdown-menu>
+                              <el-dropdown-item v-if="item.status === 'draft'" command="submit">
+                                提交审核
+                              </el-dropdown-item>
+                              <template v-else-if="item.status === 'pending_review'">
+                                <el-dropdown-item command="publish">通过并发布</el-dropdown-item>
+                                <el-dropdown-item command="reject">驳回为草稿</el-dropdown-item>
+                                <el-dropdown-item command="withdraw-review">撤回送审</el-dropdown-item>
+                              </template>
+                              <el-dropdown-item
+                                v-else-if="item.status === 'published'"
+                                command="unpublish"
+                              >
+                                撤回发布
+                              </el-dropdown-item>
+                              <el-dropdown-item divided command="export-json">
+                                导出 JSON
+                              </el-dropdown-item>
+                            </el-dropdown-menu>
+                          </template>
+                        </el-dropdown>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
 
-      <el-empty
-        v-else
-        :description="articleList.length === 0 ? '暂无文档' : '当前状态下暂无文档'"
-      >
-        <el-button
-          v-if="articleList.length === 0"
-          type="primary"
-          size="small"
-          :icon="MagicStick"
-          @click="aiDialogVisible = true"
+        <el-empty
+          v-else
+          :description="articleList.length === 0 ? '暂无文档' : '当前状态下暂无文档'"
         >
-          去 AI 创作
-        </el-button>
-        <el-button v-else size="small" @click="filterStatus = 'all'">
-          查看全部
-        </el-button>
-      </el-empty>
+          <el-button
+            v-if="articleList.length === 0"
+            type="primary"
+            size="small"
+            :icon="MagicStick"
+            @click="aiDialogVisible = true"
+          >
+            去 AI 创作
+          </el-button>
+          <el-button v-else size="small" @click="handleResetFilter">
+            查看全部
+          </el-button>
+        </el-empty>
 
-      <el-pagination
-        v-if="filteredArticles.length > 0"
-        v-model:current-page="currentPage"
-        class="pagination"
-        layout="total, prev, pager, next"
-        :page-size="PAGE_SIZE"
-        :total="filteredArticles.length"
-      />
+        <el-pagination
+          v-if="filteredArticles.length > 0"
+          v-model:current-page="currentPage"
+          class="pagination"
+          layout="total, prev, pager, next"
+          :page-size="effectivePageSize"
+          :total="filteredArticles.length"
+        />
+      </div>
     </el-card>
 
     <AiCreateImportDialog v-model="aiDialogVisible" @imported="handleImported" />
@@ -536,15 +701,47 @@ function handleMenuCommand(row: ArticleListItem, command: string | number | obje
 .article-list {
   width: 100%;
   max-width: 100%;
+  min-height: 100svh;
+  flex: 1;
   box-sizing: border-box;
   padding: 20px;
   overflow-x: hidden;
   text-align: left;
+  color-scheme: light;
+  color: #1f2329;
+  background: #f6f7f9;
+  font-family: var(--sans, system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif);
+  letter-spacing: 0;
+}
+
+.article-list,
+.article-list *,
+.article-list *::before,
+.article-list *::after {
+  box-sizing: border-box;
 }
 
 .article-list-card {
   width: 100%;
+  max-width: 100%;
   text-align: left;
+  color-scheme: light;
+  color: #1f2329;
+  background-color: #f6f7f9;
+  border: 1px solid rgba(15, 23, 42, 0.04);
+  border-radius: 14px;
+  --el-card-bg-color: #f6f7f9;
+  --el-card-border-color: rgba(15, 23, 42, 0.04);
+  --el-bg-color: #ffffff;
+  --el-bg-color-overlay: #ffffff;
+  --el-fill-color-blank: #ffffff;
+  --el-text-color-primary: #1f2329;
+  --el-text-color-regular: #4e5969;
+  --el-text-color-secondary: #86909c;
+}
+
+.article-list-card :deep(.el-card__body) {
+  padding: 22px;
 }
 
 .header {
@@ -553,7 +750,11 @@ function handleMenuCommand(row: ArticleListItem, command: string | number | obje
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 16px;
+  margin-bottom: 18px;
+}
+
+.header-text {
+  min-width: 0;
 }
 
 .brand-line {
@@ -580,15 +781,19 @@ function handleMenuCommand(row: ArticleListItem, command: string | number | obje
 
 .title {
   margin: 0;
-  font-size: 24px;
-  font-weight: 500;
-  color: var(--el-text-color-primary);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #1f2329;
+  letter-spacing: -0.2px;
 }
 
 .subtitle {
   margin: 6px 0 0;
   font-size: 13px;
-  color: var(--el-text-color-secondary);
+  line-height: 1.5;
+  color: #6b7280;
+  word-break: break-word;
 }
 
 .header-actions {
@@ -602,114 +807,378 @@ function handleMenuCommand(row: ArticleListItem, command: string | number | obje
   margin-left: 0;
 }
 
+.create-btn {
+  flex-shrink: 0;
+}
+
 .filter-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
   max-width: 100%;
-  margin-bottom: 16px;
+  margin-bottom: 18px;
+}
+
+.status-filter-wrap {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.status-filter-wrap::-webkit-scrollbar {
+  display: none;
+}
+
+.status-filter {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  max-width: none;
+  padding: 3px;
+  white-space: nowrap;
+  background: #e9ecf1;
+  border-radius: 10px;
+  --el-radio-button-checked-bg-color: #2f6bff;
+  --el-radio-button-checked-border-color: #2f6bff;
+  --el-radio-button-checked-text-color: #ffffff;
+}
+
+.status-filter :deep(.el-radio-button) {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.status-filter :deep(.el-radio-button__inner),
+.status-filter :deep(.el-radio-button:first-child .el-radio-button__inner),
+.status-filter :deep(.el-radio-button:last-child .el-radio-button__inner) {
+  padding: 6px 14px;
+  font-size: 13px;
+  line-height: 1.3;
+  color: #4e5969;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  outline: none;
+  box-shadow: none !important;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.status-filter :deep(.el-radio-button__inner:hover) {
+  color: #2f6bff;
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.status-filter :deep(.el-radio-button.is-active .el-radio-button__original-radio:not(:disabled) + .el-radio-button__inner) {
+  font-weight: 600;
+  color: #ffffff;
+  background: #2f6bff;
+  border-color: #2f6bff;
+  box-shadow: 0 2px 6px rgba(47, 107, 255, 0.24) !important;
 }
 
 .keyword-search {
   width: 240px;
   max-width: 100%;
+  flex-shrink: 0;
 }
 
-.status-filter {
-  flex-wrap: nowrap;
-  white-space: nowrap;
-}
-
-.table-container {
+.list-content {
   width: 100%;
   min-width: 0;
 }
 
-.title-cell {
+.masonry-container {
+  width: 100%;
   min-width: 0;
-  padding: 2px 0;
 }
 
-.title-row {
+.masonry-grid {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  width: 100%;
+}
+
+.masonry-column {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.doc-card {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.doc-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.09);
+}
+
+.doc-card-media {
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  text-decoration: none;
+  cursor: pointer;
+  background: #eef0f4;
+}
+
+.doc-card-media:focus-visible {
+  outline: 2px solid #2f6bff;
+  outline-offset: -2px;
+}
+
+.doc-card-cover {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.35s ease;
+}
+
+.doc-card:hover .doc-card-cover {
+  transform: scale(1.03);
+}
+
+.doc-card-cover-fallback {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 100%;
+  height: 100%;
+  padding: 18px 16px;
+  overflow: hidden;
+  color: var(--poster-ink, #2b261e);
+  background-color: var(--poster-bg, #f7f3ea);
+  background-image:
+    radial-gradient(circle at 88% 10%, rgba(255, 255, 255, 0.5), transparent 58%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0) 40%);
+  transition: transform 0.35s ease;
+}
+
+.doc-card:hover .doc-card-cover-fallback {
+  transform: scale(1.02);
+}
+
+.poster-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  flex-shrink: 0;
+  gap: 9px;
+}
+
+.poster-eyebrow {
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 2.2px;
+  color: var(--poster-accent, #9a6b2f);
+}
+
+.poster-bar {
+  display: block;
+  width: 26px;
+  height: 3px;
+  background: var(--poster-accent, #9a6b2f);
+  border-radius: 2px;
+}
+
+.poster-body {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  min-height: 0;
+  padding: 10px 0;
+}
+
+.poster-title {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.38;
+  letter-spacing: 0.3px;
+  color: var(--poster-ink, #2b261e);
+  overflow-wrap: anywhere;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+}
+
+.poster-foot {
+  flex-shrink: 0;
+  padding-top: 10px;
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 1.8px;
+  color: var(--poster-ink, #2b261e);
+  opacity: 0.55;
+  border-top: 1px solid color-mix(in srgb, var(--poster-accent, #9a6b2f) 24%, transparent);
+}
+
+.doc-card-body {
+  padding: 12px 12px 10px;
+  background: #ffffff;
+}
+
+.doc-card-title {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: 0;
+  color: #18191c;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  transition: color 0.2s ease;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.doc-card-title:hover {
+  color: #2f6bff;
+}
+
+.doc-card-meta {
+  margin-top: 8px;
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #86909c;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.doc-card-footer {
   display: flex;
   align-items: center;
-  gap: 8px;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #f1f2f5;
+}
+
+.card-status-group {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
   min-width: 0;
 }
 
-.title-link {
-  min-width: 0;
+.card-status-group :deep(.el-tag) {
   max-width: 100%;
-  height: auto;
-  padding: 0;
-  font-weight: 500;
-  text-align: left;
-  vertical-align: middle;
-}
-
-.title-link :deep(span) {
-  display: block;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.title-text {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  margin: 0;
 }
 
 .ai-tag {
   flex-shrink: 0;
 }
 
-.review-comment-line {
-  max-width: 100%;
-  margin-top: 2px;
-  overflow: hidden;
-  font-size: 12px;
-  line-height: 1.4;
-  color: var(--el-color-warning-dark-2, #b88230);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.status-cell {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
 .review-warning-icon {
   flex-shrink: 0;
+  font-size: 14px;
   color: #d97706;
   cursor: help;
 }
 
-.action-cell {
+.card-action-group {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
-  gap: 8px;
-  white-space: nowrap;
+  gap: 4px;
 }
 
-.action-cell .el-button + .el-button {
+.card-action-group .el-button {
+  width: 28px;
+  height: 28px;
+  padding: 0;
   margin-left: 0;
+  color: #4e5969;
+  border-color: #e5e6eb;
+  background: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.danger-menu-text {
-  color: var(--el-color-danger);
+.card-action-group .el-button:hover,
+.card-action-group .el-button:focus-visible {
+  color: #2f6bff;
+  border-color: rgba(47, 107, 255, 0.4);
+  background: #f2f6ff;
+}
+
+.card-action-group .delete-btn {
+  color: #646a73;
+}
+
+.card-action-group .delete-btn:hover,
+.card-action-group .delete-btn:focus-visible {
+  color: var(--el-color-danger, #f56c6c);
+  border-color: rgba(245, 108, 108, 0.45);
+  background: #fef2f2;
+}
+
+.more-action-wrap {
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
+}
+
+.more-action-wrap :deep(.el-dropdown) {
+  display: inline-flex;
+  line-height: 1;
+  vertical-align: middle;
 }
 
 .pagination {
   display: flex;
+  flex-wrap: nowrap;
   justify-content: center;
-  margin-top: 20px;
+  max-width: 100%;
+  margin-top: 24px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .doc-card,
+  .doc-card-cover,
+  .doc-card-cover-fallback,
+  .doc-card-title,
+  .status-filter :deep(.el-radio-button__inner) {
+    transition: none !important;
+  }
+
+  .doc-card:hover {
+    transform: none;
+  }
+
+  .doc-card:hover .doc-card-cover,
+  .doc-card:hover .doc-card-cover-fallback {
+    transform: none;
+  }
 }
 
 @media (max-width: 768px) {
@@ -717,22 +1186,127 @@ function handleMenuCommand(row: ArticleListItem, command: string | number | obje
     padding: 12px;
   }
 
+  .article-list-card {
+    border-radius: 12px;
+  }
+
+  .article-list-card :deep(.el-card__body) {
+    padding: 12px;
+  }
+
   .header {
-    flex-wrap: wrap;
     align-items: flex-start;
+    margin-bottom: 14px;
   }
 
   .title {
     font-size: 20px;
   }
 
+  .subtitle {
+    font-size: 12px;
+  }
+
   .header-actions {
     width: 100%;
+  }
+
+  .filter-bar {
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .status-filter-wrap {
+    flex: 1 1 100%;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .status-filter :deep(.el-radio-button__inner),
+  .status-filter :deep(.el-radio-button:first-child .el-radio-button__inner),
+  .status-filter :deep(.el-radio-button:last-child .el-radio-button__inner) {
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+
+  .keyword-search {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .masonry-grid {
+    gap: 10px;
+  }
+
+  .masonry-column {
+    gap: 10px;
+  }
+
+  .doc-card {
+    border-radius: 10px;
+  }
+
+  .doc-card-cover-fallback {
+    padding: 12px 10px;
+  }
+
+  .poster-title {
+    font-size: 15px;
+    -webkit-line-clamp: 4;
+  }
+
+  .poster-eyebrow {
+    font-size: 9px;
+    letter-spacing: 1.6px;
+  }
+
+  .poster-foot {
+    font-size: 8px;
+    letter-spacing: 1px;
+  }
+
+  .doc-card-body {
+    padding: 10px 10px 8px;
+  }
+
+  .doc-card-title {
+    font-size: 14px;
+  }
+
+  .doc-card-meta {
+    margin-top: 6px;
+    font-size: 11px;
+  }
+
+  .doc-card-footer {
+    gap: 4px;
+    margin-top: 8px;
+    padding-top: 8px;
+  }
+
+  .card-status-group {
+    gap: 4px;
+  }
+
+  .card-status-group :deep(.el-tag) {
+    height: 20px;
+    padding: 0 5px;
+    font-size: 11px;
+  }
+
+  .card-action-group {
+    gap: 4px;
+  }
+
+  .card-action-group .el-button {
+    width: 26px;
+    height: 26px;
   }
 
   .pagination {
     justify-content: flex-start;
     overflow-x: auto;
+    margin-top: 18px;
   }
 }
 </style>

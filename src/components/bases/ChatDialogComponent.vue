@@ -99,8 +99,15 @@ const selfBubbleTextColor = computed(() =>
   readableTextColor(selfBubbleColor.value, themeDefaults.value.selfText),
 );
 
+function clampNumber(value: unknown, min: number, max: number, fallback: number): number {
+  const num = typeof value === 'number' && Number.isFinite(value) ? value : fallback;
+  return Math.min(max, Math.max(min, num));
+}
+
 const rootStyle = computed<CSSProperties>(() => {
   const defaults = themeDefaults.value;
+  const avatarW = clampNumber(props.component.avatarWidth, 12, 200, 38);
+  const avatarH = clampNumber(props.component.avatarHeight, 12, 200, 38);
   return {
     '--cd-accent': props.component.accentColor || 'var(--article-accent, #2f6bff)',
     '--cd-chat-bg': props.component.chatBackgroundColor || defaults.chatBg,
@@ -114,6 +121,10 @@ const rootStyle = computed<CSSProperties>(() => {
     '--cd-other-text': props.component.otherBubbleColor
       ? readableTextColor(props.component.otherBubbleColor, defaults.otherText)
       : defaults.otherText,
+    '--cd-avatar-width': `${avatarW}px`,
+    '--cd-avatar-height': `${avatarH}px`,
+    '--cd-avatar-radius': `${clampNumber(props.component.avatarRadius, 0, 100, 25)}%`,
+    '--cd-avatar-font': `${clampNumber(Math.round(Math.min(avatarW, avatarH) * 0.4), 10, 48, 15)}px`,
     '--cd-radius': `${Math.max(0, props.component.bubbleRadius ?? 12)}px`,
     '--cd-bubble-max': `${Math.min(92, Math.max(30, props.component.bubbleMaxWidth ?? 72))}%`,
     '--cd-font-size': `${Math.min(24, Math.max(11, props.component.fontSize ?? 14))}px`,
@@ -778,13 +789,13 @@ onBeforeUnmount(() => {
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: 38px;
-  height: 38px;
+  width: var(--cd-avatar-width, 38px);
+  height: var(--cd-avatar-height, 38px);
   overflow: hidden;
   color: #ffffff;
-  font-size: 15px;
+  font-size: var(--cd-avatar-font, 15px);
   font-weight: 700;
-  border-radius: 10px;
+  border-radius: var(--cd-avatar-radius, 25%);
   box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
   user-select: none;
 }

@@ -15,6 +15,7 @@ import {
   Grid,
   List,
   MoreFilled,
+  Picture,
   Printer,
   Setting,
 } from '@element-plus/icons-vue';
@@ -44,6 +45,9 @@ import {
 } from '../types/article';
 import { ComponentType, PagePaperPreset } from '../types/article';
 import {
+  COVER_DEFAULT_HEIGHT,
+  COVER_DEFAULT_WIDTH,
+  COVER_PAPER_LIMITS,
   flattenPageComponents,
   getPageContentMinHeight,
   getPagePreviewWidth,
@@ -118,7 +122,38 @@ let afterPrintHandler: (() => void) | null = null;
 provide(ARTICLE_ROOT_KEY, pagesContainerRef);
 
 const pages = computed<ArticlePage[]>(() => article.value?.pages ?? []);
-const allDocumentComponents = computed<ComponentProps[]>(() => flattenPageComponents(pages.value));
+const allDocumentComponents = computed<ComponentProps[]>(() =>
+  flattenPageComponents(
+    article.value?.cover ? [article.value.cover, ...pages.value] : pages.value,
+  ),
+);
+const coverPreviewVisible = ref(false);
+const coverMeasuredHeight = ref(0);
+const COVER_PREVIEW_CHROME: ArticlePageChrome = {
+  showHeader: false,
+  headerText: '',
+  showFooter: false,
+  showPageNumber: false,
+};
+const coverPreviewWidth = computed(() =>
+  article.value?.cover
+    ? getPagePreviewWidth(article.value.cover, COVER_PAPER_LIMITS)
+    : COVER_DEFAULT_WIDTH,
+);
+const coverPreviewHeight = computed(() =>
+  coverMeasuredHeight.value > 0
+    ? coverMeasuredHeight.value
+    : article.value?.cover
+      ? getPageContentMinHeight(article.value.cover, COVER_PAPER_LIMITS)
+      : COVER_DEFAULT_HEIGHT,
+);
+const coverPreviewScale = computed(() =>
+  Math.min(
+    1.8,
+    340 / Math.max(1, coverPreviewWidth.value),
+    460 / Math.max(1, coverPreviewHeight.value),
+  ),
+);
 const pageChrome = computed<ArticlePageChrome>(() => ({
   ...DEFAULT_ARTICLE_PAGE_CHROME,
   ...(article.value?.pageChrome ?? {}),
@@ -566,10 +601,28 @@ provide(ARTICLE_NAVIGATOR_KEY, {
 function syncPreviewCitations(): void {
   if (!article.value) return;
   const numberMap = getSourceNumberMap(allDocumentComponents.value);
-  if (pagesContainerRef.value) {
-    syncCitationDom(pagesContainerRef.value, numberMap, new Set(numberMap.keys()));
+  const citationRoot = previewRootRef.value ?? pagesContainerRef.value;
+  if (citationRoot) {
+    syncCitationDom(citationRoot, numberMap, new Set(numberMap.keys()));
   }
-  syncNoteDom(previewRootRef.value ?? pagesContainerRef.value, collectArticleNotes(allDocumentComponents.value));
+  syncNoteDom(
+    previewRootRef.value ?? pagesContainerRef.value,
+    collectArticleNotes(allDocumentComponents.value),
+  );
+}
+
+function openCoverPreview(): void {
+  const cover = article.value?.cover;
+  if (!cover) return;
+  coverMeasuredHeight.value = getPageContentMinHeight(cover, COVER_PAPER_LIMITS);
+  coverPreviewVisible.value = true;
+  nextTick(() => syncPreviewCitations());
+}
+
+function handleCoverHeightChange(pageId: string, height: number): void {
+  if (article.value?.cover?.id === pageId && height > 0) {
+    coverMeasuredHeight.value = height;
+  }
 }
 
 watch(printRenderAll, (renderAll) => {
@@ -1475,6 +1528,17 @@ onBeforeUnmount(() => {
           打印 / 导出 PDF
         </el-button>
 
+        <el-button
+          v-if="article.cover"
+          size="small"
+          :icon="Picture"
+          title="查看文档封面图"
+          data-testid="preview-cover-btn"
+          @click="openCoverPreview"
+        >
+          封面图
+        </el-button>
+
         <el-button size="small" :icon="Setting" title="导出设置" @click="openExportDialog">
           <span class="header-btn-label">导出设置</span>
         </el-button>
@@ -1763,6 +1827,50 @@ onBeforeUnmount(() => {
         </div>
       </main>
     </div>
+
+    <!-- 文档封面图预览（独立属性，不计入正文页码） -->
+    <el-dialog
+      v-model="coverPreviewVisible"
+      title="文档封面图"
+      width="420px"
+      :teleported="false"
+      class="cover-preview-dialog export-hide"
+    >
+      <div v-if="article?.cover" class="cover-preview-backdrop">
+        <div
+          class="cover-preview-scale"
+          :style="{
+            width: `${Math.round(coverPreviewWidth * coverPreviewScale)}px`,
+            height: `${Math.round(coverPreviewHeight * coverPreviewScale)}px`,
+          }"
+        >
+          <div
+            class="cover-preview-inner"
+            :style="{
+              width: `${coverPreviewWidth}px`,
+              transform: `scale(${coverPreviewScale})`,
+            }"
+          >
+            <PageSheet
+              :page="article.cover"
+              :all-components="allDocumentComponents"
+              :chrome="COVER_PREVIEW_CHROME"
+              :page-index="0"
+              :total-pages="pages.length"
+              :document-title="article.title"
+              :paper-limits="COVER_PAPER_LIMITS"
+              @height-change="handleCoverHeightChange"
+            />
+          </div>
+        </div>
+      </div>
+      <p class="cover-preview-tip">
+        尺寸 {{ coverPreviewWidth }} × {{ Math.round(coverPreviewHeight) }} px · 封面内容保存在文档 cover 属性中，不计入正文页码
+      </p>
+      <template #footer>
+        <el-button @click="coverPreviewVisible = false">关闭</el-button>
+      </template>
+    </el-dialog>
 
     <!-- 导出设置对话框 -->
     <el-dialog v-model="exportDialogVisible" title="导出图片设置" width="460px" class="export-hide">
@@ -2241,6 +2349,38 @@ onBeforeUnmount(() => {
 
 .preview-loading {
   align-items: flex-start;
+}
+
+.cover-preview-backdrop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: 280px;
+  padding: 20px;
+  overflow: auto;
+  background-color: #f3f5f8;
+  border-radius: 8px;
+  box-sizing: border-box;
+}
+
+.cover-preview-scale {
+  flex-shrink: 0;
+  position: relative;
+}
+
+.cover-preview-inner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: top left;
+}
+
+.cover-preview-tip {
+  margin: 12px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #64748b;
+  text-align: center;
 }
 
 .preview-loading :deep(.el-skeleton) {

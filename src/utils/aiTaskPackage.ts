@@ -199,9 +199,10 @@ export function buildAiAgentPrompt(brief: AiCreationBrief): string {
     '  "origin": "ai",',
     '  "reviewComment": "",',
     '  "pageChrome": { "showHeader": false, "headerText": "", "showFooter": true, "showPageNumber": true },',
-    '  "pages": [ /* 非空页面数组，至少 1 页 */ ]',
+    '  "pages": [ /* 非空正文页面数组，至少 1 页 */ ],',
+    '  "cover": { /* 可选：封面图独立编辑区，结构同单个 page，建议 custom、portrait、320×540；不输出则省略 */ }',
     '}',
-    '（说明：系统导入创建新文档时会重新生成文章 id、按用户选择重置 status 为 pending_review 或 draft，但仍请按上述规范完整输出；不要输出顶层 components 或顶层 containerConfig。）',
+    '（说明：系统导入创建新文档时会重新生成文章 id、按用户选择重置 status 为 pending_review 或 draft，但仍请按上述规范完整输出；不要输出顶层 components 或顶层 containerConfig。cover 为可选文档封面属性，不计入正文 pages 页数；若输出 cover，其中组件 ID、页 ID 与锚点仍须与正文全篇唯一，组件 ID 也不得与正文重复。）',
     '3. 每个 page 对象结构：',
     '{',
     '  "id": "page_唯一UUID",',
@@ -431,7 +432,7 @@ export function buildArticleJsonSchema(): Record<string, unknown> {
       pages: {
         type: 'array',
         minItems: 1,
-        description: '页面列表（至少 1 页）',
+        description: '正文页面列表（至少 1 页）',
         items: {
           type: 'object',
           required: ['id', 'components'],
@@ -454,6 +455,29 @@ export function buildArticleJsonSchema(): Record<string, unknown> {
               items: componentSchema,
               description: '本页扁平组件列表（首项建议为顶层根容器），数组顺序即 flow 阅读顺序',
             },
+          },
+        },
+      },
+      cover: {
+        type: 'object',
+        description:
+          '可选文档封面图独立编辑区（结构同单个 page，默认 custom、portrait、320×540；组件/页 ID 与锚点须与正文全篇唯一，不计入正文 pages 页数）',
+        required: ['id', 'components'],
+        additionalProperties: true,
+        properties: {
+          id: { type: 'string', minLength: 1, description: '封面页唯一 ID（不得与正文页 ID 重复）' },
+          title: { type: 'string', default: '封面图' },
+          paperPreset: {
+            type: 'string',
+            enum: ['custom', 'a4', 'letter', 'slide16x9', 'slide4x3', 'mobile'],
+            default: 'custom',
+          },
+          orientation: { type: 'string', enum: ['portrait', 'landscape'], default: 'portrait' },
+          containerConfig: { type: 'object' },
+          components: {
+            type: 'array',
+            minItems: 1,
+            items: componentSchema,
           },
         },
       },

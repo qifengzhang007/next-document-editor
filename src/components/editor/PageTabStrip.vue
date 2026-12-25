@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { ElMessageBox } from 'element-plus';
-import { ArrowDown, Plus, Setting } from '@element-plus/icons-vue';
+import { ArrowDown, Plus, Postcard, Setting } from '@element-plus/icons-vue';
 import type { ArticlePage } from '../../types/article';
 
 type PageMenuCommand = 'rename' | 'duplicate' | 'moveLeft' | 'moveRight' | 'settings' | 'delete';
@@ -17,11 +17,14 @@ interface PageMenuItem {
 const props = defineProps<{
   pages: ArticlePage[];
   activePageId: string;
+  cover?: ArticlePage | null;
 }>();
 
 const emit = defineEmits<{
   select: [pageId: string];
   add: [];
+  createCover: [];
+  removeCover: [];
   rename: [pageId: string, title: string];
   duplicate: [pageId: string];
   move: [pageId: string, direction: -1 | 1];
@@ -143,11 +146,61 @@ function runContextCommand(command: PageMenuCommand): void {
   closeContextMenu();
   dispatchCommand(command, pageId);
 }
+
+function dispatchCoverCommand(command: string): void {
+  if (!props.cover) return;
+  if (command === 'settings') {
+    emit('settings', props.cover.id);
+  } else if (command === 'delete') {
+    emit('removeCover');
+  }
+}
 </script>
 
 <template>
   <div class="page-tab-strip" @contextmenu.prevent.stop>
     <div class="page-tabs-scroll" @scroll="closeContextMenu">
+      <div
+        v-if="cover"
+        class="page-tab-item cover-tab-item"
+        :class="{ 'is-active': cover.id === activePageId }"
+      >
+        <button
+          type="button"
+          class="page-tab cover-page-tab"
+          :class="{ 'is-active': cover.id === activePageId }"
+          :data-page-id="cover.id"
+          data-testid="cover-tab"
+          title="封面图编辑区（与正文分开保存）"
+          @click="emit('select', cover.id)"
+        >
+          封面图
+        </button>
+        <el-dropdown
+          v-if="cover.id === activePageId"
+          class="page-tab-dropdown"
+          trigger="click"
+          placement="bottom-start"
+          @command="dispatchCoverCommand"
+        >
+          <button
+            type="button"
+            class="page-tab-caret"
+            title="封面图菜单"
+            aria-label="封面图菜单"
+          >
+            <el-icon><ArrowDown /></el-icon>
+          </button>
+          <template #dropdown>
+            <el-dropdown-menu>
+              <el-dropdown-item command="settings">封面尺寸设置</el-dropdown-item>
+              <el-dropdown-item command="delete" divided class="page-menu-danger-item">
+                删除封面图
+              </el-dropdown-item>
+            </el-dropdown-menu>
+          </template>
+        </el-dropdown>
+      </div>
       <div
         v-for="(page, index) in pages"
         :key="page.id"
@@ -206,6 +259,17 @@ function runContextCommand(command: PageMenuCommand): void {
         @click="emit('add')"
       >
         <el-icon><Plus /></el-icon>
+      </button>
+      <button
+        type="button"
+        class="cover-create-btn"
+        data-testid="cover-create-btn"
+        aria-label="新建封面图"
+        title="新建封面图（默认竖屏 320×540）"
+        @click="emit('createCover')"
+      >
+        <el-icon><Postcard /></el-icon>
+        <span>新建封面图</span>
       </button>
     </div>
 
@@ -380,6 +444,42 @@ function runContextCommand(command: PageMenuCommand): void {
   color: #2f6bff;
   background-color: #f0f5ff;
   border-color: #d8e4ff;
+}
+
+.cover-page-tab {
+  width: auto;
+  min-width: 58px;
+  padding: 0 10px;
+}
+
+.cover-create-btn {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 26px;
+  margin-left: 4px;
+  padding: 0 8px;
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1;
+  color: #4b5563;
+  white-space: nowrap;
+  cursor: pointer;
+  background-color: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 5px;
+  transition:
+    background-color 0.15s,
+    color 0.15s,
+    border-color 0.15s;
+}
+
+.cover-create-btn:hover {
+  color: #2f6bff;
+  background-color: #f0f5ff;
+  border-color: #c9d8ff;
 }
 
 .page-tab-strip-right {
