@@ -1081,7 +1081,7 @@ async function handleExportImage(): Promise<void> {
           });
         clonedDoc
           .querySelectorAll<HTMLElement>(
-            '.image-export-stage .container-component, .image-export-stage .rich-text-body, .image-export-stage .rich-text-editor, .image-export-stage .table-scroll-box',
+            '.image-export-stage .container-component, .image-export-stage .rich-text-body, .image-export-stage .rich-text-editor, .image-export-stage .table-scroll-box, .image-export-stage .chat-dialog-root, .image-export-stage .cd-messages',
           )
           .forEach((el) => {
             el.style.overflow = 'visible';

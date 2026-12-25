@@ -33,6 +33,7 @@ export const COMPONENT_PREVIEW_MAP: Record<ComponentType, string> = {
   [ComponentType.EventStream]: '/component-previews/event-stream.svg',
   [ComponentType.ComparisonBoard]: '/component-previews/comparison-board.svg',
   [ComponentType.SocialPostCard]: '/component-previews/social-post-card.svg',
+  [ComponentType.ChatDialog]: '/component-previews/chat-dialog.svg',
   [ComponentType.EventOpinionGraph]: '/component-previews/event-opinion-graph.svg',
   [ComponentType.ProfileCard]: '/component-previews/profile-card.svg',
   [ComponentType.SectionHeading]: '/component-previews/section-heading.svg',

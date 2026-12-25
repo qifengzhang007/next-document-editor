@@ -44,6 +44,7 @@ export const ComponentType = {
   EventStream: 'eventStream',
   ComparisonBoard: 'comparisonBoard',
   SocialPostCard: 'socialPostCard',
+  ChatDialog: 'chatDialog',
   EventOpinionGraph: 'eventOpinionGraph',
   ProfileCard: 'profileCard',
   SectionHeading: 'sectionHeading',
@@ -587,6 +588,67 @@ export interface SocialPostCardProps extends BaseComponentProps {
   variant?: 'post' | 'quote';    // 卡片变体：post 标准帖子（默认）/ quote 引文变体（隐藏平台栏/媒体区与互动数据）
   footerNote: string;            // 底部备注文字
   autoHeight?: number;           // height=0 时测量得到的实际内容高度 px
+}
+
+/** 聊天对话主题 */
+export type ChatDialogTheme = 'light' | 'wechat' | 'dark';
+
+/** 聊天对话消息发送角色（user 右侧、assistant 左侧、system 居中提示） */
+export type ChatDialogRole = 'user' | 'assistant' | 'system';
+
+/** 聊天对话消息类型 */
+export type ChatDialogMessageType = 'text' | 'image' | 'voice' | 'file';
+
+/** 单条聊天消息 */
+export interface ChatDialogMessage {
+  id: string;
+  role: ChatDialogRole;
+  type: ChatDialogMessageType;
+  senderName: string;
+  avatar: string;
+  content: string;
+  time: string;
+  badge?: string;
+  avatarColor?: string;
+  imageUrl?: string;
+  imageCaption?: string;
+  duration?: number;
+  fileName?: string;
+  fileSize?: string;
+  fileUrl?: string;
+  replyTo?: string;
+  reaction?: string;
+  side?: 'left' | 'right' | 'center';
+  sender?: string;
+  text?: string;
+  timestamp?: string;
+}
+
+/** 兼容常见别名 */
+export type ChatMessage = ChatDialogMessage;
+
+/** 聊天对话组件 */
+export interface ChatDialogProps extends BaseComponentProps {
+  title: string;
+  subtitle: string;
+  theme: ChatDialogTheme;
+  showHeader: boolean;
+  showAvatar: boolean;
+  showSenderName: boolean;
+  showTimestamp: boolean;
+  showInputBar: boolean;
+  inputPlaceholder: string;
+  accentColor: string;
+  selfBubbleColor: string;
+  otherBubbleColor: string;
+  chatBackgroundColor: string;
+  bubbleRadius: number;
+  bubbleMaxWidth: number;
+  fontSize: number;
+  messageGap: number;
+  footerNote: string;
+  messages: ChatDialogMessage[];
+  autoHeight: number;
 }
 
 /** 主体档案卡字段项 */
@@ -1252,6 +1314,7 @@ export type ComponentProps =
   | EventStreamProps
   | ComparisonBoardProps
   | SocialPostCardProps
+  | ChatDialogProps
   | PersonRelationGraphProps
   | PersonMultiRelationProps
   | OrgRelationGraphProps
@@ -2072,6 +2135,102 @@ export function createDefaultSocialPostCardProps(id: string): SocialPostCardProp
     showMetrics: true,
     variant: 'post',
     footerNote: '',
+    autoHeight: 0,
+  };
+}
+
+/** 聊天对话组件默认属性 */
+export function createDefaultChatDialogProps(id: string): ChatDialogProps {
+  return {
+    ...createBaseProps(id, ComponentType.ChatDialog, '聊天对话', 640, 0),
+    boxBorderRadius: 16,
+    title: '产品讨论组',
+    subtitle: '3 人在线 · 刚刚活跃',
+    theme: 'wechat',
+    showHeader: true,
+    showAvatar: true,
+    showSenderName: true,
+    showTimestamp: true,
+    showInputBar: false,
+    inputPlaceholder: '输入消息…',
+    accentColor: '',
+    selfBubbleColor: '',
+    otherBubbleColor: '',
+    chatBackgroundColor: '',
+    bubbleRadius: 12,
+    bubbleMaxWidth: 72,
+    fontSize: 14,
+    messageGap: 16,
+    footerNote: '',
+    messages: [
+      {
+        id: `msg_${uuidv4()}`,
+        role: 'system',
+        type: 'text',
+        senderName: '',
+        avatar: '',
+        content: '今天 10:24',
+        time: '',
+      },
+      {
+        id: `msg_${uuidv4()}`,
+        role: 'assistant',
+        type: 'text',
+        senderName: '林晓 · 产品经理',
+        avatar: '',
+        badge: '',
+        avatarColor: '#5b7cfa',
+        content: '新版编排器今天可以评审了，我把大家最关心的「拖拽组件」和「自动分页」整理成了演示稿。',
+        time: '10:24',
+      },
+      {
+        id: `msg_${uuidv4()}`,
+        role: 'user',
+        type: 'text',
+        senderName: '我',
+        avatar: '',
+        avatarColor: '#2f6bff',
+        content: '太好了！基础组件拖进画布后可以直接调整样式吗？',
+        time: '10:25',
+      },
+      {
+        id: `msg_${uuidv4()}`,
+        role: 'assistant',
+        type: 'image',
+        senderName: '林晓 · 产品经理',
+        avatar: '',
+        avatarColor: '#5b7cfa',
+        content: '',
+        imageUrl: '',
+        imageCaption: '新版组件库与实时属性预览',
+        time: '10:25',
+      },
+      {
+        id: `msg_${uuidv4()}`,
+        role: 'assistant',
+        type: 'voice',
+        senderName: '周远 · 设计师',
+        avatar: '',
+        avatarColor: '#0f9f8f',
+        content: '我补充两点视觉细节，语音里有具体说明。',
+        duration: 12,
+        time: '10:26',
+      },
+      {
+        id: `msg_${uuidv4()}`,
+        role: 'user',
+        type: 'file',
+        senderName: '我',
+        avatar: '',
+        avatarColor: '#2f6bff',
+        content: '',
+        fileName: 'NextDoc_交互走查清单.pdf',
+        fileSize: '2.4 MB',
+        time: '10:27',
+        replyTo: '周远 · 设计师：补充视觉细节',
+        reaction: '👍 3',
+      },
+    ],
     autoHeight: 0,
   };
 }

@@ -13,6 +13,7 @@ export const AUTO_HEIGHT_COMPONENT_TYPES: ComponentType[] = [
   ComponentType.EventStream,
   ComponentType.ComparisonBoard,
   ComponentType.SocialPostCard,
+  ComponentType.ChatDialog,
   ComponentType.Timeline,
   ComponentType.ProfileCard,
   ComponentType.SectionHeading,
