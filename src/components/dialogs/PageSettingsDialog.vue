@@ -8,8 +8,11 @@ import type {
   PageOrientation,
 } from '../../types/article';
 import {
+  COVER_DEFAULT_HEIGHT,
+  COVER_DEFAULT_WIDTH,
   COVER_PAPER_LIMITS,
   DEFAULT_PAPER_LIMITS,
+  PAGE_PAPER_PRESETS,
   PAGE_PAPER_PRESET_OPTIONS,
   resolvePaperDimensions,
 } from '../../utils/articlePages';
@@ -52,8 +55,8 @@ const draft = reactive<LocalDraft>({
   title: '',
   paperPreset: PagePaperPreset.A4,
   orientation: 'portrait',
-  width: 794,
-  minHeight: 1123,
+  width: PAGE_PAPER_PRESETS.custom.width,
+  minHeight: PAGE_PAPER_PRESETS.custom.height,
   applyToAllPaper: false,
   applyThemeToAll: false,
   showHeader: false,
@@ -132,22 +135,21 @@ watch(
   { immediate: true },
 );
 
-watch(
-  () => draft.paperPreset,
-  (preset) => {
-    const dims = resolvePaperDimensions(
-      preset,
-      draft.orientation,
-      {
-        width: draft.width,
-        minHeight: draft.minHeight,
-      },
-      props.isCover ? COVER_PAPER_LIMITS : DEFAULT_PAPER_LIMITS,
-    );
-    draft.width = dims.width;
-    draft.minHeight = dims.minHeight;
-  },
-);
+/** 用户切换纸张预设时套用预设默认尺寸；自定义纸张使用自定义默认宽高 */
+function handlePaperPresetChange(preset: PagePaperPreset): void {
+  const customSize =
+    preset === PagePaperPreset.Custom && props.isCover
+      ? { width: COVER_DEFAULT_WIDTH, minHeight: COVER_DEFAULT_HEIGHT }
+      : undefined;
+  const dims = resolvePaperDimensions(
+    preset,
+    draft.orientation,
+    customSize,
+    props.isCover ? COVER_PAPER_LIMITS : DEFAULT_PAPER_LIMITS,
+  );
+  draft.width = dims.width;
+  draft.minHeight = dims.minHeight;
+}
 
 watch(
   () => draft.orientation,
@@ -214,7 +216,11 @@ async function handleConfirm(): Promise<void> {
       </el-form-item>
 
       <el-form-item label="纸张预设">
-        <el-select v-model="draft.paperPreset" style="width: 100%">
+        <el-select
+          v-model="draft.paperPreset"
+          style="width: 100%"
+          @change="handlePaperPresetChange"
+        >
           <el-option
             v-for="option in PAGE_PAPER_PRESET_OPTIONS"
             :key="option.value"

@@ -119,6 +119,7 @@ import { StorageQuotaError, generateArticleId, getArticleById, saveArticle } fro
 import { normalizeArticle } from '../utils/articleValidation';
 import {
   COVER_PAPER_LIMITS,
+  PAGE_PAPER_PRESETS,
   clonePageWithNewIds,
   collectComponentSubtree,
   createArticlePage,
@@ -545,11 +546,18 @@ if (routeId && !existingArticle) {
 
 /** 初始化归一化文章（深拷贝 pages，避免污染预置对象与 localStorage 原对象） */
 const normalizedExisting = existingArticle ? normalizeArticle(existingArticle) : null;
+const createBlankPage = (): ArticlePage =>
+  createArticlePage({
+    paperPreset: PagePaperPreset.Custom,
+    width: PAGE_PAPER_PRESETS.custom.width,
+    minHeight: PAGE_PAPER_PRESETS.custom.height,
+    title: '',
+  });
 const initialPages: ArticlePage[] = normalizedExisting
   ? (JSON.parse(JSON.stringify(normalizedExisting.pages)) as ArticlePage[])
-  : [createArticlePage({ paperPreset: PagePaperPreset.A4, title: '' })];
+  : [createBlankPage()];
 if (initialPages.length === 0) {
-  initialPages.push(createArticlePage({ paperPreset: PagePaperPreset.A4, title: '' }));
+  initialPages.push(createBlankPage());
 }
 for (const initialPage of initialPages) {
   initialPage.components.forEach((component) => normalizeContainerHeight(component));
@@ -1185,7 +1193,7 @@ function restoreSnapshot(json: string): void {
   }
 
   if (nextPages.length === 0) {
-    nextPages = [createArticlePage({ paperPreset: PagePaperPreset.A4, title: '' })];
+    nextPages = [createBlankPage()];
   }
 
   pages.value = nextPages;
@@ -3000,7 +3008,13 @@ function addPage(): void {
   const sourcePage = sourceRoot
     ? { ...bodySource, containerConfig: sourceRoot }
     : bodySource;
-  const nextPage = createArticlePage({ sourcePage, title: '' });
+  const nextPage = createArticlePage({
+    sourcePage,
+    paperPreset: PagePaperPreset.Custom,
+    width: PAGE_PAPER_PRESETS.custom.width,
+    minHeight: PAGE_PAPER_PRESETS.custom.height,
+    title: '',
+  });
   const insertIndex = isCoverActive.value ? pages.value.length : activePageIndex.value + 1;
   const nextPages = pages.value.slice();
   nextPages.splice(insertIndex, 0, nextPage);
