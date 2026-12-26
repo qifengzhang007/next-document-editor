@@ -25,6 +25,7 @@ import {
   Headset,
   Histogram,
   MagicStick,
+  MapLocation,
   MoreFilled,
   Odometer,
   OfficeBuilding,
@@ -71,6 +72,7 @@ import {
   createDefaultImageGalleryProps,
   createDefaultImageProps,
   createDefaultLineChartProps,
+  createDefaultMapRelationGraphProps,
   createDefaultMatrixChartProps,
   createDefaultMindMapProps,
   createDefaultNoteListProps,
@@ -327,6 +329,7 @@ const relationGraphLibrary: ComponentLibraryItem[] = [
   { type: ComponentType.ProfileGroupGraph, label: '人物分组档案', icon: Avatar },
   { type: ComponentType.MindMap, label: '思维导图', icon: Share },
   { type: ComponentType.EventOpinionGraph, label: '事件观点关系图', icon: User },
+  { type: ComponentType.MapRelationGraph, label: '地图组件', icon: MapLocation },
 ];
 
 /** 组件库搜索关键词 */
@@ -387,6 +390,7 @@ const componentFactories: Record<ComponentType, (id: string) => ComponentProps> 
   [ComponentType.SocialPostCard]: createDefaultSocialPostCardProps,
   [ComponentType.ChatDialog]: createDefaultChatDialogProps,
   [ComponentType.EventOpinionGraph]: createDefaultEventOpinionGraphProps,
+  [ComponentType.MapRelationGraph]: createDefaultMapRelationGraphProps,
   [ComponentType.ProfileCard]: createDefaultProfileCardProps,
   [ComponentType.SectionHeading]: createDefaultSectionHeadingProps,
   [ComponentType.Toc]: createDefaultTocProps,

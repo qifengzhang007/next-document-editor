@@ -14,6 +14,7 @@ import {
   createProfileGroupGraphSample,
   createTreeRelationSample,
 } from '../utils/relationGraph';
+import { BUILTIN_CHINA_MAP, createMapRelationGraphSample } from '../utils/mapRelationGraph';
 
 /**
  * 组件类型枚举
@@ -46,6 +47,7 @@ export const ComponentType = {
   SocialPostCard: 'socialPostCard',
   ChatDialog: 'chatDialog',
   EventOpinionGraph: 'eventOpinionGraph',
+  MapRelationGraph: 'mapRelationGraph',
   ProfileCard: 'profileCard',
   SectionHeading: 'sectionHeading',
   Toc: 'toc',
@@ -1272,6 +1274,91 @@ export interface EventOpinionGraphProps extends RelationGraphBaseProps {
   lineWidth: number;                                // 连线默认粗细
 }
 
+/** 地图底图来源 */
+export type MapSourceType = 'builtin-china' | 'custom';
+
+/** 地图区域锚点（坐标相对底图左上角，单位 px） */
+export interface MapRegionAnchor {
+  id: string;                    // anchor_UUID
+  name: string;                  // 区域名称
+  x: number;
+  y: number;
+  color: string;                 // 锚点颜色（空字符串沿用组件级默认）
+  showLabel: boolean;            // 是否显示名称标签
+  size?: number;                 // 锚点直径 px（缺省沿用组件级默认）
+}
+
+/** 卡片图片 */
+export interface MapCardImage {
+  url: string;                   // 图片地址（DataURL / URL / 内置素材）
+  width: number;                 // 宽度 px
+  height: number;                // 高度 px
+  borderRadius: number;          // 圆角 px
+  position: 'top' | 'left' | 'right'; // 图片相对文本的位置
+  fit: 'cover' | 'contain';      // 填充方式
+}
+
+/** 卡片文本段 */
+export interface MapCardTextBlock {
+  id: string;                    // text_UUID
+  text: string;
+  fontFamily: string;
+  fontSize: number;              // px
+  color: string;
+  bold: boolean;
+  italic: boolean;
+  underline: boolean;
+  align: 'left' | 'center' | 'right';
+  lineHeight: number;            // 行高倍数
+}
+
+/** 图文卡片（坐标为画布坐标，原点 = 底图左上角，可为负或超出底图范围） */
+export interface MapInfoCard {
+  id: string;                    // card_UUID
+  x: number;
+  y: number;
+  width: number;                 // 卡片宽度 px
+  image: MapCardImage | null;
+  blocks: MapCardTextBlock[];
+  backgroundColor: string;
+  borderColor: string;
+  borderWidth: number;
+  borderRadius: number;
+  padding: number;
+}
+
+/** 地图连线（锚点 → 卡片） */
+export interface MapConnectionLine {
+  id: string;                    // line_UUID
+  anchorId: string;              // 起点锚点 ID
+  cardId: string;                // 终点卡片 ID
+  label: string;                 // 连线标签（可空）
+  color: string;                 // 空字符串沿用组件级默认
+  width?: number;                // 覆盖粗细
+  dashed?: boolean;              // 覆盖虚线
+  shape?: RelationLineShape;     // 覆盖形状
+  startArrow?: boolean;          // 覆盖起始箭头
+  endArrow?: boolean;            // 覆盖结束箭头
+}
+
+/** 地图组件属性 */
+export interface MapRelationGraphProps extends RelationGraphBaseProps {
+  mapSource: MapSourceType;      // 底图来源
+  mapImage: string;              // 自定义底图地址（builtin 时为空字符串）
+  mapWidth: number;              // 底图宽度 px（画布坐标系）
+  mapHeight: number;             // 底图高度 px
+  anchors: MapRegionAnchor[];
+  cards: MapInfoCard[];
+  lines: MapConnectionLine[];
+  lineShape: RelationLineShape;  // 连线默认形状
+  lineColor: string;             // 连线默认颜色
+  lineWidth: number;             // 连线默认粗细
+  lineLabelColor: string;        // 连线标签颜色
+  anchorSize: number;            // 锚点默认直径 px
+  anchorColor: string;           // 锚点默认颜色
+  showAnchorLabel: boolean;      // 锚点默认是否显示名称标签
+}
+
 /** 关系图类组件的属性联合类型 */
 export type RelationGraphComponentProps =
   | PersonRelationGraphProps
@@ -1283,7 +1370,8 @@ export type RelationGraphComponentProps =
   | FamilyTreeProps
   | ProfileGroupGraphProps
   | MindMapProps
-  | EventOpinionGraphProps;
+  | EventOpinionGraphProps
+  | MapRelationGraphProps;
 
 /** 企业组织关系默认层级配色 */
 export const DEFAULT_ORG_LEVEL_COLORS = ['#2f6bff', '#13c2c2', '#52c41a', '#fa8c16'];
@@ -1300,6 +1388,7 @@ export const RELATION_GRAPH_TYPES: ComponentType[] = [
   ComponentType.ProfileGroupGraph,
   ComponentType.MindMap,
   ComponentType.EventOpinionGraph,
+  ComponentType.MapRelationGraph,
 ];
 
 /** 组件属性联合类型 */
@@ -1328,6 +1417,7 @@ export type ComponentProps =
   | ProfileGroupGraphProps
   | MindMapProps
   | EventOpinionGraphProps
+  | MapRelationGraphProps
   | ProfileCardProps
   | SectionHeadingProps
   | TocProps
@@ -2261,6 +2351,33 @@ export function createDefaultEventOpinionGraphProps(id: string): EventOpinionGra
     defaultNodeShape: 'card',
     lineStartArrow: false,
     lineEndArrow: true,
+    lineDashed: false,
+    layoutMode: 'fixed',
+    fitToBox: true,
+  };
+}
+
+/** 地图组件默认属性 */
+export function createDefaultMapRelationGraphProps(id: string): MapRelationGraphProps {
+  const sample = createMapRelationGraphSample();
+  return {
+    ...createBaseProps(id, ComponentType.MapRelationGraph, '地图组件', 900, 680),
+    mapSource: 'builtin-china',
+    mapImage: '',
+    mapWidth: BUILTIN_CHINA_MAP.width,
+    mapHeight: BUILTIN_CHINA_MAP.height,
+    anchors: sample.anchors,
+    cards: sample.cards,
+    lines: sample.lines,
+    lineShape: 'straight',
+    lineColor: '#303133',
+    lineWidth: 2,
+    lineLabelColor: '#606266',
+    anchorSize: 12,
+    anchorColor: '#d03050',
+    showAnchorLabel: true,
+    lineStartArrow: false,
+    lineEndArrow: false,
     lineDashed: false,
     layoutMode: 'fixed',
     fitToBox: true,

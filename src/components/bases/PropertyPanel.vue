@@ -61,6 +61,8 @@ import type {
   HorizontalHierarchyProps,
   IconAggregationProps,
   ImageProps,
+  MapRelationGraphProps,
+  MapSourceType,
   MindMapProps,
   NoteItem,
   NoteListProps,
@@ -72,6 +74,7 @@ import type {
   RelationGraphBaseProps,
   RelationGraphComponentProps,
   RelationGraphGroup,
+  RelationGraphNode,
   RelationLineKind,
   RelationLineShape,
   RelationNodeShape,
@@ -107,6 +110,14 @@ import {
   createPortraitGroupSample,
   createRoyalLineageSample,
 } from '../../utils/relationGraph';
+import {
+  BUILTIN_CHINA_MAP,
+  createDefaultMapAnchor,
+  createDefaultMapCard,
+  createDefaultMapLine,
+  createDefaultMapTextBlock,
+  createMapRelationGraphSample,
+} from '../../utils/mapRelationGraph';
 import { AUTO_HEIGHT_COMPONENT_TYPES, collectOutlineHeadings, findContainerParent } from '../../utils/layout';
 import { resolveStatTrend } from '../../utils/statGrid';
 import { createDefaultPropsForComponentType } from '../../utils/articlePages';
@@ -219,12 +230,19 @@ const availableSourceOptions = computed<SourceItem[]>(() => {
   return result;
 });
 
-/** 关系图组件属性视图（6 个关系图组件共用节点/连线编辑） */
-const relationGraphProps = computed<RelationGraphComponentProps | null>(() => {
-  if (!localComponent.value || !RELATION_GRAPH_TYPES.includes(localComponent.value.type)) {
+/** 参与通用节点/连线编辑的关系图属性（地图组件数据模型不同，排除在外） */
+type GenericRelationGraphProps = Exclude<RelationGraphComponentProps, MapRelationGraphProps>;
+
+/** 关系图组件属性视图（6 个关系图组件共用节点/连线编辑；地图组件走独立「地图属性」分组） */
+const relationGraphProps = computed<GenericRelationGraphProps | null>(() => {
+  if (
+    !localComponent.value ||
+    localComponent.value.type === ComponentType.MapRelationGraph ||
+    !RELATION_GRAPH_TYPES.includes(localComponent.value.type)
+  ) {
     return null;
   }
-  return localComponent.value as RelationGraphComponentProps;
+  return localComponent.value as GenericRelationGraphProps;
 });
 const personRelationGraphProps = computed(() => localComponent.value as PersonRelationGraphProps);
 const personMultiRelationProps = computed(() => localComponent.value as PersonMultiRelationProps);
@@ -239,6 +257,13 @@ const profileGroupGraphProps = computed(() => localComponent.value as ProfileGro
 const mindMapProps = computed(() => localComponent.value as MindMapProps);
 const eventOpinionGraphProps = computed(() => localComponent.value as EventOpinionGraphProps);
 const isRelationGraphComponent = computed(() => Boolean(relationGraphProps.value));
+/** 地图组件属性视图（底图 + 锚点 + 图文卡片 + 锚点到卡片连线） */
+const mapRelationGraphProps = computed<MapRelationGraphProps | null>(() =>
+  componentType.value === ComponentType.MapRelationGraph
+    ? (localComponent.value as MapRelationGraphProps)
+    : null,
+);
+const isMapRelationGraphComponent = computed(() => Boolean(mapRelationGraphProps.value));
 /** 树形/水平层次已支持富节点渲染，全部关系图组件均开放节点形态与多字段编辑 */
 const supportsRichNodeFields = computed(() => true);
 /** 仅人物关系类力导向/树形布局支持固定坐标 */
@@ -1466,7 +1491,7 @@ function setRelationGraphNodeField(
   value: string | number,
 ): void {
   commit((draft) => {
-    const graph = draft as RelationGraphComponentProps;
+    const graph = draft as GenericRelationGraphProps;
     const node = graph.nodes[index];
     if (!node) {
       return;
@@ -1482,7 +1507,7 @@ function setRelationGraphNodeField(
 /** 设置节点形态 */
 function setRelationGraphNodeShape(index: number, value: string): void {
   commit((draft) => {
-    const node = (draft as RelationGraphComponentProps).nodes[index];
+    const node = (draft as GenericRelationGraphProps).nodes[index];
     if (node) {
       node.shape = value as RelationNodeShape;
     }
@@ -1492,7 +1517,7 @@ function setRelationGraphNodeShape(index: number, value: string): void {
 /** 设置节点标签（使用中英文逗号分隔） */
 function setRelationGraphNodeTags(index: number, value: string): void {
   commit((draft) => {
-    const node = (draft as RelationGraphComponentProps).nodes[index];
+    const node = (draft as GenericRelationGraphProps).nodes[index];
     if (!node) {
       return;
     }
@@ -1510,7 +1535,7 @@ function setRelationGraphNodePosition(
   value: number | undefined,
 ): void {
   commit((draft) => {
-    const node = (draft as RelationGraphComponentProps).nodes[index];
+    const node = (draft as GenericRelationGraphProps).nodes[index];
     if (!node) {
       return;
     }
@@ -1529,7 +1554,7 @@ function setRelationGraphNodeSize(
   value: number | undefined,
 ): void {
   commit((draft) => {
-    const graph = draft as RelationGraphComponentProps;
+    const graph = draft as GenericRelationGraphProps;
     const node = graph.nodes[index];
     if (!node) {
       return;
@@ -1545,7 +1570,7 @@ function setRelationGraphNodeSize(
 
 function addRelationGraphNode(): void {
   commit((draft) => {
-    const graph = draft as RelationGraphComponentProps;
+    const graph = draft as GenericRelationGraphProps;
     let groupId = '';
     if (draft.type === ComponentType.TreeRelation) {
       groupId = (draft as TreeRelationProps).groups?.[0]?.id ?? '';
@@ -1574,7 +1599,7 @@ function addRelationGraphNode(): void {
 
 function removeRelationGraphNode(index: number): void {
   commit((draft) => {
-    const graph = draft as RelationGraphComponentProps;
+    const graph = draft as GenericRelationGraphProps;
     const node = graph.nodes[index];
     if (!node) {
       return;
@@ -1608,7 +1633,7 @@ function setRelationGraphLineField(
   value: string,
 ): void {
   commit((draft) => {
-    const graph = draft as RelationGraphComponentProps;
+    const graph = draft as GenericRelationGraphProps;
     const line = graph.lines[index];
     if (!line) {
       return;
@@ -1620,7 +1645,7 @@ function setRelationGraphLineField(
 /** 设置连线宽度覆盖 */
 function setRelationGraphLineWidth(index: number, value: number | undefined): void {
   commit((draft) => {
-    const line = (draft as RelationGraphComponentProps).lines[index];
+    const line = (draft as GenericRelationGraphProps).lines[index];
     if (!line) {
       return;
     }
@@ -1639,7 +1664,7 @@ function setRelationGraphLineFlag(
   value: boolean | string | number,
 ): void {
   commit((draft) => {
-    const line = (draft as RelationGraphComponentProps).lines[index];
+    const line = (draft as GenericRelationGraphProps).lines[index];
     if (line) {
       line[field] = Boolean(value);
     }
@@ -1649,7 +1674,7 @@ function setRelationGraphLineFlag(
 /** 设置连线形状覆盖（空字符串表示沿用组件默认形状） */
 function setRelationGraphLineShape(index: number, value: string): void {
   commit((draft) => {
-    const line = (draft as RelationGraphComponentProps).lines[index];
+    const line = (draft as GenericRelationGraphProps).lines[index];
     if (!line) {
       return;
     }
@@ -1664,7 +1689,7 @@ function setRelationGraphLineShape(index: number, value: string): void {
 /** 设置连线业务类型 */
 function setRelationGraphLineKind(index: number, value: string): void {
   commit((draft) => {
-    const line = (draft as RelationGraphComponentProps).lines[index];
+    const line = (draft as GenericRelationGraphProps).lines[index];
     if (line) {
       line.kind = value as RelationLineKind;
     }
@@ -1673,7 +1698,7 @@ function setRelationGraphLineKind(index: number, value: string): void {
 
 function addRelationGraphLine(): void {
   commit((draft) => {
-    const graph = draft as RelationGraphComponentProps;
+    const graph = draft as GenericRelationGraphProps;
     if (graph.nodes.length === 0) {
       return;
     }
@@ -1694,7 +1719,7 @@ function addRelationGraphLine(): void {
 
 function removeRelationGraphLine(index: number): void {
   commit((draft) => {
-    const graph = draft as RelationGraphComponentProps;
+    const graph = draft as GenericRelationGraphProps;
     graph.lines.splice(index, 1);
   });
 }
@@ -1761,11 +1786,11 @@ function removeProfileGroup(index: number): void {
 /** 设置关系节点可选数值字段（清空时删除字段回退各形态默认） */
 function setRelationNodeOptionalNumber(
   index: number,
-  field: keyof RelationGraphComponentProps['nodes'][number],
+  field: keyof RelationGraphNode,
   value: number | undefined,
 ): void {
   commit((draft) => {
-    const node = (draft as RelationGraphComponentProps).nodes[index];
+    const node = (draft as GenericRelationGraphProps).nodes[index];
     if (!node) return;
     if (typeof value === 'number' && Number.isFinite(value)) {
       (node as unknown as Record<string, unknown>)[field] = value;
@@ -1778,11 +1803,11 @@ function setRelationNodeOptionalNumber(
 /** 设置关系节点可选字符串/枚举字段（空串删除字段） */
 function setRelationNodeOptionalString(
   index: number,
-  field: keyof RelationGraphComponentProps['nodes'][number],
+  field: keyof RelationGraphNode,
   value: string,
 ): void {
   commit((draft) => {
-    const node = (draft as RelationGraphComponentProps).nodes[index];
+    const node = (draft as GenericRelationGraphProps).nodes[index];
     if (!node) return;
     if (value) {
       (node as unknown as Record<string, unknown>)[field] = value;
@@ -1801,7 +1826,7 @@ function formatRelationNodeFields(fields?: RelationNodeFieldRow[]): string {
 /** 编辑节点附加信息行：每行一条，支持“图标|文字”写法 */
 function setRelationNodeFieldsText(index: number, value: string): void {
   commit((draft) => {
-    const node = (draft as RelationGraphComponentProps).nodes[index];
+    const node = (draft as GenericRelationGraphProps).nodes[index];
     if (!node) return;
     const rows: RelationNodeFieldRow[] = value
       .split('\n')
@@ -1832,7 +1857,7 @@ function formatRelationNodeExtraBadges(badges?: RelationNodeExtraBadge[]): strin
 /** 编辑节点附加彩色徽标（逗号分隔，每项支持 文字#颜色） */
 function setRelationNodeBadgesText(index: number, value: string): void {
   commit((draft) => {
-    const node = (draft as RelationGraphComponentProps).nodes[index];
+    const node = (draft as GenericRelationGraphProps).nodes[index];
     if (!node) return;
     const list: RelationNodeExtraBadge[] = value
       .split(/[，,]/)
@@ -1857,7 +1882,7 @@ function setRelationNodeBadgesText(index: number, value: string): void {
 /** 设置 avatarStack 多头像 URL 列表（每行或逗号分隔） */
 function setRelationNodeAvatarsText(index: number, value: string): void {
   commit((draft) => {
-    const node = (draft as RelationGraphComponentProps).nodes[index];
+    const node = (draft as GenericRelationGraphProps).nodes[index];
     if (!node) return;
     const list = value
       .split(/[\n,，]+/)
@@ -1878,7 +1903,7 @@ function setRelationLineOffset(
   value: number | undefined,
 ): void {
   commit((draft) => {
-    const line = (draft as RelationGraphComponentProps).lines[index];
+    const line = (draft as GenericRelationGraphProps).lines[index];
     if (!line) return;
     if (typeof value === 'number' && Number.isFinite(value)) {
       line[field] = value;
@@ -2029,8 +2054,8 @@ function restoreRelationGraphSample(): void {
           : draft.type === ComponentType.OrgRelationGraph
             ? createDefaultOrgRelationGraphProps(draft.id)
             : createDefaultHorizontalHierarchyProps(draft.id);
-    (draft as RelationGraphComponentProps).nodes = sample.nodes;
-    (draft as RelationGraphComponentProps).lines = sample.lines;
+    (draft as GenericRelationGraphProps).nodes = sample.nodes;
+    (draft as GenericRelationGraphProps).lines = sample.lines;
   });
 }
 
@@ -2085,6 +2110,464 @@ function setOrgLevelColor(index: number, value: string | null): void {
   }
   current[index] = toText(value) || '#2f6bff';
   setOrgRelationGraphField('levelColors', current);
+}
+
+/* -------------------------------------------------------------------------- */
+/*                              地图组件属性更新                               */
+/* -------------------------------------------------------------------------- */
+
+/** 卡片文本段常用中文字体（取值为 CSS font-family 字符串） */
+const MAP_FONT_FAMILY_OPTIONS: Array<{ label: string; value: string }> = [
+  { label: '微软雅黑 / 苹方（默认）', value: 'Microsoft YaHei, PingFang SC, sans-serif' },
+  { label: '苹方', value: 'PingFang SC, Microsoft YaHei, sans-serif' },
+  { label: '宋体', value: 'SimSun, Songti SC, serif' },
+  { label: '黑体', value: 'SimHei, Heiti SC, sans-serif' },
+  { label: '楷体', value: 'KaiTi, Kaiti SC, STKaiti, serif' },
+  { label: '仿宋', value: 'FangSong, STFangsong, serif' },
+  { label: '系统无衬线', value: 'sans-serif' },
+  { label: '系统衬线', value: 'serif' },
+];
+
+const setMapField = createFieldSetter<MapRelationGraphProps>();
+
+/** 切换底图来源（切回内置地图时清空自定义底图并还原内置画布尺寸） */
+function setMapSource(value: string | number | boolean | undefined): void {
+  const source: MapSourceType = value === 'custom' ? 'custom' : 'builtin-china';
+  commit((draft) => {
+    const map = draft as MapRelationGraphProps;
+    map.mapSource = source;
+    if (source === 'builtin-china') {
+      map.mapImage = '';
+      map.mapWidth = BUILTIN_CHINA_MAP.width;
+      map.mapHeight = BUILTIN_CHINA_MAP.height;
+    }
+  });
+}
+
+/** 设置底图宽度、高度（画布坐标系） */
+function setMapSize(field: 'mapWidth' | 'mapHeight', value: number | undefined): void {
+  setMapField(field, Math.min(8000, Math.max(100, Math.round(toNumber(value)))));
+}
+
+/** 设置组件级连线默认形状 */
+function setMapLineShape(value: string | number | boolean | undefined): void {
+  const lineShape: RelationLineShape =
+    value === 'curve' ? 'curve' : value === 'orthogonal' ? 'orthogonal' : 'straight';
+  setMapField('lineShape', lineShape);
+}
+
+/** 区域锚点文本字段 */
+type MapAnchorTextField = 'name' | 'color';
+
+function setMapAnchorText(index: number, field: MapAnchorTextField, value: string): void {
+  commit((draft) => {
+    const anchor = (draft as MapRelationGraphProps).anchors[index];
+    if (anchor) {
+      anchor[field] = String(value ?? '');
+    }
+  });
+}
+
+/** 设置锚点坐标（相对底图左上角） */
+function setMapAnchorPosition(index: number, field: 'x' | 'y', value: number | undefined): void {
+  commit((draft) => {
+    const anchor = (draft as MapRelationGraphProps).anchors[index];
+    if (anchor) {
+      anchor[field] = Math.round(toNumber(value));
+    }
+  });
+}
+
+/** 设置锚点直径覆盖（清空时删除字段，沿用组件级默认） */
+function setMapAnchorSize(index: number, value: number | undefined): void {
+  commit((draft) => {
+    const anchor = (draft as MapRelationGraphProps).anchors[index];
+    if (!anchor) {
+      return;
+    }
+    if (typeof value === 'number' && Number.isFinite(value) && value > 0) {
+      anchor.size = Math.round(value);
+    } else {
+      delete anchor.size;
+    }
+  });
+}
+
+function setMapAnchorShowLabel(index: number, value: boolean | string | number): void {
+  commit((draft) => {
+    const anchor = (draft as MapRelationGraphProps).anchors[index];
+    if (anchor) {
+      anchor.showLabel = Boolean(value);
+    }
+  });
+}
+
+function addMapAnchor(): void {
+  commit((draft) => {
+    (draft as MapRelationGraphProps).anchors.push(createDefaultMapAnchor());
+  });
+}
+
+/** 删除锚点（同时移除引用该锚点的连线） */
+function removeMapAnchor(index: number): void {
+  commit((draft) => {
+    const map = draft as MapRelationGraphProps;
+    const anchor = map.anchors[index];
+    if (!anchor) {
+      return;
+    }
+    map.anchors.splice(index, 1);
+    map.lines = map.lines.filter((line) => line.anchorId !== anchor.id);
+  });
+}
+
+/** 卡片数值字段 */
+type MapCardNumberField = 'x' | 'y' | 'width' | 'borderWidth' | 'borderRadius' | 'padding';
+
+function setMapCardNumber(
+  index: number,
+  field: MapCardNumberField,
+  value: number | undefined,
+): void {
+  commit((draft) => {
+    const card = (draft as MapRelationGraphProps).cards[index];
+    if (!card) {
+      return;
+    }
+    const num = Math.round(toNumber(value));
+    card[field] =
+      field === 'x' || field === 'y' ? num : Math.max(field === 'width' ? 40 : 0, num);
+  });
+}
+
+/** 卡片颜色字段 */
+type MapCardColorField = 'backgroundColor' | 'borderColor';
+
+function setMapCardColor(index: number, field: MapCardColorField, value: string): void {
+  commit((draft) => {
+    const card = (draft as MapRelationGraphProps).cards[index];
+    if (card) {
+      card[field] = toText(value);
+    }
+  });
+}
+
+function addMapCard(): void {
+  commit((draft) => {
+    (draft as MapRelationGraphProps).cards.push(createDefaultMapCard());
+  });
+}
+
+/** 删除卡片（同时移除引用该卡片的连线） */
+function removeMapCard(index: number): void {
+  commit((draft) => {
+    const map = draft as MapRelationGraphProps;
+    const card = map.cards[index];
+    if (!card) {
+      return;
+    }
+    map.cards.splice(index, 1);
+    map.lines = map.lines.filter((line) => line.cardId !== card.id);
+  });
+}
+
+/** 为卡片添加图片（初始地址为空，需继续选择本地图片或填写 URL） */
+function addMapCardImage(index: number): void {
+  commit((draft) => {
+    const card = (draft as MapRelationGraphProps).cards[index];
+    if (!card) {
+      return;
+    }
+    card.image = {
+      url: '',
+      width: 120,
+      height: 80,
+      borderRadius: 6,
+      position: 'top',
+      fit: 'cover',
+    };
+  });
+}
+
+/** 移除卡片图片（image 置为 null 表示无图） */
+function removeMapCardImage(index: number): void {
+  commit((draft) => {
+    const card = (draft as MapRelationGraphProps).cards[index];
+    if (card) {
+      card.image = null;
+    }
+  });
+}
+
+function setMapCardImageUrl(index: number, value: string): void {
+  commit((draft) => {
+    const image = (draft as MapRelationGraphProps).cards[index]?.image;
+    if (image) {
+      image.url = String(value ?? '');
+    }
+  });
+}
+
+function setMapCardImageNumber(
+  index: number,
+  field: 'width' | 'height' | 'borderRadius',
+  value: number | undefined,
+): void {
+  commit((draft) => {
+    const image = (draft as MapRelationGraphProps).cards[index]?.image;
+    if (!image) {
+      return;
+    }
+    image[field] = Math.max(field === 'borderRadius' ? 0 : 1, Math.round(toNumber(value)));
+  });
+}
+
+function setMapCardImagePosition(index: number, value: string): void {
+  commit((draft) => {
+    const image = (draft as MapRelationGraphProps).cards[index]?.image;
+    if (image) {
+      image.position = value === 'left' || value === 'right' ? value : 'top';
+    }
+  });
+}
+
+function setMapCardImageFit(index: number, value: string): void {
+  commit((draft) => {
+    const image = (draft as MapRelationGraphProps).cards[index]?.image;
+    if (image) {
+      image.fit = value === 'contain' ? 'contain' : 'cover';
+    }
+  });
+}
+
+/** 卡片文本段文本字段 */
+type MapCardBlockTextField = 'text' | 'color';
+
+function setMapCardBlockText(
+  index: number,
+  blockIndex: number,
+  field: MapCardBlockTextField,
+  value: string,
+): void {
+  commit((draft) => {
+    const block = (draft as MapRelationGraphProps).cards[index]?.blocks[blockIndex];
+    if (block) {
+      block[field] = String(value ?? '');
+    }
+  });
+}
+
+function setMapCardBlockFontFamily(index: number, blockIndex: number, value: string): void {
+  commit((draft) => {
+    const block = (draft as MapRelationGraphProps).cards[index]?.blocks[blockIndex];
+    if (block) {
+      block.fontFamily = value || MAP_FONT_FAMILY_OPTIONS[0].value;
+    }
+  });
+}
+
+function setMapCardBlockNumber(
+  index: number,
+  blockIndex: number,
+  field: 'fontSize' | 'lineHeight',
+  value: number | undefined,
+): void {
+  commit((draft) => {
+    const block = (draft as MapRelationGraphProps).cards[index]?.blocks[blockIndex];
+    if (!block) {
+      return;
+    }
+    if (field === 'fontSize') {
+      block.fontSize = Math.min(96, Math.max(8, Math.round(toNumber(value))));
+    } else {
+      block.lineHeight = Math.min(3, Math.max(1, Math.round(toNumber(value) * 10) / 10));
+    }
+  });
+}
+
+function setMapCardBlockAlign(index: number, blockIndex: number, value: string): void {
+  commit((draft) => {
+    const block = (draft as MapRelationGraphProps).cards[index]?.blocks[blockIndex];
+    if (block) {
+      block.align = value === 'center' || value === 'right' ? value : 'left';
+    }
+  });
+}
+
+function setMapCardBlockFlag(
+  index: number,
+  blockIndex: number,
+  field: 'bold' | 'italic' | 'underline',
+  value: boolean | string | number,
+): void {
+  commit((draft) => {
+    const block = (draft as MapRelationGraphProps).cards[index]?.blocks[blockIndex];
+    if (block) {
+      block[field] = Boolean(value);
+    }
+  });
+}
+
+function addMapCardBlock(index: number): void {
+  commit((draft) => {
+    const card = (draft as MapRelationGraphProps).cards[index];
+    if (!card) {
+      return;
+    }
+    card.blocks.push(createDefaultMapTextBlock({ text: `文本段 ${card.blocks.length + 1}` }));
+  });
+}
+
+function removeMapCardBlock(index: number, blockIndex: number): void {
+  commit((draft) => {
+    const card = (draft as MapRelationGraphProps).cards[index];
+    if (card) {
+      card.blocks.splice(blockIndex, 1);
+    }
+  });
+}
+
+/** 上移、下移卡片文本段 */
+function moveMapCardBlock(index: number, blockIndex: number, offset: -1 | 1): void {
+  commit((draft) => {
+    const blocks = (draft as MapRelationGraphProps).cards[index]?.blocks;
+    if (!blocks) {
+      return;
+    }
+    const targetIndex = blockIndex + offset;
+    if (targetIndex < 0 || targetIndex >= blocks.length) {
+      return;
+    }
+    const moved = blocks[blockIndex];
+    blocks.splice(blockIndex, 1);
+    blocks.splice(targetIndex, 0, moved);
+  });
+}
+
+/** 地图连线文本字段 */
+type MapLineTextField = 'anchorId' | 'cardId' | 'label' | 'color';
+
+function setMapLineText(index: number, field: MapLineTextField, value: string): void {
+  commit((draft) => {
+    const line = (draft as MapRelationGraphProps).lines[index];
+    if (line) {
+      line[field] = String(value ?? '');
+    }
+  });
+}
+
+/** 设置连线粗细覆盖（清空时删除字段，沿用组件级默认） */
+function setMapLineWidth(index: number, value: number | undefined): void {
+  commit((draft) => {
+    const line = (draft as MapRelationGraphProps).lines[index];
+    if (!line) {
+      return;
+    }
+    if (typeof value === 'number' && Number.isFinite(value) && value > 0) {
+      line.width = Math.round(value);
+    } else {
+      delete line.width;
+    }
+  });
+}
+
+/** 设置连线形状覆盖（空字符串表示沿用组件默认形状） */
+function setMapLineShapeOverride(index: number, value: string): void {
+  commit((draft) => {
+    const line = (draft as MapRelationGraphProps).lines[index];
+    if (!line) {
+      return;
+    }
+    if (value === 'straight' || value === 'curve' || value === 'orthogonal') {
+      line.shape = value;
+    } else {
+      delete line.shape;
+    }
+  });
+}
+
+/** 设置连线布尔覆盖（空字符串表示沿用组件默认） */
+function setMapLineFlag(
+  index: number,
+  field: 'dashed' | 'startArrow' | 'endArrow',
+  value: string,
+): void {
+  commit((draft) => {
+    const line = (draft as MapRelationGraphProps).lines[index];
+    if (!line) {
+      return;
+    }
+    if (value === 'true') {
+      line[field] = true;
+    } else if (value === 'false') {
+      line[field] = false;
+    } else {
+      delete line[field];
+    }
+  });
+}
+
+/** 连线布尔覆盖的展示值（未设置时为空字符串，表示沿用组件默认） */
+function mapLineFlagValue(value: boolean | undefined): string {
+  return value === true ? 'true' : value === false ? 'false' : '';
+}
+
+/** 新增连线（默认取第一个锚点与第一张卡片） */
+function addMapLine(): void {
+  commit((draft) => {
+    const map = draft as MapRelationGraphProps;
+    const anchor = map.anchors[0];
+    const card = map.cards[0];
+    if (!anchor || !card) {
+      return;
+    }
+    map.lines.push(createDefaultMapLine(anchor.id, card.id));
+  });
+}
+
+function removeMapLine(index: number): void {
+  commit((draft) => {
+    (draft as MapRelationGraphProps).lines.splice(index, 1);
+  });
+}
+
+/** 连线起点可选锚点 */
+const mapAnchorOptions = computed(() =>
+  (mapRelationGraphProps.value?.anchors ?? []).map((anchor, index) => ({
+    id: anchor.id,
+    label: anchor.name || `锚点 ${index + 1}`,
+  })),
+);
+
+/** 连线终点可选卡片（取首个非空文本段作为名称） */
+const mapCardOptions = computed(() =>
+  (mapRelationGraphProps.value?.cards ?? []).map((card, index) => ({
+    id: card.id,
+    label: card.blocks.find((block) => block.text.trim())?.text.trim() || `卡片 ${index + 1}`,
+  })),
+);
+
+/** 新增连线前置条件：至少一个锚点与一张卡片 */
+const canAddMapLine = computed(() =>
+  Boolean(mapRelationGraphProps.value?.anchors.length && mapRelationGraphProps.value?.cards.length),
+);
+
+/** 将底图、锚点、卡片与连线恢复为内置示例数据（保留组件位置尺寸与样式配置） */
+function restoreMapSample(): void {
+  commit((draft) => {
+    if (draft.type !== ComponentType.MapRelationGraph) {
+      return;
+    }
+    const map = draft as MapRelationGraphProps;
+    const sample = createMapRelationGraphSample();
+    map.mapSource = 'builtin-china';
+    map.mapImage = '';
+    map.mapWidth = BUILTIN_CHINA_MAP.width;
+    map.mapHeight = BUILTIN_CHINA_MAP.height;
+    map.anchors = sample.anchors;
+    map.cards = sample.cards;
+    map.lines = sample.lines;
+  });
 }
 
 /* -------------------------------------------------------------------------- */
@@ -2594,7 +3077,7 @@ function getStatTrendPreview(item: StatItem): string {
 function appendRelationNodeAvatarUrl(index: number, url: string): void {
   if (!url) return;
   commit((draft) => {
-    const node = (draft as RelationGraphComponentProps).nodes[index];
+    const node = (draft as GenericRelationGraphProps).nodes[index];
     if (!node) return;
     const list = [...(node.avatars ?? [])];
     if (!list.includes(url)) list.push(url);
@@ -9114,6 +9597,644 @@ function handleCollapseChange(value: string | number | Array<string | number>): 
               />
             </el-form-item>
           </template>
+        </el-collapse-item>
+
+        <el-collapse-item
+          v-if="isMapRelationGraphComponent && mapRelationGraphProps"
+          title="地图属性"
+          name="mapRelationGraph"
+        >
+          <el-button
+            class="add-button relation-restore-button"
+            plain
+            @click="restoreMapSample"
+          >
+            恢复示例数据
+          </el-button>
+
+          <div class="table-sub-title">
+            底图设置
+          </div>
+          <el-form-item label="底图来源">
+            <el-radio-group
+              :model-value="mapRelationGraphProps.mapSource"
+              @update:model-value="setMapSource"
+            >
+              <el-radio value="builtin-china">内置中国地图</el-radio>
+              <el-radio value="custom">自定义图片</el-radio>
+            </el-radio-group>
+          </el-form-item>
+          <el-form-item
+            v-if="mapRelationGraphProps.mapSource === 'custom'"
+            label="自定义底图"
+          >
+            <MediaUrlPicker
+              :model-value="mapRelationGraphProps.mapImage"
+              placeholder="底图网络 URL 或本地图片"
+              @update:model-value="(value: string) => setMapField('mapImage', value)"
+            />
+          </el-form-item>
+          <el-form-item
+            v-else
+            label="自定义底图"
+          >
+            <span class="table-color-hint">内置地图无需设置底图地址</span>
+          </el-form-item>
+          <el-form-item label="底图宽度">
+            <el-input-number
+              :model-value="mapRelationGraphProps.mapWidth"
+              :min="100"
+              :max="8000"
+              :step="10"
+              @update:model-value="(value: number | undefined) => setMapSize('mapWidth', value)"
+            />
+            <span class="table-color-hint">画布坐标系宽度，锚点与卡片坐标以底图左上角为原点</span>
+          </el-form-item>
+          <el-form-item label="底图高度">
+            <el-input-number
+              :model-value="mapRelationGraphProps.mapHeight"
+              :min="100"
+              :max="8000"
+              :step="10"
+              @update:model-value="(value: number | undefined) => setMapSize('mapHeight', value)"
+            />
+          </el-form-item>
+
+          <div class="table-sub-title">
+            组件样式
+          </div>
+          <el-form-item label="连线形状">
+            <el-radio-group
+              :model-value="mapRelationGraphProps.lineShape"
+              @update:model-value="setMapLineShape"
+            >
+              <el-radio value="straight">直线</el-radio>
+              <el-radio value="curve">曲线</el-radio>
+              <el-radio value="orthogonal">折线</el-radio>
+            </el-radio-group>
+          </el-form-item>
+          <el-form-item label="连线颜色">
+            <el-color-picker
+              :model-value="mapRelationGraphProps.lineColor"
+              @update:model-value="(value: string | null) => setMapField('lineColor', toText(value) || '#303133')"
+            />
+          </el-form-item>
+          <el-form-item label="连线粗细">
+            <el-input-number
+              :model-value="mapRelationGraphProps.lineWidth"
+              :min="1"
+              :max="20"
+              @update:model-value="(value: number | undefined) => setMapField('lineWidth', Math.max(1, toNumber(value)))"
+            />
+          </el-form-item>
+          <el-form-item label="标签颜色">
+            <el-color-picker
+              :model-value="mapRelationGraphProps.lineLabelColor"
+              @update:model-value="(value: string | null) => setMapField('lineLabelColor', toText(value) || '#606266')"
+            />
+          </el-form-item>
+          <el-form-item label="起始箭头">
+            <el-switch
+              :model-value="mapRelationGraphProps.lineStartArrow ?? false"
+              @update:model-value="(value: boolean | string | number) => setRelationBaseFlag('lineStartArrow', value)"
+            />
+          </el-form-item>
+          <el-form-item label="结束箭头">
+            <el-switch
+              :model-value="mapRelationGraphProps.lineEndArrow ?? false"
+              @update:model-value="(value: boolean | string | number) => setRelationBaseFlag('lineEndArrow', value)"
+            />
+          </el-form-item>
+          <el-form-item label="连线虚线">
+            <el-switch
+              :model-value="mapRelationGraphProps.lineDashed ?? false"
+              @update:model-value="(value: boolean | string | number) => setRelationBaseFlag('lineDashed', value)"
+            />
+          </el-form-item>
+          <el-form-item label="锚点直径">
+            <el-input-number
+              :model-value="mapRelationGraphProps.anchorSize"
+              :min="4"
+              :max="48"
+              @update:model-value="(value: number | undefined) => setMapField('anchorSize', Math.max(4, toNumber(value)))"
+            />
+          </el-form-item>
+          <el-form-item label="锚点颜色">
+            <el-color-picker
+              :model-value="mapRelationGraphProps.anchorColor"
+              @update:model-value="(value: string | null) => setMapField('anchorColor', toText(value) || '#d03050')"
+            />
+          </el-form-item>
+          <el-form-item label="锚点名称标签">
+            <el-switch
+              :model-value="mapRelationGraphProps.showAnchorLabel"
+              @update:model-value="(value: boolean | string | number) => setMapField('showAnchorLabel', Boolean(value))"
+            />
+          </el-form-item>
+          <el-form-item label="自适应缩放">
+            <el-switch
+              :model-value="mapRelationGraphProps.fitToBox ?? true"
+              @update:model-value="setRelationFitToBox"
+            />
+          </el-form-item>
+          <el-form-item label="只读缩放控件">
+            <el-switch
+              :model-value="mapRelationGraphProps.showControls ?? false"
+              @update:model-value="(value: boolean | string | number) => setRelationBaseField('showControls', Boolean(value))"
+            />
+            <span class="table-color-hint">开启后预览页也显示 +/− 按钮</span>
+          </el-form-item>
+          <el-form-item label="自适应放大上限">
+            <el-input-number
+              :model-value="mapRelationGraphProps.maxFitScale ?? 1"
+              :min="1"
+              :max="3"
+              :step="0.2"
+              @update:model-value="(value: number | undefined) => setRelationBaseField('maxFitScale', value || 1)"
+            />
+            <span class="table-color-hint">1 为只缩不放；调大提升小屏可读性</span>
+          </el-form-item>
+          <el-form-item label="查看大图按钮">
+            <el-switch
+              :model-value="mapRelationGraphProps.clickZoom ?? true"
+              @update:model-value="(value: boolean | string | number) => setRelationBaseField('clickZoom', Boolean(value))"
+            />
+            <span class="table-color-hint">预览态右上角点击弹窗放大</span>
+          </el-form-item>
+
+          <div class="table-sub-title">
+            区域锚点（{{ mapRelationGraphProps.anchors.length }}）
+          </div>
+          <div
+            v-for="(anchor, index) in mapRelationGraphProps.anchors"
+            :key="anchor.id"
+            class="list-item"
+          >
+            <div class="list-item-header">
+              <span class="list-item-title">锚点 {{ index + 1 }}</span>
+              <el-button
+                type="danger"
+                link
+                @click="removeMapAnchor(index)"
+              >
+                删除
+              </el-button>
+            </div>
+            <el-form-item label="区域名称">
+              <el-input
+                :model-value="anchor.name"
+                @update:model-value="(value: string) => setMapAnchorText(index, 'name', value)"
+              />
+            </el-form-item>
+            <el-form-item label="X坐标(px)">
+              <el-input-number
+                :model-value="anchor.x"
+                :min="-4000"
+                :max="8000"
+                :step="10"
+                @update:model-value="(value: number | undefined) => setMapAnchorPosition(index, 'x', value)"
+              />
+            </el-form-item>
+            <el-form-item label="Y坐标(px)">
+              <el-input-number
+                :model-value="anchor.y"
+                :min="-4000"
+                :max="8000"
+                :step="10"
+                @update:model-value="(value: number | undefined) => setMapAnchorPosition(index, 'y', value)"
+              />
+            </el-form-item>
+            <el-form-item label="锚点颜色">
+              <div class="table-color-field">
+                <el-color-picker
+                  :model-value="anchor.color || ''"
+                  @update:model-value="(value: string | null) => setMapAnchorText(index, 'color', toText(value))"
+                />
+                <el-button link size="small" @click="setMapAnchorText(index, 'color', '')">
+                  清除
+                </el-button>
+                <span class="table-color-hint">留空沿用组件默认</span>
+              </div>
+            </el-form-item>
+            <el-form-item label="显示名称">
+              <el-switch
+                :model-value="anchor.showLabel"
+                @update:model-value="(value: boolean | string | number) => setMapAnchorShowLabel(index, value)"
+              />
+            </el-form-item>
+            <el-form-item label="锚点直径">
+              <el-input-number
+                :model-value="anchor.size"
+                :min="4"
+                :max="48"
+                placeholder="沿用组件默认"
+                @update:model-value="(value: number | undefined) => setMapAnchorSize(index, value)"
+              />
+            </el-form-item>
+          </div>
+          <el-button
+            class="add-button"
+            @click="addMapAnchor"
+          >
+            添加锚点
+          </el-button>
+
+          <div class="table-sub-title">
+            卡片列表（{{ mapRelationGraphProps.cards.length }}）
+          </div>
+          <div
+            v-for="(card, index) in mapRelationGraphProps.cards"
+            :key="card.id"
+            class="list-item"
+          >
+            <div class="list-item-header">
+              <span class="list-item-title">卡片 {{ index + 1 }}</span>
+              <el-button
+                type="danger"
+                link
+                @click="removeMapCard(index)"
+              >
+                删除
+              </el-button>
+            </div>
+            <el-form-item label="X坐标(px)">
+              <el-input-number
+                :model-value="card.x"
+                :min="-4000"
+                :max="8000"
+                :step="10"
+                @update:model-value="(value: number | undefined) => setMapCardNumber(index, 'x', value)"
+              />
+            </el-form-item>
+            <el-form-item label="Y坐标(px)">
+              <el-input-number
+                :model-value="card.y"
+                :min="-4000"
+                :max="8000"
+                :step="10"
+                @update:model-value="(value: number | undefined) => setMapCardNumber(index, 'y', value)"
+              />
+            </el-form-item>
+            <el-form-item label="卡片宽度">
+              <el-input-number
+                :model-value="card.width"
+                :min="40"
+                :max="800"
+                :step="10"
+                @update:model-value="(value: number | undefined) => setMapCardNumber(index, 'width', value)"
+              />
+            </el-form-item>
+            <el-form-item label="背景色">
+              <el-color-picker
+                :model-value="card.backgroundColor"
+                @update:model-value="(value: string | null) => setMapCardColor(index, 'backgroundColor', toText(value) || '#ffffff')"
+              />
+            </el-form-item>
+            <el-form-item label="边框色">
+              <el-color-picker
+                :model-value="card.borderColor"
+                @update:model-value="(value: string | null) => setMapCardColor(index, 'borderColor', toText(value) || '#e4e7ed')"
+              />
+            </el-form-item>
+            <el-form-item label="边框宽度">
+              <el-input-number
+                :model-value="card.borderWidth"
+                :min="0"
+                :max="12"
+                @update:model-value="(value: number | undefined) => setMapCardNumber(index, 'borderWidth', value)"
+              />
+            </el-form-item>
+            <el-form-item label="圆角">
+              <el-input-number
+                :model-value="card.borderRadius"
+                :min="0"
+                :max="100"
+                @update:model-value="(value: number | undefined) => setMapCardNumber(index, 'borderRadius', value)"
+              />
+            </el-form-item>
+            <el-form-item label="内边距">
+              <el-input-number
+                :model-value="card.padding"
+                :min="0"
+                :max="48"
+                @update:model-value="(value: number | undefined) => setMapCardNumber(index, 'padding', value)"
+              />
+            </el-form-item>
+
+            <div class="node-style-subgroup">卡片图片</div>
+            <template v-if="card.image">
+              <el-form-item label="图片地址">
+                <MediaUrlPicker
+                  :model-value="card.image?.url ?? ''"
+                  placeholder="图片网络 URL 或本地图片"
+                  @update:model-value="(value: string) => setMapCardImageUrl(index, value)"
+                />
+              </el-form-item>
+              <el-form-item label="图片宽度">
+                <el-input-number
+                  :model-value="card.image?.width ?? 120"
+                  :min="1"
+                  :max="2000"
+                  :step="10"
+                  @update:model-value="(value: number | undefined) => setMapCardImageNumber(index, 'width', value)"
+                />
+              </el-form-item>
+              <el-form-item label="图片高度">
+                <el-input-number
+                  :model-value="card.image?.height ?? 80"
+                  :min="1"
+                  :max="2000"
+                  :step="10"
+                  @update:model-value="(value: number | undefined) => setMapCardImageNumber(index, 'height', value)"
+                />
+              </el-form-item>
+              <el-form-item label="图片圆角">
+                <el-input-number
+                  :model-value="card.image?.borderRadius ?? 0"
+                  :min="0"
+                  :max="200"
+                  @update:model-value="(value: number | undefined) => setMapCardImageNumber(index, 'borderRadius', value)"
+                />
+              </el-form-item>
+              <el-form-item label="图片位置">
+                <el-radio-group
+                  :model-value="card.image?.position ?? 'top'"
+                  @update:model-value="(value: string | number | boolean | undefined) => setMapCardImagePosition(index, String(value))"
+                >
+                  <el-radio value="top">上</el-radio>
+                  <el-radio value="left">左</el-radio>
+                  <el-radio value="right">右</el-radio>
+                </el-radio-group>
+              </el-form-item>
+              <el-form-item label="填充方式">
+                <el-radio-group
+                  :model-value="card.image?.fit ?? 'cover'"
+                  @update:model-value="(value: string | number | boolean | undefined) => setMapCardImageFit(index, String(value))"
+                >
+                  <el-radio value="cover">覆盖裁切</el-radio>
+                  <el-radio value="contain">完整显示</el-radio>
+                </el-radio-group>
+              </el-form-item>
+              <el-button
+                class="add-button"
+                @click="removeMapCardImage(index)"
+              >
+                移除图片
+              </el-button>
+            </template>
+            <el-button
+              v-else
+              class="add-button"
+              @click="addMapCardImage(index)"
+            >
+              添加图片
+            </el-button>
+
+            <div class="node-style-subgroup">文本段（{{ card.blocks.length }}）</div>
+            <div
+              v-for="(block, blockIndex) in card.blocks"
+              :key="block.id"
+              class="list-item"
+            >
+              <div class="list-item-header">
+                <span class="list-item-title">文本段 {{ blockIndex + 1 }}</span>
+                <div class="list-item-actions">
+                  <el-button
+                    link
+                    :disabled="blockIndex === 0"
+                    @click="moveMapCardBlock(index, blockIndex, -1)"
+                  >
+                    上移
+                  </el-button>
+                  <el-button
+                    link
+                    :disabled="blockIndex === card.blocks.length - 1"
+                    @click="moveMapCardBlock(index, blockIndex, 1)"
+                  >
+                    下移
+                  </el-button>
+                  <el-button
+                    type="danger"
+                    link
+                    @click="removeMapCardBlock(index, blockIndex)"
+                  >
+                    删除
+                  </el-button>
+                </div>
+              </div>
+              <el-form-item label="文本内容">
+                <el-input
+                  type="textarea"
+                  :rows="2"
+                  :model-value="block.text"
+                  @update:model-value="(value: string) => setMapCardBlockText(index, blockIndex, 'text', value)"
+                />
+              </el-form-item>
+              <el-form-item label="字体">
+                <el-select
+                  :model-value="block.fontFamily"
+                  @update:model-value="(value: string) => setMapCardBlockFontFamily(index, blockIndex, value)"
+                >
+                  <el-option
+                    v-for="font in MAP_FONT_FAMILY_OPTIONS"
+                    :key="font.value"
+                    :label="font.label"
+                    :value="font.value"
+                  />
+                </el-select>
+              </el-form-item>
+              <el-form-item label="字号">
+                <el-input-number
+                  :model-value="block.fontSize"
+                  :min="8"
+                  :max="96"
+                  @update:model-value="(value: number | undefined) => setMapCardBlockNumber(index, blockIndex, 'fontSize', value)"
+                />
+              </el-form-item>
+              <el-form-item label="文字颜色">
+                <el-color-picker
+                  :model-value="block.color"
+                  @update:model-value="(value: string | null) => setMapCardBlockText(index, blockIndex, 'color', toText(value) || '#303133')"
+                />
+              </el-form-item>
+              <el-form-item label="加粗">
+                <el-switch
+                  :model-value="block.bold"
+                  @update:model-value="(value: boolean | string | number) => setMapCardBlockFlag(index, blockIndex, 'bold', value)"
+                />
+              </el-form-item>
+              <el-form-item label="斜体">
+                <el-switch
+                  :model-value="block.italic"
+                  @update:model-value="(value: boolean | string | number) => setMapCardBlockFlag(index, blockIndex, 'italic', value)"
+                />
+              </el-form-item>
+              <el-form-item label="下划线">
+                <el-switch
+                  :model-value="block.underline"
+                  @update:model-value="(value: boolean | string | number) => setMapCardBlockFlag(index, blockIndex, 'underline', value)"
+                />
+              </el-form-item>
+              <el-form-item label="对齐方式">
+                <el-radio-group
+                  :model-value="block.align"
+                  @update:model-value="(value: string | number | boolean | undefined) => setMapCardBlockAlign(index, blockIndex, String(value))"
+                >
+                  <el-radio value="left">左</el-radio>
+                  <el-radio value="center">中</el-radio>
+                  <el-radio value="right">右</el-radio>
+                </el-radio-group>
+              </el-form-item>
+              <el-form-item label="行高">
+                <el-input-number
+                  :model-value="block.lineHeight"
+                  :min="1"
+                  :max="3"
+                  :step="0.1"
+                  :precision="1"
+                  @update:model-value="(value: number | undefined) => setMapCardBlockNumber(index, blockIndex, 'lineHeight', value)"
+                />
+              </el-form-item>
+            </div>
+            <el-button
+              class="add-button"
+              @click="addMapCardBlock(index)"
+            >
+              添加文本段
+            </el-button>
+          </div>
+          <el-button
+            class="add-button"
+            @click="addMapCard"
+          >
+            添加卡片
+          </el-button>
+
+          <div class="table-sub-title">
+            连线列表（{{ mapRelationGraphProps.lines.length }}）
+          </div>
+          <div
+            v-for="(line, index) in mapRelationGraphProps.lines"
+            :key="line.id"
+            class="list-item"
+          >
+            <div class="list-item-header">
+              <span class="list-item-title">连线 {{ index + 1 }}</span>
+              <el-button
+                type="danger"
+                link
+                @click="removeMapLine(index)"
+              >
+                删除
+              </el-button>
+            </div>
+            <el-form-item label="起点锚点">
+              <el-select
+                :model-value="line.anchorId"
+                placeholder="请选择锚点"
+                @update:model-value="(value: string) => setMapLineText(index, 'anchorId', value)"
+              >
+                <el-option
+                  v-for="anchor in mapAnchorOptions"
+                  :key="anchor.id"
+                  :label="anchor.label"
+                  :value="anchor.id"
+                />
+              </el-select>
+            </el-form-item>
+            <el-form-item label="终点卡片">
+              <el-select
+                :model-value="line.cardId"
+                placeholder="请选择卡片"
+                @update:model-value="(value: string) => setMapLineText(index, 'cardId', value)"
+              >
+                <el-option
+                  v-for="card in mapCardOptions"
+                  :key="card.id"
+                  :label="card.label"
+                  :value="card.id"
+                />
+              </el-select>
+            </el-form-item>
+            <el-form-item label="连线标签">
+              <el-input
+                :model-value="line.label"
+                @update:model-value="(value: string) => setMapLineText(index, 'label', value)"
+              />
+            </el-form-item>
+            <el-form-item label="连线颜色">
+              <div class="table-color-field">
+                <el-color-picker
+                  :model-value="line.color || ''"
+                  @update:model-value="(value: string | null) => setMapLineText(index, 'color', toText(value))"
+                />
+                <el-button link size="small" @click="setMapLineText(index, 'color', '')">
+                  清除
+                </el-button>
+                <span class="table-color-hint">留空沿用组件默认</span>
+              </div>
+            </el-form-item>
+            <el-form-item label="连线粗细">
+              <el-input-number
+                :model-value="line.width"
+                :min="1"
+                :max="20"
+                placeholder="沿用组件默认"
+                @update:model-value="(value: number | undefined) => setMapLineWidth(index, value)"
+              />
+            </el-form-item>
+            <el-form-item label="连线形状">
+              <el-select
+                :model-value="line.shape ?? ''"
+                @update:model-value="(value: string) => setMapLineShapeOverride(index, value)"
+              >
+                <el-option label="沿用组件默认" value="" />
+                <el-option label="直线" value="straight" />
+                <el-option label="曲线" value="curve" />
+                <el-option label="折线" value="orthogonal" />
+              </el-select>
+            </el-form-item>
+            <el-form-item label="虚线">
+              <el-select
+                :model-value="mapLineFlagValue(line.dashed)"
+                @update:model-value="(value: string) => setMapLineFlag(index, 'dashed', value)"
+              >
+                <el-option label="沿用组件默认" value="" />
+                <el-option label="开启" value="true" />
+                <el-option label="关闭" value="false" />
+              </el-select>
+            </el-form-item>
+            <el-form-item label="起始箭头">
+              <el-select
+                :model-value="mapLineFlagValue(line.startArrow)"
+                @update:model-value="(value: string) => setMapLineFlag(index, 'startArrow', value)"
+              >
+                <el-option label="沿用组件默认" value="" />
+                <el-option label="开启" value="true" />
+                <el-option label="关闭" value="false" />
+              </el-select>
+            </el-form-item>
+            <el-form-item label="结束箭头">
+              <el-select
+                :model-value="mapLineFlagValue(line.endArrow)"
+                @update:model-value="(value: string) => setMapLineFlag(index, 'endArrow', value)"
+              >
+                <el-option label="沿用组件默认" value="" />
+                <el-option label="开启" value="true" />
+                <el-option label="关闭" value="false" />
+              </el-select>
+            </el-form-item>
+          </div>
+          <el-button
+            class="add-button"
+            :disabled="!canAddMapLine"
+            @click="addMapLine"
+          >
+            添加连线
+          </el-button>
+          <div v-if="!canAddMapLine" class="flow-nested-hint">
+            请先添加至少一个区域锚点与一张卡片，再新增连线
+          </div>
         </el-collapse-item>
       </el-collapse>
     </el-form>

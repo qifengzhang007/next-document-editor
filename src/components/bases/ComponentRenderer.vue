@@ -22,6 +22,7 @@ import type {
   FamilyTreeProps,
   HandDrawnRelationGraphProps,
   HorizontalHierarchyProps,
+  MapRelationGraphProps,
   MindMapProps,
   NoteListProps,
   ProfileGroupGraphProps,
@@ -73,6 +74,7 @@ import FamilyTree from '../relations/FamilyTree.vue';
 import ProfileGroupGraph from '../relations/ProfileGroupGraph.vue';
 import MindMap from '../relations/MindMap.vue';
 import EventOpinionGraph from '../relations/EventOpinionGraph.vue';
+import MapRelationGraph from '../relations/MapRelationGraph.vue';
 import EventStreamComponent from './EventStreamComponent.vue';
 import ComparisonBoardComponent from './ComparisonBoardComponent.vue';
 import SocialPostCardComponent from './SocialPostCardComponent.vue';
@@ -168,6 +170,7 @@ const handDrawnRelationGraphProps = computed(() => props.component as HandDrawnR
 const familyTreeProps = computed(() => props.component as FamilyTreeProps);
 const profileGroupGraphProps = computed(() => props.component as ProfileGroupGraphProps);
 const mindMapProps = computed(() => props.component as MindMapProps);
+const mapRelationGraphProps = computed(() => props.component as MapRelationGraphProps);
 const eventStreamProps = computed(() => props.component as EventStreamProps);
 const comparisonBoardProps = computed(() => props.component as ComparisonBoardProps);
 const socialPostCardProps = computed(() => props.component as SocialPostCardProps);
@@ -939,6 +942,12 @@ async function handleDelete(): Promise<void> {
       v-else-if="componentType === ComponentType.EventOpinionGraph"
       :component="eventOpinionGraphProps"
       :readonly="readonly"
+    />
+    <MapRelationGraph
+      v-else-if="componentType === ComponentType.MapRelationGraph"
+      :component="mapRelationGraphProps"
+      :readonly="readonly"
+      @update="forwardUpdate"
     />
 
     <!-- 关系图只读态大图入口与弹窗 -->

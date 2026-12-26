@@ -1041,6 +1041,70 @@ function openExportDialog(): void {
   exportDialogVisible.value = true;
 }
 
+/**
+ * 导出前修正 relation-graph 的连线 SVG：
+ * 库把连线画在 10×10 的 svg 盒之外（overflow: visible），html2canvas 会按元素盒裁剪，
+ * 且序列化 SVG 时丢失外部 CSS（描边颜色来自 CSS 变量），导致导出长图缺连线。
+ * 这里把 svg 盒扩展到内容包围盒并把计算后的描边/填充内联为呈现属性。
+ */
+function normalizeRelationGraphLineSvgs(clonedDoc: Document): void {
+  const view = clonedDoc.defaultView;
+  if (!view) return;
+  const paintAttrs = [
+    'stroke',
+    'stroke-width',
+    'stroke-dasharray',
+    'stroke-dashoffset',
+    'stroke-linecap',
+    'stroke-linejoin',
+    'stroke-opacity',
+    'fill',
+    'fill-opacity',
+    'opacity',
+  ];
+  const textAttrs = ['font-size', 'font-family', 'font-weight', 'text-anchor'];
+  clonedDoc
+    .querySelectorAll<SVGSVGElement>('#image-export-stage svg.rg-lines-svg')
+    .forEach((svg) => {
+      let bbox: { x: number; y: number; width: number; height: number } | null = null;
+      try {
+        bbox = svg.getBBox();
+      } catch {
+        bbox = null;
+      }
+      if (!bbox || (bbox.width <= 0 && bbox.height <= 0)) return;
+      const pad = 12;
+      const minX = Math.min(0, bbox.x) - pad;
+      const minY = Math.min(0, bbox.y) - pad;
+      const width = bbox.x + bbox.width - minX + pad;
+      const height = bbox.y + bbox.height - minY + pad;
+      svg.setAttribute('viewBox', `${minX} ${minY} ${width} ${height}`);
+      svg.setAttribute('width', String(width));
+      svg.setAttribute('height', String(height));
+      svg.style.position = 'absolute';
+      svg.style.left = `${minX}px`;
+      svg.style.top = `${minY}px`;
+      svg.style.width = `${width}px`;
+      svg.style.height = `${height}px`;
+      svg.style.overflow = 'visible';
+      svg
+        .querySelectorAll<SVGElement>('path, line, polyline, polygon, circle, ellipse, rect, text')
+        .forEach((shape) => {
+          const style = view.getComputedStyle(shape);
+          for (const attr of paintAttrs) {
+            const value = style.getPropertyValue(attr);
+            if (value) shape.setAttribute(attr, value.trim());
+          }
+          if (shape.tagName.toLowerCase() === 'text') {
+            for (const attr of textAttrs) {
+              const value = style.getPropertyValue(attr);
+              if (value) shape.setAttribute(attr, value.trim());
+            }
+          }
+        });
+    });
+}
+
 async function handleExportImage(): Promise<void> {
   if (!article.value || isExporting.value) return;
   isExporting.value = true;
@@ -1165,6 +1229,7 @@ async function handleExportImage(): Promise<void> {
         clonedDoc.querySelectorAll('.image-export-stage .cite-flash-highlight').forEach((el) => {
           el.classList.remove('cite-flash-highlight');
         });
+        normalizeRelationGraphLineSvgs(clonedDoc);
       },
     });
 
