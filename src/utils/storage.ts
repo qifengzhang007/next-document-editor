@@ -4,6 +4,7 @@ import dreameJdPreset from '../data/presetArticles/dreameJdArticle.json';
 import yuHaoProfilePreset from '../data/presetArticles/yuHaoDreameArticle.json';
 import ascend950DtComparePreset from '../data/presetArticles/ascend950DtCompareArticle.json';
 import visibleWealthPreset from '../data/presetArticles/visibleWealthAiEraArticle.json';
+import aiOrigin2026Preset from '../data/presetArticles/aiOrigin2026Article.json';
 import { normalizeArticle } from './articleValidation';
 
 /** localStorage 存储键 */
@@ -16,6 +17,7 @@ const BUILTIN_PRESET_ARTICLES: unknown[] = [
   yuHaoProfilePreset,
   ascend950DtComparePreset,
   visibleWealthPreset,
+  aiOrigin2026Preset,
 ];
 
 /** localStorage 配额超限错误（供编辑器/导入/状态流转统一识别并提供导出备份） */

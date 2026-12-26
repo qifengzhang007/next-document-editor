@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#060A17"/>
+      <stop offset="0.52" stop-color="#0C1630"/>
+      <stop offset="1" stop-color="#172349"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFE7C2"/>
+      <stop offset="0.28" stop-color="#FFB35C"/>
+      <stop offset="0.62" stop-color="#F26B2E"/>
+      <stop offset="1" stop-color="#C63D19" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="haze" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#F26B2E" stop-opacity="0.34"/>
+      <stop offset="0.58" stop-color="#F26B2E" stop-opacity="0.1"/>
+      <stop offset="1" stop-color="#F26B2E" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="mint" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#38BFAE" stop-opacity="0.20"/>
+      <stop offset="1" stop-color="#38BFAE" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.1" fill="#DCE7FF" fill-opacity="0.16"/>
+    </pattern>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="9" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="2.5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="640" fill="url(#bg)"/>
+  <rect width="1200" height="640" fill="url(#dots)"/>
+  <rect width="1200" height="640" fill="url(#mint)" transform="translate(420 340) scale(1.2)"/>
+  <ellipse cx="985" cy="282" rx="430" ry="380" fill="url(#haze)"/>
+
+  <!-- horizon and orbit lines -->
+  <g fill="none" stroke="#B8C8EA" stroke-opacity="0.14">
+    <path d="M0 548 C260 508 470 512 700 462 C860 426 1010 366 1200 286"/>
+    <path d="M0 574 C280 536 500 534 724 486 C890 450 1030 398 1200 332"/>
+    <path d="M624 0 C716 142 848 232 1028 292 C1092 314 1150 328 1200 336" stroke-opacity="0.09"/>
+  </g>
+
+  <!-- constellation path from 2017 to 2026 -->
+  <g fill="none" stroke-linecap="round">
+    <path d="M650 468 C724 438 772 426 824 402 C900 368 940 330 988 282" stroke="#FFB25B" stroke-opacity="0.26" stroke-width="2" stroke-dasharray="2 10"/>
+    <path d="M650 468 C724 438 772 426 824 402 C900 368 940 330 988 282" stroke="#FFD49B" stroke-opacity="0.78" stroke-width="2.4" filter="url(#soft)"/>
+  </g>
+  <g>
+    <circle cx="650" cy="468" r="12" fill="#F26B2E" fill-opacity="0.18"/>
+    <circle cx="650" cy="468" r="5.5" fill="#FFD49B" filter="url(#glow)"/>
+    <circle cx="824" cy="402" r="15" fill="#F26B2E" fill-opacity="0.16"/>
+    <circle cx="824" cy="402" r="6" fill="#FFD49B" filter="url(#glow)"/>
+    <circle cx="932" cy="336" r="18" fill="#F26B2E" fill-opacity="0.16"/>
+    <circle cx="932" cy="336" r="6.5" fill="#FFD49B" filter="url(#glow)"/>
+  </g>
+
+  <!-- the 2026 sun / loop -->
+  <g transform="translate(990 278)">
+    <ellipse rx="198" ry="70" fill="none" stroke="#FFD49B" stroke-opacity="0.38" stroke-width="2" transform="rotate(-27)"/>
+    <ellipse rx="158" ry="114" fill="none" stroke="#8FE3D6" stroke-opacity="0.30" stroke-width="1.6" transform="rotate(34)"/>
+    <path d="M-170 105 A198 78 -27 1 1 170 -105" fill="none" stroke="#FFB25B" stroke-opacity="0.55" stroke-width="2.4" stroke-linecap="round"/>
+    <circle cx="-170" cy="105" r="5" fill="#FFB25B"/>
+    <circle cx="170" cy="-105" r="5" fill="#FFB25B"/>
+    <circle r="176" fill="url(#sun)" opacity="0.9"/>
+    <circle r="96" fill="none" stroke="#FFF1D8" stroke-opacity="0.26" stroke-width="1.5"/>
+    <circle r="128" fill="none" stroke="#FFF1D8" stroke-opacity="0.16" stroke-width="1.2" stroke-dasharray="3 9"/>
+    <circle r="58" fill="#FFF3DE" opacity="0.95" filter="url(#glow)"/>
+    <circle r="58" fill="none" stroke="#FFFFFF" stroke-opacity="0.65" stroke-width="1.4"/>
+    <path d="M-42 2 C-16 -30 16 34 42 2" fill="none" stroke="#B93B17" stroke-opacity="0.62" stroke-width="4" stroke-linecap="round"/>
+  </g>
+
+  <!-- floating math fragments -->
+  <g font-family="Georgia, 'Times New Roman', serif" fill="#DCE7FF">
+    <text x="772" y="142" font-size="25" font-style="italic" opacity="0.38">ζ(s) = 0</text>
+    <text x="1014" y="512" font-size="24" font-style="italic" opacity="0.34">Re(s) = 1/2</text>
+    <text x="1040" y="88" font-size="24" opacity="0.24">Σ</text>
+    <text x="720" y="566" font-size="21" opacity="0.28">∞</text>
+    <text x="1128" y="226" font-size="20" font-style="italic" opacity="0.25">∫</text>
+  </g>
+
+  <!-- small stars -->
+  <g fill="#E8F0FF">
+    <circle cx="728" cy="90" r="1.7" opacity="0.55"/>
+    <circle cx="850" cy="74" r="1.2" opacity="0.38"/>
+    <circle cx="1128" cy="142" r="1.8" opacity="0.5"/>
+    <circle cx="1162" cy="420" r="1.4" opacity="0.36"/>
+    <circle cx="690" cy="334" r="1.2" opacity="0.34"/>
+    <circle cx="782" cy="590" r="1.6" opacity="0.4"/>
+    <circle cx="1148" cy="574" r="1.3" opacity="0.4"/>
+    <circle cx="462" cy="590" r="1.2" opacity="0.26"/>
+    <circle cx="118" cy="390" r="1.2" opacity="0.24"/>
+  </g>
+
+  <!-- left lower accent rules -->
+  <g>
+    <line x1="42" y1="592" x2="182" y2="592" stroke="#F26B2E" stroke-width="3" stroke-linecap="round" opacity="0.88"/>
+    <line x1="196" y1="592" x2="242" y2="592" stroke="#8FE3D6" stroke-width="3" stroke-linecap="round" opacity="0.65"/>
+    <line x1="256" y1="592" x2="276" y2="592" stroke="#DCE7FF" stroke-width="3" stroke-linecap="round" opacity="0.34"/>
+  </g>
+</svg>

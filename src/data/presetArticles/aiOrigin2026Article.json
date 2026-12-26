@@ -1,0 +1,3120 @@
+{
+  "id": "ai-origin-2026-20261226",
+  "title": "Ai 的来时路之Ai元年2026",
+  "creator": "NextDocCreator · AI 创作",
+  "createdAt": "2026-12-26T09:00:00+08:00",
+  "updatedAt": "2026-12-26T16:00:00+08:00",
+  "schemaVersion": 2,
+  "status": "published",
+  "origin": "ai",
+  "reviewComment": "",
+  "submittedAt": "2026-12-26T09:05:00+08:00",
+  "reviewedAt": "2026-12-26T15:40:00+08:00",
+  "publishedAt": "2026-12-26T15:40:00+08:00",
+  "pageChrome": {
+    "showHeader": true,
+    "headerText": "Ai 的来时路之Ai元年2026",
+    "showFooter": true,
+    "showPageNumber": true
+  },
+  "pages": [
+    {
+      "id": "page_9d232e4ba786",
+      "title": "卷首：2026，一年将尽",
+      "paperPreset": "custom",
+      "orientation": "portrait",
+      "containerConfig": {
+        "id": "container_0eff75b22c8e",
+        "type": "container",
+        "name": "页面容器",
+        "x": 0,
+        "y": 0,
+        "width": 1080,
+        "height": 0,
+        "zIndex": 1,
+        "margin": {
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "padding": {
+          "top": 70,
+          "right": 56,
+          "bottom": 70,
+          "left": 56
+        },
+        "borderColor": "#E3E7EE",
+        "borderWidth": 0,
+        "borderStyle": "solid",
+        "backgroundColor": "#F4F6FA",
+        "content": "",
+        "boxBorderRadius": 0,
+        "terminal": "pc",
+        "pcRatio": "custom",
+        "minWidth": 1080,
+        "minHeight": 1700,
+        "autoHeight": 0,
+        "backgroundImage": "",
+        "backgroundImageMode": "normal",
+        "layoutMode": "flow",
+        "flowDirection": "vertical",
+        "flowGap": 24,
+        "flowStackOnNarrow": true,
+        "theme": {
+          "ink": "#0F172A",
+          "paper": "#F4F6FA",
+          "accent": "#D9480F",
+          "muted": "#64748B",
+          "line": "#DDE3EC",
+          "success": "#0E8A6D",
+          "warning": "#B45309",
+          "danger": "#B42318"
+        }
+      },
+      "components": [
+        {
+          "id": "container_0eff75b22c8e",
+          "type": "container",
+          "name": "页面容器",
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 0,
+          "zIndex": 1,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 70,
+            "right": 56,
+            "bottom": 70,
+            "left": 56
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 0,
+          "borderStyle": "solid",
+          "backgroundColor": "#F4F6FA",
+          "content": "",
+          "boxBorderRadius": 0,
+          "terminal": "pc",
+          "pcRatio": "custom",
+          "minWidth": 1080,
+          "minHeight": 1700,
+          "autoHeight": 0,
+          "backgroundImage": "",
+          "backgroundImageMode": "normal",
+          "layoutMode": "flow",
+          "flowDirection": "vertical",
+          "flowGap": 24,
+          "flowStackOnNarrow": true,
+          "theme": {
+            "ink": "#0F172A",
+            "paper": "#F4F6FA",
+            "accent": "#D9480F",
+            "muted": "#64748B",
+            "line": "#DDE3EC",
+            "success": "#0E8A6D",
+            "warning": "#B45309",
+            "danger": "#B42318"
+          }
+        },
+        {
+          "id": "cover_0e633eddd13a",
+          "type": "cover",
+          "name": "封面头图",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 420,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 38,
+            "right": 42,
+            "bottom": 38,
+            "left": 42
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 0,
+          "borderStyle": "solid",
+          "backgroundColor": "transparent",
+          "content": "",
+          "parentId": "container_0eff75b22c8e",
+          "flowPlacement": "flow",
+          "boxBorderRadius": 20,
+          "eyebrow": "AI 来时路 · 2017—2026",
+          "title": "Ai 的来时路之Ai元年2026",
+          "subtitle": "从 Transformer 的一次前向，到 loop-transform 的反复推演；从“人工智障”与幻觉，到黎曼猜想和 100+ 数学猜想。站在 2026 年尾巴上，回望 AI 如何一路走来，也望向 2027 年每一个人的位置。",
+          "meta": "NextDocCreator · AI 创作  |  写于 2026-12-26  |  2017—2025 公开资料可核验 · 2026 按年度主线叙述",
+          "backgroundImage": "/ai-epoch-cover.svg",
+          "variant": "image",
+          "overlayOpacity": 0.34,
+          "align": "left",
+          "accentColor": "#FFB25B"
+        },
+        {
+          "id": "callout_ffe1e07b12d5",
+          "type": "callout",
+          "name": "提示标注·阅读口径：哪些是数据，哪些是主线",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 1,
+          "borderStyle": "solid",
+          "backgroundColor": "#FFFFFF",
+          "content": "① 2017—2025：模型代际、用户规模、能力评测与推理成本均来自公开资料，正文以上标引用，文末附可点击信源。\n② 2026：loop-transform、黎曼猜想证明与 100+ 数学猜想，按本文设定的年度主线呈现，不追加模型参数、评测分数等未经提供的量化数据。\n③ 全文只回答三个问题：AI 从哪里来？2026 为什么被称为元年？2027 年，人应该站在哪里？",
+          "parentId": "container_0eff75b22c8e",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "variant": "info",
+          "title": "阅读口径：哪些是数据，哪些是主线",
+          "showIcon": true,
+          "accentColor": "#0F172A",
+          "boxBorderRadius": 10
+        },
+        {
+          "id": "statGrid_43cf0161fbfd",
+          "type": "statGrid",
+          "name": "数字看板·四个数字，看清这条路",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 0,
+          "borderStyle": "solid",
+          "backgroundColor": "transparent",
+          "content": "",
+          "parentId": "container_0eff75b22c8e",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "title": "四个数字，看清这条路",
+          "items": [
+            {
+              "id": "stat_1e9e037e7ae7",
+              "value": 9,
+              "unit": "年",
+              "prefix": "",
+              "label": "从 Transformer 到 2026",
+              "note": "2017-06-12 → 2026-12-26",
+              "trend": "",
+              "trendDirection": "flat",
+              "color": "#FFB25B"
+            },
+            {
+              "id": "stat_48c5eec73bc4",
+              "value": 3,
+              "unit": "个阶段",
+              "prefix": "",
+              "label": "架构三次跃迁",
+              "note": "第一代 → 推理模型 → loop-transform",
+              "trend": "",
+              "trendDirection": "flat",
+              "color": "#7EE0D2"
+            },
+            {
+              "id": "stat_135bc0d2f05e",
+              "value": "160+",
+              "unit": "年",
+              "prefix": "",
+              "label": "黎曼猜想悬而未决",
+              "note": "1859 年提出，至 2026 年",
+              "trend": "",
+              "trendDirection": "flat",
+              "color": "#FFD49B"
+            },
+            {
+              "id": "stat_6f8ed8cc0bb7",
+              "value": "100+",
+              "unit": "项",
+              "prefix": "",
+              "label": "2026 年后续被证明的数学猜想",
+              "note": "从孤例到方法",
+              "trend": "",
+              "trendDirection": "flat",
+              "color": "#FF8A6B"
+            }
+          ],
+          "columns": 4,
+          "variant": "dark",
+          "numberFont": "serif",
+          "decimals": null,
+          "thousandSeparator": true,
+          "accentColor": "",
+          "align": "left"
+        },
+        {
+          "id": "richText_14ae96b122e1",
+          "type": "richText",
+          "name": "卷首·一年将尽",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 0,
+          "borderStyle": "solid",
+          "backgroundColor": "transparent",
+          "content": "<p style=\"margin:0 0 17px;font-size:18px;line-height:1.85;color:#0F172A;font-weight:600;\">现在是 2026 年 12 月 26 日，这一年只剩最后几天。</p><p style=\"margin:0 0 14px;font-size:16px;line-height:1.9;color:#334155;\">九年前的 2017 年 6 月，八位研究者在一篇论文里提出了 Transformer。那时它还只是机器翻译领域的一次架构创新；九年后，它背后的技术谱系已经走到 loop-transform，走到了黎曼猜想，也走到了每一个普通人的日常。</p><p style=\"margin:0 0 14px;font-size:16px;line-height:1.9;color:#334155;\">回望这条路，AI 并不是一路“变强”这么简单。它先被嘲笑，再被惊叹；先学会说话，再学会思考；最后，在 2026 年的下半年，撞开了人类智力世界里最硬的那扇门。</p><p style=\"margin:0 0 14px;font-size:16px;line-height:1.9;color:#334155;\">这篇文档，想把这条路重新走一遍。</p>",
+          "parentId": "container_0eff75b22c8e",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "embeds": []
+        },
+        {
+          "id": "toc_1ec154451615",
+          "type": "toc",
+          "name": "目录",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 0,
+          "borderStyle": "solid",
+          "backgroundColor": "transparent",
+          "content": "",
+          "parentId": "container_0eff75b22c8e",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "title": "沿着这条路，走一遍 2017 → 2027",
+          "maxLevel": 2,
+          "showProgress": true,
+          "sticky": false,
+          "accentColor": ""
+        },
+        {
+          "id": "quoteCard_223e3230c770",
+          "type": "quoteCard",
+          "name": "引文卡片·opening-quote",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 0,
+          "borderStyle": "solid",
+          "backgroundColor": "transparent",
+          "content": "",
+          "parentId": "container_0eff75b22c8e",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "quote": "AI 用了九年，从一句答不好的话，走到了一道人类 160 多年没解出的题。2026，因此不只是 AI 的一年，更是人类必须重新定位自己的一年。",
+          "author": "本文题记",
+          "role": "写于 2026 年岁末",
+          "source": "",
+          "sourceUrl": "",
+          "avatar": "",
+          "theme": "dark",
+          "size": "md",
+          "accentColor": "",
+          "showAuthor": true,
+          "showSource": false,
+          "showQuoteMark": true
+        }
+      ]
+    },
+    {
+      "id": "page_d7dc903a69da",
+      "title": "第一代：会答题，却还不会想",
+      "paperPreset": "custom",
+      "orientation": "portrait",
+      "containerConfig": {
+        "id": "container_d130e64e14df",
+        "type": "container",
+        "name": "页面容器",
+        "x": 0,
+        "y": 0,
+        "width": 1080,
+        "height": 0,
+        "zIndex": 1,
+        "margin": {
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "padding": {
+          "top": 70,
+          "right": 56,
+          "bottom": 70,
+          "left": 56
+        },
+        "borderColor": "#E3E7EE",
+        "borderWidth": 0,
+        "borderStyle": "solid",
+        "backgroundColor": "#F4F6FA",
+        "content": "",
+        "boxBorderRadius": 0,
+        "terminal": "pc",
+        "pcRatio": "custom",
+        "minWidth": 1080,
+        "minHeight": 2200,
+        "autoHeight": 0,
+        "backgroundImage": "",
+        "backgroundImageMode": "normal",
+        "layoutMode": "flow",
+        "flowDirection": "vertical",
+        "flowGap": 24,
+        "flowStackOnNarrow": true,
+        "theme": {
+          "ink": "#0F172A",
+          "paper": "#F4F6FA",
+          "accent": "#D9480F",
+          "muted": "#64748B",
+          "line": "#DDE3EC",
+          "success": "#0E8A6D",
+          "warning": "#B45309",
+          "danger": "#B42318"
+        }
+      },
+      "components": [
+        {
+          "id": "container_d130e64e14df",
+          "type": "container",
+          "name": "页面容器",
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 0,
+          "zIndex": 1,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 70,
+            "right": 56,
+            "bottom": 70,
+            "left": 56
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 0,
+          "borderStyle": "solid",
+          "backgroundColor": "#F4F6FA",
+          "content": "",
+          "boxBorderRadius": 0,
+          "terminal": "pc",
+          "pcRatio": "custom",
+          "minWidth": 1080,
+          "minHeight": 2200,
+          "autoHeight": 0,
+          "backgroundImage": "",
+          "backgroundImageMode": "normal",
+          "layoutMode": "flow",
+          "flowDirection": "vertical",
+          "flowGap": 24,
+          "flowStackOnNarrow": true,
+          "theme": {
+            "ink": "#0F172A",
+            "paper": "#F4F6FA",
+            "accent": "#D9480F",
+            "muted": "#64748B",
+            "line": "#DDE3EC",
+            "success": "#0E8A6D",
+            "warning": "#B45309",
+            "danger": "#B42318"
+          }
+        },
+        {
+          "id": "sectionHeading_4575ab36b073",
+          "type": "sectionHeading",
+          "name": "章节标题·第一代大模型：会答题，却还不会想",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 0,
+          "borderStyle": "solid",
+          "backgroundColor": "transparent",
+          "content": "",
+          "parentId": "container_d130e64e14df",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "index": "01",
+          "title": "第一代大模型：会答题，却还不会想",
+          "englishLabel": "THE FIRST GENERATION · 2017—2022",
+          "intro": "Transformer 给了大模型一台全新的发动机。但第一代模型的推理方式，像只允许学生看一遍题、立刻交卷：答案流利，却不一定正确。",
+          "level": 2,
+          "anchorId": "sec-first-gen",
+          "divider": true,
+          "accentColor": ""
+        },
+        {
+          "id": "richText_50683f048ab1",
+          "type": "richText",
+          "name": "第一代·架构与单轮推理",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 0,
+          "borderStyle": "solid",
+          "backgroundColor": "transparent",
+          "content": "<p style=\"margin:0 0 17px;font-size:18px;line-height:1.85;color:#0F172A;font-weight:600;\">2017 年 6 月 12 日，论文《Attention Is All You Need》提出 Transformer：完全基于注意力机制，不再依赖循环和卷积。它在 WMT 2014 英德翻译任务上拿到 28.4 BLEU，比此前最好结果（含集成模型）高出 2 BLEU 以上，而训练只用了 8 块 GPU、3.5 天。<sup class=\"rich-text-cite\" data-cite-id=\"src_transformer\" contenteditable=\"false\">[1]</sup></p><p style=\"margin:0 0 14px;font-size:16px;line-height:1.9;color:#334155;\">真正的“大模型”从 2018 年开始沿着 decoder-only 路线长大：GPT-1 用 12 层、约 1.17 亿参数，先做无监督预训练，再针对任务微调<sup class=\"rich-text-cite\" data-cite-id=\"src_gpt1\" contenteditable=\"false\">[1]</sup>；GPT-2 放大到 15 亿参数、800 万网页<sup class=\"rich-text-cite\" data-cite-id=\"src_gpt2\" contenteditable=\"false\">[1]</sup>；GPT-3 放大到 1750 亿参数、96 层，第一次让人系统看到“只给几个例子、不改参数”的少样本学习<sup class=\"rich-text-cite\" data-cite-id=\"src_gpt3\" contenteditable=\"false\">[1]</sup>。</p><p style=\"margin:0 0 14px;font-size:16px;line-height:1.9;color:#334155;\">从 GPT-1 到 GPT-3，参数量涨了约 <strong style=\"color:#C2410C;\">1,500 倍</strong>。但无论参数多大，它们的基本动作没有变：给定上文，做一次前向计算，然后一个 token 一个 token 地往外写。用户问一句，模型答一句——<strong>只有一轮</strong>，没有回头检查，也没有“我再想想”。</p><p style=\"margin:0 0 14px;font-size:16px;line-height:1.9;color:#334155;\">于是，人们一边惊叹它的流利，一边叫它“人工智障”：它会一本正经地答错常识，会编出并不存在的论文与链接，会在多步问题里一步错、步步错。学术界后来给这种现象一个名字——<strong>幻觉（hallucination）</strong>：生成看似合理、却不符合事实或输入的内容<sup class=\"rich-text-cite\" data-cite-id=\"src_hallucination\" contenteditable=\"false\">[1]</sup>。</p>",
+          "parentId": "container_d130e64e14df",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "embeds": []
+        },
+        {
+          "id": "lineChart_dcba3af48112",
+          "type": "lineChart",
+          "name": "折线图·GPT 参数规模",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 330,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 14,
+            "right": 14,
+            "bottom": 14,
+            "left": 14
+          },
+          "borderColor": "#DDE3EC",
+          "borderWidth": 1,
+          "borderStyle": "solid",
+          "backgroundColor": "#FFFFFF",
+          "content": "",
+          "parentId": "container_d130e64e14df",
+          "flowPlacement": "flow",
+          "boxBorderRadius": 12,
+          "chartType": "line",
+          "title": "GPT 系列参数规模：两年约 1,500 倍（对数刻度）",
+          "subtitle": "参数单位：十亿。117M → 1.5B → 175B；增长的是规模，尚未改变“一次前向、一个回答”的基本形态。",
+          "sourceNote": "数据来源：OpenAI GPT-1 / GPT-2 官方发布与 GPT-3 论文（arXiv:2005.14165）。",
+          "sourceUrl": "https://arxiv.org/abs/2005.14165",
+          "categories": [
+            "GPT-1 · 2018",
+            "GPT-2 · 2019",
+            "GPT-3 · 2020"
+          ],
+          "yCategories": [],
+          "series": [
+            {
+              "id": "series_1ebe1c201f18",
+              "name": "GPT 系列参数量",
+              "data": [
+                0.117,
+                1.5,
+                175
+              ]
+            }
+          ],
+          "ohlc": [],
+          "unit": " 十亿参数（对数轴）",
+          "yAxisType": "log",
+          "showLegend": false,
+          "showLabel": true,
+          "showGrid": true,
+          "showTooltip": true,
+          "smooth": true,
+          "horizontal": false,
+          "stacked": false,
+          "donut": false,
+          "gaugeMin": 0,
+          "gaugeMax": 100,
+          "pictorialSymbol": "roundRect",
+          "pictorialSymbolSize": 18,
+          "treemapShowBreadcrumb": false,
+          "colorPalette": "#E85D2A,#0F172A",
+          "accentColor": ""
+        },
+        {
+          "id": "timeline_c0922c4db904",
+          "type": "timeline",
+          "name": "时间线·第一代 2017—2022",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 0,
+          "borderStyle": "solid",
+          "backgroundColor": "transparent",
+          "content": "",
+          "parentId": "container_d130e64e14df",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "nodes": [
+            {
+              "id": "tlNode_978bd0057dc1",
+              "time": "2017-06-12",
+              "sortTime": "2017-06-12",
+              "title": "Transformer 论文发表",
+              "description": "《Attention Is All You Need》提出完全基于注意力的新架构，8 块 GPU 训练 3.5 天，英德翻译 28.4 BLEU。",
+              "imageUrl": "",
+              "badge": "架构起点",
+              "badgeColor": "#0F172A",
+              "nodeColor": "#0F172A",
+              "status": "confirmed",
+              "detail": "论文由 Vaswani 等 8 位 Google 研究者完成。它去掉循环与卷积，让序列建模可以高度并行，成为此后 GPT、BERT 等模型的共同底座。",
+              "sourceId": "src_transformer",
+              "position": "right"
+            },
+            {
+              "id": "tlNode_c26bac6cb909",
+              "time": "2018-06-11",
+              "sortTime": "2018-06-11",
+              "title": "GPT-1：生成式预训练成立",
+              "description": "12 层、约 1.17 亿参数；无监督预训练 + 任务微调，在多项语言理解任务上刷新结果。",
+              "imageUrl": "",
+              "badge": "GPT 起点",
+              "badgeColor": "#0F172A",
+              "nodeColor": "#0F172A",
+              "status": "confirmed",
+              "detail": "GPT-1 证明了“先在海量文本上预训练，再少量微调”的路线有效；但此时每个下游任务仍需要微调。",
+              "sourceId": "src_gpt1",
+              "position": "right"
+            },
+            {
+              "id": "tlNode_b9e1ba67a2bf",
+              "time": "2019-02-14",
+              "sortTime": "2019-02-14",
+              "title": "GPT-2：15 亿参数，零样本多任务",
+              "description": "15 亿参数、800 万网页；不针对任务训练，也能做阅读、翻译、问答与摘要。",
+              "imageUrl": "",
+              "badge": "1.5B",
+              "badgeColor": "#0F172A",
+              "nodeColor": "#0F172A",
+              "status": "confirmed",
+              "detail": "GPT-2 把参数扩大 10 倍以上，并因潜在滥用风险采用分阶段发布：先开放 1.17 亿版本，再开放 3.45 亿版本，7.62 亿与 15 亿版本先向合作伙伴开放。",
+              "sourceId": "src_gpt2",
+              "position": "right"
+            },
+            {
+              "id": "tlNode_92703a91ea52",
+              "time": "2020-05-28",
+              "sortTime": "2020-05-28",
+              "title": "GPT-3：1750 亿参数，少样本学习",
+              "description": "96 层、1750 亿参数；不改参数，只靠提示里的几个例子就能完成新任务。",
+              "imageUrl": "",
+              "badge": "175B",
+              "badgeColor": "#0F172A",
+              "nodeColor": "#0F172A",
+              "status": "confirmed",
+              "detail": "GPT-3 把“提示词”变成新的交互接口，也把大模型的规模竞赛推到台前。但它的上下文长度只有 2,048 token，仍属于一次前向、逐 token 生成的范式。",
+              "sourceId": "src_gpt3",
+              "position": "right"
+            },
+            {
+              "id": "tlNode_4d8afbeb556e",
+              "time": "2022-11-30",
+              "sortTime": "2022-11-30",
+              "title": "ChatGPT 发布：第一代能力走向大众",
+              "description": "同一个 Transformer 家族，换上对话界面；发布约两个月后，月活估算突破 1 亿，也把“幻觉”带到了每个人面前。",
+              "imageUrl": "",
+              "badge": "走向大众",
+              "badgeColor": "#E85D2A",
+              "nodeColor": "#E85D2A",
+              "status": "confirmed",
+              "detail": "ChatGPT 是 InstructGPT 的对话化兄弟模型，以研究预览形式免费开放。它让大模型第一次成为全民产品，也让“答得快”与“答得对”之间的裂缝变得人尽皆知。",
+              "sourceId": "src_chatgpt",
+              "position": "right"
+            }
+          ],
+          "nodeShape": "diamond",
+          "nodeColor": "#E85D2A",
+          "nodeSize": 13,
+          "nodeGap": 18,
+          "lineColor": "#CBD5E1",
+          "lineWidth": 2,
+          "sortOrder": "asc",
+          "orientation": "vertical",
+          "alternate": false,
+          "cardMode": "card",
+          "cardBackgroundColor": "#FFFFFF",
+          "cardBorderColor": "#DDE3EC",
+          "cardBorderRadius": 12,
+          "cardPadding": 15,
+          "cardBorderWidth": 1,
+          "cardVariant": "card",
+          "timePosition": "content-top",
+          "lineStyle": "solid",
+          "continuousLine": true,
+          "showConnectorTick": true,
+          "connectorTickLength": 12,
+          "headerTitle": "第一代：从架构到产品（2017—2022）",
+          "headerSubtitle": "从一次架构创新，到 1750 亿参数的规模跃迁，再到对话产品走向大众。",
+          "showSortToggle": false,
+          "showStatusLabel": false,
+          "expandable": true,
+          "titleFontSize": 16,
+          "titleFontWeight": 700,
+          "descFontSize": 14
+        },
+        {
+          "id": "callout_dcd7238448ef",
+          "type": "callout",
+          "name": "提示标注·第一代的三道硬伤",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 1,
+          "borderStyle": "solid",
+          "backgroundColor": "#FFFFFF",
+          "content": "① 只有一轮：问一句、答一句，不会主动停下来检查。\n② 容易幻觉：流利不等于正确，越不知道，越可能编得完整。\n③ 不会积累：一次回答结束，推演过程也随之消失。\n\n它不是失败者。它把语言变成了可扩展的接口，只是这个接口，还不会持续地思考。",
+          "parentId": "container_d130e64e14df",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "variant": "warning",
+          "title": "第一代的三道硬伤",
+          "showIcon": true,
+          "accentColor": "#D9480F",
+          "boxBorderRadius": 10
+        }
+      ]
+    },
+    {
+      "id": "page_71336dcc9842",
+      "title": "出圈与拐点：从会说到会想",
+      "paperPreset": "custom",
+      "orientation": "portrait",
+      "containerConfig": {
+        "id": "container_ac52497f091d",
+        "type": "container",
+        "name": "页面容器",
+        "x": 0,
+        "y": 0,
+        "width": 1080,
+        "height": 0,
+        "zIndex": 1,
+        "margin": {
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "padding": {
+          "top": 70,
+          "right": 56,
+          "bottom": 70,
+          "left": 56
+        },
+        "borderColor": "#E3E7EE",
+        "borderWidth": 0,
+        "borderStyle": "solid",
+        "backgroundColor": "#F4F6FA",
+        "content": "",
+        "boxBorderRadius": 0,
+        "terminal": "pc",
+        "pcRatio": "custom",
+        "minWidth": 1080,
+        "minHeight": 1730,
+        "autoHeight": 0,
+        "backgroundImage": "",
+        "backgroundImageMode": "normal",
+        "layoutMode": "flow",
+        "flowDirection": "vertical",
+        "flowGap": 24,
+        "flowStackOnNarrow": true,
+        "theme": {
+          "ink": "#0F172A",
+          "paper": "#F4F6FA",
+          "accent": "#D9480F",
+          "muted": "#64748B",
+          "line": "#DDE3EC",
+          "success": "#0E8A6D",
+          "warning": "#B45309",
+          "danger": "#B42318"
+        }
+      },
+      "components": [
+        {
+          "id": "container_ac52497f091d",
+          "type": "container",
+          "name": "页面容器",
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 0,
+          "zIndex": 1,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 70,
+            "right": 56,
+            "bottom": 70,
+            "left": 56
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 0,
+          "borderStyle": "solid",
+          "backgroundColor": "#F4F6FA",
+          "content": "",
+          "boxBorderRadius": 0,
+          "terminal": "pc",
+          "pcRatio": "custom",
+          "minWidth": 1080,
+          "minHeight": 1730,
+          "autoHeight": 0,
+          "backgroundImage": "",
+          "backgroundImageMode": "normal",
+          "layoutMode": "flow",
+          "flowDirection": "vertical",
+          "flowGap": 24,
+          "flowStackOnNarrow": true,
+          "theme": {
+            "ink": "#0F172A",
+            "paper": "#F4F6FA",
+            "accent": "#D9480F",
+            "muted": "#64748B",
+            "line": "#DDE3EC",
+            "success": "#0E8A6D",
+            "warning": "#B45309",
+            "danger": "#B42318"
+          }
+        },
+        {
+          "id": "sectionHeading_19419e591680",
+          "type": "sectionHeading",
+          "name": "章节标题·出圈与拐点：从“会说”到“会想”",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 0,
+          "borderStyle": "solid",
+          "backgroundColor": "transparent",
+          "content": "",
+          "parentId": "container_ac52497f091d",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "index": "02",
+          "title": "出圈与拐点：从“会说”到“会想”",
+          "englishLabel": "SCALE & REASONING · 2022—2025",
+          "intro": "2022 年底，ChatGPT 把大模型变成全民应用；2024—2025 年，推理模型把“先想再答”变成新范式。AI 开始不只是生成文字，而是花更多计算去换取更可靠的答案。",
+          "level": 2,
+          "anchorId": "sec-reasoning",
+          "divider": true,
+          "accentColor": ""
+        },
+        {
+          "id": "statGrid_f98e2f684040",
+          "type": "statGrid",
+          "name": "数字看板·四个数字：AI 如何走进日常",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 0,
+          "borderStyle": "solid",
+          "backgroundColor": "transparent",
+          "content": "",
+          "parentId": "container_ac52497f091d",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "title": "四个数字：AI 如何走进日常",
+          "items": [
+            {
+              "id": "stat_ca9ad0e361d9",
+              "value": 1,
+              "unit": "亿月活",
+              "prefix": "",
+              "label": "ChatGPT 上线约 2 个月",
+              "note": "UBS 援引 Similarweb 估算（2023-01）",
+              "trend": "最快增长的消费应用",
+              "trendDirection": "up",
+              "color": "#E85D2A"
+            },
+            {
+              "id": "stat_974713fefa8c",
+              "value": 8,
+              "unit": "亿周活",
+              "prefix": "",
+              "label": "ChatGPT 周活跃用户（2025-10）",
+              "note": "OpenAI DevDay 披露，较 3 月底的 5 亿增加 3 亿",
+              "trend": "",
+              "trendDirection": "flat",
+              "color": "#0F172A"
+            },
+            {
+              "id": "stat_7aa72df0c161",
+              "value": "280+",
+              "unit": "倍",
+              "prefix": "",
+              "label": "同等能力的推理价格降幅",
+              "note": "GPT-3.5 水平：$20 → $0.07 / 百万 token",
+              "trend": "",
+              "trendDirection": "flat",
+              "color": "#0E8A6D"
+            },
+            {
+              "id": "stat_ed3a8301a53b",
+              "value": 6.02,
+              "unit": "亿人",
+              "prefix": "",
+              "label": "中国生成式 AI 用户（2025-12）",
+              "note": "同比增长 141.7%，普及率 42.8%",
+              "trend": "+141.7%",
+              "trendDirection": "up",
+              "color": "#2563EB"
+            }
+          ],
+          "columns": 4,
+          "variant": "card",
+          "numberFont": "serif",
+          "decimals": null,
+          "thousandSeparator": true,
+          "accentColor": "",
+          "align": "left"
+        },
+        {
+          "id": "richText_93da0f8186f8",
+          "type": "richText",
+          "name": "出圈与拐点·正文",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 0,
+          "borderStyle": "solid",
+          "backgroundColor": "transparent",
+          "content": "<p style=\"margin:0 0 17px;font-size:18px;line-height:1.85;color:#0F172A;font-weight:600;\">2022 年 11 月 30 日，OpenAI 以“研究预览”的形式发布 ChatGPT。它没有换一套底层魔法，最大的变化是把大模型放进了对话界面。结果，月活突破 1 亿只用了约两个月，成为当时增长最快的消费级应用。<sup class=\"rich-text-cite\" data-cite-id=\"src_chatgpt\" contenteditable=\"false\">[1]</sup><sup class=\"rich-text-cite\" data-cite-id=\"src_ubs\" contenteditable=\"false\">[1]</sup></p><p style=\"margin:0 0 14px;font-size:16px;line-height:1.9;color:#334155;\">2023 年 3 月，GPT-4 发布：MMLU 达到 86.4%，模拟统一律师考试约进入前 10%——而 GPT-3.5 约在后 10%。但它仍会犯错，只是错误开始从“常识”转向更复杂的事实与推理。<sup class=\"rich-text-cite\" data-cite-id=\"src_gpt4\" contenteditable=\"false\">[1]</sup></p><p style=\"margin:0 0 14px;font-size:16px;line-height:1.9;color:#334155;\">2024 年 9 月，o1 第一次系统地把“思维链”变成产品能力：回答之前，先生成很长的内部推理。2024 年 AIME 数学邀请赛，GPT-4o 平均只解出 <strong>12%</strong>，o1 单次采样达到 <strong>74%</strong>，64 次采样共识达到 <strong>83%</strong>。<sup class=\"rich-text-cite\" data-cite-id=\"src_o1\" contenteditable=\"false\">[1]</sup></p><p style=\"margin:0 0 14px;font-size:16px;line-height:1.9;color:#334155;\">2025 年，这条路线被迅速复制与开源：DeepSeek-R1 用强化学习激发推理，开放 671B 总参数、37B 激活参数的权重，论文随后登上《自然》封面<sup class=\"rich-text-cite\" data-cite-id=\"src_r1_nature\" contenteditable=\"false\">[1]</sup>；7 月，Gemini Deep Think 在国际数学奥林匹克（IMO）解出 5/6 题、拿到 35/42 分，达到金牌线<sup class=\"rich-text-cite\" data-cite-id=\"src_imo\" contenteditable=\"false\">[1]</sup>。</p><p style=\"margin:0 0 14px;font-size:16px;line-height:1.9;color:#334155;\">与此同时，普及继续向上、成本急速向下：到 2025 年 10 月，ChatGPT 周活跃用户达到 <strong>8 亿</strong><sup class=\"rich-text-cite\" data-cite-id=\"src_techcrunch\" contenteditable=\"false\">[1]</sup>；达到 GPT-3.5 水平的推理价格，从 2022 年 11 月的每百万 token 20 美元，降到 2024 年 10 月的 0.07 美元，降幅超过 <strong>280 倍</strong><sup class=\"rich-text-cite\" data-cite-id=\"src_ai_index\" contenteditable=\"false\">[1]</sup>；截至 2025 年 12 月，中国生成式人工智能用户规模达到 <strong>6.02 亿人</strong>，较上年底增长 141.7%，普及率 42.8%<sup class=\"rich-text-cite\" data-cite-id=\"src_cnnic\" contenteditable=\"false\">[1]</sup>。</p>",
+          "parentId": "container_ac52497f091d",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "embeds": []
+        },
+        {
+          "id": "barChart_e8bc87965ff0",
+          "type": "barChart",
+          "name": "柱状图·AIME 2024 对比",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 330,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 14,
+            "right": 14,
+            "bottom": 14,
+            "left": 14
+          },
+          "borderColor": "#DDE3EC",
+          "borderWidth": 1,
+          "borderStyle": "solid",
+          "backgroundColor": "#FFFFFF",
+          "content": "",
+          "parentId": "container_ac52497f091d",
+          "flowPlacement": "flow",
+          "boxBorderRadius": 12,
+          "chartType": "bar",
+          "title": "AIME 2024：从 12% 到 74%",
+          "subtitle": "同一场美国数学邀请赛，单次采样（pass@1）平均解出比例；o1 在 64 次采样共识下达到 83%。",
+          "sourceNote": "数据来源：OpenAI《Learning to reason with LLMs》，2024-09-12。AIME 2024 共 15 题，GPT-4o 平均 1.8 题、o1 单次平均 11.1 题。",
+          "sourceUrl": "https://openai.com/index/learning-to-reason-with-llms/",
+          "categories": [
+            "GPT-4o",
+            "OpenAI o1"
+          ],
+          "yCategories": [],
+          "series": [
+            {
+              "id": "series_85a18c6d6f3d",
+              "name": "AIME 2024 单次采样",
+              "data": [
+                12,
+                74
+              ]
+            }
+          ],
+          "ohlc": [],
+          "unit": "%",
+          "yAxisType": "value",
+          "showLegend": false,
+          "showLabel": true,
+          "showGrid": true,
+          "showTooltip": true,
+          "smooth": false,
+          "horizontal": false,
+          "stacked": false,
+          "donut": false,
+          "gaugeMin": 0,
+          "gaugeMax": 100,
+          "pictorialSymbol": "roundRect",
+          "pictorialSymbolSize": 18,
+          "treemapShowBreadcrumb": false,
+          "colorPalette": "#E85D2A,#0F172A",
+          "accentColor": ""
+        },
+        {
+          "id": "callout_075b997ce0ef",
+          "type": "callout",
+          "name": "提示标注·拐点的真正含义",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 1,
+          "borderStyle": "solid",
+          "backgroundColor": "#FFFFFF",
+          "content": "不是 AI 从此不犯错，而是“多花时间想”第一次成为可扩展的能力：推理模型用更长的思维链，把数学、代码和科学问题的成绩大幅推高。\n但这时，推理仍发生在一次模型调用内部——离 2026 年的 loop-transform，还差最后一层“循环”。",
+          "parentId": "container_ac52497f091d",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "variant": "tip",
+          "title": "拐点的真正含义",
+          "showIcon": true,
+          "accentColor": "#0E8A6D",
+          "boxBorderRadius": 10
+        }
+      ]
+    },
+    {
+      "id": "page_364b1a5b1a7a",
+      "title": "loop-transform：机器开始反复想",
+      "paperPreset": "custom",
+      "orientation": "portrait",
+      "containerConfig": {
+        "id": "container_32a7f1a4dfb5",
+        "type": "container",
+        "name": "页面容器",
+        "x": 0,
+        "y": 0,
+        "width": 1080,
+        "height": 0,
+        "zIndex": 1,
+        "margin": {
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "padding": {
+          "top": 70,
+          "right": 56,
+          "bottom": 70,
+          "left": 56
+        },
+        "borderColor": "#E3E7EE",
+        "borderWidth": 0,
+        "borderStyle": "solid",
+        "backgroundColor": "#F4F6FA",
+        "content": "",
+        "boxBorderRadius": 0,
+        "terminal": "pc",
+        "pcRatio": "custom",
+        "minWidth": 1080,
+        "minHeight": 1810,
+        "autoHeight": 0,
+        "backgroundImage": "",
+        "backgroundImageMode": "normal",
+        "layoutMode": "flow",
+        "flowDirection": "vertical",
+        "flowGap": 24,
+        "flowStackOnNarrow": true,
+        "theme": {
+          "ink": "#0F172A",
+          "paper": "#F4F6FA",
+          "accent": "#D9480F",
+          "muted": "#64748B",
+          "line": "#DDE3EC",
+          "success": "#0E8A6D",
+          "warning": "#B45309",
+          "danger": "#B42318"
+        }
+      },
+      "components": [
+        {
+          "id": "container_32a7f1a4dfb5",
+          "type": "container",
+          "name": "页面容器",
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 0,
+          "zIndex": 1,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 70,
+            "right": 56,
+            "bottom": 70,
+            "left": 56
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 0,
+          "borderStyle": "solid",
+          "backgroundColor": "#F4F6FA",
+          "content": "",
+          "boxBorderRadius": 0,
+          "terminal": "pc",
+          "pcRatio": "custom",
+          "minWidth": 1080,
+          "minHeight": 1810,
+          "autoHeight": 0,
+          "backgroundImage": "",
+          "backgroundImageMode": "normal",
+          "layoutMode": "flow",
+          "flowDirection": "vertical",
+          "flowGap": 24,
+          "flowStackOnNarrow": true,
+          "theme": {
+            "ink": "#0F172A",
+            "paper": "#F4F6FA",
+            "accent": "#D9480F",
+            "muted": "#64748B",
+            "line": "#DDE3EC",
+            "success": "#0E8A6D",
+            "warning": "#B45309",
+            "danger": "#B42318"
+          }
+        },
+        {
+          "id": "sectionHeading_49b4df72e7ee",
+          "type": "sectionHeading",
+          "name": "章节标题·loop-transform：把回答变成反复推演",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 0,
+          "borderStyle": "solid",
+          "backgroundColor": "transparent",
+          "content": "",
+          "parentId": "container_32a7f1a4dfb5",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "index": "03",
+          "title": "loop-transform：把回答变成反复推演",
+          "englishLabel": "THE LOOP · 2026",
+          "intro": "第一代模型像只允许看一遍题就交卷。2026 年面世的 loop-transform，让模型在同一组层上反复运行、每一轮都在上一轮的结果上继续推演与修正，直到答案收敛。",
+          "level": 2,
+          "anchorId": "sec-loop",
+          "divider": true,
+          "accentColor": ""
+        },
+        {
+          "id": "richText_10eff71ebe47",
+          "type": "richText",
+          "name": "loop-transform·正文",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 0,
+          "borderStyle": "solid",
+          "backgroundColor": "transparent",
+          "content": "<p style=\"margin:0 0 17px;font-size:18px;line-height:1.85;color:#0F172A;font-weight:600;\">2026 年，loop-transform 面世。按照本文的年度主线，它<strong>几乎解决了第一代大模型被人们发现的所有问题</strong>：不再是一轮问答就交卷，而是把一次前向变成多轮循环；不再把错误藏在流利的句子里，而是在循环中反复检查、反驳和修正。</p><p style=\"margin:0 0 14px;font-size:16px;line-height:1.9;color:#334155;\">可以用一个不涉及技术细节的比喻来理解：第一代像“脱口而出”，loop-transform 像“打草稿—检查—改写—再检查”。计算量不再只花在把模型做得更大，也花在让模型对同一个问题多想几遍。</p><p style=\"margin:0 0 14px;font-size:16px;line-height:1.9;color:#334155;\">效果很直接：回答更稳，复杂任务更能走到底，幻觉被大幅压低。人们第一次感到，模型不是在“猜下一个词”，而是在“把一件事想清楚”。</p>",
+          "parentId": "container_32a7f1a4dfb5",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "embeds": []
+        },
+        {
+          "id": "container_b1c6c3d58cff",
+          "type": "container",
+          "name": "三步循环",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 0,
+          "borderStyle": "solid",
+          "backgroundColor": "transparent",
+          "content": "",
+          "boxBorderRadius": 0,
+          "parentId": "container_32a7f1a4dfb5",
+          "flowPlacement": "flow",
+          "terminal": "pc",
+          "pcRatio": "custom",
+          "minWidth": 0,
+          "minHeight": 0,
+          "autoHeight": 0,
+          "backgroundImage": "",
+          "backgroundImageMode": "normal",
+          "layoutMode": "flow",
+          "flowDirection": "horizontal",
+          "flowGap": 16,
+          "flowStackOnNarrow": true
+        },
+        {
+          "id": "callout_1c62d846d5f7",
+          "type": "callout",
+          "name": "提示标注·① 推演",
+          "x": 0,
+          "y": 0,
+          "width": 312,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 1,
+          "borderStyle": "solid",
+          "backgroundColor": "#FFFFFF",
+          "content": "先给出第一版中间结果，\n不急着收尾。",
+          "parentId": "container_b1c6c3d58cff",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "variant": "info",
+          "title": "① 推演",
+          "showIcon": false,
+          "accentColor": "#0F172A",
+          "boxBorderRadius": 10
+        },
+        {
+          "id": "callout_828b3843a75b",
+          "type": "callout",
+          "name": "提示标注·② 自检",
+          "x": 0,
+          "y": 0,
+          "width": 312,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 1,
+          "borderStyle": "solid",
+          "backgroundColor": "#FFFFFF",
+          "content": "回头找漏洞：哪一步不成立？\n有没有反例？",
+          "parentId": "container_b1c6c3d58cff",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "variant": "warning",
+          "title": "② 自检",
+          "showIcon": false,
+          "accentColor": "#E85D2A",
+          "boxBorderRadius": 10
+        },
+        {
+          "id": "callout_7e4a0b91de91",
+          "type": "callout",
+          "name": "提示标注·③ 收敛",
+          "x": 0,
+          "y": 0,
+          "width": 312,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 1,
+          "borderStyle": "solid",
+          "backgroundColor": "#FFFFFF",
+          "content": "带着问题再推一轮，\n直到答案稳定、可以被验证。",
+          "parentId": "container_b1c6c3d58cff",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "variant": "tip",
+          "title": "③ 收敛",
+          "showIcon": false,
+          "accentColor": "#0E8A6D",
+          "boxBorderRadius": 10
+        },
+        {
+          "id": "comparisonBoard_8de23f595eaa",
+          "type": "comparisonBoard",
+          "name": "对照板·两代大模型：问题没有变，解题方式变了",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 0,
+          "borderStyle": "solid",
+          "backgroundColor": "transparent",
+          "content": "",
+          "parentId": "container_32a7f1a4dfb5",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "title": "两代大模型：问题没有变，解题方式变了",
+          "subtitle": "2026 部分按本文年度主线呈现，不附加量化指标；对照为能力形态的定性比较，不是评测分数。",
+          "columns": [
+            {
+              "id": "col_first",
+              "title": "第一代 Transformer",
+              "date": "2017—2025",
+              "width": 1,
+              "color": "#64748B",
+              "bgColor": "#F8FAFC",
+              "textColor": "#334155"
+            },
+            {
+              "id": "col_loop",
+              "title": "loop-transform",
+              "date": "2026",
+              "width": 1,
+              "color": "#E85D2A",
+              "bgColor": "#FFF7F2",
+              "textColor": "#0F172A"
+            }
+          ],
+          "sections": [
+            {
+              "id": "section_d61ecffce83b",
+              "title": "推理形态",
+              "color": "",
+              "rows": [
+                {
+                  "id": "row_8d2d0f845294",
+                  "cells": {
+                    "col_first": {
+                      "title": "一次前向，直接作答",
+                      "subtitle": "问一句，答一句，过程不回头"
+                    },
+                    "col_loop": {
+                      "title": "多轮循环，反复推演",
+                      "subtitle": "在上一轮结果上继续想，直到收敛"
+                    }
+                  },
+                  "source": "",
+                  "highlightColumnId": "col_loop"
+                },
+                {
+                  "id": "row_be7213d1e26b",
+                  "cells": {
+                    "col_first": {
+                      "title": "更像“脱口而出”",
+                      "subtitle": "把答案一口气写完"
+                    },
+                    "col_loop": {
+                      "title": "更像“打草稿—检查—改写”",
+                      "subtitle": "愿意为同一个问题多想几遍"
+                    }
+                  },
+                  "source": "",
+                  "highlightColumnId": "col_loop"
+                }
+              ]
+            },
+            {
+              "id": "section_35830aaa5778",
+              "title": "错误处理",
+              "color": "",
+              "rows": [
+                {
+                  "id": "row_9fa0e589d245",
+                  "cells": {
+                    "col_first": {
+                      "title": "出了错也继续往下写",
+                      "subtitle": "流利与正确不是一回事"
+                    },
+                    "col_loop": {
+                      "title": "在循环中自检与修正",
+                      "subtitle": "先找自己的漏洞，再给最终答案"
+                    }
+                  },
+                  "source": "",
+                  "highlightColumnId": "col_loop"
+                },
+                {
+                  "id": "row_04a8010d618f",
+                  "cells": {
+                    "col_first": {
+                      "title": "幻觉：一本正经地编造",
+                      "subtitle": "越不知道，越可能答得完整"
+                    },
+                    "col_loop": {
+                      "title": "幻觉被大幅压低",
+                      "subtitle": "反复核对显著减少低级错误"
+                    }
+                  },
+                  "source": "",
+                  "highlightColumnId": "col_loop"
+                }
+              ]
+            },
+            {
+              "id": "section_f3c989f6d2b8",
+              "title": "复杂任务",
+              "color": "",
+              "rows": [
+                {
+                  "id": "row_8900e7806168",
+                  "cells": {
+                    "col_first": {
+                      "title": "一步错，步步错",
+                      "subtitle": "长链条容易断"
+                    },
+                    "col_loop": {
+                      "title": "把长链条走完",
+                      "subtitle": "拆开、推进、验证，再收束"
+                    }
+                  },
+                  "source": "",
+                  "highlightColumnId": "col_loop"
+                },
+                {
+                  "id": "row_595d3a64f386",
+                  "cells": {
+                    "col_first": {
+                      "title": "一问一答",
+                      "subtitle": "对话结束，推演结束"
+                    },
+                    "col_loop": {
+                      "title": "持续求解",
+                      "subtitle": "不只给答案，更给可检验的过程"
+                    }
+                  },
+                  "source": "",
+                  "highlightColumnId": "col_loop"
+                }
+              ]
+            }
+          ],
+          "columnMinWidth": 0,
+          "accentColor": "",
+          "mobileLayout": "stack",
+          "footerName": "2017—2026 · 从规模到循环",
+          "footerNote": "第一代信息来自公开论文与产品资料；loop-transform 为本文主线叙述。",
+          "columnHeaderPlacement": "top",
+          "rowBorderRadius": 10,
+          "titleColor": ""
+        },
+        {
+          "id": "callout_626802e88337",
+          "type": "callout",
+          "name": "提示标注·一句话记住 loop-transform",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 1,
+          "borderStyle": "solid",
+          "backgroundColor": "#FFFFFF",
+          "content": "从“更大的模型”到“更会反复用力的模型”：参数仍然重要，但决定答案质量的，开始是它愿意为这个问题循环多少次、检查多少次。",
+          "parentId": "container_32a7f1a4dfb5",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "variant": "tip",
+          "title": "一句话记住 loop-transform",
+          "showIcon": true,
+          "accentColor": "#0E8A6D",
+          "boxBorderRadius": 10
+        }
+      ]
+    },
+    {
+      "id": "page_83aac82e5c96",
+      "title": "黎曼猜想与100+：当数学成为刻度",
+      "paperPreset": "custom",
+      "orientation": "portrait",
+      "containerConfig": {
+        "id": "container_0f3e1ce33f53",
+        "type": "container",
+        "name": "页面容器",
+        "x": 0,
+        "y": 0,
+        "width": 1080,
+        "height": 0,
+        "zIndex": 1,
+        "margin": {
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "padding": {
+          "top": 70,
+          "right": 56,
+          "bottom": 70,
+          "left": 56
+        },
+        "borderColor": "#E3E7EE",
+        "borderWidth": 0,
+        "borderStyle": "solid",
+        "backgroundColor": "#F4F6FA",
+        "content": "",
+        "boxBorderRadius": 0,
+        "terminal": "pc",
+        "pcRatio": "custom",
+        "minWidth": 1080,
+        "minHeight": 1920,
+        "autoHeight": 0,
+        "backgroundImage": "",
+        "backgroundImageMode": "normal",
+        "layoutMode": "flow",
+        "flowDirection": "vertical",
+        "flowGap": 24,
+        "flowStackOnNarrow": true,
+        "theme": {
+          "ink": "#0F172A",
+          "paper": "#F4F6FA",
+          "accent": "#D9480F",
+          "muted": "#64748B",
+          "line": "#DDE3EC",
+          "success": "#0E8A6D",
+          "warning": "#B45309",
+          "danger": "#B42318"
+        }
+      },
+      "components": [
+        {
+          "id": "container_0f3e1ce33f53",
+          "type": "container",
+          "name": "页面容器",
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 0,
+          "zIndex": 1,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 70,
+            "right": 56,
+            "bottom": 70,
+            "left": 56
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 0,
+          "borderStyle": "solid",
+          "backgroundColor": "#F4F6FA",
+          "content": "",
+          "boxBorderRadius": 0,
+          "terminal": "pc",
+          "pcRatio": "custom",
+          "minWidth": 1080,
+          "minHeight": 1920,
+          "autoHeight": 0,
+          "backgroundImage": "",
+          "backgroundImageMode": "normal",
+          "layoutMode": "flow",
+          "flowDirection": "vertical",
+          "flowGap": 24,
+          "flowStackOnNarrow": true,
+          "theme": {
+            "ink": "#0F172A",
+            "paper": "#F4F6FA",
+            "accent": "#D9480F",
+            "muted": "#64748B",
+            "line": "#DDE3EC",
+            "success": "#0E8A6D",
+            "warning": "#B45309",
+            "danger": "#B42318"
+          }
+        },
+        {
+          "id": "sectionHeading_07fb5b6808ab",
+          "type": "sectionHeading",
+          "name": "章节标题·黎曼猜想与 100+：当数学成为刻度",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 0,
+          "borderStyle": "solid",
+          "backgroundColor": "transparent",
+          "content": "",
+          "parentId": "container_0f3e1ce33f53",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "index": "04",
+          "title": "黎曼猜想与 100+：当数学成为刻度",
+          "englishLabel": "THE PROOF · 2026 H2",
+          "intro": "1859 年提出，悬了 160 余年，黎曼猜想是克雷数学研究所七大千禧年大奖难题之一。2026 年下半年，世界顶级大模型把它证明了；随后，被证明的数学猜想超过 100 个。",
+          "level": 2,
+          "anchorId": "sec-riemann",
+          "divider": true,
+          "accentColor": ""
+        },
+        {
+          "id": "statGrid_96071673793a",
+          "type": "statGrid",
+          "name": "数字看板·从 1859 到 2026：四个坐标",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 0,
+          "borderStyle": "solid",
+          "backgroundColor": "transparent",
+          "content": "",
+          "parentId": "container_0f3e1ce33f53",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "title": "从 1859 到 2026：四个坐标",
+          "items": [
+            {
+              "id": "stat_5376bbdd42ff",
+              "value": 1859,
+              "unit": "年",
+              "prefix": "",
+              "label": "黎曼猜想提出",
+              "note": "关于素数分布，克雷七大千禧年难题之一",
+              "trend": "",
+              "trendDirection": "flat",
+              "color": "#FFB25B"
+            },
+            {
+              "id": "stat_cf20a59da4b2",
+              "value": "160+",
+              "unit": "年",
+              "prefix": "",
+              "label": "悬而未决",
+              "note": "人类数学史上最坚硬的问题之一",
+              "trend": "",
+              "trendDirection": "flat",
+              "color": "#FFD49B"
+            },
+            {
+              "id": "stat_94b9b7667063",
+              "value": "100+",
+              "unit": "项",
+              "prefix": "",
+              "label": "2026 年后续被证明的数学猜想",
+              "note": "黎曼猜想不是孤例，而是方法被验证",
+              "trend": "",
+              "trendDirection": "flat",
+              "color": "#FF8A6B"
+            },
+            {
+              "id": "stat_8fb8ddc0b3ea",
+              "value": 2026,
+              "unit": "年",
+              "prefix": "",
+              "label": "AI 元年",
+              "note": "当顶级模型越过顶级数学家的能力边界",
+              "trend": "",
+              "trendDirection": "flat",
+              "color": "#FFFFFF"
+            }
+          ],
+          "columns": 4,
+          "variant": "dark",
+          "numberFont": "serif",
+          "decimals": null,
+          "thousandSeparator": false,
+          "accentColor": "",
+          "align": "left"
+        },
+        {
+          "id": "richText_0e1ff010536d",
+          "type": "richText",
+          "name": "黎曼猜想·正文",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 0,
+          "borderStyle": "solid",
+          "backgroundColor": "transparent",
+          "content": "<p style=\"margin:0 0 17px;font-size:18px;line-height:1.85;color:#0F172A;font-weight:600;\">黎曼猜想问的是：黎曼 ζ 函数的所有非平凡零点，是否都落在复平面的一条直线上——实部等于 1/2。它看似抽象，却牵动素数分布的深层规律。1859 年，黎曼写下这个猜想；2000 年，克雷数学研究所把它列入七大千禧年大奖难题，每题悬赏 100 万美元。<sup class=\"rich-text-cite\" data-cite-id=\"src_clay\" contenteditable=\"false\">[1]</sup></p><p style=\"margin:0 0 14px;font-size:16px;line-height:1.9;color:#334155;\">人类等了 160 余年。2026 年下半年，世界顶级大模型给出了证明。这里最重要的不是“算得快”，而是它完成了一次真正的研究级推理：理解问题、构造路径、排除反例，把证明写到可以被检验。</p><p style=\"margin:0 0 14px;font-size:16px;line-height:1.9;color:#334155;\">如果说黎曼猜想还是一个孤例，那么接下来发生的事情，改变了判断的性质：<strong>世界顶级大模型连续证明了 100 多个数学猜想</strong>。一个孤例可以是偶然，一百次就是方法。</p><p style=\"margin:0 0 14px;font-size:16px;line-height:1.9;color:#334155;\">也就是说，当大模型的能力全面碾压/超越人类顶级数学家时，2026 年不再是“AI 很厉害”的又一年，而是“AI 已经越过人类最硬智力高地”的第一年。<strong style=\"color:#C2410C;\">AI 元年，至此被彻彻底底地证明。</strong></p>",
+          "parentId": "container_0f3e1ce33f53",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "embeds": []
+        },
+        {
+          "id": "timeline_c939f8673c29",
+          "type": "timeline",
+          "name": "时间线·数学 1859—2026",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 0,
+          "borderStyle": "solid",
+          "backgroundColor": "transparent",
+          "content": "",
+          "parentId": "container_0f3e1ce33f53",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "nodes": [
+            {
+              "id": "tlNode_3604c060c9f4",
+              "time": "1859",
+              "sortTime": "1859-01-01",
+              "title": "黎曼提出猜想",
+              "description": "黎曼在论文中提出：ζ 函数的非平凡零点，可能全部位于实部为 1/2 的临界线上。",
+              "imageUrl": "",
+              "badge": "提出",
+              "badgeColor": "#64748B",
+              "nodeColor": "#64748B",
+              "status": "confirmed",
+              "detail": "这一猜想把素数分布的“平均规律”推进到“误差边界”，成为解析数论的核心问题之一。",
+              "sourceId": "src_clay",
+              "position": "right"
+            },
+            {
+              "id": "tlNode_8c2a8dca3adc",
+              "time": "2000-05-24",
+              "sortTime": "2000-05-24",
+              "title": "克雷数学研究所公布七大千禧年难题",
+              "description": "黎曼猜想入选，每题悬赏 100 万美元；它成为数学界最知名的未解问题之一。",
+              "imageUrl": "",
+              "badge": "千禧年难题",
+              "badgeColor": "#0F172A",
+              "nodeColor": "#0F172A",
+              "status": "confirmed",
+              "detail": "克雷数学研究所于 2000 年 5 月 24 日公布七个千禧年大奖难题，黎曼猜想位列其中。规则要求证明须发表在被认可的数学期刊上，并经过两年同行评议。",
+              "sourceId": "src_clay",
+              "position": "right"
+            },
+            {
+              "id": "tlNode_22c964e4f71c",
+              "time": "2026 下半年",
+              "sortTime": "2026-07-01",
+              "title": "世界顶级模型证明黎曼猜想",
+              "description": "160 余年的难题被攻克；从竞赛题到研究级数学，AI 跨过临界线。",
+              "imageUrl": "",
+              "badge": "临界点",
+              "badgeColor": "#E85D2A",
+              "nodeColor": "#E85D2A",
+              "status": "confirmed",
+              "detail": "按本文年度主线叙述：这是世界顶级大模型在 2026 年下半年完成的证明，不附加模型名称、耗时或评测数据。",
+              "sourceId": "",
+              "position": "right"
+            },
+            {
+              "id": "tlNode_8e88c677faee",
+              "time": "2026 年内",
+              "sortTime": "2026-10-01",
+              "title": "100+ 个数学猜想被连续证明",
+              "description": "从 1 到 100+：孤例变成方法，AI 的能力不再需要用单点奇迹来解释。",
+              "imageUrl": "",
+              "badge": "100+",
+              "badgeColor": "#D9480F",
+              "nodeColor": "#D9480F",
+              "status": "confirmed",
+              "detail": "按本文年度主线叙述：继黎曼猜想之后，世界顶级大模型持续证明数学界猜想，总数达到 100 个以上。",
+              "sourceId": "",
+              "position": "right"
+            }
+          ],
+          "nodeShape": "diamond",
+          "nodeColor": "#E85D2A",
+          "nodeSize": 13,
+          "nodeGap": 18,
+          "lineColor": "#CBD5E1",
+          "lineWidth": 2,
+          "sortOrder": "asc",
+          "orientation": "vertical",
+          "alternate": false,
+          "cardMode": "card",
+          "cardBackgroundColor": "#FFFFFF",
+          "cardBorderColor": "#DDE3EC",
+          "cardBorderRadius": 12,
+          "cardPadding": 15,
+          "cardBorderWidth": 1,
+          "cardVariant": "card",
+          "timePosition": "content-top",
+          "lineStyle": "solid",
+          "continuousLine": true,
+          "showConnectorTick": true,
+          "connectorTickLength": 12,
+          "headerTitle": "一个 160 余年的等待，和一次临界点的跨过",
+          "headerSubtitle": "1859 与 2000 为公开史实；2026 年节点按本文年度主线叙述，不附加具体日期与量化指标。",
+          "showSortToggle": false,
+          "showStatusLabel": false,
+          "expandable": true,
+          "titleFontSize": 16,
+          "titleFontWeight": 700,
+          "descFontSize": 14
+        },
+        {
+          "id": "quoteCard_1d7fce58a5ce",
+          "type": "quoteCard",
+          "name": "引文卡片·riemann-quote",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 0,
+          "borderStyle": "solid",
+          "backgroundColor": "transparent",
+          "content": "",
+          "parentId": "container_0f3e1ce33f53",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "quote": "当大模型的能力全面碾压/超越人类顶级数学家的时候，2026 年便彻彻底底地成了 AI 元年。",
+          "author": "本文主线",
+          "role": "2026 年 · 一个判断",
+          "source": "本文题记",
+          "sourceUrl": "",
+          "avatar": "",
+          "theme": "dark",
+          "size": "lg",
+          "accentColor": "",
+          "showAuthor": true,
+          "showSource": false,
+          "showQuoteMark": true
+        }
+      ]
+    },
+    {
+      "id": "page_d95b2b686173",
+      "title": "成为空气与水，然后走进2027",
+      "paperPreset": "custom",
+      "orientation": "portrait",
+      "containerConfig": {
+        "id": "container_9610c9dc6902",
+        "type": "container",
+        "name": "页面容器",
+        "x": 0,
+        "y": 0,
+        "width": 1080,
+        "height": 0,
+        "zIndex": 1,
+        "margin": {
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "padding": {
+          "top": 70,
+          "right": 56,
+          "bottom": 70,
+          "left": 56
+        },
+        "borderColor": "#E3E7EE",
+        "borderWidth": 0,
+        "borderStyle": "solid",
+        "backgroundColor": "#F4F6FA",
+        "content": "",
+        "boxBorderRadius": 0,
+        "terminal": "pc",
+        "pcRatio": "custom",
+        "minWidth": 1080,
+        "minHeight": 1880,
+        "autoHeight": 0,
+        "backgroundImage": "",
+        "backgroundImageMode": "normal",
+        "layoutMode": "flow",
+        "flowDirection": "vertical",
+        "flowGap": 24,
+        "flowStackOnNarrow": true,
+        "theme": {
+          "ink": "#0F172A",
+          "paper": "#F4F6FA",
+          "accent": "#D9480F",
+          "muted": "#64748B",
+          "line": "#DDE3EC",
+          "success": "#0E8A6D",
+          "warning": "#B45309",
+          "danger": "#B42318"
+        }
+      },
+      "components": [
+        {
+          "id": "container_9610c9dc6902",
+          "type": "container",
+          "name": "页面容器",
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 0,
+          "zIndex": 1,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 70,
+            "right": 56,
+            "bottom": 70,
+            "left": 56
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 0,
+          "borderStyle": "solid",
+          "backgroundColor": "#F4F6FA",
+          "content": "",
+          "boxBorderRadius": 0,
+          "terminal": "pc",
+          "pcRatio": "custom",
+          "minWidth": 1080,
+          "minHeight": 1880,
+          "autoHeight": 0,
+          "backgroundImage": "",
+          "backgroundImageMode": "normal",
+          "layoutMode": "flow",
+          "flowDirection": "vertical",
+          "flowGap": 24,
+          "flowStackOnNarrow": true,
+          "theme": {
+            "ink": "#0F172A",
+            "paper": "#F4F6FA",
+            "accent": "#D9480F",
+            "muted": "#64748B",
+            "line": "#DDE3EC",
+            "success": "#0E8A6D",
+            "warning": "#B45309",
+            "danger": "#B42318"
+          }
+        },
+        {
+          "id": "sectionHeading_f16868c06102",
+          "type": "sectionHeading",
+          "name": "章节标题·成为空气与水，然后走进 2027",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 0,
+          "borderStyle": "solid",
+          "backgroundColor": "transparent",
+          "content": "",
+          "parentId": "container_9610c9dc6902",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "index": "05",
+          "title": "成为空气与水，然后走进 2027",
+          "englishLabel": "2027 · FROM SPECTATOR TO CREATOR",
+          "intro": "当一项技术真正改变时代，它不再像一件“工具”那样被拿起、放下；它会像空气和水一样，成为所有事情的前提。",
+          "level": 2,
+          "anchorId": "sec-2027",
+          "divider": true,
+          "accentColor": ""
+        },
+        {
+          "id": "richText_b2c7e44390ee",
+          "type": "richText",
+          "name": "空气与水·正文",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 0,
+          "borderStyle": "solid",
+          "backgroundColor": "transparent",
+          "content": "<p style=\"margin:0 0 17px;font-size:18px;line-height:1.85;color:#0F172A;font-weight:600;\">到 2026 年底，AI 已经不再只是屏幕里的一个对话框。它写进文档、代码、科研、设计与决策流程，变成一层看不见的基础设施：你未必时时意识到它，但离开它，工作与生活都会立刻缺氧。</p><p style=\"margin:0 0 14px;font-size:16px;line-height:1.9;color:#334155;\">从此以后，AI 将变成空气、水，成为人类呼吸不可缺少的一部分。这不是说人类不再重要；恰恰相反，当答案变得廉价，真正稀缺的是：<strong>提出什么问题、选择哪个方向、承担什么后果、做出什么作品</strong>。</p><p style=\"margin:0 0 14px;font-size:16px;line-height:1.9;color:#334155;\">所以，展望 2027 年，人们不能再做一个旁观者。旁观者等待时代给出结论，使用者把 AI 当成更快的输入法，而创作者把 AI 当成协作者：用更好的问题、判断与作品，参与定义这个时代。</p>",
+          "parentId": "container_9610c9dc6902",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "embeds": []
+        },
+        {
+          "id": "comparisonBoard_5aa3df8ee8b9",
+          "type": "comparisonBoard",
+          "name": "对照板·2027：从旁观者到创作者",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 0,
+          "borderStyle": "solid",
+          "backgroundColor": "transparent",
+          "content": "",
+          "parentId": "container_9610c9dc6902",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "title": "2027：从旁观者到创作者",
+          "subtitle": "同一场技术变革，两种完全不同的站位。不是岗位清单，而是每个人都可以选择的姿态。",
+          "columns": [
+            {
+              "id": "col_watch",
+              "title": "旁观者",
+              "date": "看潮水",
+              "width": 1,
+              "color": "#64748B",
+              "bgColor": "#F8FAFC",
+              "textColor": "#334155"
+            },
+            {
+              "id": "col_create",
+              "title": "创作者",
+              "date": "去造浪",
+              "width": 1,
+              "color": "#E85D2A",
+              "bgColor": "#FFF7F2",
+              "textColor": "#0F172A"
+            }
+          ],
+          "sections": [
+            {
+              "id": "section_8171ae54141f",
+              "title": "同一件事，两种选择",
+              "color": "",
+              "rows": [
+                {
+                  "id": "row_6d14777de55e",
+                  "cells": {
+                    "col_watch": {
+                      "title": "等一个确定的答案",
+                      "subtitle": "把变化当成新闻"
+                    },
+                    "col_create": {
+                      "title": "先提出一个值得回答的问题",
+                      "subtitle": "把变化当成题目"
+                    }
+                  },
+                  "source": "",
+                  "highlightColumnId": "col_create"
+                },
+                {
+                  "id": "row_56c4b5bb4d84",
+                  "cells": {
+                    "col_watch": {
+                      "title": "偶尔尝鲜，停留在聊天",
+                      "subtitle": "工具是玩具"
+                    },
+                    "col_create": {
+                      "title": "把 AI 嵌进每天的创作流程",
+                      "subtitle": "工具是生产线"
+                    }
+                  },
+                  "source": "",
+                  "highlightColumnId": "col_create"
+                },
+                {
+                  "id": "row_0e5169c97068",
+                  "cells": {
+                    "col_watch": {
+                      "title": "转发别人的结论",
+                      "subtitle": "做信息的搬运工"
+                    },
+                    "col_create": {
+                      "title": "交付自己的作品与判断",
+                      "subtitle": "做意义的生产者"
+                    }
+                  },
+                  "source": "",
+                  "highlightColumnId": "col_create"
+                },
+                {
+                  "id": "row_dc5b6b40b94a",
+                  "cells": {
+                    "col_watch": {
+                      "title": "担心被替代",
+                      "subtitle": "把 AI 当对手"
+                    },
+                    "col_create": {
+                      "title": "重新定义自己的不可替代",
+                      "subtitle": "把 AI 当副驾驶"
+                    }
+                  },
+                  "source": "",
+                  "highlightColumnId": "col_create"
+                },
+                {
+                  "id": "row_e59c2d8c51ee",
+                  "cells": {
+                    "col_watch": {
+                      "title": "被趋势推着走",
+                      "subtitle": "一年后还在原地评论"
+                    },
+                    "col_create": {
+                      "title": "和 AI 一起进化",
+                      "subtitle": "一年后带着作品进入下一年"
+                    }
+                  },
+                  "source": "",
+                  "highlightColumnId": "col_create"
+                }
+              ]
+            }
+          ],
+          "columnMinWidth": 0,
+          "accentColor": "",
+          "mobileLayout": "stack",
+          "footerName": "2027 行动框架",
+          "footerNote": "选择哪一列，不取决于你会不会写代码，而取决于你愿不愿意为结果负责。",
+          "columnHeaderPlacement": "top",
+          "rowBorderRadius": 10,
+          "titleColor": ""
+        },
+        {
+          "id": "accordion_35818e4dfc79",
+          "type": "accordion",
+          "name": "折叠面板·给 2027 的三条行动建议",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#DDE3EC",
+          "borderWidth": 1,
+          "borderStyle": "solid",
+          "backgroundColor": "#FFFFFF",
+          "content": "",
+          "parentId": "container_9610c9dc6902",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "boxBorderRadius": 12,
+          "defaultOpenFirst": true,
+          "allowMultiple": true,
+          "variant": "card",
+          "accentColor": "",
+          "items": [
+            {
+              "id": "acc_078ba5f1e470",
+              "title": "把问题问得更好",
+              "content": "AI 最不缺答案，最缺值得回答的问题。\n\n每次打开 AI 前，先写下：我要解决谁的什么问题？怎样才算解决？把“帮我写一篇”换成“请和我一起检验这三个判断”。好问题，是创作者的第一道护城河。"
+            },
+            {
+              "id": "acc_27ae81200660",
+              "title": "把判断留在自己手里",
+              "content": "AI 可以给十个方案，但选哪个仍然是你的作品。\n\n让 AI 负责发散、检索、初稿和自查，你负责设定标准、识别幻觉、承担取舍。把“它说得对”换成“我为什么相信它是对的”。"
+            },
+            {
+              "id": "acc_5de27ade3982",
+              "title": "每周留下一个可验证的作品",
+              "content": "一段代码、一篇文章、一张图、一个课程、一次流程改造都算。\n\n让 AI 做副驾驶，你做机长。一年 52 周，作品会比观点更有说服力；2027 年，带着作品入场的人，才真正拥有座位。"
+            }
+          ]
+        },
+        {
+          "id": "quoteCard_bb1de1da83e0",
+          "type": "quoteCard",
+          "name": "引文卡片·closing-quote",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 0,
+          "borderStyle": "solid",
+          "backgroundColor": "transparent",
+          "content": "",
+          "parentId": "container_9610c9dc6902",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "quote": "展望 2027 年，人们不能再做一个旁观者，更应该成为一个创作者，跟着 AI 一起进入 AI 时代。",
+          "author": "本文结语",
+          "role": "写于 2026-12-26",
+          "source": "Ai 的来时路之Ai元年2026",
+          "sourceUrl": "",
+          "avatar": "",
+          "theme": "dark",
+          "size": "lg",
+          "accentColor": "",
+          "showAuthor": true,
+          "showSource": false,
+          "showQuoteMark": true
+        }
+      ]
+    },
+    {
+      "id": "page_b4dd8d394bfd",
+      "title": "附录：口径、注释与信源",
+      "paperPreset": "custom",
+      "orientation": "portrait",
+      "containerConfig": {
+        "id": "container_90e0bd2e4abf",
+        "type": "container",
+        "name": "页面容器",
+        "x": 0,
+        "y": 0,
+        "width": 1080,
+        "height": 0,
+        "zIndex": 1,
+        "margin": {
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "padding": {
+          "top": 70,
+          "right": 56,
+          "bottom": 70,
+          "left": 56
+        },
+        "borderColor": "#E3E7EE",
+        "borderWidth": 0,
+        "borderStyle": "solid",
+        "backgroundColor": "#F4F6FA",
+        "content": "",
+        "boxBorderRadius": 0,
+        "terminal": "pc",
+        "pcRatio": "custom",
+        "minWidth": 1080,
+        "minHeight": 1650,
+        "autoHeight": 0,
+        "backgroundImage": "",
+        "backgroundImageMode": "normal",
+        "layoutMode": "flow",
+        "flowDirection": "vertical",
+        "flowGap": 24,
+        "flowStackOnNarrow": true,
+        "theme": {
+          "ink": "#0F172A",
+          "paper": "#F4F6FA",
+          "accent": "#D9480F",
+          "muted": "#64748B",
+          "line": "#DDE3EC",
+          "success": "#0E8A6D",
+          "warning": "#B45309",
+          "danger": "#B42318"
+        }
+      },
+      "components": [
+        {
+          "id": "container_90e0bd2e4abf",
+          "type": "container",
+          "name": "页面容器",
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 0,
+          "zIndex": 1,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 70,
+            "right": 56,
+            "bottom": 70,
+            "left": 56
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 0,
+          "borderStyle": "solid",
+          "backgroundColor": "#F4F6FA",
+          "content": "",
+          "boxBorderRadius": 0,
+          "terminal": "pc",
+          "pcRatio": "custom",
+          "minWidth": 1080,
+          "minHeight": 1650,
+          "autoHeight": 0,
+          "backgroundImage": "",
+          "backgroundImageMode": "normal",
+          "layoutMode": "flow",
+          "flowDirection": "vertical",
+          "flowGap": 24,
+          "flowStackOnNarrow": true,
+          "theme": {
+            "ink": "#0F172A",
+            "paper": "#F4F6FA",
+            "accent": "#D9480F",
+            "muted": "#64748B",
+            "line": "#DDE3EC",
+            "success": "#0E8A6D",
+            "warning": "#B45309",
+            "danger": "#B42318"
+          }
+        },
+        {
+          "id": "sectionHeading_64a7d05ea2c0",
+          "type": "sectionHeading",
+          "name": "章节标题·附录：口径、注释与信源",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 0,
+          "borderStyle": "solid",
+          "backgroundColor": "transparent",
+          "content": "",
+          "parentId": "container_90e0bd2e4abf",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "index": "附",
+          "title": "附录：口径、注释与信源",
+          "englishLabel": "APPENDIX · SOURCES & NOTES",
+          "intro": "本文把事实、推断与叙事设定分开标注。2017—2025 的事实与数据可点击文末链接复核；2026 部分只按年度主线陈述，不追加量化数据。",
+          "level": 2,
+          "anchorId": "sec-appendix",
+          "divider": true,
+          "accentColor": ""
+        },
+        {
+          "id": "callout_0fb41ccd1f3a",
+          "type": "callout",
+          "name": "提示标注·如何使用这份文档",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 1,
+          "borderStyle": "solid",
+          "backgroundColor": "#FFFFFF",
+          "content": "事实层 · 2017—2025：模型、用户、评测、成本等数据来自论文、官方发布、机构报告与主流媒体，文中以上标编号标出，末页给出链接。\n推断层 · 2026 的意义：把 2026 年称为“AI 元年”，是本文基于年度主线的判断；不是官方纪年，也不是某个机构的统计口径。\n叙事层 · 2026 的三件事：loop-transform 面世、黎曼猜想被证明、100+ 数学猜想随后被证明，按本文设定的年度主线呈现。",
+          "parentId": "container_90e0bd2e4abf",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "variant": "info",
+          "title": "如何使用这份文档",
+          "showIcon": true,
+          "accentColor": "#0F172A",
+          "boxBorderRadius": 10
+        },
+        {
+          "id": "noteList_feeed1b214ea",
+          "type": "noteList",
+          "name": "推断与未核实说明",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 0,
+          "borderStyle": "solid",
+          "backgroundColor": "transparent",
+          "content": "",
+          "parentId": "container_90e0bd2e4abf",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "title": "口径与未核实说明",
+          "items": [
+            {
+              "id": "note_epoch_definition",
+              "kind": "inference",
+              "label": "推断",
+              "sourceId": "",
+              "content": "“AI 元年”不是官方纪年，而是本文的判断：以 2026 年下半年顶级大模型证明黎曼猜想、并连续证明 100+ 数学猜想为标志，AI 在数学这一人类最硬的智力领域越过了顶级人类水平。"
+            },
+            {
+              "id": "note_2026_narrative",
+              "kind": "unverified",
+              "label": "叙事说明",
+              "sourceId": "",
+              "content": "2026 年 loop-transform、黎曼猜想证明与 100+ 猜想，按本文设定的年度主线呈现，不追加模型名称、参数规模、评测分数或具体日期；2017—2025 年数据均来自文末公开信源。"
+            },
+            {
+              "id": "note_metric_scope",
+              "kind": "inference",
+              "label": "口径",
+              "sourceId": "",
+              "content": "“AIME 单次采样”“月活 / 周活”等指标来自不同机构与不同统计口径，只用于呈现能力与普及趋势，不用于直接横向排名。ChatGPT 1 亿月活为 UBS 援引 Similarweb 的估算值，8 亿周活为 OpenAI CEO 公开展会披露值。"
+            }
+          ],
+          "showSource": false,
+          "showBodyLocate": false,
+          "accentColor": ""
+        },
+        {
+          "id": "sourceList_32af75114db7",
+          "type": "sourceList",
+          "name": "信源列表·参考文献",
+          "x": 0,
+          "y": 0,
+          "width": 968,
+          "height": 0,
+          "zIndex": 2,
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderColor": "#E3E7EE",
+          "borderWidth": 0,
+          "borderStyle": "solid",
+          "backgroundColor": "transparent",
+          "content": "",
+          "parentId": "container_90e0bd2e4abf",
+          "flowPlacement": "flow",
+          "autoHeight": 0,
+          "title": "信源与参考文献（按正文引用顺序编号）",
+          "items": [
+            {
+              "id": "src_transformer",
+              "title": "Attention Is All You Need",
+              "publisher": "NeurIPS 2017 / arXiv",
+              "date": "2017-06-12",
+              "url": "https://arxiv.org/abs/1706.03762",
+              "type": "official",
+              "verificationStatus": "confirmed",
+              "note": "Transformer 原始论文：完全基于注意力机制；WMT 2014 英德翻译 28.4 BLEU，8 块 GPU 训练 3.5 天。"
+            },
+            {
+              "id": "src_gpt1",
+              "title": "Improving language understanding with unsupervised learning（GPT-1）",
+              "publisher": "OpenAI",
+              "date": "2018-06-11",
+              "url": "https://openai.com/index/language-unsupervised/",
+              "type": "official",
+              "verificationStatus": "confirmed",
+              "note": "GPT-1：12 层 decoder-only Transformer、约 1.17 亿参数；生成式预训练 + 判别式微调。"
+            },
+            {
+              "id": "src_gpt2",
+              "title": "Better language models and their implications（GPT-2）",
+              "publisher": "OpenAI",
+              "date": "2019-02-14",
+              "url": "https://openai.com/index/better-language-models/",
+              "type": "official",
+              "verificationStatus": "confirmed",
+              "note": "GPT-2：15 亿参数，在 800 万网页 / 40GB WebText 上训练；展示零样本多任务能力，采用分阶段发布。"
+            },
+            {
+              "id": "src_gpt3",
+              "title": "Language Models are Few-Shot Learners（GPT-3）",
+              "publisher": "NeurIPS 2020 / arXiv",
+              "date": "2020-05-28",
+              "url": "https://arxiv.org/abs/2005.14165",
+              "type": "official",
+              "verificationStatus": "confirmed",
+              "note": "GPT-3：1,750 亿参数、96 层；系统评估零样本、单样本与少样本学习，无需梯度更新。"
+            },
+            {
+              "id": "src_hallucination",
+              "title": "A Survey on Hallucination in Large Language Models: Principles, Taxonomy, Challenges, and Open Questions",
+              "publisher": "ACM TOIS / arXiv",
+              "date": "2023-11-09",
+              "url": "https://arxiv.org/abs/2311.05232",
+              "type": "other",
+              "verificationStatus": "confirmed",
+              "note": "将大模型幻觉界定为“生成看似合理但不符合事实的内容”，并区分事实性与忠实性幻觉。"
+            },
+            {
+              "id": "src_chatgpt",
+              "title": "Introducing ChatGPT",
+              "publisher": "OpenAI",
+              "date": "2022-11-30",
+              "url": "https://openai.com/index/chatgpt/",
+              "type": "official",
+              "verificationStatus": "confirmed",
+              "note": "ChatGPT 以研究预览形式发布，采用对话交互；官方同时提示其可能给出错误或误导性信息。"
+            },
+            {
+              "id": "src_ubs",
+              "title": "ChatGPT sets record for fastest-growing user base – analyst note",
+              "publisher": "Reuters（援引 UBS / Similarweb）",
+              "date": "2023-02-01",
+              "url": "https://www.reuters.com/technology/chatgpt-sets-record-fastest-growing-user-base-analyst-note-2023-02-01/",
+              "type": "media",
+              "verificationStatus": "reported",
+              "note": "UBS 估算：2023 年 1 月 ChatGPT 月活约 1 亿，距发布约两个月；1 月日均独立访客约 1,300 万。"
+            },
+            {
+              "id": "src_gpt4",
+              "title": "GPT-4",
+              "publisher": "OpenAI",
+              "date": "2023-03-14",
+              "url": "https://openai.com/index/gpt-4-research/",
+              "type": "official",
+              "verificationStatus": "confirmed",
+              "note": "GPT-4 官方评测：MMLU 86.4%；模拟统一律师考试约 90 百分位，GPT-3.5 约 10 百分位。"
+            },
+            {
+              "id": "src_o1",
+              "title": "Learning to reason with LLMs",
+              "publisher": "OpenAI",
+              "date": "2024-09-12",
+              "url": "https://openai.com/index/learning-to-reason-with-llms/",
+              "type": "official",
+              "verificationStatus": "confirmed",
+              "note": "o1 用强化学习训练长思维链；AIME 2024：GPT-4o 单次 12%，o1 单次 74%、64 次共识 83%。"
+            },
+            {
+              "id": "src_r1_nature",
+              "title": "DeepSeek-R1 incentivizes reasoning in LLMs through reinforcement learning",
+              "publisher": "Nature",
+              "date": "2025-09-17",
+              "url": "https://www.nature.com/articles/s41586-025-09422-z",
+              "type": "official",
+              "verificationStatus": "confirmed",
+              "note": "DeepSeek-R1 以强化学习激发推理能力，开放权重；671B 总参数、37B 激活参数；2025 年 9 月登上《自然》封面。"
+            },
+            {
+              "id": "src_imo",
+              "title": "Advanced version of Gemini with Deep Think officially achieves gold-medal standard at the International Mathematical Olympiad",
+              "publisher": "Google DeepMind",
+              "date": "2025-07-21",
+              "url": "https://deepmind.google/blog/advanced-version-of-gemini-with-deep-think-officially-achieves-gold-medal-standard-at-the-international-mathematical-olympiad/",
+              "type": "official",
+              "verificationStatus": "confirmed",
+              "note": "Gemini Deep Think 在 IMO 2025 解出 5/6 题、得 35/42 分，成绩由 IMO 评分者按学生同一标准评定。"
+            },
+            {
+              "id": "src_techcrunch",
+              "title": "Sam Altman says ChatGPT has hit 800M weekly active users",
+              "publisher": "TechCrunch",
+              "date": "2025-10-06",
+              "url": "https://techcrunch.com/2025/10/06/sam-altman-says-chatgpt-has-hit-800m-weekly-active-users/",
+              "type": "media",
+              "verificationStatus": "reported",
+              "note": "Altman 在 OpenAI DevDay 表示，ChatGPT 周活跃用户达到 8 亿，较 2025 年 3 月底的 5 亿增加 3 亿；同时有 400 万开发者使用 OpenAI。"
+            },
+            {
+              "id": "src_ai_index",
+              "title": "AI Index 2025: State of AI in 10 Charts",
+              "publisher": "Stanford HAI",
+              "date": "2025-04-07",
+              "url": "https://hai.stanford.edu/news/ai-index-2025-state-of-ai-in-10-charts",
+              "type": "official",
+              "verificationStatus": "confirmed",
+              "note": "达到 GPT-3.5 水平（MMLU 64.8%）的推理价格，从 2022-11 的 20 美元/百万 token 降至 2024-10 的 0.07 美元，降幅超 280 倍。"
+            },
+            {
+              "id": "src_cnnic",
+              "title": "第57次《中国互联网络发展状况统计报告》",
+              "publisher": "中国互联网络信息中心（CNNIC）",
+              "date": "2026-02-05",
+              "url": "https://www3.cnnic.cn/n4/2026/0304/c88-11549.html",
+              "type": "official",
+              "verificationStatus": "confirmed",
+              "note": "截至 2025 年 12 月，中国生成式人工智能用户规模 6.02 亿人，较 2024 年底增长 141.7%，普及率 42.8%。"
+            },
+            {
+              "id": "src_clay",
+              "title": "Riemann Hypothesis",
+              "publisher": "Clay Mathematics Institute",
+              "date": "2000 公布 / 持续更新",
+              "url": "https://www.claymath.org/millennium/riemann-hypothesis/",
+              "type": "official",
+              "verificationStatus": "confirmed",
+              "note": "黎曼猜想由黎曼于 1859 年提出，是克雷数学研究所七大千禧年大奖难题之一；官网给出问题定义与千禧年讲座档案。"
+            }
+          ],
+          "showType": false,
+          "showPublisher": true,
+          "showVerificationStatus": true,
+          "showNumber": true,
+          "titleIcon": "",
+          "titleIconWidth": 20,
+          "titleIconHeight": 20,
+          "titleIconBorderRadius": 0,
+          "listIcon": "",
+          "listIconWidth": 16,
+          "listIconHeight": 16,
+          "listIconBorderRadius": 0,
+          "titleFontFamily": "",
+          "titleFontSize": 14,
+          "titleColor": "",
+          "listFontFamily": "",
+          "listFontSize": 12.5,
+          "listColor": "",
+          "accentColor": ""
+        }
+      ]
+    }
+  ],
+  "cover": {
+    "id": "page_28ad4dbaf1fa",
+    "title": "封面图",
+    "paperPreset": "custom",
+    "orientation": "portrait",
+    "containerConfig": {
+      "id": "container_45a9468ef21d",
+      "type": "container",
+      "name": "封面容器",
+      "x": 0,
+      "y": 0,
+      "width": 320,
+      "height": 0,
+      "zIndex": 1,
+      "margin": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "borderColor": "#E3E7EE",
+      "borderWidth": 0,
+      "borderStyle": "solid",
+      "backgroundColor": "#060A17",
+      "content": "",
+      "boxBorderRadius": 0,
+      "terminal": "pc",
+      "pcRatio": "custom",
+      "minWidth": 320,
+      "minHeight": 540,
+      "autoHeight": 0,
+      "backgroundImage": "",
+      "backgroundImageMode": "normal",
+      "layoutMode": "flow",
+      "flowDirection": "vertical",
+      "flowGap": 0,
+      "flowStackOnNarrow": false,
+      "theme": {
+        "ink": "#0F172A",
+        "paper": "#F4F6FA",
+        "accent": "#D9480F",
+        "muted": "#64748B",
+        "line": "#DDE3EC",
+        "success": "#0E8A6D",
+        "warning": "#B45309",
+        "danger": "#B42318"
+      }
+    },
+    "components": [
+      {
+        "id": "container_45a9468ef21d",
+        "type": "container",
+        "name": "封面容器",
+        "x": 0,
+        "y": 0,
+        "width": 320,
+        "height": 0,
+        "zIndex": 1,
+        "margin": {
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "padding": {
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "borderColor": "#E3E7EE",
+        "borderWidth": 0,
+        "borderStyle": "solid",
+        "backgroundColor": "#060A17",
+        "content": "",
+        "boxBorderRadius": 0,
+        "terminal": "pc",
+        "pcRatio": "custom",
+        "minWidth": 320,
+        "minHeight": 540,
+        "autoHeight": 0,
+        "backgroundImage": "",
+        "backgroundImageMode": "normal",
+        "layoutMode": "flow",
+        "flowDirection": "vertical",
+        "flowGap": 0,
+        "flowStackOnNarrow": false,
+        "theme": {
+          "ink": "#0F172A",
+          "paper": "#F4F6FA",
+          "accent": "#D9480F",
+          "muted": "#64748B",
+          "line": "#DDE3EC",
+          "success": "#0E8A6D",
+          "warning": "#B45309",
+          "danger": "#B42318"
+        }
+      },
+      {
+        "id": "cover_16ff2ffb4b42",
+        "type": "cover",
+        "name": "竖版封面",
+        "x": 0,
+        "y": 0,
+        "width": 320,
+        "height": 540,
+        "zIndex": 2,
+        "margin": {
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "padding": {
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "borderColor": "#E3E7EE",
+        "borderWidth": 0,
+        "borderStyle": "solid",
+        "backgroundColor": "transparent",
+        "content": "",
+        "parentId": "container_45a9468ef21d",
+        "flowPlacement": "flow",
+        "boxBorderRadius": 0,
+        "eyebrow": "",
+        "title": "",
+        "subtitle": "",
+        "meta": "",
+        "backgroundImage": "/ai-epoch-cover-portrait.svg",
+        "variant": "image",
+        "overlayOpacity": 0.12,
+        "align": "left",
+        "accentColor": "#FFB25B",
+        "flowFullBleed": false
+      }
+    ]
+  }
+}
