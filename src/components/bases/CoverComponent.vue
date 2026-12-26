@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import type { CSSProperties } from 'vue';
-import type { CoverProps } from '../../types/article';
+import type { CoverBackgroundImageMode, CoverProps } from '../../types/article';
 
 const props = defineProps<{
   component: CoverProps;
@@ -17,6 +17,7 @@ const variant = computed<CoverProps['variant']>(() => {
 const backgroundImage = computed(() => (props.component.backgroundImage ?? '').trim());
 const useImage = computed(() => Boolean(backgroundImage.value) && !bgFailed.value);
 const align = computed(() => (props.component.align === 'center' ? 'center' : 'left'));
+const verticalAlign = computed(() => (props.component.verticalAlign === 'bottom' ? 'bottom' : 'top'));
 const accentColor = computed(() => (props.component.accentColor ?? '').trim() || '#2f6bff');
 const overlayOpacity = computed(() => {
   const value = props.component.overlayOpacity;
@@ -24,11 +25,31 @@ const overlayOpacity = computed(() => {
   return Math.min(0.9, Math.max(0, value));
 });
 
+/** 背景图缩放方式（默认等比铺满，兼容旧数据） */
+const backgroundImageMode = computed<CoverBackgroundImageMode>(() => {
+  const raw = props.component.backgroundImageMode;
+  return raw === 'tile' || raw === 'original' ? raw : 'cover';
+});
+
+/** 自定义背景图尺寸（>0 生效，优先于缩放方式） */
+const customBackgroundWidth = computed(() => {
+  const value = props.component.backgroundImageWidth;
+  return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : 0;
+});
+const customBackgroundHeight = computed(() => {
+  const value = props.component.backgroundImageHeight;
+  return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : 0;
+});
+
 const isLightText = computed(() => variant.value !== 'minimal' && (variant.value === 'gradient' || useImage.value));
 
 const rootStyle = computed<CSSProperties>(() => {
   const style: CSSProperties = {
-    alignItems: align.value === 'center' ? 'center' : 'flex-end',
+    // 容器是 column 方向，align-items 控制的是水平方向：left 必须对应 flex-start，
+    // 否则 align: 'left' 的标题块会被排到右侧（历史 bug）。
+    alignItems: align.value === 'center' ? 'center' : 'flex-start',
+    // 垂直方向由 justify-content 控制：默认贴顶，可选贴底（背景图封面常用）
+    justifyContent: verticalAlign.value === 'bottom' ? 'flex-end' : 'flex-start',
     textAlign: align.value,
     '--cover-accent': accentColor.value,
   } as CSSProperties;
@@ -42,8 +63,28 @@ const rootStyle = computed<CSSProperties>(() => {
 
   if (useImage.value) {
     style.backgroundImage = `linear-gradient(180deg, rgba(8, 15, 30, ${Math.max(0.1, overlayOpacity.value * 0.55)}) 0%, rgba(8, 15, 30, ${overlayOpacity.value}) 100%), url("${backgroundImage.value.replace(/"/g, '\\"')}")`;
-    style.backgroundSize = 'cover';
-    style.backgroundPosition = 'center';
+    if (customBackgroundWidth.value > 0 || customBackgroundHeight.value > 0) {
+      // 自定义宽高优先：按指定像素尺寸展示，不再平铺
+      const width = customBackgroundWidth.value > 0 ? `${customBackgroundWidth.value}px` : 'auto';
+      const height = customBackgroundHeight.value > 0 ? `${customBackgroundHeight.value}px` : 'auto';
+      style.backgroundSize = `100% 100%, ${width} ${height}`;
+      style.backgroundRepeat = 'no-repeat, no-repeat';
+      style.backgroundPosition = 'center, center';
+    } else if (backgroundImageMode.value === 'tile') {
+      // 自适应（自动平铺）：按图片原始尺寸重复铺满
+      style.backgroundSize = '100% 100%, auto';
+      style.backgroundRepeat = 'no-repeat, repeat';
+      style.backgroundPosition = 'center, left top';
+    } else if (backgroundImageMode.value === 'original') {
+      // 原尺寸：按图片原始尺寸居中显示，不缩放不平铺
+      style.backgroundSize = '100% 100%, auto';
+      style.backgroundRepeat = 'no-repeat, no-repeat';
+      style.backgroundPosition = 'center, center';
+    } else {
+      style.backgroundSize = '100% 100%, cover';
+      style.backgroundRepeat = 'no-repeat, no-repeat';
+      style.backgroundPosition = 'center, center';
+    }
     style.color = '#ffffff';
     return style;
   }

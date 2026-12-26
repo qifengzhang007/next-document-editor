@@ -70,7 +70,7 @@ import OutlineTree from '../components/preview/OutlineTree.vue';
 type ViewMode = 'continuous' | 'slide';
 type NavMode = 'toc' | 'thumbnails';
 type ZoomMode = 'fit-width' | 'fit-page' | 'manual';
-type ExportScope = 'current' | 'all';
+type ExportScope = 'current' | 'pages' | 'all';
 type ExportRenderScope = 'none' | ExportScope;
 
 const route = useRoute();
@@ -106,6 +106,7 @@ const exportFormat = ref<'png' | 'webp'>('png');
 const exportScale = ref<1 | 2 | 3>(2);
 const exportScope = ref<ExportScope>('current');
 const exportRenderScope = ref<ExportRenderScope>('none');
+const exportProgress = ref({ current: 0, total: 0 });
 const imageExportStageRef = ref<HTMLElement | null>(null);
 
 const printRenderAll = ref(false);
@@ -211,7 +212,9 @@ const exportPagesForStage = computed<ArticlePage[]>(() => {
   if (exportRenderScope.value === 'current') {
     return currentExportPage.value ? [currentExportPage.value] : [];
   }
-  if (exportRenderScope.value === 'all') return pages.value;
+  if (exportRenderScope.value === 'all' || exportRenderScope.value === 'pages') {
+    return pages.value;
+  }
   return [];
 });
 
@@ -229,6 +232,17 @@ const estimatedExportInfo = computed(() => {
     return { width: w, height: h };
   }
   const maxWidth = pages.value.length > 0 ? Math.max(...pages.value.map((p) => getPagePreviewWidth(p))) : 800;
+  if (exportScope.value === 'pages') {
+    const maxHeight =
+      pages.value.length > 0
+        ? Math.max(
+            ...pages.value.map(
+              (page) => measuredHeights[page.id] ?? getPageContentMinHeight(page),
+            ),
+          )
+        : 1200;
+    return { width: maxWidth, height: maxHeight };
+  }
   const totalHeight = pages.value.reduce(
     (sum, page) => sum + (measuredHeights[page.id] ?? getPageContentMinHeight(page)),
     0,
@@ -1105,12 +1119,123 @@ function normalizeRelationGraphLineSvgs(clonedDoc: Document): void {
     });
 }
 
+function resolveExportScale(width: number, height: number): number {
+  const ratioByDim = 15800 / Math.max(1, width, height);
+  const ratioByArea = Math.sqrt(250_000_000 / Math.max(1, width * height));
+  const maxSafeScale = Math.min(ratioByDim, ratioByArea);
+  if (exportScale.value <= maxSafeScale) return exportScale.value;
+  return Math.max(0.5, Math.floor(maxSafeScale * 10) / 10);
+}
+
+function resolvePageExportBg(page?: ArticlePage | null): string {
+  const bg = page?.containerConfig?.backgroundColor;
+  return bg && bg !== 'transparent' ? bg : '#ffffff';
+}
+
+function createExportCanvasOptions(scale: number, backgroundColor: string) {
+  return {
+    backgroundColor,
+    scale,
+    useCORS: true,
+    logging: false,
+    scrollX: 0,
+    scrollY: 0,
+    ignoreElements: (element: Element) =>
+      element.classList.contains('relation-zoom-controls') ||
+      element.classList.contains('relation-zoom-open-btn') ||
+      element.classList.contains('export-hide') ||
+      element.classList.contains('image-export-mask') ||
+      element.classList.contains('component-toolbar') ||
+      element.classList.contains('rich-text-toolbar') ||
+      element.classList.contains('rich-text-embed-toolbar') ||
+      element.classList.contains('resize-handle'),
+    onclone: (clonedDoc: Document) => {
+      const clonedStage = clonedDoc.querySelector<HTMLElement>('#image-export-stage');
+      if (clonedStage) {
+        clonedStage.style.position = 'absolute';
+        clonedStage.style.left = '0px';
+        clonedStage.style.top = '0px';
+        clonedStage.style.zIndex = 'auto';
+        clonedStage.style.margin = '0px';
+        clonedStage.style.padding = '0px';
+        clonedStage.style.overflow = 'visible';
+        clonedStage.style.height = 'auto';
+        clonedStage.style.maxHeight = 'none';
+        clonedStage.style.backgroundColor = '#ffffff';
+      }
+      const clonedStack = clonedDoc.querySelector<HTMLElement>('.image-export-stack');
+      if (clonedStack) {
+        clonedStack.style.margin = '0px';
+        clonedStack.style.padding = '0px';
+        clonedStack.style.boxShadow = 'none';
+      }
+      clonedDoc
+        .querySelectorAll<HTMLElement>('.image-export-stage .preview-page-sheet')
+        .forEach((sheet) => {
+          sheet.style.transform = 'none';
+          sheet.style.margin = exportScope.value === 'all' ? '0 auto' : '0';
+          sheet.style.boxShadow = 'none';
+          sheet.style.border = 'none';
+          sheet.style.borderRadius = '0';
+          sheet.style.maxWidth = 'none';
+          sheet.style.overflow = 'visible';
+        });
+      clonedDoc
+        .querySelectorAll<HTMLElement>(
+          '.image-export-stage .container-component, .image-export-stage .rich-text-body, .image-export-stage .rich-text-editor, .image-export-stage .table-scroll-box, .image-export-stage .chat-dialog-root, .image-export-stage .cd-messages',
+        )
+        .forEach((el) => {
+          el.style.overflow = 'visible';
+          el.style.overflowX = 'visible';
+          el.style.overflowY = 'visible';
+          el.style.maxHeight = 'none';
+          if (!el.classList.contains('is-flow')) {
+            el.style.height = 'auto';
+          }
+        });
+      clonedDoc.querySelectorAll<HTMLElement>('.image-export-stage .es-detail, .image-export-stage .tl-detail, .image-export-stage .acc-body').forEach((el) => {
+        el.classList.remove('is-collapsed');
+        el.style.display = 'block';
+      });
+      clonedDoc.querySelectorAll<HTMLElement>('.image-export-stage .acc-body-title').forEach((el) => {
+        el.style.display = 'block';
+      });
+      clonedDoc.querySelectorAll<HTMLElement>('.image-export-stage .component-wrapper').forEach((el) => {
+        if (el.style.position === 'sticky') {
+          el.style.position = 'relative';
+          el.style.top = 'auto';
+        }
+      });
+      clonedDoc.querySelectorAll<HTMLElement>('.image-export-stage .toc-card').forEach((el) => {
+        el.style.position = 'relative';
+        el.style.top = 'auto';
+      });
+      clonedDoc.querySelectorAll('.image-export-stage .cite-flash-highlight').forEach((el) => {
+        el.classList.remove('cite-flash-highlight');
+      });
+      normalizeRelationGraphLineSvgs(clonedDoc);
+    },
+  };
+}
+
+function triggerImageDownload(canvas: HTMLCanvasElement, filename: string): void {
+  const mime = exportFormat.value === 'webp' ? 'image/webp' : 'image/png';
+  const dataUrl =
+    exportFormat.value === 'webp' ? canvas.toDataURL(mime, 0.92) : canvas.toDataURL(mime);
+  const link = document.createElement('a');
+  link.download = filename;
+  link.href = dataUrl;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
+
 async function handleExportImage(): Promise<void> {
   if (!article.value || isExporting.value) return;
   isExporting.value = true;
   exportRenderScope.value = exportScope.value;
+  const safeTitle = (article.value.title || 'article').replace(/[\\/:*?"<>|]/g, '_');
 
-  let safeScaleNotice = 1;
   try {
     await nextTick();
     try {
@@ -1124,6 +1249,37 @@ async function handleExportImage(): Promise<void> {
     const stageEl = imageExportStageRef.value;
     if (!stageEl) throw new Error('导出容器未就绪');
 
+    if (exportScope.value === 'pages') {
+      const sheets = Array.from(
+        stageEl.querySelectorAll<HTMLElement>('.image-export-stack .preview-page-sheet'),
+      );
+      if (sheets.length === 0) throw new Error('未找到导出目标页面');
+      exportProgress.value = { current: 0, total: sheets.length };
+      let adjustedScale = 0;
+      for (let i = 0; i < sheets.length; i += 1) {
+        exportProgress.value = { current: i + 1, total: sheets.length };
+        const sheet = sheets[i];
+        const width = sheet.offsetWidth || 800;
+        const height = sheet.offsetHeight || 1200;
+        const scale = resolveExportScale(width, height);
+        if (scale < exportScale.value) adjustedScale = scale;
+        const canvas = await html2canvas(
+          sheet,
+          createExportCanvasOptions(scale, resolvePageExportBg(pages.value[i])),
+        );
+        triggerImageDownload(canvas, `${safeTitle}_第${i + 1}页_${scale}x.${exportFormat.value}`);
+        if (i < sheets.length - 1) {
+          await new Promise((resolve) => window.setTimeout(resolve, 200));
+        }
+      }
+      if (adjustedScale > 0) {
+        ElMessage.warning(`部分页面尺寸较大，清晰度已自动调整为 ${adjustedScale}x`);
+      }
+      exportDialogVisible.value = false;
+      ElMessage.success(`已按分页导出 ${sheets.length} 张 ${exportFormat.value.toUpperCase()} 图片`);
+      return;
+    }
+
     const targetEl =
       exportScope.value === 'current'
         ? stageEl.querySelector<HTMLElement>('.preview-page-sheet')
@@ -1134,119 +1290,26 @@ async function handleExportImage(): Promise<void> {
     const exportHeight = targetEl.offsetHeight || estimatedExportInfo.value.height || 1200;
 
     let scale: number = exportScale.value;
-    const ratioByDim = 15800 / Math.max(1, exportWidth, exportHeight);
-    const ratioByArea = Math.sqrt(250_000_000 / Math.max(1, exportWidth * exportHeight));
-    const maxSafeScale = Math.min(ratioByDim, ratioByArea);
-    if (scale > maxSafeScale) {
-      scale = Math.max(0.5, Math.floor(maxSafeScale * 10) / 10);
-      safeScaleNotice = scale;
+    const safeScale = resolveExportScale(exportWidth, exportHeight);
+    if (safeScale < scale) {
+      scale = safeScale;
       ElMessage.warning(`图片尺寸较大，为避免浏览器画布超限，清晰度已自动调整为 ${scale}x`);
     }
+    const safeScaleNotice = scale;
 
-    const exportBg =
-      currentExportPage.value && currentExportPage.value.containerConfig?.backgroundColor &&
-      currentExportPage.value.containerConfig.backgroundColor !== 'transparent'
-        ? currentExportPage.value.containerConfig.backgroundColor
-        : '#ffffff';
+    const canvas = await html2canvas(
+      targetEl,
+      createExportCanvasOptions(
+        scale,
+        exportScope.value === 'all' ? '#ffffff' : resolvePageExportBg(currentExportPage.value),
+      ),
+    );
 
-    const canvas = await html2canvas(targetEl, {
-      backgroundColor: exportScope.value === 'all' ? '#ffffff' : exportBg,
-      scale,
-      useCORS: true,
-      logging: false,
-      scrollX: 0,
-      scrollY: 0,
-      ignoreElements: (element) =>
-        element.classList.contains('relation-zoom-controls') ||
-        element.classList.contains('relation-zoom-open-btn') ||
-        element.classList.contains('export-hide') ||
-        element.classList.contains('image-export-mask') ||
-        element.classList.contains('component-toolbar') ||
-        element.classList.contains('rich-text-toolbar') ||
-        element.classList.contains('rich-text-embed-toolbar') ||
-        element.classList.contains('resize-handle'),
-      onclone: (clonedDoc: Document) => {
-        const clonedStage = clonedDoc.querySelector<HTMLElement>('#image-export-stage');
-        if (clonedStage) {
-          clonedStage.style.position = 'absolute';
-          clonedStage.style.left = '0px';
-          clonedStage.style.top = '0px';
-          clonedStage.style.zIndex = 'auto';
-          clonedStage.style.margin = '0px';
-          clonedStage.style.padding = '0px';
-          clonedStage.style.overflow = 'visible';
-          clonedStage.style.height = 'auto';
-          clonedStage.style.maxHeight = 'none';
-          clonedStage.style.backgroundColor = '#ffffff';
-        }
-        const clonedStack = clonedDoc.querySelector<HTMLElement>('.image-export-stack');
-        if (clonedStack) {
-          clonedStack.style.margin = '0px';
-          clonedStack.style.padding = '0px';
-          clonedStack.style.boxShadow = 'none';
-        }
-        clonedDoc
-          .querySelectorAll<HTMLElement>('.image-export-stage .preview-page-sheet')
-          .forEach((sheet) => {
-            sheet.style.transform = 'none';
-            sheet.style.margin = exportScope.value === 'all' ? '0 auto' : '0';
-            sheet.style.boxShadow = 'none';
-            sheet.style.border = 'none';
-            sheet.style.borderRadius = '0';
-            sheet.style.maxWidth = 'none';
-            sheet.style.overflow = 'visible';
-          });
-        clonedDoc
-          .querySelectorAll<HTMLElement>(
-            '.image-export-stage .container-component, .image-export-stage .rich-text-body, .image-export-stage .rich-text-editor, .image-export-stage .table-scroll-box, .image-export-stage .chat-dialog-root, .image-export-stage .cd-messages',
-          )
-          .forEach((el) => {
-            el.style.overflow = 'visible';
-            el.style.overflowX = 'visible';
-            el.style.overflowY = 'visible';
-            el.style.maxHeight = 'none';
-            if (!el.classList.contains('is-flow')) {
-              el.style.height = 'auto';
-            }
-          });
-        clonedDoc.querySelectorAll<HTMLElement>('.image-export-stage .es-detail, .image-export-stage .tl-detail, .image-export-stage .acc-body').forEach((el) => {
-          el.classList.remove('is-collapsed');
-          el.style.display = 'block';
-        });
-        clonedDoc.querySelectorAll<HTMLElement>('.image-export-stage .acc-body-title').forEach((el) => {
-          el.style.display = 'block';
-        });
-        clonedDoc.querySelectorAll<HTMLElement>('.image-export-stage .component-wrapper').forEach((el) => {
-          if (el.style.position === 'sticky') {
-            el.style.position = 'relative';
-            el.style.top = 'auto';
-          }
-        });
-        clonedDoc.querySelectorAll<HTMLElement>('.image-export-stage .toc-card').forEach((el) => {
-          el.style.position = 'relative';
-          el.style.top = 'auto';
-        });
-        clonedDoc.querySelectorAll('.image-export-stage .cite-flash-highlight').forEach((el) => {
-          el.classList.remove('cite-flash-highlight');
-        });
-        normalizeRelationGraphLineSvgs(clonedDoc);
-      },
-    });
-
-    const mime = exportFormat.value === 'webp' ? 'image/webp' : 'image/png';
-    const dataUrl =
-      exportFormat.value === 'webp' ? canvas.toDataURL(mime, 0.92) : canvas.toDataURL(mime);
-    const link = document.createElement('a');
-    const safeTitle = (article.value.title || 'article').replace(/[\\/:*?"<>|]/g, '_');
     const suffix =
       exportScope.value === 'current'
         ? `_第${currentPageNumber.value || 1}页`
         : `_全${pages.value.length}页长图`;
-    link.download = `${safeTitle}${suffix}_${safeScaleNotice}x.${exportFormat.value}`;
-    link.href = dataUrl;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    triggerImageDownload(canvas, `${safeTitle}${suffix}_${safeScaleNotice}x.${exportFormat.value}`);
 
     exportDialogVisible.value = false;
     ElMessage.success(
@@ -1255,6 +1318,7 @@ async function handleExportImage(): Promise<void> {
   } catch {
     ElMessage.error('图片导出失败，请尝试降低清晰度或缩小导出范围');
   } finally {
+    exportProgress.value = { current: 0, total: 0 };
     exportRenderScope.value = 'none';
     isExporting.value = false;
   }
@@ -1943,6 +2007,7 @@ onBeforeUnmount(() => {
         <el-form-item label="导出范围">
           <el-radio-group v-model="exportScope">
             <el-radio-button value="current">当前页</el-radio-button>
+            <el-radio-button value="pages">分页导出</el-radio-button>
             <el-radio-button value="all">全部页面拼接长图</el-radio-button>
           </el-radio-group>
         </el-form-item>
@@ -1964,11 +2029,21 @@ onBeforeUnmount(() => {
         <template v-if="exportScope === 'current'">
           导出当前追踪页（第 {{ currentPageNumber }} 页，共 {{ pages.length }} 页），按纸张原始宽度输出。
         </template>
+        <template v-else-if="exportScope === 'pages'">
+          按 1 → {{ pages.length }} 页顺序逐页导出 {{ pages.length }} 张图片（每页一张），按纸张原始宽度输出。
+        </template>
         <template v-else>
           按 1 → {{ pages.length }} 页顺序纵向拼接全部 {{ pages.length }} 页。
         </template>
-        预计输出像素约 {{ Math.round(estimatedExportInfo.width * exportScale) }} ×
-        {{ Math.round(estimatedExportInfo.height * exportScale) }} px（超限时自动降倍率）。矢量文字 / 打印需求建议使用「打印 / 导出 PDF」。
+        <template v-if="exportScope === 'all'">
+          预计输出像素约 {{ Math.round(estimatedExportInfo.width * exportScale) }} ×
+          {{ Math.round(estimatedExportInfo.height * exportScale) }} px（超限时自动降倍率）。
+        </template>
+        <template v-else>
+          单页预计输出像素约 {{ Math.round(estimatedExportInfo.width * exportScale) }} ×
+          {{ Math.round(estimatedExportInfo.height * exportScale) }} px（超限时自动降倍率）。
+        </template>
+        矢量文字 / 打印需求建议使用「打印 / 导出 PDF」。
       </p>
       <template #footer>
         <el-button :disabled="isExporting" @click="exportDialogVisible = false">取消</el-button>
@@ -2018,8 +2093,19 @@ onBeforeUnmount(() => {
     <div v-if="exportRenderScope !== 'none'" class="image-export-mask export-hide">
       <div class="image-export-mask-card">
         <el-icon class="is-loading" :size="26"><Setting /></el-icon>
-        <div class="image-export-mask-title">正在生成高清图片，请稍候…</div>
-        <div class="image-export-mask-sub">正在渲染未缩放页面并等待字体与图像加载完成</div>
+        <div class="image-export-mask-title">
+          <template v-if="exportProgress.total > 1">
+            正在生成高清图片（{{ exportProgress.current }} / {{ exportProgress.total }}）…
+          </template>
+          <template v-else>正在生成高清图片，请稍候…</template>
+        </div>
+        <div class="image-export-mask-sub">
+          {{
+            exportScope === 'pages'
+              ? '正在逐页渲染未缩放页面并等待字体与图像加载完成'
+              : '正在渲染未缩放页面并等待字体与图像加载完成'
+          }}
+        </div>
       </div>
     </div>
   </div>
@@ -2042,9 +2128,9 @@ onBeforeUnmount(() => {
 .preview-header {
   flex-shrink: 0;
   height: 56px;
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(0, 1fr);
   align-items: center;
-  justify-content: space-between;
   gap: 12px;
   padding: 0 14px;
   background-color: #ffffff;
@@ -2054,11 +2140,11 @@ onBeforeUnmount(() => {
 }
 
 .preview-header-left {
+  grid-column: 1;
   display: flex;
   align-items: center;
   gap: 8px;
   min-width: 0;
-  flex: 1 1 auto;
 }
 
 .header-nav-toggle {
@@ -2085,11 +2171,20 @@ onBeforeUnmount(() => {
 }
 
 .preview-header-right {
+  grid-column: 2;
+  justify-self: center;
   display: flex;
   align-items: center;
   gap: 8px;
-  flex-shrink: 0;
+  min-width: 0;
+  max-width: 100%;
   flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.preview-header-right::-webkit-scrollbar {
+  display: none;
 }
 
 .preview-header-right .el-button + .el-button {
@@ -2552,6 +2647,8 @@ onBeforeUnmount(() => {
 @media (max-width: 900px) {
   .preview-header {
     height: 56px;
+    display: flex;
+    justify-content: space-between;
     padding: 0 8px;
     gap: 6px;
   }

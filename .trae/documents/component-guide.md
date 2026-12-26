@@ -275,7 +275,7 @@
 
 ### 25、封面头图组件（Cover）（P0 新增）
 
-- **基本功能**：文档首页、专题头图、演示封面；支持眉题/主标题/副标题/元信息、背景图片、`image/gradient/minimal` 三种样式、遮罩透明度、左右/居中对齐、强调色；固定高度（默认 360）。
+- **基本功能**：文档首页、专题头图、演示封面；支持眉题/主标题/副标题/元信息、背景图片、`image/gradient/minimal` 三种样式、遮罩透明度、左右/居中对齐、强调色；固定高度（默认 360）；默认内边距四方向均为 4px；背景图缩放方式 `backgroundImageMode`（`cover` 等比铺满默认 / `tile` 自适应自动平铺 / `original` 原尺寸），另支持 `backgroundImageWidth`/`backgroundImageHeight` 自定义宽高（px，>0 时优先于缩放方式，单边设置时另一边等比自适应）。
 - **所在目录**：[src/components/bases/CoverComponent.vue](../../src/components/bases/CoverComponent.vue)
 - **属性面板**：`PropertyPanel.vue` 的 `封面头图属性` 分组（`coverComponent`）。
 

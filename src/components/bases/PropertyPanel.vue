@@ -840,6 +840,10 @@ function setContainerBackgroundImageMode(value: string): void {
   setContainerField('backgroundImageMode', value as ContainerProps['backgroundImageMode']);
 }
 
+function setCoverBackgroundImageMode(value: string): void {
+  setCoverField('backgroundImageMode', value as CoverProps['backgroundImageMode']);
+}
+
 function setTextAlign(value: string | number | boolean | undefined): void {
   setTextField('textAlign', value as TextProps['textAlign']);
 }
@@ -7965,6 +7969,37 @@ function handleCollapseChange(value: string | number | Array<string | number>): 
               @update:model-value="(value: string) => setCoverField('backgroundImage', value)"
             />
           </el-form-item>
+          <template v-if="(coverProps.backgroundImage ?? '').trim()">
+            <el-form-item label="背景图缩放">
+              <el-select
+                :model-value="coverProps.backgroundImageMode || 'cover'"
+                @update:model-value="(value: string) => setCoverBackgroundImageMode(value)"
+              >
+                <el-option label="等比铺满（默认）" value="cover" />
+                <el-option label="自适应（自动平铺）" value="tile" />
+                <el-option label="原尺寸" value="original" />
+              </el-select>
+            </el-form-item>
+            <el-form-item label="背景图宽度(px)">
+              <el-input-number
+                :model-value="coverProps.backgroundImageWidth ?? 0"
+                :min="0"
+                :max="4000"
+                :step="10"
+                @update:model-value="(value: number | undefined) => setCoverField('backgroundImageWidth', toNumber(value))"
+              />
+            </el-form-item>
+            <el-form-item label="背景图高度(px)">
+              <el-input-number
+                :model-value="coverProps.backgroundImageHeight ?? 0"
+                :min="0"
+                :max="4000"
+                :step="10"
+                @update:model-value="(value: number | undefined) => setCoverField('backgroundImageHeight', toNumber(value))"
+              />
+              <span class="table-color-hint">自定义宽高优先于缩放方式，0 表示不设置</span>
+            </el-form-item>
+          </template>
           <el-form-item label="遮罩透明度">
             <el-slider
               :model-value="coverProps.overlayOpacity ?? 0.45"

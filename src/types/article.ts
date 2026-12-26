@@ -891,6 +891,9 @@ export interface AudioProps extends BaseComponentProps {
   autoHeight?: number;
 }
 
+/** 封面背景图缩放方式：等比铺满（默认）/ 自适应自动平铺 / 原尺寸 */
+export type CoverBackgroundImageMode = 'cover' | 'tile' | 'original';
+
 /** 封面 / 文档头图组件 */
 export interface CoverProps extends BaseComponentProps {
   eyebrow?: string;              // 眉题/栏目标签
@@ -898,9 +901,13 @@ export interface CoverProps extends BaseComponentProps {
   subtitle?: string;             // 副标题/导语
   meta?: string;                 // 作者/日期等元信息
   backgroundImage?: string;      // 背景图
+  backgroundImageMode?: CoverBackgroundImageMode; // 背景图缩放方式（默认 cover）
+  backgroundImageWidth?: number;  // 背景图自定义宽度 px（>0 时优先于缩放方式）
+  backgroundImageHeight?: number; // 背景图自定义高度 px（>0 时优先于缩放方式）
   variant?: 'image' | 'gradient' | 'minimal';
   overlayOpacity?: number;       // 遮罩透明度 0-1
   align?: 'left' | 'center';
+  verticalAlign?: 'top' | 'bottom'; // 标题块垂直位置，默认贴顶；配背景图时建议贴底以免压住画面主体
   accentColor?: string;
 }
 
@@ -2865,7 +2872,7 @@ export function createDefaultAudioProps(id: string): AudioProps {
 export function createDefaultCoverProps(id: string): CoverProps {
   return {
     ...createBaseProps(id, ComponentType.Cover, '封面头图', 800, 360),
-    padding: { top: 36, right: 40, bottom: 36, left: 40 },
+    padding: { top: 4, right: 4, bottom: 4, left: 4 },
     boxBorderRadius: 16,
     backgroundColor: 'transparent',
     eyebrow: '专题报道',
@@ -2873,6 +2880,9 @@ export function createDefaultCoverProps(id: string): CoverProps {
     subtitle: '用一句话概括核心主题、结论或阅读价值。',
     meta: '作者 / 日期',
     backgroundImage: '',
+    backgroundImageMode: 'cover',
+    backgroundImageWidth: 0,
+    backgroundImageHeight: 0,
     variant: 'gradient',
     overlayOpacity: 0.45,
     align: 'left',
