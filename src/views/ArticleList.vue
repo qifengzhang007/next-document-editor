@@ -3,7 +3,16 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { CSSProperties } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Delete, Edit, MagicStick, MoreFilled, Plus, Search, Warning } from '@element-plus/icons-vue'
+import {
+  Delete,
+  Edit,
+  Grid,
+  MagicStick,
+  MoreFilled,
+  Plus,
+  Search,
+  Warning,
+} from '@element-plus/icons-vue'
 import {
   StorageQuotaError,
   deleteArticle,
@@ -20,9 +29,10 @@ import {
 import {
   distributeArticlesToColumns,
   resolveCoverAspectRatio,
-  resolveCoverImageCandidates,
+  resolveCoverCandidates,
   resolveEffectivePageSize,
   resolveListColumnCount,
+  type CoverFillMode,
 } from '../utils/articleCover'
 import { downloadJsonFile } from '../utils/fileDownload'
 import AiCreateImportDialog from '../components/dialogs/AiCreateImportDialog.vue'
@@ -31,10 +41,17 @@ import type { Article, ArticleListItem, ArticleStatus } from '../types/article'
 const router = useRouter()
 
 type FilterStatus = 'all' | ArticleStatus
+type ViewMode = 'grid' | 'list'
+
+/** 列表视图每页条数 */
+const LIST_PAGE_SIZE = 20
 
 interface DocCardViewModel extends ArticleListItem {
   coverUrl: string
   coverAspect: string
+  coverRender: 'image' | 'background'
+  coverObjectFit: CSSProperties['objectFit']
+  coverBackgroundStyle: CSSProperties
   posterStyle: CSSProperties
   metaText: string
 }
@@ -72,6 +89,8 @@ const filterStatus = ref<FilterStatus>('all')
 const keyword = ref('')
 const currentPage = ref(1)
 const aiDialogVisible = ref(false)
+/** 文档展示方式：默认封面卡片，可切换为列表 */
+const viewMode = ref<ViewMode>('grid')
 
 /** 瀑布流列数与封面失败记录 */
 const listContentRef = ref<HTMLElement | null>(null)
@@ -80,7 +99,9 @@ const colCount = ref(
 )
 const failedCoverUrls = ref<string[]>([])
 
-const effectivePageSize = computed(() => resolveEffectivePageSize(colCount.value))
+const effectivePageSize = computed(() =>
+  viewMode.value === 'list' ? LIST_PAGE_SIZE : resolveEffectivePageSize(colCount.value),
+)
 
 /** 状态筛选计数：始终基于全部列表统计，不受当前筛选影响 */
 const statusCounts = computed(() => {
@@ -173,14 +194,56 @@ function resolvePosterStyle(full: Article | undefined, seed: string): CSSPropert
   } as CSSProperties
 }
 
+/** 与编辑界面一致的填充方式映射：平铺/原尺寸走 CSS 背景，其余走 object-fit */
+function resolveCoverRenderMode(fillMode: CoverFillMode): 'image' | 'background' {
+  return fillMode === 'tile' || fillMode === 'original' ? 'background' : 'image'
+}
+
+function resolveCoverObjectFit(fillMode: CoverFillMode): CSSProperties['objectFit'] {
+  if (
+    fillMode === 'contain' ||
+    fillMode === 'fill' ||
+    fillMode === 'none' ||
+    fillMode === 'scale-down'
+  ) {
+    return fillMode
+  }
+  return 'cover'
+}
+
+function resolveCoverBackgroundStyle(
+  url: string,
+  fillMode: CoverFillMode,
+  customWidth = 0,
+  customHeight = 0,
+): CSSProperties {
+  const style: CSSProperties = {
+    backgroundImage: `url("${url.replace(/"/g, '\\"')}")`,
+    backgroundRepeat: 'no-repeat',
+    backgroundPosition: 'center',
+  }
+  if (fillMode === 'tile') {
+    style.backgroundRepeat = 'repeat'
+    style.backgroundPosition = 'left top'
+    style.backgroundSize = 'auto'
+    return style
+  }
+  const width = customWidth > 0 ? `${customWidth}px` : 'auto'
+  const height = customHeight > 0 ? `${customHeight}px` : 'auto'
+  style.backgroundSize = `${width} ${height}`
+  return style
+}
+
 /** 仅为当前页文章计算封面展示字段 */
 const cardViewModels = computed<DocCardViewModel[]>(() => {
   const failed = failedCoverUrls.value
   const byId = fullArticleById.value
   return pagedArticles.value.map((row) => {
     const full = byId.get(row.id)
-    const candidates = full ? resolveCoverImageCandidates(full) : []
-    const coverUrl = candidates.find((url) => !failed.includes(url)) ?? ''
+    const candidates = full ? resolveCoverCandidates(full) : []
+    const active = candidates.find((item) => !failed.includes(item.url))
+    const coverUrl = active ? active.url : ''
+    const fillMode: CoverFillMode = active ? active.fillMode : 'cover'
     const metaParts: string[] = []
     const creator = row.creator ? row.creator.trim() : ''
     if (creator) metaParts.push(creator)
@@ -191,7 +254,17 @@ const cardViewModels = computed<DocCardViewModel[]>(() => {
     return {
       ...row,
       coverUrl,
-      coverAspect: resolveCoverAspectRatio(seed),
+      coverAspect: (active && active.aspectRatio) || resolveCoverAspectRatio(seed),
+      coverRender: resolveCoverRenderMode(fillMode),
+      coverObjectFit: resolveCoverObjectFit(fillMode),
+      coverBackgroundStyle: active
+        ? resolveCoverBackgroundStyle(
+            active.url,
+            fillMode,
+            active.customWidth ?? 0,
+            active.customHeight ?? 0,
+          )
+        : {},
       posterStyle: resolvePosterStyle(full, seed),
       metaText: metaParts.join(' · '),
     }
@@ -223,6 +296,14 @@ watch(filterStatus, () => {
 watch(keyword, () => {
   currentPage.value = 1
 })
+
+watch(viewMode, () => {
+  currentPage.value = 1
+})
+
+function toggleViewMode(): void {
+  viewMode.value = viewMode.value === 'grid' ? 'list' : 'grid'
+}
 
 watch(
   () => filteredArticles.value.length,
@@ -508,6 +589,30 @@ function handleResetFilter(): void {
             aria-label="新建文章"
             @click="handleCreate"
           />
+          <el-button
+            class="view-toggle-btn"
+            :title="viewMode === 'grid' ? '切换到列表视图' : '切换到卡片视图'"
+            :aria-label="viewMode === 'grid' ? '切换到列表视图' : '切换到卡片视图'"
+            data-testid="toggle-view-btn"
+            @click="toggleViewMode"
+          >
+            <el-icon v-if="viewMode === 'grid'"><Grid /></el-icon>
+            <el-icon v-else>
+              <svg
+                class="list-view-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                aria-hidden="true"
+              >
+                <line x1="4" y1="6" x2="20" y2="6" />
+                <line x1="4" y1="12" x2="20" y2="12" />
+                <line x1="4" y1="18" x2="20" y2="18" />
+              </svg>
+            </el-icon>
+          </el-button>
         </div>
       </div>
 
@@ -534,7 +639,7 @@ function handleResetFilter(): void {
       </div>
 
       <div ref="listContentRef" class="list-content">
-        <div v-if="filteredArticles.length > 0" class="masonry-container">
+        <div v-if="filteredArticles.length > 0 && viewMode === 'grid'" class="masonry-container">
           <div class="masonry-grid">
             <div
               v-for="(column, colIndex) in masonryColumns"
@@ -554,14 +659,28 @@ function handleResetFilter(): void {
                   @keydown.enter.prevent="handlePreview(item.id)"
                 >
                   <img
-                    v-if="item.coverUrl"
+                    v-if="item.coverUrl && item.coverRender === 'image'"
                     :src="item.coverUrl"
                     :alt="item.title"
                     loading="lazy"
                     decoding="async"
                     class="doc-card-cover"
+                    :style="{ objectFit: item.coverObjectFit }"
                     @error="handleCoverError(item.coverUrl)"
                   />
+                  <div
+                    v-else-if="item.coverUrl"
+                    class="doc-card-cover doc-card-cover-bg"
+                    :style="item.coverBackgroundStyle"
+                  >
+                    <img
+                      class="doc-card-cover-probe"
+                      :src="item.coverUrl"
+                      alt=""
+                      aria-hidden="true"
+                      @error="handleCoverError(item.coverUrl)"
+                    />
+                  </div>
                   <div v-else class="doc-card-cover-fallback" :style="item.posterStyle">
                     <div class="poster-head">
                       <span class="poster-eyebrow">NEXTDOC</span>
@@ -660,6 +779,87 @@ function handleResetFilter(): void {
                   </div>
                 </div>
               </article>
+            </div>
+          </div>
+        </div>
+
+        <div v-else-if="filteredArticles.length > 0" class="doc-list">
+          <div v-for="item in pagedArticles" :key="item.id" class="doc-list-item">
+            <div class="doc-list-main">
+              <h3 class="doc-list-title" :title="item.title" @click="handlePreview(item.id)">
+                {{ item.title }}
+              </h3>
+              <div class="doc-list-status">
+                <el-tag :type="getArticleStatusMeta(item.status).tagType" size="small">
+                  {{ getArticleStatusMeta(item.status).label }}
+                </el-tag>
+                <el-tag
+                  v-if="item.source === 'ai'"
+                  size="small"
+                  type="info"
+                  effect="plain"
+                  class="ai-tag"
+                >
+                  AI
+                </el-tag>
+                <el-tooltip
+                  v-if="hasReviewComment(item)"
+                  :content="`上次审核意见：${item.reviewComment}`"
+                  placement="top"
+                  :show-after="200"
+                >
+                  <el-icon class="review-warning-icon" aria-label="查看驳回意见">
+                    <Warning />
+                  </el-icon>
+                </el-tooltip>
+              </div>
+            </div>
+            <div class="card-action-group doc-list-actions">
+              <el-button
+                size="small"
+                class="edit-btn"
+                title="编辑"
+                aria-label="编辑"
+                :icon="Edit"
+                @click.stop="handleEdit(item.id)"
+              />
+              <el-button
+                size="small"
+                class="delete-btn"
+                title="删除"
+                aria-label="删除"
+                :icon="Delete"
+                @click.stop="handleDelete(item)"
+              />
+              <span class="more-action-wrap" @click.stop>
+                <el-dropdown trigger="click" @command="handleMenuCommand(item, $event)">
+                  <el-button
+                    size="small"
+                    class="more-btn"
+                    aria-label="更多操作"
+                    title="更多操作"
+                    :icon="MoreFilled"
+                  />
+                  <template #dropdown>
+                    <el-dropdown-menu>
+                      <el-dropdown-item v-if="item.status === 'draft'" command="submit">
+                        提交审核
+                      </el-dropdown-item>
+                      <template v-else-if="item.status === 'pending_review'">
+                        <el-dropdown-item command="publish">通过并发布</el-dropdown-item>
+                        <el-dropdown-item command="reject">驳回为草稿</el-dropdown-item>
+                        <el-dropdown-item command="withdraw-review">撤回送审</el-dropdown-item>
+                      </template>
+                      <el-dropdown-item v-else-if="item.status === 'published'" command="unpublish">
+                        撤回发布
+                      </el-dropdown-item>
+                      <el-dropdown-item divided command="export-json">
+                        导出 JSON
+                      </el-dropdown-item>
+                    </el-dropdown-menu>
+                  </template>
+                </el-dropdown>
+              </span>
             </div>
           </div>
         </div>
@@ -807,8 +1007,29 @@ function handleResetFilter(): void {
   margin-left: 0;
 }
 
-.create-btn {
+.create-btn,
+.view-toggle-btn {
   flex-shrink: 0;
+}
+
+.view-toggle-btn {
+  width: 32px;
+  padding: 0;
+  color: #4e5969;
+  border-color: #dcdfe6;
+  background: #ffffff;
+}
+
+.view-toggle-btn:hover,
+.view-toggle-btn:focus-visible {
+  color: #2f6bff;
+  border-color: rgba(47, 107, 255, 0.45);
+  background: #f2f6ff;
+}
+
+.view-toggle-btn .list-view-icon {
+  width: 1em;
+  height: 1em;
 }
 
 .filter-bar {
@@ -912,6 +1133,76 @@ function handleResetFilter(): void {
   min-width: 0;
 }
 
+.doc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+
+.doc-list-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px 16px;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  border-radius: 10px;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.doc-list-item:hover {
+  border-color: rgba(47, 107, 255, 0.28);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.07);
+}
+
+.doc-list-main {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.doc-list-title {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: #18191c;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.doc-list-title:hover {
+  color: #2f6bff;
+}
+
+.doc-list-status {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 4px;
+}
+
+.doc-list-status :deep(.el-tag) {
+  margin: 0;
+}
+
+.doc-list-actions {
+  flex: 0 0 auto;
+}
+
 .doc-card {
   width: 100%;
   min-width: 0;
@@ -949,6 +1240,19 @@ function handleResetFilter(): void {
   height: 100%;
   object-fit: cover;
   transition: transform 0.35s ease;
+}
+
+.doc-card-cover-bg {
+  position: relative;
+  background-color: #eef0f4;
+}
+
+.doc-card-cover-probe {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .doc-card:hover .doc-card-cover {
@@ -1240,6 +1544,31 @@ function handleResetFilter(): void {
 
   .masonry-column {
     gap: 10px;
+  }
+
+  .doc-list-item {
+    gap: 8px;
+    padding: 10px 12px;
+  }
+
+  .doc-list-main {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .doc-list-title {
+    max-width: 100%;
+    font-size: 14px;
+  }
+
+  .doc-list-actions {
+    gap: 4px;
+  }
+
+  .doc-list-actions .el-button {
+    width: 26px;
+    height: 26px;
   }
 
   .doc-card {

@@ -10,10 +10,32 @@ import type {
   SocialPostCardProps,
   VideoProps,
 } from '../types/article';
-import { getTopLevelComponents } from './layout';
+import { getContainerEffectiveHeight, getTopLevelComponents } from './layout';
+import {
+  COVER_PAPER_LIMITS,
+  getPageContentMinHeight,
+  getPagePreviewWidth,
+} from './articlePages';
 
 /** 列表分页每页硬上限 */
 export const MAX_PAGE_SIZE = 50;
+
+/** 列表封面图片填充方式（与编辑界面保持一致） */
+export type CoverFillMode = 'cover' | 'contain' | 'fill' | 'none' | 'scale-down' | 'tile' | 'original';
+
+/** 列表封面候选：图片地址 + 来源框比例 + 编辑器填充方式 */
+export interface CoverCandidate {
+  url: string;
+  /** 来源框宽高比（CSS aspect-ratio 写法，如 '968 / 420'）；无法推导时为空字符串 */
+  aspectRatio: string;
+  /** 与编辑界面一致的填充方式 */
+  fillMode: CoverFillMode;
+  /** 封面头图自定义背景宽高（px，>0 生效） */
+  customWidth?: number;
+  customHeight?: number;
+}
+
+type RawCoverCandidate = CoverCandidate;
 
 /** 封面画幅权重池（总权重 100：90% 竖屏、10% 方图、0% 横向） */
 export const COVER_ASPECT_WEIGHTS: readonly { ratio: string; weight: number }[] = [
@@ -62,17 +84,104 @@ export function sanitizeCoverImageUrl(value: unknown): string {
   return trimmed;
 }
 
-/** 提取单页各优先级桶的原始候选图片字段（不修改入参） */
-function collectPageCandidates(page: ArticlePage): string[] {
+/** 由宽高推导 CSS aspect-ratio 字符串，无效尺寸返回空字符串 */
+function resolveBoxAspectRatio(width: unknown, height: unknown): string {
+  const w = typeof width === 'number' && Number.isFinite(width) ? width : 0;
+  const h = typeof height === 'number' && Number.isFinite(height) ? height : 0;
+  if (w <= 0 || h <= 0) {
+    return '';
+  }
+  return `${w} / ${h}`;
+}
+
+/** 页面自身画幅比例（独立封面页即封面设计画幅） */
+function resolvePageAspectRatio(page: ArticlePage, isCoverPage = false): string {
+  const limits = isCoverPage ? COVER_PAPER_LIMITS : undefined;
+  const width = getPagePreviewWidth(page, limits);
+  const height = getPageContentMinHeight(page, limits);
+  return resolveBoxAspectRatio(width, height);
+}
+
+/** Cover 头图背景图填充方式：自定义宽高优先，其次按 backgroundImageMode 映射 */
+function resolveCoverFill(cover: CoverProps): Pick<RawCoverCandidate, 'fillMode' | 'customWidth' | 'customHeight'> {
+  const customWidth =
+    typeof cover.backgroundImageWidth === 'number' &&
+    Number.isFinite(cover.backgroundImageWidth) &&
+    cover.backgroundImageWidth > 0
+      ? cover.backgroundImageWidth
+      : 0;
+  const customHeight =
+    typeof cover.backgroundImageHeight === 'number' &&
+    Number.isFinite(cover.backgroundImageHeight) &&
+    cover.backgroundImageHeight > 0
+      ? cover.backgroundImageHeight
+      : 0;
+  if (customWidth > 0 || customHeight > 0) {
+    return { fillMode: 'original', customWidth, customHeight };
+  }
+  if (cover.backgroundImageMode === 'tile') {
+    return { fillMode: 'tile' };
+  }
+  if (cover.backgroundImageMode === 'original') {
+    return { fillMode: 'original' };
+  }
+  return { fillMode: 'cover' };
+}
+
+/** Image 组件 objectFit → 列表填充方式 */
+function resolveImageFill(image: ImageProps): CoverFillMode {
+  switch (image.objectFit) {
+    case 'cover':
+      return 'cover';
+    case 'fill':
+      return 'fill';
+    case 'none':
+      return 'none';
+    case 'scale-down':
+      return 'scale-down';
+    case 'contain':
+    default:
+      return 'contain';
+  }
+}
+
+/** Container 背景图缩放模式 → 列表填充方式 */
+function resolveContainerFill(container: ContainerProps): CoverFillMode {
+  switch (container.backgroundImageMode ?? 'normal') {
+    case 'tile':
+      return 'tile';
+    case 'stretch':
+      return 'fill';
+    case 'cover':
+      return 'cover';
+    case 'contain':
+      return 'contain';
+    default:
+      return 'original';
+  }
+}
+
+/**
+ * 提取单页各优先级桶的原始候选（不修改入参）。
+ * overrideAspectRatio 非空时（独立封面页）统一采用封面页画幅，否则采用来源组件自身盒子比例。
+ */
+function collectPageCandidates(page: ArticlePage, overrideAspectRatio = ''): RawCoverCandidate[] {
   const components = page && Array.isArray(page.components) ? page.components : [];
-  const result: string[] = [];
+  const pageAspectRatio = overrideAspectRatio || resolvePageAspectRatio(page);
+  const result: RawCoverCandidate[] = [];
 
   // ① Cover 头图背景
   for (const comp of components) {
     if (comp.type !== ComponentType.Cover) continue;
-    const backgroundImage = (comp as CoverProps).backgroundImage;
+    const cover = comp as CoverProps;
+    const backgroundImage = cover.backgroundImage;
     if (typeof backgroundImage === 'string' && backgroundImage) {
-      result.push(backgroundImage);
+      result.push({
+        url: backgroundImage,
+        aspectRatio:
+          overrideAspectRatio || resolveBoxAspectRatio(cover.width, cover.height) || pageAspectRatio,
+        ...resolveCoverFill(cover),
+      });
     }
   }
 
@@ -84,15 +193,21 @@ function collectPageCandidates(page: ArticlePage): string[] {
       const image = comp as ImageProps;
       const rawArea = Math.max(0, image.width) * Math.max(0, image.height);
       return {
-        src: image.src,
+        image,
         area: Number.isFinite(rawArea) ? rawArea : 0,
         index,
       };
     });
   images.sort((a, b) => b.area - a.area || a.index - b.index);
   for (const item of images) {
-    if (typeof item.src === 'string' && item.src) {
-      result.push(item.src);
+    const image = item.image;
+    if (typeof image.src === 'string' && image.src) {
+      result.push({
+        url: image.src,
+        aspectRatio:
+          overrideAspectRatio || resolveBoxAspectRatio(image.width, image.height) || pageAspectRatio,
+        fillMode: resolveImageFill(image),
+      });
     }
   }
 
@@ -103,7 +218,11 @@ function collectPageCandidates(page: ArticlePage): string[] {
     if (!Array.isArray(gallery.items)) continue;
     for (const item of gallery.items) {
       if (item && typeof item.src === 'string' && item.src) {
-        result.push(item.src);
+        result.push({
+          url: item.src,
+          aspectRatio: overrideAspectRatio || pageAspectRatio,
+          fillMode: 'cover',
+        });
       }
     }
   }
@@ -113,7 +232,14 @@ function collectPageCandidates(page: ArticlePage): string[] {
     if (comp.type !== ComponentType.Video) continue;
     const coverImage = (comp as VideoProps).coverImage;
     if (typeof coverImage === 'string' && coverImage) {
-      result.push(coverImage);
+      result.push({
+        url: coverImage,
+        aspectRatio:
+          overrideAspectRatio ||
+          resolveBoxAspectRatio(comp.width, comp.height) ||
+          pageAspectRatio,
+        fillMode: 'cover',
+      });
     }
   }
 
@@ -123,12 +249,23 @@ function collectPageCandidates(page: ArticlePage): string[] {
     const card = comp as SocialPostCardProps;
     if (card.variant === 'quote') continue;
     if (typeof card.videoCover === 'string' && card.videoCover) {
-      result.push(card.videoCover);
+      result.push({
+        url: card.videoCover,
+        aspectRatio:
+          overrideAspectRatio ||
+          resolveBoxAspectRatio(comp.width, comp.height) ||
+          pageAspectRatio,
+        fillMode: 'cover',
+      });
     }
     if (Array.isArray(card.images)) {
       for (const src of card.images) {
         if (typeof src === 'string' && src) {
-          result.push(src);
+          result.push({
+            url: src,
+            aspectRatio: overrideAspectRatio || pageAspectRatio,
+            fillMode: 'cover',
+          });
         }
       }
     }
@@ -139,24 +276,38 @@ function collectPageCandidates(page: ArticlePage): string[] {
     if (comp.type !== ComponentType.Audio) continue;
     const cover = (comp as AudioProps).cover;
     if (typeof cover === 'string' && cover) {
-      result.push(cover);
+      result.push({
+        url: cover,
+        aspectRatio: overrideAspectRatio || pageAspectRatio,
+        fillMode: 'cover',
+      });
     }
   }
 
   // ⑦ 顶层 Container 背景图
   for (const comp of getTopLevelComponents(components)) {
     if (comp.type !== ComponentType.Container) continue;
-    const backgroundImage = (comp as ContainerProps).backgroundImage;
+    const container = comp as ContainerProps;
+    const backgroundImage = container.backgroundImage;
     if (typeof backgroundImage === 'string' && backgroundImage) {
-      result.push(backgroundImage);
+      const effectiveHeight =
+        getContainerEffectiveHeight(container) || container.minHeight || 0;
+      result.push({
+        url: backgroundImage,
+        aspectRatio:
+          overrideAspectRatio ||
+          resolveBoxAspectRatio(container.width, effectiveHeight) ||
+          pageAspectRatio,
+        fillMode: resolveContainerFill(container),
+      });
     }
   }
 
   return result;
 }
 
-/** 解析文章封面候选 URL：独立封面优先，其次前 5 个正文页，清洗、去重并截断 */
-export function resolveCoverImageCandidates(article: Article, maxCandidates = 8): string[] {
+/** 解析文章封面候选：独立封面优先，其次前 5 个正文页，清洗、去重并截断（保留比例与填充方式） */
+export function resolveCoverCandidates(article: Article, maxCandidates = 8): CoverCandidate[] {
   if (!article || !Number.isFinite(maxCandidates) || maxCandidates <= 0) {
     return [];
   }
@@ -165,9 +316,11 @@ export function resolveCoverImageCandidates(article: Article, maxCandidates = 8)
     return [];
   }
 
-  const rawCandidates: string[] = [];
+  const rawCandidates: RawCoverCandidate[] = [];
   if (article.cover) {
-    rawCandidates.push(...collectPageCandidates(article.cover));
+    rawCandidates.push(
+      ...collectPageCandidates(article.cover, resolvePageAspectRatio(article.cover, true)),
+    );
   }
   const pages = Array.isArray(article.pages) ? article.pages.slice(0, MAX_BODY_PAGE_SCAN) : [];
   for (const page of pages) {
@@ -175,14 +328,25 @@ export function resolveCoverImageCandidates(article: Article, maxCandidates = 8)
   }
 
   const seen = new Set<string>();
+  const result: CoverCandidate[] = [];
   for (const raw of rawCandidates) {
-    const url = sanitizeCoverImageUrl(raw);
-    if (url) {
-      seen.add(url);
+    const url = sanitizeCoverImageUrl(raw.url);
+    if (!url || seen.has(url)) {
+      continue;
+    }
+    seen.add(url);
+    result.push({ ...raw, url });
+    if (result.length >= limit) {
+      break;
     }
   }
 
-  return Array.from(seen).slice(0, limit);
+  return result;
+}
+
+/** 解析文章封面候选 URL（保留原接口：仅返回 URL 列表） */
+export function resolveCoverImageCandidates(article: Article, maxCandidates = 8): string[] {
+  return resolveCoverCandidates(article, maxCandidates).map((item) => item.url);
 }
 
 /** FNV-1a 32 位稳定哈希 */
