@@ -2242,10 +2242,10 @@ onBeforeUnmount(() => {
   min-height: 100px;
   padding: 12px;
   cursor: text;
-  font-family: 'Microsoft YaHei', sans-serif;
-  font-size: 16px;
-  line-height: 1.6;
-  color: #333333;
+  font-family: var(--article-font-body, 'Microsoft YaHei', 'PingFang SC', sans-serif);
+  font-size: var(--article-font-size-body, 16px);
+  line-height: var(--article-line-height-body, 1.6);
+  color: var(--article-ink, #333333);
   word-break: break-word;
   outline: none;
   box-sizing: border-box;
@@ -2273,6 +2273,15 @@ onBeforeUnmount(() => {
 
 .rich-text-editor :deep(a) {
   color: var(--article-accent, #2563eb);
+}
+
+/* 富文本内标题跟随主题标题字体与字重 */
+.rich-text-editor :deep(h2),
+.rich-text-editor :deep(h3),
+.rich-text-editor :deep(h4) {
+  font-family: var(--article-font-heading, 'Microsoft YaHei', 'PingFang SC', sans-serif);
+  font-weight: var(--article-heading-weight, 800);
+  color: var(--article-ink, var(--text-h));
 }
 
 .rich-text-editor :deep(sup.rich-text-cite) {

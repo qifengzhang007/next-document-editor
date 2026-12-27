@@ -222,7 +222,8 @@ onBeforeUnmount(() => {
 .profile-card {
   box-sizing: border-box;
   border: 1px solid;
-  border-radius: 14px;
+  border-radius: var(--article-radius, 14px);
+  box-shadow: var(--article-card-shadow, none);
   overflow: hidden;
 }
 

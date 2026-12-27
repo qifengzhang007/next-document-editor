@@ -393,7 +393,8 @@ onBeforeUnmount(() => {
   overflow: hidden;
   background: #ffffff;
   border: 1px solid var(--article-line, #e5e7eb);
-  border-radius: 10px;
+  border-radius: var(--article-radius, 10px);
+  box-shadow: var(--article-card-shadow, none);
 }
 
 .acc-root.is-plain .acc-item {

@@ -46,6 +46,7 @@ import type {
   ConnectionLineProps,
   ContainerProps,
   ContainerThemeTokens,
+  ThemeColorKey,
   ProfileCardProps,
   ProfileFieldItem,
   SectionHeadingProps,
@@ -104,6 +105,8 @@ import {
   applyTimelineScenePreset,
 } from '../../utils/timeline';
 import type { TimelineScenePresetKey } from '../../utils/timeline';
+import { ALL_THEME_PRESETS, withDefaultTypography } from '../../utils/themePresets';
+import type { VisualStylePreset } from '../../utils/themePresets';
 import {
   createBracketMindMapSample,
   createFactionPersonSample,
@@ -3171,20 +3174,19 @@ const isAutoHeightTypeSelected = computed(() =>
   componentType.value ? AUTO_HEIGHT_COMPONENT_TYPES.includes(componentType.value) : false,
 );
 
-const containerThemeMerged = computed<ContainerThemeTokens>(() => ({
-  ...DEFAULT_CONTAINER_THEME,
-  ...(containerProps.value?.theme ?? {}),
-}));
+const containerThemeMerged = computed<Required<ContainerThemeTokens>>(() =>
+  withDefaultTypography(containerProps.value?.theme),
+);
 
 const applyThemeToBackground = ref(true);
 
-const THEME_PRESETS: Array<{ name: string; tokens: ContainerThemeTokens }> = [
+/** 额外配色预设（仅 8 色，不含排版令牌） */
+const COLOR_ONLY_PRESETS: VisualStylePreset[] = [
   {
-    name: '经典蓝',
-    tokens: { ...DEFAULT_CONTAINER_THEME },
-  },
-  {
+    key: 'classic',
     name: '金墨纸色',
+    summary: '仅配色',
+    layoutHints: '',
     tokens: {
       ink: '#1F2937',
       paper: '#F7F4ED',
@@ -3197,7 +3199,10 @@ const THEME_PRESETS: Array<{ name: string; tokens: ContainerThemeTokens }> = [
     },
   },
   {
+    key: 'classic',
     name: '杂志墨绿',
+    summary: '仅配色',
+    layoutHints: '',
     tokens: {
       ink: '#1E2B26',
       paper: '#F3F6F2',
@@ -3210,7 +3215,10 @@ const THEME_PRESETS: Array<{ name: string; tokens: ContainerThemeTokens }> = [
     },
   },
   {
+    key: 'classic',
     name: '暗色',
+    summary: '仅配色',
+    layoutHints: '',
     tokens: {
       ink: '#F3F4F6',
       paper: '#111827',
@@ -3224,7 +3232,7 @@ const THEME_PRESETS: Array<{ name: string; tokens: ContainerThemeTokens }> = [
   },
 ];
 
-const THEME_TOKEN_FIELDS: Array<{ key: keyof ContainerThemeTokens; label: string }> = [
+const THEME_TOKEN_FIELDS: Array<{ key: ThemeColorKey; label: string }> = [
   { key: 'ink', label: '主文字色 ink' },
   { key: 'paper', label: '页面底色 paper' },
   { key: 'accent', label: '强调色 accent' },
@@ -3235,17 +3243,112 @@ const THEME_TOKEN_FIELDS: Array<{ key: keyof ContainerThemeTokens; label: string
   { key: 'danger', label: '警示色 danger' },
 ];
 
-function setThemeToken(key: keyof ContainerThemeTokens, value: string): void {
+const THEME_FONT_OPTIONS = [
+  { label: '雅黑（默认）', value: "'Microsoft YaHei', 'PingFang SC', sans-serif" },
+  { label: '黑体 / 无衬线', value: "'Helvetica Neue', Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif" },
+  { label: '宋体 / 衬线', value: "Georgia, 'Times New Roman', 'Songti SC', SimSun, serif" },
+  { label: '楷体', value: "'KaiTi', 'STKaiti', 'Microsoft YaHei', serif" },
+];
+
+const THEME_HEADING_DECOR_OPTIONS = [
+  { label: '序号徽标 + 分隔线', value: 'divider' },
+  { label: '顶部细线', value: 'top-rule' },
+  { label: '左侧粗竖条', value: 'left-bar' },
+  { label: '标题短下划线', value: 'underline' },
+  { label: '上下双线（报刊）', value: 'double-rule' },
+  { label: '仅标题', value: 'plain' },
+];
+
+const THEME_CARD_SHADOW_OPTIONS = [
+  { label: '无阴影', value: 'none' },
+  { label: '浅阴影', value: 'soft' },
+  { label: '明显阴影', value: 'strong' },
+];
+
+function setThemeToken(key: ThemeColorKey, value: string): void {
   commit((draft) => {
     const c = draft as ContainerProps;
     c.theme = { ...DEFAULT_CONTAINER_THEME, ...(c.theme ?? {}), [key]: value };
   });
 }
 
-function applyThemePreset(tokens: ContainerThemeTokens): void {
+function setThemeFont(
+  key: 'fontHeading' | 'fontBody',
+  value: string | number | boolean | undefined,
+): void {
   commit((draft) => {
     const c = draft as ContainerProps;
-    c.theme = { ...tokens };
+    const next = { ...DEFAULT_CONTAINER_THEME, ...(c.theme ?? {}) };
+    const font = String(value ?? '');
+    if (font) {
+      next[key] = font;
+    } else {
+      delete next[key];
+    }
+    c.theme = next;
+  });
+}
+
+function setThemeNumber(
+  key: 'headingWeight' | 'fontSizeH2' | 'fontSizeH3' | 'fontSizeBody' | 'lineHeightBody' | 'radius',
+  value: number | undefined,
+): void {
+  commit((draft) => {
+    const c = draft as ContainerProps;
+    const next = { ...DEFAULT_CONTAINER_THEME, ...(c.theme ?? {}) };
+    if (value === undefined || !Number.isFinite(value)) {
+      delete next[key];
+    } else {
+      next[key] = value;
+    }
+    c.theme = next;
+  });
+}
+
+function setThemeChoice(
+  key: 'headingDecor' | 'cardShadow',
+  value: string | number | boolean | undefined,
+): void {
+  commit((draft) => {
+    const c = draft as ContainerProps;
+    const next = { ...DEFAULT_CONTAINER_THEME, ...(c.theme ?? {}) };
+    if (value === 'default') {
+      delete next[key];
+    } else if (key === 'headingDecor') {
+      next.headingDecor = value as ContainerThemeTokens['headingDecor'];
+    } else {
+      next.cardShadow = value as ContainerThemeTokens['cardShadow'];
+    }
+    c.theme = next;
+  });
+}
+
+/**
+ * 应用风格预设：整体替换为预设令牌。
+ * keepTypography 为 true（仅配色预设）时保留当前已设置的排版令牌。
+ */
+function applyThemePreset(preset: VisualStylePreset): void {
+  const tokens = preset.tokens;
+  commit((draft) => {
+    const c = draft as ContainerProps;
+    const current: Partial<ContainerThemeTokens> = c.theme ?? {};
+    c.theme = {
+      ...tokens,
+      ...(preset.key === 'classic'
+        ? {
+            fontHeading: current.fontHeading,
+            fontBody: current.fontBody,
+            headingWeight: current.headingWeight,
+            fontSizeH2: current.fontSizeH2,
+            fontSizeH3: current.fontSizeH3,
+            fontSizeBody: current.fontSizeBody,
+            lineHeightBody: current.lineHeightBody,
+            headingDecor: current.headingDecor,
+            radius: current.radius,
+            cardShadow: current.cardShadow,
+          }
+        : {}),
+    };
     if (applyThemeToBackground.value) {
       c.backgroundColor = tokens.paper;
     }
@@ -3842,13 +3945,27 @@ function handleCollapseChange(value: string | number | Array<string | number>): 
           </template>
 
           <div class="table-sub-title">主题配色（Theme Tokens）</div>
-          <el-form-item label="配色预设">
+          <el-form-item label="视觉风格">
+            <div class="preset-button-wrap">
+              <el-tooltip
+                v-for="preset in ALL_THEME_PRESETS"
+                :key="preset.name"
+                :content="preset.summary"
+                placement="top"
+              >
+                <el-button size="small" @click="applyThemePreset(preset)">
+                  {{ preset.name }}
+                </el-button>
+              </el-tooltip>
+            </div>
+          </el-form-item>
+          <el-form-item label="仅换配色">
             <div class="preset-button-wrap">
               <el-button
-                v-for="preset in THEME_PRESETS"
+                v-for="preset in COLOR_ONLY_PRESETS"
                 :key="preset.name"
                 size="small"
-                @click="applyThemePreset(preset.tokens)"
+                @click="applyThemePreset(preset)"
               >
                 {{ preset.name }}
               </el-button>
@@ -3869,6 +3986,148 @@ function handleCollapseChange(value: string | number | Array<string | number>): 
           <el-button size="small" class="add-button" @click="applyPaperToBackground">
             将纸色 paper 应用到容器背景
           </el-button>
+
+          <div class="table-sub-title">排版风格（Typography Tokens）</div>
+          <el-form-item label="标题字体">
+            <el-select
+              :model-value="containerProps.theme?.fontHeading ?? ''"
+              placeholder="默认（雅黑）"
+              clearable
+              style="width: 100%"
+              @update:model-value="(value: string | number | boolean | undefined) => setThemeFont('fontHeading', value)"
+            >
+              <el-option
+                v-for="opt in THEME_FONT_OPTIONS"
+                :key="opt.value"
+                :label="opt.label"
+                :value="opt.value"
+              />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="正文字体">
+            <el-select
+              :model-value="containerProps.theme?.fontBody ?? ''"
+              placeholder="默认（雅黑）"
+              clearable
+              style="width: 100%"
+              @update:model-value="(value: string | number | boolean | undefined) => setThemeFont('fontBody', value)"
+            >
+              <el-option
+                v-for="opt in THEME_FONT_OPTIONS"
+                :key="opt.value"
+                :label="opt.label"
+                :value="opt.value"
+              />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="标题装饰">
+            <el-select
+              :model-value="containerProps.theme?.headingDecor ?? 'default'"
+              style="width: 100%"
+              @update:model-value="(value: string | number | boolean | undefined) => setThemeChoice('headingDecor', value)"
+            >
+              <el-option
+                v-for="opt in THEME_HEADING_DECOR_OPTIONS"
+                :key="opt.value"
+                :label="opt.label"
+                :value="opt.value"
+              />
+              <el-option label="默认（序号徽标 + 分隔线）" value="default" />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="卡片阴影">
+            <el-select
+              :model-value="containerProps.theme?.cardShadow ?? 'default'"
+              style="width: 100%"
+              @update:model-value="(value: string | number | boolean | undefined) => setThemeChoice('cardShadow', value)"
+            >
+              <el-option
+                v-for="opt in THEME_CARD_SHADOW_OPTIONS"
+                :key="opt.value"
+                :label="opt.label"
+                :value="opt.value"
+              />
+              <el-option label="默认（无阴影）" value="default" />
+            </el-select>
+          </el-form-item>
+          <el-row :gutter="12">
+            <el-col :span="12">
+              <el-form-item label="标题字重">
+                <el-select
+                  :model-value="containerProps.theme?.headingWeight ?? 'default'"
+                  style="width: 100%"
+                  @update:model-value="(value: string | number | boolean | undefined) => setThemeNumber('headingWeight', value === 'default' ? undefined : Number(value))"
+                >
+                  <el-option v-for="w in [400, 500, 600, 700, 800, 900]" :key="w" :label="String(w)" :value="w" />
+                  <el-option label="默认（800）" value="default" />
+                </el-select>
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="正文行高">
+                <el-select
+                  :model-value="containerProps.theme?.lineHeightBody ?? 'default'"
+                  style="width: 100%"
+                  @update:model-value="(value: string | number | boolean | undefined) => setThemeNumber('lineHeightBody', value === 'default' ? undefined : Number(value))"
+                >
+                  <el-option v-for="lh in [1.5, 1.6, 1.7, 1.75, 1.8, 1.9, 2]" :key="lh" :label="String(lh)" :value="lh" />
+                  <el-option label="默认（1.6）" value="default" />
+                </el-select>
+              </el-form-item>
+            </el-col>
+          </el-row>
+          <el-row :gutter="12">
+            <el-col :span="8">
+              <el-form-item label="大标题字号">
+                <el-input-number
+                  :model-value="containerProps.theme?.fontSizeH2"
+                  :min="18"
+                  :max="56"
+                  :step="1"
+                  controls-position="right"
+                  style="width: 100%"
+                  @update:model-value="(value: number | undefined) => setThemeNumber('fontSizeH2', value)"
+                />
+              </el-form-item>
+            </el-col>
+            <el-col :span="8">
+              <el-form-item label="小标题字号">
+                <el-input-number
+                  :model-value="containerProps.theme?.fontSizeH3"
+                  :min="14"
+                  :max="40"
+                  :step="1"
+                  controls-position="right"
+                  style="width: 100%"
+                  @update:model-value="(value: number | undefined) => setThemeNumber('fontSizeH3', value)"
+                />
+              </el-form-item>
+            </el-col>
+            <el-col :span="8">
+              <el-form-item label="正文字号">
+                <el-input-number
+                  :model-value="containerProps.theme?.fontSizeBody"
+                  :min="12"
+                  :max="24"
+                  :step="0.5"
+                  controls-position="right"
+                  style="width: 100%"
+                  @update:model-value="(value: number | undefined) => setThemeNumber('fontSizeBody', value)"
+                />
+              </el-form-item>
+            </el-col>
+          </el-row>
+          <el-form-item label="卡片圆角">
+            <el-input-number
+              :model-value="containerProps.theme?.radius"
+              :min="0"
+              :max="48"
+              :step="1"
+              controls-position="right"
+              style="width: 100%"
+              @update:model-value="(value: number | undefined) => setThemeNumber('radius', value)"
+            />
+          </el-form-item>
 
           <el-form-item label="终端类型">
             <el-radio-group

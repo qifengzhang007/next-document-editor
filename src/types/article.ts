@@ -123,7 +123,50 @@ export type ContainerBackgroundImageMode = 'normal' | 'tile' | 'stretch' | 'cove
 /** 容器布局模式：flow 流式长文（默认）/ absolute 绝对定位海报 */
 export type ContainerLayoutMode = 'flow' | 'absolute';
 
-/** 文章/容器主题令牌（通过 CSS 变量沿 DOM 级联） */
+/** 章节标题装饰样式（由主题令牌级联到 sectionHeading） */
+export const ThemeHeadingDecor = {
+  Divider: 'divider',       // 序号徽标 + 底部强调色分隔线（默认）
+  TopRule: 'top-rule',      // 顶部细线 + 眉题小字，无底线
+  LeftBar: 'left-bar',      // 标题左侧粗竖条
+  Underline: 'underline',   // 标题下方短下划线
+  DoubleRule: 'double-rule',// 标题上下双线（报刊风）
+  Plain: 'plain',          // 仅标题
+} as const;
+export type ThemeHeadingDecor = (typeof ThemeHeadingDecor)[keyof typeof ThemeHeadingDecor];
+
+/** 卡片阴影强度 */
+export const ThemeCardShadow = {
+  None: 'none',
+  Soft: 'soft',
+  Strong: 'strong',
+} as const;
+export type ThemeCardShadow = (typeof ThemeCardShadow)[keyof typeof ThemeCardShadow];
+
+/** 主题排版令牌键（均可选，缺省回落到 DEFAULT_THEME_TYPOGRAPHY） */
+export type ThemeTypographyKey =
+  | 'fontHeading'
+  | 'fontBody'
+  | 'headingWeight'
+  | 'fontSizeH2'
+  | 'fontSizeH3'
+  | 'fontSizeBody'
+  | 'lineHeightBody'
+  | 'headingDecor'
+  | 'radius'
+  | 'cardShadow';
+
+/** 主题配色令牌键（8 色，必填） */
+export type ThemeColorKey =
+  | 'ink'
+  | 'paper'
+  | 'accent'
+  | 'muted'
+  | 'line'
+  | 'success'
+  | 'warning'
+  | 'danger';
+
+/** 文章/容器主题令牌（通过 CSS 变量沿 DOM 级联；排版令牌可选，旧数据只含 8 色） */
 export interface ContainerThemeTokens {
   ink: string;
   paper: string;
@@ -133,9 +176,19 @@ export interface ContainerThemeTokens {
   success: string;
   warning: string;
   danger: string;
+  fontHeading?: string;                 // 标题字体族（CSS font-family 值）
+  fontBody?: string;                   // 正文字体族（CSS font-family 值）
+  headingWeight?: number;              // 标题字重 400–900
+  fontSizeH2?: number;                 // 二级标题字号 px
+  fontSizeH3?: number;                 // 三级标题字号 px
+  fontSizeBody?: number;               // 正文字号 px
+  lineHeightBody?: number;             // 正文行高（无单位倍数）
+  headingDecor?: ThemeHeadingDecor;   // 章节标题装饰
+  radius?: number;                     // 卡片圆角 px
+  cardShadow?: ThemeCardShadow;        // 卡片阴影强度
 }
 
-/** 默认主题令牌 */
+/** 默认主题配色令牌 */
 export const DEFAULT_CONTAINER_THEME: ContainerThemeTokens = {
   ink: '#1F2937',
   paper: '#FFFFFF',
@@ -145,6 +198,20 @@ export const DEFAULT_CONTAINER_THEME: ContainerThemeTokens = {
   success: '#15803D',
   warning: '#B45309',
   danger: '#DC2626',
+};
+
+/** 默认主题排版令牌（与既有组件的固定样式保持一致） */
+export const DEFAULT_THEME_TYPOGRAPHY: Required<Pick<ContainerThemeTokens, ThemeTypographyKey>> = {
+  fontHeading: "'Microsoft YaHei', 'PingFang SC', sans-serif",
+  fontBody: "'Microsoft YaHei', 'PingFang SC', sans-serif",
+  headingWeight: 800,
+  fontSizeH2: 27,
+  fontSizeH3: 20,
+  fontSizeBody: 16,
+  lineHeightBody: 1.6,
+  headingDecor: ThemeHeadingDecor.Divider,
+  radius: 12,
+  cardShadow: ThemeCardShadow.None,
 };
 
 /** 页面容器组件 */

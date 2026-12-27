@@ -13,6 +13,7 @@ import type {
   ArticlePage,
   ComponentProps,
   ContainerProps,
+  ContainerThemeTokens,
   PageOrientation,
   QuoteCardProps,
   RichTextProps,
@@ -27,6 +28,12 @@ import {
 } from './articlePages';
 import { AUTO_HEIGHT_COMPONENT_TYPES } from './layout';
 import { EMBEDDABLE_RICH_TEXT_TYPES, RICH_TEXT_ANCHOR_CLASS } from './richText';
+import {
+  VISUAL_STYLE_PRESETS,
+  VisualStyleKey,
+  findVisualStylePreset,
+} from './themePresets';
+import type { VisualStylePreset } from './themePresets';
 
 /** 外部 AI 创作需求单参数 */
 export interface AiCreationBrief {
@@ -41,6 +48,8 @@ export interface AiCreationBrief {
     | 'other';
   narrative: 'chronological' | 'biographical' | 'analytical' | 'free';
   layoutDirection: 'word-a4' | 'ppt-16x9' | 'agent-choice' | 'mobile';
+  /** 视觉风格（7 种预设 / 经典默认 / 由 Agent 选择） */
+  visualStyle: VisualStyleKey;
   pageRange: string;
   density: 'concise' | 'balanced' | 'rich';
   timeScope: string;
@@ -58,6 +67,7 @@ export const DEFAULT_AI_CREATION_BRIEF: AiCreationBrief = {
   scenario: 'deep-report',
   narrative: 'chronological',
   layoutDirection: 'word-a4',
+  visualStyle: VisualStyleKey.AgentChoice,
   pageRange: '4-8 页',
   density: 'balanced',
   timeScope: '以近 3 年关键进展为主，追溯必要历史背景',
@@ -98,6 +108,67 @@ const DENSITY_LABELS: Record<AiCreationBrief['density'], string> = {
   rich: '丰富（rich：论证充分、信息密度高、多维度展开）',
 };
 
+const VISUAL_STYLE_LABELS: Record<VisualStyleKey, string> = {
+  classic: '经典默认（classic：系统默认外观）',
+  'editorial-magazine': '杂志编辑风（editorial-magazine）',
+  newspaper: '报刊风（newspaper）',
+  'annual-report': '年报风（annual-report）',
+  academic: '学术风（academic）',
+  minimal: '极简风（minimal）',
+  sketchbook: '手账手绘风（sketchbook）',
+  'dark-tech': '深色科技风（dark-tech）',
+  'agent-choice': '由 Agent 根据题材在 7 种视觉风格中选择（agent-choice）',
+};
+
+function describeVisualStyle(preset: VisualStylePreset): string {
+  return [
+    `- ${preset.name}（${preset.key}）：${preset.summary}。`,
+    `  排版要点：${preset.layoutHints}`,
+    `  theme 令牌（原样写入每页根容器 theme，8 色键与排版键都要写全）：${JSON.stringify(preset.tokens)}`,
+  ].join('\n');
+}
+
+/** 章节版式节奏规则：所有风格通用，用于打破“每页同构”的模板化排版 */
+const LAYOUT_RHYTHM_RULES = [
+  '【章节版式节奏（反模板化硬要求，所有风格通用）】',
+  '1. 每个一级章节（level=2 的 sectionHeading 所辖正文）从下列“版式型”中选择一种组织本节内容，不要每节都用同一种：',
+  '   A 全宽叙述型：sectionHeading + richText（可接 table）；',
+  '   B 图文环绕型：richText 的 embeds 内嵌 image（richTextLayout.wrapMode="around"、floatSide 取 "left" 或 "right"、width 260–340），让文字绕图排版；',
+  '   C 分栏卡片型：嵌套横向 flow 子容器（flowDirection:"horizontal"）按不等比例分栏（如 1:2、2:1、1:1:1，子项 width 作权重），每栏放不同组件；',
+  '   D 数据页型：statGrid + 图表 + table / comparisonBoard 组合，图表独占一行；',
+  '   E 金句过渡型：整节只放 sectionHeading + quoteCard(size:"lg") + 1 段短 richText，用于章节转折或总结；',
+  '   F 通栏大图型：image（flowFullBleed:true、height 360–480）或 imageGallery + 图注 + 正文。',
+  '2. 相邻两个一级章节的版式型必须不同；正文页数 ≥3 时全篇至少出现 4 种版式型。',
+  '3. 禁止连续出现 3 个及以上宽度都等于内容宽的全宽组件而中间没有任何版式变化。点缀类组件（quoteCard、callout、profileCard、qrcode）的 width 可设为内容宽的 55%–75%，形成错位与留白（纵向 flow 中子项默认靠左）。',
+  '4. theme 令牌（配色 + 排版键）全篇各页根容器保持一致，但版式节奏必须有变化；不要每页都按“cover → callout → statGrid → toc → sectionHeading → richText → table”的同一顺序堆叠组件。',
+];
+
+/** 生成视觉风格专项要求（写入提示词第九节） */
+function buildVisualStyleGuide(visualStyle: VisualStyleKey): string {
+  const label = VISUAL_STYLE_LABELS[visualStyle] ?? visualStyle;
+  const lines = [`【视觉风格：${label}】`];
+  if (visualStyle === 'agent-choice') {
+    lines.push(
+      '请根据题材、读者与场景在下列 7 种风格中选择最贴合的一种，整篇只用这一种（不要混搭不同风格的字体与装饰），并把所选风格的 theme 令牌原样写入每页根容器：',
+    );
+    VISUAL_STYLE_PRESETS.forEach((preset) => lines.push(describeVisualStyle(preset)));
+  } else {
+    const preset = findVisualStylePreset(visualStyle);
+    if (preset) {
+      lines.push(
+        '本篇必须且只使用该风格：字体、字号、标题装饰、圆角、阴影一律由下列 theme 令牌驱动，组件不要再用内联 style 覆盖字体与字号（富文本内确需强调的加粗/颜色除外）：',
+        describeVisualStyle(preset),
+      );
+    } else {
+      lines.push(
+        `使用系统默认外观，theme 写默认 8 色令牌：${JSON.stringify(DEFAULT_CONTAINER_THEME)}；章节标题使用默认装饰。`,
+      );
+    }
+  }
+  lines.push('排版令牌字段说明：fontHeading 标题字体、fontBody 正文字体（均为 CSS font-family 值）、headingWeight 标题字重、fontSizeH2/fontSizeH3 标题字号 px、fontSizeBody 正文字号 px、lineHeightBody 正文行高、headingDecor 章节标题装饰（divider / top-rule / left-bar / underline / double-rule / plain）、radius 卡片圆角 px、cardShadow 卡片阴影（none / soft / strong）。不要自行发明其他 theme 键。');
+  return lines.join('\n');
+}
+
 function formatBriefList(raw: string): string {
   const items = raw
     .split(/[\n;；]+/)
@@ -109,7 +180,7 @@ function formatBriefList(raw: string): string {
 
 function buildDirectionGuide(layoutDirection: AiCreationBrief['layoutDirection']): string {
   const common = [
-    '【四种版式方向通用原则】所有页面使用统一的 paperPreset、orientation 与根容器 theme；不要为了凑页数注水，页数在内容完整的前提下服从需求范围。【导入端默认自动按纸高分页约定】本系统导入对话框默认勾选「按纸高自动拆分超页流式页」：因此对 Word/A4 深度长文，请按逻辑章节与完整段落/组件单元自然组织流式 pages（整组件不切断，孤行章节标题自动随正文移到下一页，超大组件独占一页，新页标题自动带「（续）」），不必手工凑像素高度把每页塞满到刚好 1123px，也不要为了凑页数把一页拆得稀碎；而 PPT 16:9 幻灯片仍坚持「一页一个核心观点」，每个非自动高度组件给准确固定 height 并确保单页总高度控制在纸高可用区内，避免被自动分页拆出大量续页。',
+    '【四种版式方向通用原则】所有页面使用统一的 paperPreset、orientation 与根容器 theme；但章节版式节奏必须变化（严格遵守第九节“章节版式节奏”规则，不要每页同构）。不要为了凑页数注水，页数在内容完整的前提下服从需求范围。【导入端默认自动按纸高分页约定】本系统导入对话框默认勾选「按纸高自动拆分超页流式页」：因此对 Word/A4 深度长文，请按逻辑章节与完整段落/组件单元自然组织流式 pages（整组件不切断，孤行章节标题自动随正文移到下一页，超大组件独占一页，新页标题自动带「（续）」），不必手工凑像素高度把每页塞满到刚好 1123px，也不要为了凑页数把一页拆得稀碎；而 PPT 16:9 幻灯片仍坚持「一页一个核心观点」，每个非自动高度组件给准确固定 height 并确保单页总高度控制在纸高可用区内，避免被自动分页拆出大量续页。',
   ];
   if (layoutDirection === 'word-a4' || layoutDirection === 'agent-choice') {
     common.push(
@@ -153,6 +224,7 @@ export function buildAiAgentPrompt(brief: AiCreationBrief): string {
     `- 使用场景（scenario）：${SCENARIO_LABELS[merged.scenario] ?? merged.scenario}`,
     `- 叙事方式（narrative）：${NARRATIVE_LABELS[merged.narrative] ?? merged.narrative}`,
     `- 版式方向（layoutDirection）：${LAYOUT_LABELS[merged.layoutDirection] ?? merged.layoutDirection}`,
+    `- 视觉风格（visualStyle）：${VISUAL_STYLE_LABELS[merged.visualStyle] ?? merged.visualStyle}`,
     `- 期望页数或幻灯片数范围（pageRange）：${merged.pageRange || '按内容逻辑合理分页'}`,
     `- 单页信息密度（density）：${DENSITY_LABELS[merged.density] ?? merged.density}`,
     `- 时间范围（timeScope）：${merged.timeScope || '不限，优先最新进展与完整脉络'}`,
@@ -169,7 +241,7 @@ export function buildAiAgentPrompt(brief: AiCreationBrief): string {
     '3. 记录证据台账：对每条拟采用的证据记录：真实 URL、文章/公告标题、发布机构（publisher）、发布日期（date，YYYY-MM-DD，未知可留空）、来源类型 type、可信度状态 verificationStatus。',
     '4. 交叉核验与去重：关键数字与事实尽量由 2 个及以上独立来源交叉印证；合并转载同源稿件；剔除无法打开、标题党或与主题无关的来源；记录不同口径（如统计区间、币种、名义值/同比）差异。',
     '5. 按叙事方式分类组织：编年体严格按时间先后（为 timeline 节点配 sortTime 或规范 time 格式）排列；纪传体按人物/主体的阶段与关键行为事件组织；分析论证按“论点—证据—反方/争议—小结”组织；最后形成文档提纲并分配到具体页（每页明确承载哪些子问题与结论）。',
-    '6. 选组件与主题：依据下方组件选型表为每段内容选择最合适组件，设计统一视觉主题（theme 8 色令牌）。',
+    '6. 选组件与主题：依据下方组件选型表为每段内容选择最合适组件；按第九节视觉风格写全 theme 令牌（8 色 + 排版键），并按“章节版式节奏”规则为各章分配不同版式型。',
     '7. 自检并输出纯 JSON：完成第九节自检清单后再输出，不输出检索过程叙述。',
     '',
     '三、真实性与信源引用硬规则（最高优先级，违反即作废）',
@@ -222,9 +294,9 @@ export function buildAiAgentPrompt(brief: AiCreationBrief): string {
     '   orientation 只能取 "portrait" 或 "landscape"（非 A4/Letter 固定比例纸张通常写 "portrait" 即可，尺寸按上表）。',
     '',
     '五、多页与布局通用约定（组件父子关系与坐标口径）',
-    '1. 首选流式长文 layoutMode:"flow" 而非绝对定位海报：流式按 components 数组顺序自上而下排列，不需要你推算文字像素高度，不会文字重叠。每页恰好 1 个顶层根容器（type:"container"，不设 parentId、不设 flowPlacement），建议根容器配置：layoutMode:"flow"、flowDirection:"vertical"、flowGap:24（20–24 之间）、flowStackOnNarrow:true、width 为纸张宽度、minWidth 与 width 相同、minHeight 为纸张高度、height:0、padding 按纸张（A4 约 56，16:9 约 40–48，mobile 约 20–24）。',
+    '1. 首选流式长文 layoutMode:"flow" 而非绝对定位海报：流式按 components 数组顺序自上而下排列，不需要你推算文字像素高度，不会文字重叠。每页恰好 1 个顶层根容器（type:"container"，不设 parentId、不设 flowPlacement），建议根容器配置：layoutMode:"flow"、flowDirection:"vertical"、flowGap 按第九节视觉风格（未指定时取 24）、flowStackOnNarrow:true、width 为纸张宽度、minWidth 与 width 相同、minHeight 为纸张高度、height:0、padding 按纸张（A4 约 56，16:9 约 40–48，mobile 约 20–24；极简等留白型风格可按第九节加大）。',
     '2. 扁平 components + 显式 parentId：每页 components 是扁平数组，必须同时包含根容器自身与归属于它的所有子组件（含嵌套子容器的后代，不要再往对象里塞 children 字段）。所有非根组件必须显式写 "parentId": "所属容器的id"，严禁把子组件只放 components 里不写 parentId（会变成画布顶层散件），严禁跨页 parentId（parentId 只能指向本页 components 内的 container 组件 id），严禁自引用或循环 parentId。',
-    '3. flow 子组件通用写法：设 "flowPlacement":"flow"，垂直 margin 归零（"margin":{"top":0,"right":0,"bottom":0,"left":0}），组件间距统一由父容器 flowGap 控制，不要给 flow 子组件写上下 margin 或左右大 margin（如需左右留白可在卡片 padding 内处理）。"zIndex" 取父容器 zIndex+1（根 zIndex=1 时子组件 zIndex=2）。组件 width 建议设为父容器内容宽（约等于父容器 width − 左右 padding；嵌套子容器内同理），渲染受 maxWidth:100% 约束。',
+    '3. flow 子组件通用写法：设 "flowPlacement":"flow"，垂直 margin 归零（"margin":{"top":0,"right":0,"bottom":0,"left":0}），组件间距统一由父容器 flowGap 控制，不要给 flow 子组件写上下 margin 或左右大 margin（如需左右留白可在卡片 padding 内处理）。"zIndex" 取父容器 zIndex+1（根 zIndex=1 时子组件 zIndex=2）。组件 width 建议设为父容器内容宽（约等于父容器 width − 左右 padding；嵌套子容器内同理），渲染受 maxWidth:100% 约束；点缀类组件可按第九节节奏规则收窄到内容宽的 55%–75% 形成错位留白。',
     `4. 自动高度组件（设 "height":0，可同时写 "autoHeight":0 或省略 autoHeight 让其自动测量）共 ${AUTO_HEIGHT_COMPONENT_TYPES.length} 种：${autoHeightList}。另外纵向 flow 的 container 容器也写 height:0 随文档流自然撑开（合计 ${AUTO_HEIGHT_COMPONENT_TYPES.length + 1} 类 height:0 场景）。非自动高度组件（text/image/video/connectionLine/qrcode、各图表组件、cover 封面头图、各关系图等）必须给合理固定的 height（px 数字），例如 image 300–420、video 360、图表 320–420、cover 300–420、关系图 480–620。`,
     '5. 局部多栏并排（双栏/多栏卡片）：不要在 flow 里嵌套 layoutMode:"absolute" 子容器！而是在纵向 flow 里放一个嵌套横向 flow 子容器（它本身也是 page.components 中的一项，parentId 指向外层根容器）：layoutMode:"flow"、flowDirection:"horizontal"、flowGap:20（16–24）、flowStackOnNarrow:true、backgroundColor:"transparent"、borderWidth:0、padding:{top:0,right:0,bottom:0,left:0}、height:0、minHeight:200、width 为外层内容宽。再把并排的卡片（如左 profileCard、右 quoteCard/小 richText）的 parentId 设为该横向子容器的 id，横向流里各子项的 width 作为 flex 权重按比例分配宽度（例如左右等宽都给 300 或左 2 右 1 权重思路下用 400/200 等比例数值），系统会自动按比例分配并受窄屏堆叠保护。',
     '6. ID 与 anchorId 唯一性：组件 id 格式 "组件type_UUID"（如 richText_3f8a1b2c-1111-4222-8333-abcdefabcdef、container_、statGrid_ 等），含 RichText.embeds 内嵌组件在内全文档所有组件 id 绝不重复；页 id 格式 page_UUID 唯一；子条目 id 用 source_UUID（信源）、node_UUID（时间线/关系图节点）、line_UUID（连线）、stat_UUID（指标）、row_UUID（行）/cell_UUID（表格单元格）/column_UUID（表格列）、col_UUID（对照板列）/section_UUID（对照板分区）/field_UUID（档案字段）/item_UUID（事件流条目）/category_UUID（事件流分类）/icon_UUID（图标）等带前缀字符串。所有 anchorId（尤其 sectionHeading.anchorId 及任何显式 anchorId）全文档唯一且只能包含英文字母、数字、下划线、连字符（正则 ^[A-Za-z0-9_-]+$），推荐 sec-01、sec-02、sec-03… 递增命名。',
@@ -291,15 +363,19 @@ export function buildAiAgentPrompt(brief: AiCreationBrief): string {
     '',
     '八、常用组件精确字段模板（严格按字段名与类型写，禁止自造字段名）',
     '1. 所有组件共同基础字段：{ id, type, name:"中文显示名", x:0, y:0, width:内容宽数值, height:高度数值（自动高度写0）, zIndex:父zIndex+1, parentId:"父容器id", flowPlacement:"flow", margin:{top:0,right:0,bottom:0,left:0}, padding:{top:数值,right:数值,bottom:数值,left:数值}, borderColor:"#DCDFE6", borderWidth:0, borderStyle:"solid", backgroundColor:"transparent", content:"" }。注意 x/y 四个 margin/padding 方向值必须是有限数字，不能写字符串或 null。',
-    '2. 主题令牌 ContainerProps.theme（8 个键必须齐全、全篇各页根容器一致）：{ "ink":"#1F2937"（正文主色）, "paper":"#FFFFFF"（纸面底色）, "accent":"#2F6BFF"（强调色）, "muted":"#6B7280"（次要灰）, "line":"#E5E7EB"（分割线/边框）, "success":"#15803D"（正向/上涨绿）, "warning":"#B45309"（警示琥珀）, "danger":"#DC2626"（风险/下跌红） }。例如金墨纸色可用 ink:"#2B2620", paper:"#F7F4ED", accent:"#8A6A24", muted:"#7A7265", line:"#E3DDD0", success:"#3F6B4F", warning:"#A66A1F", danger:"#B23B3B"。各子组件的 accentColor 尽量留空字符串 "" 让它自动跟随容器 theme.accent（换主题不返工），不要硬编码蓝色。',
+    '2. 主题令牌 ContainerProps.theme：8 个颜色键必须齐全，并按第九节视觉风格写入排版键（fontHeading、fontBody、headingWeight、fontSizeH2、fontSizeH3、fontSizeBody、lineHeightBody、headingDecor、radius、cardShadow；全篇各页根容器一致）。颜色键：{ "ink":"#1F2937"（正文主色）, "paper":"#FFFFFF"（纸面底色）, "accent":"#2F6BFF"（强调色）, "muted":"#6B7280"（次要灰）, "line":"#E5E7EB"（分割线/边框）, "success":"#15803D"（正向/上涨绿）, "warning":"#B45309"（警示琥珀）, "danger":"#DC2626"（风险/下跌红） }。例如金墨纸色可用 ink:"#2B2620", paper:"#F7F4ED", accent:"#8A6A24", muted:"#7A7265", line:"#E3DDD0", success:"#3F6B4F", warning:"#A66A1F", danger:"#B23B3B"。各子组件的 accentColor 尽量留空字符串 "" 让它自动跟随容器 theme.accent（换主题不返工），不要硬编码蓝色。',
     '3. statGrid：{ type:"statGrid", title:"可选看板标题", items:[{ id:"stat_UUID", value:128.5 或 "字符串原样展示", unit:"亿", prefix:"¥", label:"指标名称", note:"同比口径/补充说明", trendMode:"manual"|"auto", compareValue:114.06, trendDecimals:1, trend:"+12.5%", trendDirection:"up"|"down"|"flat", color:"" }], columns:"auto" 或 2|3|4, variant:"plain"|"card"|"dark", numberFont:"sans"|"serif"|"mono", decimals:1, thousandSeparator:true, accentColor:"", align:"left"|"center"|"right" }，height:0。规则：trendMode 默认 "manual"（显示 trend + trendDirection）；同比/环比用 "auto" + compareValue（当前 value 与基期 compareValue 均为有效数字且 compareValue!==0 时自动算 (value-compareValue)/|compareValue|*100%，按 trendDecimals 0–4 位小数输出 ±x.x% 与箭头/颜色；compareValue 支持带逗号字符串；基期为 0 或非数字时回退手填 trend/trendDirection，因此基期为 0 必须直接用 manual）。',
     '4. table：{ type:"table", columns:[{ id:"column_UUID", title:"表头名", width:权重如1或2, align:"left"|"center"|"right", type:"text"|"number", decimals:数值列小数位或null, thousandSeparator:true }], rows:[{ id:"row_UUID", cells:[ 与 columns 按索引一一对应的单元格数组！ { id:"cell_UUID", title:"单元格主文本/数值字符串", subtitle:"副标题说明（可空字符串）", iconUrl:"", titleColor:"", subtitleColor:"", note:"可选备注小字", source:"可选来源文字", sourceUrl:"可选来源URL", rowspan:3, colspan:1 } ] }], headerHeight:48, bodyRowHeight:56, headerBgColor:"#F5F7FA", headerTextColor:"#303133", textColor:"#606266", subtitleColor:"#909399", zebra:true, density:"compact"|"normal"|"loose", maxBodyHeight:0, stickyHeader:false, showCellNote:true, showCellSource:true }。关键提醒：Table 的 row.cells 是数组（顺序对应 columns[i]），cells 数量必须等于 columns 数量；合并为非破坏性原生 rowspan/colspan（默认 1，可不写）：首列分区纵向合并只需给该分区首行首格写 "rowspan": 3，被覆盖行同列位置仍在 cells 原索引保留一个单元格对象（其文字原样保留，渲染自动跳过且支持取消合并恢复）；横向合并写 "colspan": 2；row.cells 数量仍必须等于 columns.length，跨度不要越界或与其他合并重叠。金额/数值列设 type:"number"、align:"right"、decimals 与 thousandSeparator，且该列单元格 title 写纯数字字符串如 "1285000"（不要带货币符号，货币单位写在列头 title 如“营收（亿元）”）。',
     '5. comparisonBoard：{ type:"comparisonBoard", title:"对比主题标题", subtitle:"副标题/对比视角说明", columnMinWidth:0, columns:[ 2 到 8 列：{ id:"col_UUID", title:"列头名称（如 公司A / 公司B / 监管口径）", date:"可选日期", width:1, color:"#1f2937", bgColor:"#f6f7f9", textColor:"#1f2937" } ], sections:[{ id:"section_UUID", title:"分区标题（如 核心指标 / 战略表述）", rows:[{ id:"row_UUID", cells:{ "列1的id": { "title":"该列内容", "subtitle":"可选副标题", "logos":["可选标签如Reuters"], "richText":"可选富文本HTML如<p><strong>重点</strong>说明</p>（trim非空时优先于title/subtitle渲染，导入经DOMPurify清洗）", "embeds":[ /* 可选内嵌图表：完整图表组件对象（type 只能是下方 10 种图表之一），height 建议 240–320，id 全篇唯一，不要写 parentId */ ] }, "列2的id": { "title":"该列内容" } }, source:"可选行级来源说明", highlightColumnId:"需要高亮差异的列id或空字符串" }] }] }，height:0。关键规则：① comparisonBoard 的 row.cells 与 table 不同——它是以 column.id 为 key 的对象（Record）而不是数组！cells 的 key 必须严格等于本组件 columns 里定义的 id，highlightColumnId 也必须等于某列 id。② 列数 2–8 列（编辑器最多加到 8 列；>4 列自动在组件内部横向滚动防挤压，columnMinWidth 可给 120–240 指定单列最小像素宽，0 为自动 150；窄屏 stack 自动纵向堆叠全部列）。③ 单元格 embeds 只允许 10 种图表类型（lineChart/barChart/areaChart/candlestickChart/treemapChart/pieChart/radarChart/gaugeChart/matrixChart/pictorialBarChart），非图表类型（table/noteList/richText/callout 等）会阻断导入；cell.embeds 里的图表对象只放在 cells 中，严禁重复放进 page.components，也不用写 parentId 或正文 data-embed-id 锚点；所有 cell embeds 的 id 与全篇所有组件 id 互不重复（导入全局查重，重复阻断）。④ 单元格 richText 只写安全排版标签（p/strong/em/ul/ol/li/a/br 等），禁止 script/style/iframe/on* 属性与 javascript: 链接；richText 为空时可省略该键。',
     '6. sourceList：{ type:"sourceList", title:"参考来源", items:[ { id:"source_UUID", title:"真实标题", publisher:"发布机构", date:"YYYY-MM-DD", url:"https://...", type:"official"|"financial"|"registry"|"media"|"other", verificationStatus:"confirmed"|"reported"|"disputed"|"unverified", note:"可选备注" } ], showType:true, showPublisher:true, showVerificationStatus:true, showNumber:true }，height:0。date/publisher 保持精简以便单行展示。',
     '7. noteList：{ type:"noteList", title:"推断与未核实说明", items:[ { id:"note_UUID", kind:"inference"|"unverified", label:"可选短标签（可省略）", content:"推断依据/未核实说明正文", sourceId:"可选关联 SourceItem.id（可省略）" } ], showSource:true, showBodyLocate:true, accentColor:"", autoHeight:0 }，height:0。正文角标固定写 <sup class="rich-text-note" data-note-id="对应NoteItem.id" contenteditable="false">[推断 1]</sup>，方括号内文字仅作占位（系统保存/导入时重写为 [推断 n]/[未核实 n]/[label n]，断链显示 [!]）；所有 NoteItem.id 全篇唯一，正文每个 data-note-id 必须能在某个 noteList.items[].id 中找到（0 断链），NoteItem.sourceId 非空时必须对应存在的 SourceItem.id；noteList 只能放在 page.components（设 parentId 为根容器或子容器 id），严禁放进 RichText.embeds。',
     '',
-    '九、版式方向专项要求',
+    '九、版式方向、视觉风格与章节版式节奏专项要求',
     buildDirectionGuide(merged.layoutDirection),
+    '',
+    buildVisualStyleGuide(merged.visualStyle),
+    '',
+    ...LAYOUT_RHYTHM_RULES,
     '',
     '十、输出前自检清单（逐项确认全部满足后再输出 JSON）',
     '1. JSON 可被 JSON.parse 直接解析：首字符是 {、尾字符是 }，无 Markdown 围栏、无解释文字、无注释、无尾逗号、字符串内双引号已转义。',
@@ -311,7 +387,7 @@ export function buildAiAgentPrompt(brief: AiCreationBrief): string {
     '7. 全文至少包含 1 个 sourceList，信源总数满足 minSources 要求；所有 SourceItem.id 全文档非空唯一，url 均为真实检索到的链接；每个 SourceItem.verificationStatus 已按 confirmed/reported/disputed/unverified 如实标注，传闻与争议显著标注（timeline status:"rumor"/"unverified"）。若正文使用了推断/未核实说明角标 <sup class="rich-text-note" data-note-id="..." contenteditable="false">，则必须有对应 noteList 组件（长文建议文末 sourceList 旁放 1 个 noteList），所有 NoteItem.id 全文档非空唯一（note_UUID 前缀）、每个 data-note-id 0 断链、NoteItem.sourceId 非空时指向存在的 SourceItem.id，且 noteList 绝不放进 RichText.embeds。',
     '8. 正文每个 <sup class="rich-text-cite" data-cite-id="..." contenteditable="false">[n]</sup> 的 data-cite-id 都能在 SourceList.items[].id 中找到（0 断链），引用上标放在对应事实/数字/引语之后；严禁编造事实、数字、引语或 URL。',
     `9. 富文本 content 与对照板 cell.richText 均无 script/style 标签、无 iframe/form、无 on* 事件属性、无 javascript: 链接；所有图片/视频/链接字段无 javascript:/vbscript: 协议；若使用富文本嵌入，仅用 ${EMBEDDABLE_RICH_TEXT_TYPES.length} 种白名单类型，嵌入组件仅在 embeds 中且每个 embed 在正文有对应 data-embed-id 锚点；对照板列数在 2–8 列、row.cells 是以 column.id 为 key 的对象（非数组），cell.embeds 若使用仅限 ${COMPARISON_CELL_EMBEDDABLE_TYPES.length} 种图表类型、不设 parentId、无 data-embed-id、ID 全篇唯一且绝不重复放进 page.components。`,
-    '10. 各页根容器 theme 8 色令牌一致，组件 accentColor 大多留空跟随主题；排版整洁，无大段重复内容。',
+    '10. 各页根容器 theme 令牌（8 色 + 排版键）一致，组件 accentColor 大多留空跟随主题；相邻一级章节版式型不同、正文页数 ≥3 时全篇至少出现 4 种版式型，没有连续 3 个以上无版式变化的全宽等宽组件；排版整洁，无大段重复内容。',
   ].join('\n');
 }
 
@@ -359,6 +435,31 @@ export function buildArticleJsonSchema(): Record<string, unknown> {
       borderWidth: { type: 'number' },
       borderStyle: { type: 'string' },
       backgroundColor: { type: 'string' },
+      theme: {
+        type: 'object',
+        description:
+          '仅容器组件使用。8 个颜色键必填：ink/paper/accent/muted/line/success/warning/danger；可选排版键：fontHeading、fontBody（CSS font-family 值）、headingWeight、fontSizeH2、fontSizeH3、fontSizeBody、lineHeightBody、headingDecor（divider/top-rule/left-bar/underline/double-rule/plain）、radius、cardShadow（none/soft/strong）',
+        properties: {
+          ink: { type: 'string' },
+          paper: { type: 'string' },
+          accent: { type: 'string' },
+          muted: { type: 'string' },
+          line: { type: 'string' },
+          success: { type: 'string' },
+          warning: { type: 'string' },
+          danger: { type: 'string' },
+          fontHeading: { type: 'string' },
+          fontBody: { type: 'string' },
+          headingWeight: { type: 'number', minimum: 100, maximum: 900 },
+          fontSizeH2: { type: 'number' },
+          fontSizeH3: { type: 'number' },
+          fontSizeBody: { type: 'number' },
+          lineHeightBody: { type: 'number' },
+          headingDecor: { type: 'string', enum: ['divider', 'top-rule', 'left-bar', 'underline', 'double-rule', 'plain'] },
+          radius: { type: 'number', minimum: 0 },
+          cardShadow: { type: 'string', enum: ['none', 'soft', 'strong'] },
+        },
+      },
       content: { type: 'string' },
       includeRichTextHeadings: { type: 'boolean', description: 'toc 是否收录富文本 h2/h3 与 data-toc-level 标记小标题（默认 true）' },
       sourceNote: { type: 'string', description: '图表数据来源/脚注（纯文本支持换行）或档案卡资料来源说明' },
@@ -524,7 +625,11 @@ export function buildExampleArticleJson(brief?: Partial<AiCreationBrief>): Artic
     orientation,
   });
 
-  const themeTokens = { ...DEFAULT_CONTAINER_THEME };
+  // 指定了具体视觉风格时，示例模板直接套用该风格的 theme 令牌（agent-choice 保持默认外观）
+  const stylePreset = findVisualStylePreset(merged.visualStyle);
+  const themeTokens: ContainerThemeTokens = stylePreset
+    ? { ...DEFAULT_CONTAINER_THEME, ...stylePreset.tokens }
+    : { ...DEFAULT_CONTAINER_THEME };
   const root1 = page1.components[0] as ContainerProps;
   const root2 = page2.components[0] as ContainerProps;
   for (const root of [root1, root2]) {

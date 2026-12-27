@@ -229,7 +229,8 @@ onBeforeUnmount(() => {
   max-width: 100%;
   overflow: hidden;
   border: 1px solid;
-  border-radius: 14px;
+  border-radius: var(--article-radius, 14px);
+  box-shadow: var(--article-card-shadow, none);
 }
 
 .qc-accent-bar {

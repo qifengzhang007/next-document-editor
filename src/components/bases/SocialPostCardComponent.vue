@@ -222,7 +222,8 @@ onBeforeUnmount(() => {
   color: var(--spc-text);
   background-color: var(--spc-bg);
   border: 1px solid var(--spc-border);
-  border-radius: 12px;
+  border-radius: var(--article-radius, 12px);
+  box-shadow: var(--article-card-shadow, none);
   box-sizing: border-box;
   user-select: none;
 }

@@ -585,6 +585,8 @@ saveArticle -> canonical pages -> ArticlePreview（normalizeArticle 读取 pages
 
     **手动保存与自动保存只保存内容与时间戳，绝不擅自改变审核状态**（只有显式状态按钮改变状态）。本地模式的发布边界：**不做发布快照隔离**、**不做公网/服务器在线托管**、不生成独立 HTML 发布包、不做多版本快照历史——同一文档后续修改内容并保存会**直接更新预览内容**（编辑器对已发布文档显示轻提示，如需重新走审核须先「撤回发布」）。非已发布文档预览页提供「只读阅读模式」便于审阅演示。
 
+26. **主题令牌 = 8 色（必填）+ 排版令牌（可选）与 7 种视觉风格**：`ContainerThemeTokens` 在 8 个颜色键之外新增可选排版键 `fontHeading` / `fontBody`（CSS `font-family` 值）、`headingWeight`、`fontSizeH2` / `fontSizeH3` / `fontSizeBody`、`lineHeightBody`、`headingDecor`（常量对象 `ThemeHeadingDecor`：`divider` / `top-rule` / `left-bar` / `underline` / `double-rule` / `plain`）、`radius`、`cardShadow`（`ThemeCardShadow`：`none` / `soft` / `strong`）；旧数据只含 8 色仍然合法。预设与工具函数集中在 `src/utils/themePresets.ts`（`VISUAL_STYLE_PRESETS` 7 种风格：杂志编辑风 / 报刊风 / 年报风 / 学术风 / 极简风 / 手账手绘风 / 深色科技风；`mergeThemeTokens` 逐字段清洗合并；`buildThemeCssVars` 输出 `--article-*` 变量，**只输出已提供的排版键**，未提供的由组件样式 `var(--article-*, 回落值)` 保持原外观，因此组件读取令牌时必须带回落值）。章节标题装饰由 `ComponentRenderer` 在容器外壳输出 `data-theme-decor`，`SectionHeadingComponent` 的非 scoped 样式按该属性覆盖。属性面板「视觉风格」按钮整体替换 theme（`经典蓝` 与「仅换配色」预设保留已设置的排版键）。AI 需求单新增 `visualStyle`（默认 `agent-choice`），提示词第九节输出所选风格的完整 `theme` 令牌并附「章节版式节奏」规则（6 种版式型 A–F；相邻一级章节版式型不同、正文页数 ≥3 时至少 4 种，禁止连续 3 个以上无版式变化的全宽等宽组件）；导入校验对 `theme` 统一走 `mergeThemeTokens`，非法排版键丢弃。**第三步布局引擎升级（网格 / 文字多栏 / 比例占宽）与第四步版式模板库尚未实施，不要误认为已支持 `layoutMode: 'grid'` 等能力。**
+
 ### 给 AI 生成文章的建议约定（默认使用 flow 流式长文）
 
 - **首选 `layoutMode: 'flow'`（流式长文）而非绝对定位海报**：流式下组件按 `components` 数组顺序自上而下排列，AI 不需要推算 `x/y` 和文字渲染高度，避免预估高度不准导致的文字重叠、遮挡和超宽；富文本、表格、事件流、档案卡、数字看板、引文卡、章节标题、目录、信源列表等自动高度组件设 `height: 0` 即可随内容自适应，容器高度也随文档流自然撑开；目录/锚点严格按流顺序生成，横向分栏在窄屏自动堆叠，导出长图稳定。只有短篇幅、固定版式海报（参考 `dreameJdArticle.json`）才用 `'absolute'`。

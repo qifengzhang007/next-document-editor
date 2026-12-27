@@ -212,7 +212,8 @@ onBeforeUnmount(() => {
   padding: 18px 22px;
   background-color: var(--toc-surface, rgba(255, 255, 255, 0.75));
   border: 1px solid var(--article-line, #e5e7eb);
-  border-radius: 12px;
+  border-radius: var(--article-radius, 12px);
+  box-shadow: var(--article-card-shadow, none);
   box-sizing: border-box;
 }
 

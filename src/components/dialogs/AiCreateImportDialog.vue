@@ -31,6 +31,7 @@ import { generateArticleId, saveArticle, StorageQuotaError } from '../../utils/s
 import { getSourceNumberMap, normalizeCitationHtml } from '../../utils/citations';
 import { collectArticleNotes, normalizeNoteHtml } from '../../utils/noteBadges';
 import { paginatePagesByPaperHeight } from '../../utils/paperPagination';
+import { VISUAL_STYLE_PRESETS, VisualStyleKey } from '../../utils/themePresets';
 
 const props = withDefaults(
   defineProps<{
@@ -78,6 +79,12 @@ const LAYOUT_OPTIONS: { value: AiCreationBrief['layoutDirection']; label: string
   { value: 'ppt-16x9', label: 'PPT 16:9 精简演示' },
   { value: 'agent-choice', label: 'Word 与 PPT 由 Agent 选择' },
   { value: 'mobile', label: '移动端阅读（370px）' },
+];
+
+const VISUAL_STYLE_OPTIONS: { value: VisualStyleKey; label: string }[] = [
+  { value: 'agent-choice', label: '由 Agent 按题材选择风格' },
+  ...VISUAL_STYLE_PRESETS.map((preset) => ({ value: preset.key, label: preset.name })),
+  { value: 'classic', label: '经典默认' },
 ];
 
 const activeTab = ref<'brief' | 'import'>('brief');
@@ -518,6 +525,21 @@ async function handlePrimaryAction(): Promise<void> {
                 <el-select v-model="briefForm.layoutDirection" style="width: 100%">
                   <el-option
                     v-for="opt in LAYOUT_OPTIONS"
+                    :key="opt.value"
+                    :label="opt.label"
+                    :value="opt.value"
+                  />
+                </el-select>
+              </el-form-item>
+            </el-col>
+          </el-row>
+
+          <el-row :gutter="16">
+            <el-col :span="12">
+              <el-form-item label="视觉风格">
+                <el-select v-model="briefForm.visualStyle" style="width: 100%">
+                  <el-option
+                    v-for="opt in VISUAL_STYLE_OPTIONS"
                     :key="opt.value"
                     :label="opt.label"
                     :value="opt.value"

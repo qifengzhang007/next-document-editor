@@ -54,6 +54,7 @@ import {
   getContainerEffectiveHeight,
   getDirectContainerChildren,
 } from '../../utils/layout';
+import { buildThemeCssVars } from '../../utils/themePresets';
 import ContainerComponent from './ContainerComponent.vue';
 import TextComponent from './TextComponent.vue';
 import ImageComponent from './ImageComponent.vue';
@@ -277,23 +278,9 @@ const containerBackgroundStyle = computed<Record<string, string>>(() => {
 });
 
 /** 容器主题令牌 → CSS 变量（沿 DOM 树自然级联到嵌套子组件与富文本 v-html） */
-const themeCssVars = computed<Record<string, string>>(() => {
-  if (!isContainer.value || !containerProps.value.theme) {
-    return {};
-  }
-  const theme = containerProps.value.theme;
-  const map: Record<string, string> = {
-    '--article-ink': theme.ink,
-    '--article-paper': theme.paper,
-    '--article-accent': theme.accent,
-    '--article-muted': theme.muted,
-    '--article-line': theme.line,
-    '--article-success': theme.success,
-    '--article-warning': theme.warning,
-    '--article-danger': theme.danger,
-  };
-  return Object.fromEntries(Object.entries(map).filter(([, value]) => Boolean(value)));
-});
+const themeCssVars = computed<Record<string, string>>(() =>
+  isContainer.value ? buildThemeCssVars(containerProps.value.theme) : {},
+);
 
 const originX = computed(() => props.origin?.x ?? 0);
 const originY = computed(() => props.origin?.y ?? 0);
@@ -670,6 +657,7 @@ async function handleDelete(): Promise<void> {
     :style="wrapperStyle"
     :data-component-id="component.id"
     :data-container-flow="isFlowContainer ? 'flow' : undefined"
+    :data-theme-decor="isContainer ? containerProps.theme?.headingDecor : undefined"
     @mousedown.stop="onDragStart"
     @click.stop="handleClick"
   >

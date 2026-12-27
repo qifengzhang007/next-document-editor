@@ -4,7 +4,6 @@ import {
   ArticleStatus,
   CURRENT_ARTICLE_SCHEMA_VERSION,
   DEFAULT_ARTICLE_PAGE_CHROME,
-  DEFAULT_CONTAINER_THEME,
   PagePaperPreset,
   ComponentType,
   isComparisonCellEmbeddableType,
@@ -47,6 +46,7 @@ import { ensureRichTextHeadingAnchorIds, getTopLevelComponents } from './layout'
 import { collectDocumentAnchorMap } from './anchors';
 import { getSourceNumberMap, normalizeCitationHtml } from './citations';
 import { collectArticleNotes, normalizeNoteHtml } from './noteBadges';
+import { mergeThemeTokens } from './themePresets';
 
 export { DEFAULT_ARTICLE_PAGE_CHROME, CURRENT_ARTICLE_SCHEMA_VERSION } from '../types/article';
 
@@ -189,11 +189,7 @@ function buildFallbackContainerConfig(
   };
 
   if (rawCc?.theme || base.theme) {
-    merged.theme = {
-      ...DEFAULT_CONTAINER_THEME,
-      ...(base.theme ?? {}),
-      ...(rawCc?.theme && isPlainObject(rawCc.theme) ? deepClone(rawCc.theme) : {}),
-    };
+    merged.theme = mergeThemeTokens(base.theme, rawCc?.theme);
   }
 
   if (typeof merged.width !== 'number' || !Number.isFinite(merged.width)) merged.width = base.width;
@@ -1448,11 +1444,7 @@ export function parseAndValidateImport(input: string | unknown): ImportValidatio
 
     if (type === ComponentType.Container) {
       if (isPlainObject(rawComp.theme) || isPlainObject(defaultsRecord.theme)) {
-        merged.theme = {
-          ...DEFAULT_CONTAINER_THEME,
-          ...(isPlainObject(defaultsRecord.theme) ? defaultsRecord.theme : {}),
-          ...(isPlainObject(rawComp.theme) ? deepClone(rawComp.theme) : {}),
-        };
+        merged.theme = mergeThemeTokens(defaultsRecord.theme, rawComp.theme);
       }
       const layoutMode = merged.layoutMode;
       if (layoutMode !== 'flow' && layoutMode !== 'absolute') {
@@ -2043,7 +2035,7 @@ export function parseAndValidateImport(input: string | unknown): ImportValidatio
         if (typeof rawCc.y === 'number' && Number.isFinite(rawCc.y)) newRoot.y = rawCc.y;
       }
       if (newRoot.theme) {
-        newRoot.theme = { ...DEFAULT_CONTAINER_THEME, ...newRoot.theme };
+        newRoot.theme = mergeThemeTokens(newRoot.theme);
       }
 
       components.unshift(newRoot);

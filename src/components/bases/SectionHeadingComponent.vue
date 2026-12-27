@@ -65,7 +65,7 @@ onBeforeUnmount(() => {
           {{ component.englishLabel }}
         </span>
       </div>
-      <component :is="headingTag" class="sh-title" :style="{ fontSize: component.level === 3 ? '20px' : '27px' }">
+      <component :is="headingTag" class="sh-title">
         {{ component.title }}
       </component>
       <p
@@ -121,11 +121,16 @@ onBeforeUnmount(() => {
 
 .sh-title {
   margin: 8px 0 0 !important;
-  font-family: 'Microsoft YaHei', sans-serif;
-  font-weight: 800;
+  font-family: var(--article-font-heading, 'Microsoft YaHei', 'PingFang SC', sans-serif);
+  font-weight: var(--article-heading-weight, 800);
+  font-size: var(--article-font-size-h2, 27px);
   line-height: 1.3 !important;
   letter-spacing: 0.5px;
   color: var(--article-ink, #101b2c) !important;
+}
+
+.section-heading.is-level-3 .sh-title {
+  font-size: var(--article-font-size-h3, 20px);
 }
 
 .sh-intro {
@@ -140,5 +145,93 @@ onBeforeUnmount(() => {
   margin-top: 16px;
   opacity: 0.85;
   border-radius: 1px;
+}
+</style>
+
+<style>
+/*
+ * 章节标题装饰由根容器主题令牌 headingDecor 决定：
+ * ComponentRenderer 在容器外壳输出 data-theme-decor，以下规则按装饰类型覆盖默认样式。
+ */
+.section-heading .sh-title::after {
+  content: '';
+  display: none;
+}
+
+[data-theme-decor='top-rule'] .section-heading {
+  padding-top: 18px;
+  border-top: 2px solid var(--article-ink, #1f2937);
+}
+[data-theme-decor='top-rule'] .section-heading .sh-divider {
+  display: none;
+}
+[data-theme-decor='top-rule'] .section-heading .sh-index {
+  min-width: 0;
+  height: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  font-size: 13px;
+  letter-spacing: 2px;
+}
+
+[data-theme-decor='left-bar'] .section-heading .sh-body {
+  padding-left: 16px;
+  border-left: 5px solid var(--article-accent, #2f6bff);
+}
+[data-theme-decor='left-bar'] .section-heading .sh-divider {
+  display: none;
+}
+
+[data-theme-decor='underline'] .section-heading .sh-title::after {
+  content: '';
+  display: block;
+  width: 48px;
+  height: 3px;
+  margin-top: 12px;
+  background-color: var(--article-accent, #2f6bff);
+}
+[data-theme-decor='underline'] .section-heading .sh-divider {
+  display: none;
+}
+[data-theme-decor='underline'] .section-heading .sh-index {
+  min-width: 0;
+  height: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  font-size: 13px;
+  letter-spacing: 2px;
+}
+
+[data-theme-decor='double-rule'] .section-heading {
+  padding: 12px 0;
+  border-top: 3px solid var(--article-ink, #111);
+  border-bottom: 1px solid var(--article-ink, #111);
+}
+[data-theme-decor='double-rule'] .section-heading .sh-divider {
+  display: none;
+}
+[data-theme-decor='double-rule'] .section-heading .sh-index {
+  min-width: 0;
+  height: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  font-size: 13px;
+  letter-spacing: 2px;
+}
+
+[data-theme-decor='plain'] .section-heading .sh-divider {
+  display: none;
+}
+[data-theme-decor='plain'] .section-heading .sh-index {
+  min-width: 0;
+  height: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  font-size: 13px;
+  letter-spacing: 0;
 }
 </style>

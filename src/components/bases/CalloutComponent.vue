@@ -114,7 +114,8 @@ onBeforeUnmount(() => {
   padding: 14px 16px;
   border: 1px solid var(--callout-border, #c9dcff);
   border-left: 4px solid var(--callout-accent, #2f6bff);
-  border-radius: 10px;
+  border-radius: var(--article-radius, 10px);
+  box-shadow: var(--article-card-shadow, none);
   background: var(--callout-bg, #eff5ff);
   box-sizing: border-box;
 }
