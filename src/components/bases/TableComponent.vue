@@ -889,7 +889,8 @@ function getSubtitleColor(cell: TableCell): string {
   align-items: center;
   gap: 8px;
   min-width: 0;
-  min-height: 38px;
+  /* 不再写死 38px 最小高度：由单元格 height（bodyRowHeight）主导行高，内容较多时自然撑高 */
+  min-height: 0;
   overflow-wrap: break-word;
   word-break: break-word;
 }

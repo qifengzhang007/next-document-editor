@@ -96,7 +96,7 @@ export const COVER_PAPER_LIMITS: PaperDimensionLimits = {
 
 /**
  * 纸张预设信息表（label/默认宽高/终端类型）。
- * custom 无固定尺寸，其 width/height 仅为默认值（1280×1600），实际尺寸由 resolvePaperDimensions 计算并 clamp。
+ * custom 无固定尺寸，其 width/height 仅为默认值（1125×2000），实际尺寸由 resolvePaperDimensions 计算并 clamp。
  */
 export const PAGE_PAPER_PRESETS: Record<PagePaperPreset, PagePaperPresetInfo> = {
   a4: { label: 'A4', width: 794, height: 1123, terminal: 'pc' },
@@ -104,7 +104,7 @@ export const PAGE_PAPER_PRESETS: Record<PagePaperPreset, PagePaperPresetInfo> = 
   slide16x9: { label: 'PPT 16:9', width: 1280, height: 720, terminal: 'pc' },
   slide4x3: { label: 'PPT 4:3', width: 1024, height: 768, terminal: 'pc' },
   mobile: { label: '移动端', width: 370, height: 844, terminal: 'mobile' },
-  custom: { label: '自定义', width: 1280, height: 1600, terminal: 'pc' },
+  custom: { label: '自定义', width: 1125, height: 2000, terminal: 'pc' },
 };
 
 /** 纸张预设下拉选项（有序） */
