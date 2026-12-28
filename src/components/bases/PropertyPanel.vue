@@ -3,6 +3,9 @@ import { computed, inject, nextTick, ref, watch } from 'vue';
 import { v4 as uuidv4 } from 'uuid';
 import { ElMessage } from 'element-plus';
 import MediaUrlPicker from './MediaUrlPicker.vue';
+import QuadrantBubbleChartFields from '../editor/QuadrantBubbleChartFields.vue';
+import GanttChartFields from '../editor/GanttChartFields.vue';
+import SankeyChartFields from '../editor/SankeyChartFields.vue';
 import {
   ComponentType,
   DEFAULT_CONTAINER_THEME,
@@ -16,7 +19,7 @@ import {
   DEFAULT_TIMELINE_MEDIA_WIDTH,
   MAX_COMPARISON_COLUMNS,
   RELATION_GRAPH_TYPES,
-  CHART_COMPONENT_TYPES,
+  CHART_PROPS_COMPONENT_TYPES,
   createDefaultChatDialogProps,
   createDefaultEventOpinionGraphProps,
   createDefaultFamilyTreeProps,
@@ -46,6 +49,9 @@ import type {
   ConnectionLineProps,
   ContainerProps,
   ContainerThemeTokens,
+  GanttChartProps,
+  QuadrantBubbleChartProps,
+  SankeyChartProps,
   ThemeColorKey,
   ProfileCardProps,
   ProfileFieldItem,
@@ -207,6 +213,9 @@ const noteListProps = computed(() => localComponent.value as NoteListProps);
 const statGridProps = computed(() => localComponent.value as StatGridProps);
 const quoteCardProps = computed(() => localComponent.value as QuoteCardProps);
 const chartProps = computed(() => localComponent.value as ChartProps);
+const quadrantBubbleChartProps = computed(() => localComponent.value as QuadrantBubbleChartProps);
+const ganttChartProps = computed(() => localComponent.value as GanttChartProps);
+const sankeyChartProps = computed(() => localComponent.value as SankeyChartProps);
 const codeBlockProps = computed(() => localComponent.value as CodeBlockProps);
 const calloutProps = computed(() => localComponent.value as CalloutProps);
 const accordionProps = computed(() => localComponent.value as AccordionProps);
@@ -214,7 +223,7 @@ const imageGalleryProps = computed(() => localComponent.value as ImageGalleryPro
 const audioProps = computed(() => localComponent.value as AudioProps);
 const coverProps = computed(() => localComponent.value as CoverProps);
 const isChartComponent = computed(() =>
-  Boolean(componentType.value && (CHART_COMPONENT_TYPES as string[]).includes(componentType.value)),
+  Boolean(componentType.value && (CHART_PROPS_COMPONENT_TYPES as string[]).includes(componentType.value)),
 );
 
 /** 可选信源列表（供时间线节点 sourceId 下拉选择） */
@@ -463,6 +472,12 @@ const setTableField = createFieldSetter<TableProps>();
 const setStatGridField = createFieldSetter<StatGridProps>();
 const setQuoteCardField = createFieldSetter<QuoteCardProps>();
 const setChartField = createFieldSetter<ChartProps>();
+
+function handleStructuredChartPatch(patch: Record<string, unknown>): void {
+  commit((draft) => {
+    Object.assign(draft, patch);
+  });
+}
 const setCodeBlockField = createFieldSetter<CodeBlockProps>();
 const setCalloutField = createFieldSetter<CalloutProps>();
 const setAccordionField = createFieldSetter<AccordionProps>();
@@ -7730,6 +7745,84 @@ function handleCollapseChange(value: string | number | Array<string | number>): 
             />
             <div class="table-selection-hint">多个色值用逗号分隔，留空使用默认色板。</div>
           </el-form-item>
+        </el-collapse-item>
+
+        <el-collapse-item
+          v-if="componentType === ComponentType.QuadrantBubbleChart"
+          title="象限气泡属性"
+          name="quadrantBubbleChart"
+        >
+          <el-form-item label="图表标题">
+            <el-input :model-value="quadrantBubbleChartProps.title || ''" placeholder="可选，显示在图表上方" @update:model-value="(v: string) => commit(d => Object.assign(d, { title: v }))" />
+          </el-form-item>
+          <el-form-item label="副标题 / 模型口径">
+            <el-input :model-value="quadrantBubbleChartProps.subtitle || ''" placeholder="可选，说明评分口径或权重模型" @update:model-value="(v: string) => commit(d => Object.assign(d, { subtitle: v }))" />
+          </el-form-item>
+          <el-form-item label="数据来源 / 脚注">
+            <el-input type="textarea" :rows="2" :model-value="quadrantBubbleChartProps.sourceNote || ''" placeholder="如：数据来源：××研究院；注：四维等权模型测算" @update:model-value="(v: string) => commit(d => Object.assign(d, { sourceNote: v }))" />
+          </el-form-item>
+          <el-form-item label="来源链接">
+            <el-input :model-value="quadrantBubbleChartProps.sourceUrl || ''" clearable placeholder="可选，https://..." @update:model-value="(v: string) => commit(d => Object.assign(d, { sourceUrl: v }))" />
+          </el-form-item>
+          <el-form-item label="强调色">
+            <div class="table-color-field">
+              <el-color-picker :model-value="quadrantBubbleChartProps.accentColor || ''" @update:model-value="(v: string | null) => commit(d => Object.assign(d, { accentColor: toText(v) }))" />
+              <span class="table-color-hint">留空跟随主题强调色</span>
+            </div>
+          </el-form-item>
+          <QuadrantBubbleChartFields :component="quadrantBubbleChartProps" @patch="handleStructuredChartPatch" />
+        </el-collapse-item>
+
+        <el-collapse-item
+          v-if="componentType === ComponentType.GanttChart"
+          title="甘特路线属性"
+          name="ganttChart"
+        >
+          <el-form-item label="图表标题">
+            <el-input :model-value="ganttChartProps.title || ''" placeholder="可选，显示在图表上方" @update:model-value="(v: string) => commit(d => Object.assign(d, { title: v }))" />
+          </el-form-item>
+          <el-form-item label="副标题 / 口径说明">
+            <el-input :model-value="ganttChartProps.subtitle || ''" placeholder="可选，如：2027 Q1 重点推进计划" @update:model-value="(v: string) => commit(d => Object.assign(d, { subtitle: v }))" />
+          </el-form-item>
+          <el-form-item label="数据来源 / 脚注">
+            <el-input type="textarea" :rows="2" :model-value="ganttChartProps.sourceNote || ''" placeholder="如：计划口径：PMO 2027Q1 基线版本" @update:model-value="(v: string) => commit(d => Object.assign(d, { sourceNote: v }))" />
+          </el-form-item>
+          <el-form-item label="来源链接">
+            <el-input :model-value="ganttChartProps.sourceUrl || ''" clearable placeholder="可选，https://..." @update:model-value="(v: string) => commit(d => Object.assign(d, { sourceUrl: v }))" />
+          </el-form-item>
+          <el-form-item label="强调色">
+            <div class="table-color-field">
+              <el-color-picker :model-value="ganttChartProps.accentColor || ''" @update:model-value="(v: string | null) => commit(d => Object.assign(d, { accentColor: toText(v) }))" />
+              <span class="table-color-hint">留空跟随主题强调色（泳道色优先）</span>
+            </div>
+          </el-form-item>
+          <GanttChartFields :component="ganttChartProps" @patch="handleStructuredChartPatch" />
+        </el-collapse-item>
+
+        <el-collapse-item
+          v-if="componentType === ComponentType.SankeyChart"
+          title="桑基流向属性"
+          name="sankeyChart"
+        >
+          <el-form-item label="图表标题">
+            <el-input :model-value="sankeyChartProps.title || ''" placeholder="可选，显示在图表上方" @update:model-value="(v: string) => commit(d => Object.assign(d, { title: v }))" />
+          </el-form-item>
+          <el-form-item label="副标题 / 口径说明">
+            <el-input :model-value="sankeyChartProps.subtitle || ''" placeholder="可选，说明统计周期与范围" @update:model-value="(v: string) => commit(d => Object.assign(d, { subtitle: v }))" />
+          </el-form-item>
+          <el-form-item label="数据来源 / 脚注">
+            <el-input type="textarea" :rows="2" :model-value="sankeyChartProps.sourceNote || ''" placeholder="如：数据来源：内部人力盘点测算" @update:model-value="(v: string) => commit(d => Object.assign(d, { sourceNote: v }))" />
+          </el-form-item>
+          <el-form-item label="来源链接">
+            <el-input :model-value="sankeyChartProps.sourceUrl || ''" clearable placeholder="可选，https://..." @update:model-value="(v: string) => commit(d => Object.assign(d, { sourceUrl: v }))" />
+          </el-form-item>
+          <el-form-item label="强调色">
+            <div class="table-color-field">
+              <el-color-picker :model-value="sankeyChartProps.accentColor || ''" @update:model-value="(v: string | null) => commit(d => Object.assign(d, { accentColor: toText(v) }))" />
+              <span class="table-color-hint">留空跟随主题强调色</span>
+            </div>
+          </el-form-item>
+          <SankeyChartFields :component="sankeyChartProps" @patch="handleStructuredChartPatch" />
         </el-collapse-item>
 
         <el-collapse-item

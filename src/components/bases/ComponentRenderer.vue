@@ -3,7 +3,7 @@ import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch 
 import type { CSSProperties } from 'vue';
 import { Close } from '@element-plus/icons-vue';
 import { ElMessageBox } from 'element-plus';
-import { CHART_COMPONENT_TYPES } from '../../types/article';
+import { CHART_PROPS_COMPONENT_TYPES } from '../../types/article';
 import type {
   ComponentProps,
   AccordionProps,
@@ -14,6 +14,9 @@ import type {
   CodeBlockProps,
   ComparisonBoardProps,
   CoverProps,
+  GanttChartProps,
+  QuadrantBubbleChartProps,
+  SankeyChartProps,
   ImageGalleryProps,
   ConnectionLineProps,
   ContainerProps,
@@ -88,6 +91,9 @@ import NoteListComponent from './NoteListComponent.vue';
 import StatGridComponent from './StatGridComponent.vue';
 import QuoteCardComponent from './QuoteCardComponent.vue';
 const ChartComponent = defineAsyncComponent(() => import('./ChartComponent.vue'));
+const QuadrantBubbleChartComponent = defineAsyncComponent(() => import('./QuadrantBubbleChartComponent.vue'));
+const GanttChartComponent = defineAsyncComponent(() => import('./GanttChartComponent.vue'));
+const SankeyChartComponent = defineAsyncComponent(() => import('./SankeyChartComponent.vue'));
 const CodeBlockComponent = defineAsyncComponent(() => import('./CodeBlockComponent.vue'));
 import CalloutComponent from './CalloutComponent.vue';
 import AccordionComponent from './AccordionComponent.vue';
@@ -192,8 +198,11 @@ const imageGalleryProps = computed(() => props.component as ImageGalleryProps);
 const audioProps = computed(() => props.component as AudioProps);
 const coverProps = computed(() => props.component as CoverProps);
 const isChartComponent = computed(() =>
-  (CHART_COMPONENT_TYPES as string[]).includes(props.component.type),
+  (CHART_PROPS_COMPONENT_TYPES as string[]).includes(props.component.type),
 );
+const quadrantBubbleChartProps = computed(() => props.component as QuadrantBubbleChartProps);
+const ganttChartProps = computed(() => props.component as GanttChartProps);
+const sankeyChartProps = computed(() => props.component as SankeyChartProps);
 
 /** 关系图只读态「查看大图」弹窗（统一覆盖全部 10 种关系图组件） */
 const isRelationGraphType = computed(() => RELATION_GRAPH_TYPES.includes(props.component.type));
@@ -842,6 +851,21 @@ async function handleDelete(): Promise<void> {
     <ChartComponent
       v-else-if="isChartComponent"
       :component="chartProps"
+      :readonly="readonly"
+    />
+    <QuadrantBubbleChartComponent
+      v-else-if="componentType === ComponentType.QuadrantBubbleChart"
+      :component="quadrantBubbleChartProps"
+      :readonly="readonly"
+    />
+    <GanttChartComponent
+      v-else-if="componentType === ComponentType.GanttChart"
+      :component="ganttChartProps"
+      :readonly="readonly"
+    />
+    <SankeyChartComponent
+      v-else-if="componentType === ComponentType.SankeyChart"
+      :component="sankeyChartProps"
       :readonly="readonly"
     />
     <CodeBlockComponent

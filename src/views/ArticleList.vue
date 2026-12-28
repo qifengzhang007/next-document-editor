@@ -30,8 +30,8 @@ import {
   distributeArticlesToColumns,
   resolveCoverAspectRatio,
   resolveCoverCandidates,
+  resolveCompactMasonryLayout,
   resolveEffectivePageSize,
-  resolveListColumnCount,
   type CoverFillMode,
 } from '../utils/articleCover'
 import { downloadJsonFile } from '../utils/fileDownload'
@@ -92,11 +92,18 @@ const aiDialogVisible = ref(false)
 /** 文档展示方式：默认封面卡片，可切换为列表 */
 const viewMode = ref<ViewMode>('grid')
 
+function resolveMasonryGap(): number {
+  return typeof window !== 'undefined' && window.matchMedia('(max-width: 768px)').matches ? 10 : 16
+}
+
 /** 瀑布流列数与封面失败记录 */
 const listContentRef = ref<HTMLElement | null>(null)
-const colCount = ref(
-  resolveListColumnCount(typeof window !== 'undefined' ? window.innerWidth : 0),
+const initialMasonryLayout = resolveCompactMasonryLayout(
+  typeof window !== 'undefined' ? window.innerWidth : 960,
+  resolveMasonryGap(),
 )
+const colCount = ref(initialMasonryLayout.columnCount)
+const masonryCardWidth = ref(initialMasonryLayout.cardWidth)
 const failedCoverUrls = ref<string[]>([])
 
 const effectivePageSize = computed(() =>
@@ -271,9 +278,10 @@ const cardViewModels = computed<DocCardViewModel[]>(() => {
   })
 })
 
-const masonryColumns = computed(() =>
-  distributeArticlesToColumns(cardViewModels.value, colCount.value),
-)
+const masonryColumns = computed(() => {
+  const renderCount = Math.min(colCount.value, Math.max(1, cardViewModels.value.length))
+  return distributeArticlesToColumns(cardViewModels.value, renderCount)
+})
 
 function handleCoverError(url: string): void {
   if (url && !failedCoverUrls.value.includes(url)) {
@@ -319,9 +327,12 @@ watch(effectivePageSize, () => {
 let resizeObserver: ResizeObserver | null = null
 
 function updateColumnCount(width: number): void {
-  const next = resolveListColumnCount(width)
-  if (next !== colCount.value) {
-    colCount.value = next
+  const next = resolveCompactMasonryLayout(width, resolveMasonryGap())
+  if (next.columnCount !== colCount.value) {
+    colCount.value = next.columnCount
+  }
+  if (next.cardWidth !== masonryCardWidth.value) {
+    masonryCardWidth.value = next.cardWidth
   }
 }
 
@@ -340,15 +351,13 @@ onMounted(() => {
   }
   if (typeof ResizeObserver !== 'undefined') {
     if (el) {
-      resizeObserver = new ResizeObserver((entries) => {
-        for (const entry of entries) {
-          const width = entry.contentRect.width || el.clientWidth
-          updateColumnCount(width)
-        }
+      resizeObserver = new ResizeObserver(() => {
+        updateColumnCount(el.clientWidth)
       })
       resizeObserver.observe(el)
     }
-  } else if (typeof window !== 'undefined') {
+  }
+  if (typeof window !== 'undefined') {
     window.addEventListener('resize', handleWindowResize)
   }
 })
@@ -640,11 +649,12 @@ function handleResetFilter(): void {
 
       <div ref="listContentRef" class="list-content">
         <div v-if="filteredArticles.length > 0 && viewMode === 'grid'" class="masonry-container">
-          <div class="masonry-grid">
+          <div class="masonry-grid" :class="{ 'masonry-grid--compact': masonryCardWidth < 160 }">
             <div
               v-for="(column, colIndex) in masonryColumns"
               :key="colIndex"
               class="masonry-column"
+              :style="{ width: `${masonryCardWidth}px` }"
             >
               <article v-for="item in column" :key="item.id" class="doc-card">
                 <a
@@ -1121,13 +1131,14 @@ function handleResetFilter(): void {
 .masonry-grid {
   display: flex;
   align-items: flex-start;
+  justify-content: flex-start;
   gap: 16px;
   width: 100%;
 }
 
 .masonry-column {
   display: flex;
-  flex: 1 1 0;
+  flex: 0 0 auto;
   flex-direction: column;
   gap: 16px;
   min-width: 0;
@@ -1637,5 +1648,82 @@ function handleResetFilter(): void {
     overflow-x: auto;
     margin-top: 18px;
   }
+}
+
+.masonry-grid--compact .doc-card {
+  border-radius: 10px;
+}
+
+.masonry-grid--compact .doc-card-cover-fallback {
+  padding: 10px 8px;
+}
+
+.masonry-grid--compact .poster-head {
+  gap: 6px;
+}
+
+.masonry-grid--compact .poster-eyebrow {
+  font-size: 9px;
+  letter-spacing: 1.2px;
+}
+
+.masonry-grid--compact .poster-bar {
+  width: 20px;
+  height: 2px;
+}
+
+.masonry-grid--compact .poster-body {
+  padding: 6px 0;
+}
+
+.masonry-grid--compact .poster-title {
+  font-size: 14px;
+  line-height: 1.3;
+  letter-spacing: 0;
+  -webkit-line-clamp: 3;
+}
+
+.masonry-grid--compact .poster-foot {
+  padding-top: 6px;
+  font-size: 8px;
+  letter-spacing: 0.8px;
+  white-space: nowrap;
+}
+
+.masonry-grid--compact .doc-card-body {
+  padding: 10px;
+}
+
+.masonry-grid--compact .doc-card-title {
+  font-size: 13px;
+}
+
+.masonry-grid--compact .doc-card-meta {
+  margin-top: 6px;
+  font-size: 11px;
+}
+
+.masonry-grid--compact .doc-card-footer {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  margin-top: 8px;
+  padding-top: 8px;
+}
+
+.masonry-grid--compact .card-status-group {
+  flex: 0 0 auto;
+}
+
+.masonry-grid--compact .card-action-group {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.masonry-grid--compact .card-action-group .el-button {
+  width: 26px;
+  height: 26px;
+  min-height: 26px;
 }
 </style>

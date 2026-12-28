@@ -64,6 +64,9 @@ export const ComponentType = {
   GaugeChart: 'gaugeChart',
   MatrixChart: 'matrixChart',
   PictorialBarChart: 'pictorialBarChart',
+  QuadrantBubbleChart: 'quadrantBubbleChart',
+  GanttChart: 'ganttChart',
+  SankeyChart: 'sankeyChart',
   CodeBlock: 'codeBlock',
   Callout: 'callout',
   Accordion: 'accordion',
@@ -873,6 +876,116 @@ export interface ChartProps extends BaseComponentProps {
   accentColor?: string;          // 强调色（留空沿用 --article-accent）
 }
 
+/** 象限气泡图数据点 */
+export interface QuadrantPoint {
+  id: string;                    // 点唯一 ID（point_UUID，组件内唯一）
+  name: string;                  // 点名称
+  x: number;                     // 横轴值（有限数）
+  y: number;                     // 纵轴值（有限数）
+  size?: number;                 // 气泡规模（正有限数映射直径；缺失/<=0 用默认直径）
+  group?: string;                // 分组名称（空归默认组）
+  color?: string;                // 点级颜色覆盖
+  note?: string;                 // 分析说明（纯文本，tooltip 展示）
+}
+
+/** 象限名称配置 */
+export interface QuadrantLabels {
+  topLeft?: string;              // 低 X 高 Y
+  topRight?: string;             // 高 X 高 Y
+  bottomLeft?: string;           // 低 X 低 Y
+  bottomRight?: string;          // 高 X 低 Y
+}
+
+/** 象限气泡 / 连续散点图组件属性 */
+export interface QuadrantBubbleChartProps extends BaseComponentProps {
+  title?: string;                // 图表标题（默认 '实施难度 × 业务价值象限'）
+  subtitle?: string;             // 副标题 / 模型口径说明
+  sourceNote?: string;           // 数据来源与脚注说明
+  sourceUrl?: string;            // 来源原文链接
+  accentColor?: string;          // 强调色（留空沿用 --article-accent）
+  points: QuadrantPoint[];       // 散点列表
+  xName?: string;                // X 轴名称（默认 '实施难度'）
+  yName?: string;                // Y 轴名称（默认 '业务价值'）
+  sizeName?: string;             // 气泡大小维度名称（默认 '投入规模'）
+  xMin?: number | null;          // X 轴最小值（null/空 自动）
+  xMax?: number | null;          // X 轴最大值（null/空 自动）
+  yMin?: number | null;          // Y 轴最小值（null/空 自动）
+  yMax?: number | null;          // Y 轴最大值（null/空 自动）
+  thresholdX?: number;           // X 象限分割线阈值（默认 5）
+  thresholdY?: number;           // Y 象限分割线阈值（默认 5）
+  quadrantLabels?: QuadrantLabels; // 四个象限名称
+  showQuadrantLabels?: boolean;  // 显示象限名称（默认 true）
+  showLabel?: boolean;           // 显示点名称标签（默认 true）
+  showLegend?: boolean;          // 显示分组图例（默认 true，仅多分组生效）
+  sizeLegend?: boolean;          // 显示底部气泡大小图例（默认 true）
+}
+
+/** 甘特图泳道 */
+export interface GanttLane {
+  id: string;                    // 泳道唯一 ID（lane_UUID，组件内唯一）
+  name: string;                  // 泳道名称
+  color?: string;                // 泳道任务默认颜色
+}
+
+/** 甘特图任务 */
+export interface GanttTask {
+  id: string;                    // 任务唯一 ID（task_UUID，组件内唯一）
+  laneId: string;                // 所属泳道 lanes[].id
+  name: string;                  // 任务名称
+  startTime: string;             // 开始日期 YYYY-MM-DD 或 ISO 日期时间
+  endTime: string;               // 结束日期 YYYY-MM-DD（含当天）或 ISO 日期时间
+  owner?: string;                // 负责人
+  progress?: number;             // 完成进度 0-100
+  dependencies?: string[];       // 前置任务 task.id 列表
+  color?: string;                // 任务颜色覆盖
+}
+
+/** 甘特 / 依赖泳道路线图组件属性 */
+export interface GanttChartProps extends BaseComponentProps {
+  title?: string;                // 标题（默认 '90 天推进路线图'）
+  subtitle?: string;             // 副标题 / 口径说明
+  sourceNote?: string;           // 数据来源与脚注说明
+  sourceUrl?: string;            // 来源原文链接
+  accentColor?: string;          // 强调色
+  startTime?: string;            // 视图窗口起点（空字符串自动推算）
+  endTime?: string;              // 视图窗口终点（空字符串自动推算，含当天）
+  lanes: GanttLane[];            // 泳道列表
+  tasks: GanttTask[];            // 任务列表
+  showProgress?: boolean;        // 显示任务进度覆盖（默认 true）
+  showOwner?: boolean;           // 条内显示负责人（默认 true）
+  showDependencies?: boolean;    // 绘制前置依赖箭头（默认 true，导出同样绘制）
+}
+
+/** 桑基图节点 */
+export interface SankeyNode {
+  id: string;                    // 节点唯一 ID（node_UUID，组件内唯一）
+  name: string;                  // 节点名称
+  color?: string;                // 节点颜色
+}
+
+/** 桑基图流量连线（不设 id；同一 (source,target) 清洗/建模时合并求和） */
+export interface SankeyLink {
+  source: string;                // 起点节点 nodes[].id
+  target: string;                // 终点节点 nodes[].id
+  value: number;                 // 流量数值（有限且 > 0 才绘制）
+  label?: string;                // 连线说明（tooltip 展示）
+}
+
+/** 桑基 / 价值流资金流宽度图组件属性 */
+export interface SankeyChartProps extends BaseComponentProps {
+  title?: string;                // 标题（默认 '价值流与资金流'）
+  subtitle?: string;             // 副标题 / 口径说明
+  sourceNote?: string;           // 数据来源与脚注说明
+  sourceUrl?: string;            // 来源原文链接
+  accentColor?: string;          // 强调色
+  unit?: string;                 // 流量单位（如 万元、人·天）
+  nodes: SankeyNode[];           // 节点列表
+  links: SankeyLink[];           // 流量连线列表（拓扑保持 DAG）
+  nodeWidth?: number;            // 节点矩形宽度 px（默认 18，范围 8~40）
+  nodePadding?: number;          // 同层节点间距 px（默认 12，映射 ECharts nodeGap，范围 4~40）
+  showBalanceHint?: boolean;     // 底部非阻断显示中转节点流量差额提示（默认 true）
+}
+
 /** 代码块组件 */
 export interface CodeBlockProps extends BaseComponentProps {
   code: string;                  // 代码文本
@@ -978,8 +1091,8 @@ export interface CoverProps extends BaseComponentProps {
   accentColor?: string;
 }
 
-/** 图表类组件类型列表 */
-export const CHART_COMPONENT_TYPES: ComponentType[] = [
+/** 共用旧 ChartProps 的 10 种图表类型（旧 ChartComponent 与旧图表属性面板只认这些） */
+export const CHART_PROPS_COMPONENT_TYPES: ComponentType[] = [
   ComponentType.LineChart,
   ComponentType.BarChart,
   ComponentType.AreaChart,
@@ -990,6 +1103,14 @@ export const CHART_COMPONENT_TYPES: ComponentType[] = [
   ComponentType.GaugeChart,
   ComponentType.MatrixChart,
   ComponentType.PictorialBarChart,
+];
+
+/** 全部图表类组件类型列表（13 种） */
+export const CHART_COMPONENT_TYPES: ComponentType[] = [
+  ...CHART_PROPS_COMPONENT_TYPES,
+  ComponentType.QuadrantBubbleChart,
+  ComponentType.GanttChart,
+  ComponentType.SankeyChart,
 ];
 
 /** 信源类型 */
@@ -1499,6 +1620,9 @@ export type ComponentProps =
   | StatGridProps
   | QuoteCardProps
   | ChartProps
+  | QuadrantBubbleChartProps
+  | GanttChartProps
+  | SankeyChartProps
   | CodeBlockProps
   | CalloutProps
   | AccordionProps
@@ -2828,6 +2952,123 @@ export function createDefaultPictorialBarChartProps(id: string): ChartProps {
     showLabel: true,
     smooth: false,
   });
+}
+
+function createStructuredChartBase(
+  id: string,
+  type: ComponentType,
+  name: string,
+  height: number,
+): BaseComponentProps {
+  return {
+    ...createBaseProps(id, type, name, 640, height),
+    padding: { top: 12, right: 12, bottom: 12, left: 12 },
+    backgroundColor: '#FFFFFF',
+    boxBorderRadius: 12,
+  };
+}
+
+/** 象限气泡图默认属性 */
+export function createDefaultQuadrantBubbleChartProps(id: string): QuadrantBubbleChartProps {
+  return {
+    ...createStructuredChartBase(id, ComponentType.QuadrantBubbleChart, '象限气泡图', 400),
+    title: '实施难度 × 业务价值象限',
+    subtitle: '气泡大小代表投入规模，分割线为优先级阈值（示例模型）',
+    sourceNote: '',
+    sourceUrl: '',
+    accentColor: '',
+    points: [
+      { id: `point_${uuidv4()}`, name: '智能客服知识库', x: 2.8, y: 8.6, size: 68, group: '近期优先', note: '数据基础成熟，可快速上线验证价值' },
+      { id: `point_${uuidv4()}`, name: '供应链智能补货', x: 4.2, y: 7.8, size: 52, group: '近期优先', note: 'ROI 明确，建议纳入首期预算' },
+      { id: `point_${uuidv4()}`, name: '全流程无人仓改造', x: 8.4, y: 8.8, size: 85, group: '中期攻坚', note: '投入大但战略价值高，需分阶段试点' },
+      { id: `point_${uuidv4()}`, name: '多模态质检升级', x: 7.2, y: 7.4, size: 60, group: '中期攻坚' },
+      { id: `point_${uuidv4()}`, name: '内部制度问答助手', x: 2.4, y: 3.6, size: 28, group: '谨慎观察' },
+      { id: `point_${uuidv4()}`, name: '元宇宙品牌展厅', x: 8.2, y: 2.8, size: 36, group: '暂缓投入', note: '技术与传播成本高，短期业务拉动有限' },
+    ],
+    xName: '实施难度',
+    yName: '业务价值',
+    sizeName: '投入规模',
+    xMin: null,
+    xMax: null,
+    yMin: null,
+    yMax: null,
+    thresholdX: 5,
+    thresholdY: 5,
+    quadrantLabels: {
+      topLeft: '优先落地',
+      topRight: '重点攻坚',
+      bottomLeft: '审慎观察',
+      bottomRight: '暂缓投入',
+    },
+    showQuadrantLabels: true,
+    showLabel: true,
+    showLegend: true,
+    sizeLegend: true,
+  };
+}
+
+/** 甘特依赖泳道图默认属性 */
+export function createDefaultGanttChartProps(id: string): GanttChartProps {
+  const base = createStructuredChartBase(id, ComponentType.GanttChart, '甘特路线图', 460);
+  const lanes: GanttLane[] = [
+    { id: `lane_${uuidv4()}`, name: '数据与评测', color: '#2f6bff' },
+    { id: `lane_${uuidv4()}`, name: '模型与工程', color: '#13c2c2' },
+    { id: `lane_${uuidv4()}`, name: '灰度与运营', color: '#fa8c16' },
+  ];
+  const tEvalData = { id: `task_${uuidv4()}`, laneId: lanes[0].id, name: '评测集与标注规范建设', startTime: '2027-01-04', endTime: '2027-01-20', owner: '林晓', progress: 100 };
+  const tEvalRun = { id: `task_${uuidv4()}`, laneId: lanes[0].id, name: '基线评测与口径验收', startTime: '2027-01-21', endTime: '2027-02-03', owner: '周远', progress: 70, dependencies: [tEvalData.id] };
+  const tArch = { id: `task_${uuidv4()}`, laneId: lanes[1].id, name: '推理服务架构改造', startTime: '2027-01-04', endTime: '2027-01-24', owner: '陈工', progress: 90 };
+  const tModel = { id: `task_${uuidv4()}`, laneId: lanes[1].id, name: '领域模型微调与对齐', startTime: '2027-01-25', endTime: '2027-02-18', owner: '陈工', progress: 45, dependencies: [tArch.id] };
+  const tIntegration = { id: `task_${uuidv4()}`, laneId: lanes[1].id, name: '业务链路联调与压测', startTime: '2027-02-19', endTime: '2027-03-04', owner: '吴敏', progress: 10, dependencies: [tModel.id, tEvalData.id] };
+  const tPilotPrep = { id: `task_${uuidv4()}`, laneId: lanes[2].id, name: '灰度预案与客服培训', startTime: '2027-02-04', endTime: '2027-02-20', owner: '赵宁', progress: 30, dependencies: [tEvalRun.id] };
+  const tGray = { id: `task_${uuidv4()}`, laneId: lanes[2].id, name: '5% 小流量灰度验证', startTime: '2027-03-05', endTime: '2027-03-17', owner: '赵宁', progress: 0, dependencies: [tEvalRun.id, tIntegration.id] };
+  const tRollout = { id: `task_${uuidv4()}`, laneId: lanes[2].id, name: '全量发布与复盘', startTime: '2027-03-18', endTime: '2027-04-03', owner: '项目组', progress: 0, dependencies: [tGray.id] };
+  return {
+    ...base,
+    title: '90 天推进路线图',
+    subtitle: '横轴为真实日期（结束日含当天），箭头表示跨泳道前置依赖',
+    sourceNote: '',
+    sourceUrl: '',
+    accentColor: '',
+    startTime: '',
+    endTime: '',
+    lanes,
+    tasks: [tEvalData, tEvalRun, tArch, tModel, tIntegration, tPilotPrep, tGray, tRollout],
+    showProgress: true,
+    showOwner: true,
+    showDependencies: true,
+  };
+}
+
+/** 桑基流向图默认属性 */
+export function createDefaultSankeyChartProps(id: string): SankeyChartProps {
+  const base = createStructuredChartBase(id, ComponentType.SankeyChart, '桑基流向图', 400);
+  const nTraditional = { id: `node_${uuidv4()}`, name: '传统业务线', color: '#8c8c8c' };
+  const nDigital = { id: `node_${uuidv4()}`, name: '数字化部门', color: '#2f6bff' };
+  const nSupport = { id: `node_${uuidv4()}`, name: '职能支持部门', color: '#13c2c2' };
+  const nShared = { id: `node_${uuidv4()}`, name: '共享人力池', color: '#597ef7' };
+  const nAi = { id: `node_${uuidv4()}`, name: 'AI 原生闭环', color: '#52c41a' };
+  const nLegacy = { id: `node_${uuidv4()}`, name: '存量维护与损耗', color: '#d9d9d9' };
+  return {
+    ...base,
+    title: '组织重构前后人力流向',
+    subtitle: '连线宽度代表人力规模（人），底部自动提示中转损耗与外部补充',
+    sourceNote: '',
+    sourceUrl: '',
+    accentColor: '',
+    unit: '人',
+    nodes: [nTraditional, nDigital, nSupport, nShared, nAi, nLegacy],
+    links: [
+      { source: nTraditional.id, target: nShared.id, value: 46, label: '释放可重构人力' },
+      { source: nDigital.id, target: nShared.id, value: 30 },
+      { source: nSupport.id, target: nShared.id, value: 24 },
+      { source: nShared.id, target: nAi.id, value: 82, label: '汇入 AI 闭环团队' },
+      { source: nShared.id, target: nLegacy.id, value: 16, label: '保留存量系统维护' },
+    ],
+    nodeWidth: 18,
+    nodePadding: 12,
+    showBalanceHint: true,
+  };
 }
 
 /** 代码块默认属性 */

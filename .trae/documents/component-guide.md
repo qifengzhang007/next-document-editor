@@ -1,6 +1,8 @@
 # 组件功能介绍（Component Guide）
 
-> 本文件按「基础与内容组件 / 图表组件 / 关系图组件」分类介绍项目已集成的 **46 种组件**（基础与内容组件 26 种 + 图表组件 10 种 + 关系图组件 10 种），并给出每类组件的功能说明、源码目录与全部属性的代码位置，供 AI 与开发者快速定位。
+> 本文件按「基础与内容组件 / 图表组件 / 关系图组件」分类介绍项目已集成的 **51 种组件**（基础与内容组件 27 种 + 图表组件 13 种 + 关系图组件 11 种），并给出每类组件的功能说明、源码目录与全部属性的代码位置，供 AI 与开发者快速定位。
+>
+> 口径说明：旧版本文档曾记为 46 种（26+10+10），漏计了代码库中已存在的 `chatDialog`（聊天对话）与 `mapRelationGraph`（地图组件）；本次新增 3 种结构化图表（`quadrantBubbleChart` / `ganttChart` / `sankeyChart`）时一并补齐这两节并校正为 51 = 27 + 13 + 11。
 >
 > 所有组件属性均以 `src/types/article.ts` 为唯一数据契约；右侧属性编辑面板位于 `src/components/bases/PropertyPanel.vue`；外壳交互与渲染分发位于 `src/components/bases/ComponentRenderer.vue`。
 
@@ -8,7 +10,7 @@
 
 | 内容 | 代码位置 |
 | --- | --- |
-| 组件类型常量 `ComponentType`（46 种） | [src/types/article.ts](../../src/types/article.ts) |
+| 组件类型常量 `ComponentType`（51 种） | [src/types/article.ts](../../src/types/article.ts) |
 | 公共属性 `BaseComponentProps`（含 `parentId`、`flowPlacement`、`flowFullBleed`、`flowSticky`/`flowStickyTop`） | [src/types/article.ts](../../src/types/article.ts) |
 | 组件属性联合类型 `ComponentProps` | [src/types/article.ts](../../src/types/article.ts) |
 | 外壳渲染、流式/绝对定位分发 `ComponentRenderer.vue` | [src/components/bases/ComponentRenderer.vue](../../src/components/bases/ComponentRenderer.vue) |
@@ -23,7 +25,7 @@
 
 ---
 
-## 一、基础与内容组件（26 种）
+## 一、基础与内容组件（27 种）
 
 ### 1、页面容器组件（Container）
 
@@ -290,11 +292,25 @@
   - 角标同步/宿主工具：[src/utils/noteBadges.ts](../../src/utils/noteBadges.ts)（`NOTE_HOST_KEY`、`collectArticleNotes`、`getNoteNumberMap`、`getNoteShortLabel`、`createNoteSupElement`、`normalizeNoteHtml`、`syncNoteDom`；全局样式 `sup/.rich-text-note` 在 `src/style.css`）
   - 属性面板：`推断/未核实说明属性` 分组（标题、`showSource`/`showBodyLocate` 开关、强调色、条目 `kind`/`label`/`content`/`sourceId` 增删改与上下移动，均走 `commit`）
   - 导入校验：`NoteItem.id` 缺失自动补 `note_UUID` 并 warning、跨 NoteList 重复报阻断 error；正文 `data-note-id` 断链与 `NoteItem.sourceId` 失效信源为非阻断 warning；保存前 `buildNormalizedPagesForSave` 链式执行 `normalizeCitationHtml` → `normalizeNoteHtml` → `ensureRichTextHeadingAnchorIds`
-  - 组件库入口 / 工厂：`ArticleEditor.vue` `componentLibrary`（26 项）/ `componentFactories`（46 种）
+  - 组件库入口 / 工厂：`ArticleEditor.vue` `componentLibrary`（27 项）/ `componentFactories`（51 种）
 
-## 二、图表组件（10 种）
+### 27、聊天对话组件（ChatDialog）
 
-> 统一由 [ChartComponent.vue](../../src/components/bases/ChartComponent.vue) 渲染，基于 `echarts@6` 按需注册图表与组件（Canvas 渲染、关闭动画以保证导出稳定），组件在 `ComponentRenderer.vue` 中异步加载；公共类型为 `ChartProps`（[src/types/article.ts](../../src/types/article.ts)），属性面板为 `图表属性` 分组。图表为固定高度组件（默认 360，建议 320–420）。
+- **基本功能**：还原访谈问答、群聊/IM 讨论、AI 助手对话实录等过程性材料。支持标题/副标题与窗口头部（`showHeader`/`title`/`subtitle`）、头像（`showAvatar`/`avatarWidth`/`avatarHeight`/`avatarRadius`）、发送人名与时间戳开关、底部输入栏装饰（`showInputBar`/`inputPlaceholder`）、三种主题 `theme`（`light`/`wechat`/`dark`）、自身/对方气泡色与聊天底色、圆角/最大气泡宽/字号/消息间距与底部说明 `footerNote`。消息 `messages: ChatDialogMessage[]` 支持 `role`（`user` 右侧、`assistant` 左侧、`system` 居中提示）、`type`（`text`/`image`/`voice`/`file`）、`content`、`senderName`、`avatar`、`time` 及图片/语音/文件附加字段。自动高度（在 `AUTO_HEIGHT_COMPONENT_TYPES` 中，`height:0`），不进富文本嵌入白名单。
+- **所在目录**：[src/components/bases/ChatDialogComponent.vue](../../src/components/bases/ChatDialogComponent.vue)
+- **查看全部属性的代码位置**：
+  - 类型定义：`ChatDialogProps` / `ChatDialogMessage` / `ChatDialogTheme` / `ChatDialogRole` / `ChatDialogMessageType`（[src/types/article.ts](../../src/types/article.ts)）
+  - 默认属性：`createDefaultChatDialogProps`（`src/types/article.ts`）
+  - 属性面板：`聊天对话属性` 分组（`name="chatDialog"`，`PropertyPanel.vue`）
+  - 组件库入口 / 工厂：`ArticleEditor.vue` `componentLibrary`（27 项）/ `componentFactories`（51 种）
+
+## 二、图表组件（13 种）
+
+> **图表库共 13 种，分两类实现**：
+> - **第 1–10 种（`CHART_PROPS_COMPONENT_TYPES`）**：统一由 [ChartComponent.vue](../../src/components/bases/ChartComponent.vue) 渲染，基于 `echarts@6` 按需注册图表与组件（Canvas 渲染、关闭动画以保证导出稳定），组件在 `ComponentRenderer.vue` 中异步加载；公共类型为 `ChartProps`（[src/types/article.ts](../../src/types/article.ts)），属性面板为 `图表属性` 分组。固定高度（默认 360，建议 320–420）。同时**只有这 10 种**可进入对照板 `cell.embeds`（`COMPARISON_CELL_EMBEDDABLE_TYPES`）。
+> - **第 11–13 种（本次新增）**：各自独立的 Props 接口（不用 `chartType`/`categories`/`series`）与业务外壳，共享 [EChartCanvas.vue](../../src/components/bases/EChartCanvas.vue) 画布封装（按需注册 `ScatterChart`/`CustomChart`/`SankeyChart`、Canvas 渲染、`devicePixelRatio:2` 保证长图清晰、`notMerge:true`、`ResizeObserver` 自适应），`ComponentRenderer.vue` 中异步分发；属性面板分别为 `象限气泡属性`/`甘特路线属性`/`桑基流向属性`（公共字段 + 受控子面板 `src/components/editor/*Fields.vue`，`emit('patch')` 走统一 `commit`）。固定像素高度（默认 400/460/400），**均不加入 `AUTO_HEIGHT_COMPONENT_TYPES`**，也不进 `RichText.embeds`（白名单仍为 10 种）或对照板 `cell.embeds`（仍为 10 种）。`CHART_COMPONENT_TYPES`（13 项）仅用于图表库总数与纸高兜底估算等全量场景。
+>
+> 下表前 10 行对应 `ChartProps` 图表，后 3 行对应独立 Props 图表（字段详情见后文第 11–13 节）。
 
 | 组件 | type | 说明与关键字段 |
 | --- | --- | --- |
@@ -308,16 +324,139 @@
 | 仪表盘 | `gaugeChart` | `categories[0]` 指标名 + `series[0].data[0]` 当前值；`gaugeMin`/`gaugeMax`/`unit` |
 | 矩阵坐标图 | `matrixChart` | `categories` X 类目 + `yCategories` Y 类目 + `series[0].data` 行优先数值；矩阵单元格热力着色与数值标签 |
 | 象形柱图 | `pictorialBarChart` | `categories` + `series[0].data`；`pictorialSymbol`（roundRect/circle/rect/triangle/diamond/pin）、`pictorialSymbolSize` |
+| 象限气泡图 | `quadrantBubbleChart` | `points[]`（`id/name/x/y/size/group/color/note`）、`thresholdX/Y`、`quadrantLabels`、轴范围与名称、尺寸图例；连续四象限定位 |
+| 甘特路线图 | `ganttChart` | `lanes[]` + `tasks[]`（`laneId/startTime/endTime/progress/owner/dependencies[]`）、视图窗口 `startTime/endTime`；跨泳道依赖箭头随长图导出 |
+| 桑基流向图 | `sankeyChart` | `nodes[]` + `links[]`（`source/target/value/label`）、`unit`、`nodeWidth`、`nodePadding`（nodeGap）、`showBalanceHint`；底部非阻断流量差额提示 |
 
 > 通用字段：`title`、`subtitle`（只写副标题/口径时间说明）、`sourceNote`（可选数据来源/脚注纯文本，支持换行，底部 `.chart-footer` 独立展示，不导出隐藏）、`sourceUrl`（可选来源原文链接，底部显示「原文链接 ↗」，新窗口打开且带 `rel="noopener noreferrer"`；导入时危险协议会被清除）、`unit`、`showLegend`、`showLabel`、`showGrid`、`showTooltip`、`colorPalette`（逗号分隔色值）、`accentColor`。图表渲染组件为固定高度，不加入 `AUTO_HEIGHT_COMPONENT_TYPES`；有脚注时 canvas `min-height` 降为 140px 并通过 ResizeObserver 自适应 resize。纵向折线/柱状/面积额外支持 `yAxisType`（`'value'` 线性 / `'log'` 对数，`logBase:10`）、`dualYAxis`、`secondaryYAxisType`、`secondaryUnit` 及 `series[].yAxisIndex`（0 左轴默认 / 1 右轴；右轴 `splitLine.show:false` 不重复画网格）；对数轴仅显示 `>0` 数值，导入含 `<=0` 数据时对数轴系列产生非阻断 warning；导入规范化保留并规范化 `yAxisIndex/yAxisType/secondaryYAxisType/dualYAxis/secondaryUnit`。
 
-## 三、关系图组件（10 种）
+### 11、象限气泡图（QuadrantBubbleChart，本次新增）
 
-> 关系图组件统一位于 `src/components/relations/`，共用关系图数据结构（`RelationGraphNode` / `RelationGraphLine` / `RelationGraphGroup` / `RelationGraphBaseProps`，见 [src/types/article.ts#L396-L469](../../src/types/article.ts#L396-L469)）与公共属性面板「关系图属性」（[PropertyPanel.vue#L2929-L4164](../../src/components/bases/PropertyPanel.vue#L2929-L4164)）。  
+- **基本功能**：连续二维四象限定位（典型如 `X=实施难度`、`Y=业务价值`、气泡大小=投入/市场空间），弥补 `matrixChart` 只能填固定格子的不足。按 `group`（空归「默认组」）拆分 scatter series 并配色板/图例；`markArea` 四象限浅色底 + `markLine` 虚线阈值（**只挂首 series**，空 `points` 也保留分割线，不重复画线）；点名称标签开启 `labelLayout:{ moveOverlap:'shiftY', hideOverlap:true }` 自动避让；尺寸按 `size` 线性映射气泡直径（14–48px，缺省/`<=0` 用 18px，全部相等取中值 31px）并在底部 `.qbc-size-legend` 画尺寸圆点图例。HTML tooltip 展示点名称、分组、坐标、规模与 `note` 说明（**全字段经 HTML 转义**）；canvas 标签不做 HTML 转义且不传 CSS `var()`（文字色按卡片 `backgroundColor` 亮度与强调色计算实体色）。
+- **所在目录**：[src/components/bases/QuadrantBubbleChartComponent.vue](../../src/components/bases/QuadrantBubbleChartComponent.vue)（画布：[EChartCanvas.vue](../../src/components/bases/EChartCanvas.vue)）
+- **纯函数模块**：[src/utils/quadrantBubbleOption.ts](../../src/utils/quadrantBubbleOption.ts)（`buildQuadrantBubbleOption` / `normalizeQuadrantBubblePropsLossless` / `normalizeQuadrantBubblePropsForImport` / `mapQuadrantDiameter` / `computeQuadrantSizeLegend` / `resolveQuadrantDomain`）与 [src/utils/chartCommon.ts](../../src/utils/chartCommon.ts)
+- **查看全部属性的代码位置**：
+  - 类型定义：`QuadrantPoint` / `QuadrantLabels` / `QuadrantBubbleChartProps`（[src/types/article.ts](../../src/types/article.ts)）
+  - 默认属性：`createDefaultQuadrantBubbleChartProps`（默认 `height:400`、`width:640`、padding 12、圆角 12，6 个示例点，阈值 5/5）
+  - 属性面板：`象限气泡属性` 分组（`name="quadrantBubbleChart"`）+ 受控子面板 [QuadrantBubbleChartFields.vue](../../src/components/editor/QuadrantBubbleChartFields.vue)（`src/components/editor/`）
+
+| 字段 | 类型 / 默认 | 说明 |
+| --- | --- | --- |
+| `title` / `subtitle` / `sourceNote` / `sourceUrl` / `accentColor` | `string?` | 标题、副标题（建议写分析模型口径）、来源脚注、原文链接（危险协议清除）、强调色（留空跟随 `--article-accent`） |
+| `points` | `QuadrantPoint[]` | `{ id: 'point_UUID'（组件内唯一）, name: string, x: number, y: number, size?: number, group?: string, color?: string, note?: string }` |
+| `xName` / `yName` / `sizeName` | `string?` | 轴名称与气泡规模图例名（默认 `实施难度`/`业务价值`/`投入规模`） |
+| `xMin` / `xMax` / `yMin` / `yMax` | `number \| null?`（默认 null） | 坐标轴手动上下限，null/空自动按数据留 12% 余量推算（`min >= max` 自动回退并给面板提示） |
+| `thresholdX` / `thresholdY` | `number`（默认 5） | 象限分割线阈值；超出当前坐标域时内收至边缘 3% 内侧显示并提示 |
+| `quadrantLabels` | `QuadrantLabels?` | `{ topLeft, topRight, bottomLeft, bottomRight }`（低X高Y / 高X高Y / 低X低Y / 高X低Y） |
+| `showQuadrantLabels` / `showLabel` / `showLegend` / `sizeLegend` | `boolean?`（默认 true） | 象限名称、点标签、分组图例（仅多分组显示）、底部尺寸图例开关 |
+
+JSON 片段示例（仅业务字段，实际需补 BaseComponentProps 或经导入补齐）：
+
+```json
+{
+  "type": "quadrantBubbleChart", "height": 400,
+  "title": "行业优先级与投入组合", "subtitle": "四维等权评分模型（示例）",
+  "points": [
+    { "id": "point_a1", "name": "智能客服知识库", "x": 2.8, "y": 8.6, "size": 68, "group": "近期优先", "note": "数据基础成熟，ROI 快" },
+    { "id": "point_b2", "name": "全流程无人仓改造", "x": 8.4, "y": 8.8, "size": 85, "group": "中期攻坚" }
+  ],
+  "xName": "实施难度", "yName": "业务价值", "sizeName": "投入规模",
+  "xMin": 0, "xMax": 10, "yMin": 0, "yMax": 10, "thresholdX": 5, "thresholdY": 5,
+  "quadrantLabels": { "topLeft": "优先落地", "topRight": "重点攻坚", "bottomLeft": "审慎观察", "bottomRight": "暂缓投入" }
+}
+```
+
+- **导入校验分级**：`points[].id` 非空且组件内重复 → 阻断 `error`（保留首个）；缺 id 自动补 `point_` UUID 给 warning；x/y 非有限数剔除该点给 warning；多余自定义字段剥离。本地读存 lossless 归一化保留草稿编辑态。
+
+### 12、甘特 / 依赖泳道路线图（GanttChart，本次新增）
+
+- **基本功能**：真实日期横轴上的多泳道任务甘特图，展示任务持续时长、负责人、完成进度覆盖条与跨泳道前置依赖箭头（如「建评测完成后才能小灰度」）。任务条与依赖箭头均用 **ECharts custom series** 在画布内绘制：依赖层 `gantt-deps`（`z:2, silent:true`）在柱条层 `gantt-bars`（`z:3`）**下层**，因此导出 html2canvas 长图/打印天然包含箭头，不依赖运行时 DOM 覆盖层。同泳道时间重叠任务自动贪心分配子行（`laneSubRowCounts`）；依赖正向间距充足画正交实线箭头，时间倒挂/间距过窄画上方绕行虚线警示箭头但不隐藏。所有 option `animation:false`。
+- **所在目录**：[src/components/bases/GanttChartComponent.vue](../../src/components/bases/GanttChartComponent.vue)（画布：[EChartCanvas.vue](../../src/components/bases/EChartCanvas.vue)）
+- **纯函数模块**：[src/utils/ganttOption.ts](../../src/utils/ganttOption.ts)（`parseGanttDate` / `computeGanttModel` / `computeGanttArrowShapes` / `estimateRecommendedGanttHeight` / `collectGanttDependencyIssues` / `buildGanttOption` 及双模式归一化）
+- **查看全部属性的代码位置**：
+  - 类型定义：`GanttLane` / `GanttTask` / `GanttChartProps`（[src/types/article.ts](../../src/types/article.ts)）
+  - 默认属性：`createDefaultGanttChartProps`（默认 `height:460`，3 条泳道 `数据与评测/模型与工程/灰度与运营`，8 个任务 `2027-01-04`～`2027-04-03`，含跨泳道依赖）
+  - 属性面板：`甘特路线属性` 分组（`name="ganttChart"`）+ 受控子面板 [GanttChartFields.vue](../../src/components/editor/GanttChartFields.vue)（`src/components/editor/`）
+
+| 字段 | 类型 / 默认 | 说明 |
+| --- | --- | --- |
+| `title` / `subtitle` / `sourceNote` / `sourceUrl` / `accentColor` | `string?` | 标题、副标题、来源脚注、原文链接、强调色 |
+| `startTime` / `endTime` | `string?`（默认 `""`） | 视图窗口起点/终点字符串；留空按任务最早最晚日期 ±3% 余量自动推算；`endTime` 纯日期同样含当天 |
+| `lanes` | `GanttLane[]`（至少 1 条） | `{ id: 'lane_UUID'（组件内唯一）, name: string, color?: string }`；`lane.color` 为该泳道任务默认色 |
+| `tasks` | `GanttTask[]` | `{ id: 'task_UUID'（组件内唯一）, laneId, name, startTime, endTime, owner?, progress?, dependencies?, color? }`；`progress` 0–100；`dependencies` 为前置任务 **`task.id` 数组**（不是名称） |
+| `showProgress` / `showOwner` / `showDependencies` | `boolean?`（默认 true） | 进度深色覆盖、条内负责人文字（`barH>=13 && barW>=36` 才画防溢出）、依赖箭头显隐 |
+
+日期与依赖关键规则：
+1. `startTime`/`endTime` 支持 `YYYY-MM-DD` 或带时间 ISO（如 `2027-01-15T08:00:00+08:00`）；经 `Date.UTC` 回算校验真实日历日（`2026-02-30`、非闰年 `2026-02-29` 一律判无效）。
+2. **纯日期 `endTime` 含当天**：内部转换为次日 00:00 UTC 排他上界，因此 `2027-01-04` 至 `2027-01-04` 正好画 24 小时；带具体时刻/时区的 `endTime` 按精确时间戳解析。
+3. 草稿友好：本地编辑保存时非法日期原文保留、任务不删除（面板显示琥珀色非阻断提示）；画布 `computeGanttModel` 仅跳过暂不合法的条目；严格 JSON 导入时非法/倒置任务剔除并给 warning，同时自动从其余任务 `dependencies` 清理被剔除任务 id；`laneId` 失效归首条泳道（warning），空 `lanes` 补默认泳道（warning），`lanes`/`tasks` 非空 id 重复报阻断 `error`；循环依赖只给 warning 并画警示箭头，不做阻断。
+4. 面板「推荐高度」按泳道数与各泳道子行数估算（`estimateRecommendedGanttHeight`），高度偏小时只提示用户手动调大，**绝不自动改组件 height**；依赖箭头画在 canvas 内，任务数组顺序不影响依赖查找（`byTaskId` Map 预建）。
+
+```json
+{
+  "type": "ganttChart", "height": 460,
+  "title": "90 天推进路线图", "startTime": "", "endTime": "",
+  "lanes": [
+    { "id": "lane_1", "name": "数据与评测", "color": "#2f6bff" },
+    { "id": "lane_2", "name": "灰度与运营", "color": "#fa8c16" }
+  ],
+  "tasks": [
+    { "id": "task_eval", "laneId": "lane_1", "name": "基线评测与口径验收", "startTime": "2027-01-21", "endTime": "2027-02-03", "owner": "周远", "progress": 70 },
+    { "id": "task_gray", "laneId": "lane_2", "name": "5% 小流量灰度验证", "startTime": "2027-03-05", "endTime": "2027-03-17", "owner": "赵宁", "progress": 0, "dependencies": ["task_eval"] }
+  ],
+  "showProgress": true, "showOwner": true, "showDependencies": true
+}
+```
+
+### 13、桑基流向图（SankeyChart，本次新增）
+
+- **基本功能**：展示人力、预算、订单或数据流从多部门分散流转、汇聚为少数闭环的宽度流向图。内部先经 `buildSankeyModel` 建模成**严格有向无环图（DAG）**：过滤未知端点/自环/`value<=0`/非数值连线，合并同一 `(source,target)`（value 求和、label 取首个非空），按插入顺序增量 BFS 拒绝会成环的回边；用 Kahn 最长路径计算 `depth` 与分层，节点标签对末端/最深层节点放左侧防右侧裁切。节点 `nodeWidth` 为矩形宽 px，`nodePadding` **直接映射 ECharts `nodeGap`**（同层节点间距）。节点 tooltip 展示名称、流入合计/流出合计（用 `nodeStats.inSum/outSum`，不用 `params.value` 最大值），连线 tooltip 展示起终点名称、`label` 与数值（含单位，均 HTML 转义）。
+- **底部非阻断损耗/差额提示**：`showBalanceHint !== false` 时底部常驻 DOM `.skc-balance`（最多 2 行 40px，hover `title` 看完整列表；导出长图与预览一致显示）汇总**中转节点**（既有流入又有流出，`inCount>0 && outCount>0`）的 `流入 − 流出`：正数提示「损耗/未分配 X 单位」，负数提示「外部补充 X 单位」；纯源头（只有流出）与纯终点（只有流入）**不计差额**；全部闭合时显示闭合说明文案。本地编辑与严格导入均不因此阻断。
+- **所在目录**：[src/components/bases/SankeyChartComponent.vue](../../src/components/bases/SankeyChartComponent.vue)（画布：[EChartCanvas.vue](../../src/components/bases/EChartCanvas.vue)）
+- **纯函数模块**：[src/utils/sankeyOption.ts](../../src/utils/sankeyOption.ts)（`buildSankeyModel` / `computeSankeyBalance` / `formatSankeyBalanceSummary` / `collectSankeyRenderWarnings` / `buildSankeyOption` 及双模式归一化）
+- **查看全部属性的代码位置**：
+  - 类型定义：`SankeyNode` / `SankeyLink` / `SankeyChartProps`（[src/types/article.ts](../../src/types/article.ts)）
+  - 默认属性：`createDefaultSankeyChartProps`（默认 `height:400`、`unit:'人'`，6 节点 5 连线，示例含流入 100、流出 98 的 `共享人力池` 中转节点以演示差额 2 提示）
+  - 属性面板：`桑基流向属性` 分组（`name="sankeyChart"`）+ 受控子面板 [SankeyChartFields.vue](../../src/components/editor/SankeyChartFields.vue)（`src/components/editor/`）
+
+| 字段 | 类型 / 默认 | 说明 |
+| --- | --- | --- |
+| `title` / `subtitle` / `sourceNote` / `sourceUrl` / `accentColor` | `string?` | 标题、副标题、来源脚注、原文链接、强调色 |
+| `unit` | `string?`（默认 `人`） | 流量数值单位（如 `万元`、`人·天`） |
+| `nodes` | `SankeyNode[]` | `{ id: 'node_UUID'（组件内唯一）, name: string, color?: string }` |
+| `links` | `SankeyLink[]` | `{ source: string, target: string, value: number, label?: string }`（**不设 id**；`source`/`target` 为 `nodes[].id`；`value` 须有限且 `>0` 才绘制；同 `(source,target)` 不重复写） |
+| `nodeWidth` | `number`（默认 18，8–40） | 节点矩形宽度 px |
+| `nodePadding` | `number`（默认 12，4–40） | 同层节点间距 px，映射 ECharts `nodeGap` |
+| `showBalanceHint` | `boolean?`（默认 true） | 底部非阻断中转差额提示条开关 |
+
+导入规则：`nodes` 非空重复 id 报阻断 `error`；节点缺 id 补 `node_UUID`（warning）；非法/自环/`value<=0`/未知端点连线与成环回边被剔除并给聚合非阻断 warning（保留不阻断的其余合法流），同一 `(source,target)` 重复自动合并求和（warning 计数），清洗后二次导入幂等 0 警告。本地草稿归一化保留 `value<=0` 连线草稿不删（画布渲染时经模型过滤并在面板提示）。子项 id（`node_UUID`）为组件内唯一，跨页移动/复制整个组件后内部 `source`/`target` 引用自洽。
+
+```json
+{
+  "type": "sankeyChart", "height": 400, "unit": "人",
+  "title": "组织重构前后人力流向",
+  "nodes": [
+    { "id": "node_a", "name": "传统业务线" },
+    { "id": "node_b", "name": "共享人力池" },
+    { "id": "node_c", "name": "AI 原生闭环" }
+  ],
+  "links": [
+    { "source": "node_a", "target": "node_b", "value": 100 },
+    { "source": "node_b", "target": "node_c", "value": 80, "label": "汇入 AI 团队" }
+  ],
+  "nodeWidth": 18, "nodePadding": 12, "showBalanceHint": true
+}
+```
+
+（上例 `共享人力池` 流入 100、流出 80，底部非阻断提示损耗/未分配 20 人；本图不进 `RichText.embeds` 与对照板 `cell.embeds`。）
+
+## 三、关系图组件（11 种）
+
+> 前 10 种通用关系图统一位于 `src/components/relations/`，共用关系图数据结构（`RelationGraphNode` / `RelationGraphLine` / `RelationGraphGroup` / `RelationGraphBaseProps`，见 [src/types/article.ts#L396-L469](../../src/types/article.ts#L396-L469)）与公共属性面板「关系图属性」（[PropertyPanel.vue](../../src/components/bases/PropertyPanel.vue)）。第 11 种 `mapRelationGraph`（地图组件）虽同在 `src/components/relations/` 且列入 `RELATION_GRAPH_TYPES`（11 项），但采用独立 `MapRelationGraphProps`（`anchors`/`cards`/`lines` 中 `anchorId→cardId`），在 `PropertyPanel.vue` 中走独立「地图属性」分组，不显示通用节点/连线表单。  
 > 公共节点/连线/分组编辑区：[PropertyPanel.vue#L2932-L3394](../../src/components/bases/PropertyPanel.vue#L2932-L3394)；恢复示例数据位于 [PropertyPanel.vue#L1015](../../src/components/bases/PropertyPanel.vue#L1015)。  
 > 通用运行时与节点渲染：[RelationGraphCanvas.vue](../../src/components/relations/RelationGraphCanvas.vue)、[RelationLayoutCanvas.vue](../../src/components/relations/RelationLayoutCanvas.vue)、[RelationNodeView.vue](../../src/components/relations/RelationNodeView.vue)、[relationGraphOptions.ts](../../src/components/relations/relationGraphOptions.ts)。
 >
-> **P1-8 关系图可读性与只读交互（10 种关系图统一支持）**：`showControls`（缩放控件显隐——编辑态默认显示、只读态默认隐藏，属性面板开启后只读也显示）；`maxFitScale`（自适应缩放上限倍数，默认 `1` 只缩不放，调大如 1.5–1.8 可在小画布放大提高字号可读性；`RelationGraphCanvas` 在 fitView 后基于 `canvasZoom`/`setZoom` 二次放大，`RelationLayoutCanvas` 在 `baseScale` 上限中应用）；`clickZoom`（只读态右上角「⛶ 大图」入口按钮，`.export-hide` 不随长图导出，点击弹出大尺寸 `el-dialog` 渲染放大后的组件深拷贝副本并强制开启缩放控件，`ComponentRenderer.vue` 统一实现覆盖全部 10 种关系图）；画布根带 `role="application"`、`aria-label` 与 `tabindex="0"` 支持键盘（方向键平移、`+/-` 缩放、`0` 重置/适配），节点视图带 `aria-label`。
+> **P1-8 关系图可读性与只读交互（前 10 种通用关系图统一支持）**：`showControls`（缩放控件显隐——编辑态默认显示、只读态默认隐藏，属性面板开启后只读也显示）；`maxFitScale`（自适应缩放上限倍数，默认 `1` 只缩不放，调大如 1.5–1.8 可在小画布放大提高字号可读性；`RelationGraphCanvas` 在 fitView 后基于 `canvasZoom`/`setZoom` 二次放大，`RelationLayoutCanvas` 在 `baseScale` 上限中应用）；`clickZoom`（只读态右上角「⛶ 大图」入口按钮，`.export-hide` 不随长图导出，点击弹出大尺寸 `el-dialog` 渲染放大后的组件深拷贝副本并强制开启缩放控件，`ComponentRenderer.vue` 统一实现覆盖全部 11 种关系图（按 `RELATION_GRAPH_TYPES` 判定））；画布根带 `role="application"`、`aria-label` 与 `tabindex="0"` 支持键盘（方向键平移、`+/-` 缩放、`0` 重置/适配），节点视图带 `aria-label`。
 
 ### 1、人物关系图（PersonRelationGraph）
 
@@ -433,6 +572,16 @@
   - 布局算法：[relationLayouts.ts#L1146](../../src/utils/relationLayouts.ts#L1146)（`computeEventOpinionLayout`）
   - 渲染组件：[EventOpinionGraph.vue](../../src/components/relations/EventOpinionGraph.vue)
   - 组件库入口 / 工厂：[ArticleEditor.vue#L180](../../src/views/ArticleEditor.vue#L180) / [L217](../../src/views/ArticleEditor.vue#L217)
+
+### 11、地图关系图（MapRelationGraph）
+
+- **基本功能**：在地图底图上按画布像素坐标标注地区/点位锚点（`anchors`），摆放图文信息卡（`cards`），并用连线连接「锚点 → 信息卡」（`lines[].anchorId` → `lines[].cardId`）。与第 1–10 种通用关系图的 `nodes`/`lines(from,to)` 模型不同。支持 `mapSource`（`builtin-china` 内置中国地图 / `custom` 自定义底图 `mapImage`）、`mapWidth`/`mapHeight`、连线默认形状/颜色/粗细、锚点默认大小/颜色与标签显隐。
+- **所在目录**：[src/components/relations/MapRelationGraph.vue](../../src/components/relations/MapRelationGraph.vue)（渲染画布：[MapRelationCanvas.vue](../../src/components/relations/MapRelationCanvas.vue)，数据工具：[src/utils/mapRelationGraph.ts](../../src/utils/mapRelationGraph.ts)）
+- **查看全部属性的代码位置**：
+  - 类型定义：`MapRelationGraphProps` / `MapRegionAnchor` / `MapInfoCard` / `MapCardTextBlock` / `MapConnectionLine` / `MapSourceType`（[src/types/article.ts](../../src/types/article.ts)）
+  - 默认属性：`createDefaultMapRelationGraphProps`（`src/types/article.ts`）
+  - 属性面板：`地图属性` 分组（`name` 对应地图专属分组，`PropertyPanel.vue`）
+  - 组件库入口 / 工厂：`ArticleEditor.vue` `relationGraphLibrary`（11 项，label「地图组件」）/ `componentFactories`（51 种）
 
 ## 四、编辑器辅助能力（P0 增强 + P2）
 

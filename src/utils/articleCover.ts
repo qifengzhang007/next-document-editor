@@ -385,6 +385,20 @@ export function resolveListColumnCount(containerWidth: number): number {
   return Math.min(6, Math.max(2, Math.floor(containerWidth / 240)));
 }
 
+/** 封面卡片按原列宽 0.8（缩小 20%）缩放后的目标卡宽与可容纳列数 */
+export function resolveCompactMasonryLayout(
+  containerWidth: number,
+  gap = 16,
+): { columnCount: number; cardWidth: number } {
+  const width = Number.isFinite(containerWidth) && containerWidth > 0 ? containerWidth : 960;
+  const safeGap = Number.isFinite(gap) && gap >= 0 ? gap : 16;
+  const baseColumnCount = resolveListColumnCount(width);
+  const baseCardWidth = Math.max(1, (width - (baseColumnCount - 1) * safeGap) / baseColumnCount);
+  const cardWidth = baseCardWidth * 0.8;
+  const columnCount = Math.max(1, Math.floor((width + safeGap) / (cardWidth + safeGap)));
+  return { columnCount, cardWidth };
+}
+
 /** 计算按列数对齐且不超过 MAX_PAGE_SIZE 的每页容量 */
 export function resolveEffectivePageSize(colCount: number): number {
   const c = normalizeColumnCount(colCount);

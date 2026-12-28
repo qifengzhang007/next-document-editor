@@ -47,6 +47,26 @@ import { collectDocumentAnchorMap } from './anchors';
 import { getSourceNumberMap, normalizeCitationHtml } from './citations';
 import { collectArticleNotes, normalizeNoteHtml } from './noteBadges';
 import { mergeThemeTokens } from './themePresets';
+import {
+  QUADRANT_BUBBLE_PROP_KEYS,
+  normalizeQuadrantBubblePropsForImport,
+  normalizeQuadrantBubblePropsLossless,
+} from './quadrantBubbleOption';
+import {
+  GANTT_PROP_KEYS,
+  normalizeGanttPropsForImport,
+  normalizeGanttPropsLossless,
+} from './ganttOption';
+import {
+  SANKEY_PROP_KEYS,
+  normalizeSankeyPropsForImport,
+  normalizeSankeyPropsLossless,
+} from './sankeyOption';
+import type {
+  GanttChartProps,
+  QuadrantBubbleChartProps,
+  SankeyChartProps,
+} from '../types/article';
 
 export { DEFAULT_ARTICLE_PAGE_CHROME, CURRENT_ARTICLE_SCHEMA_VERSION } from '../types/article';
 
@@ -129,6 +149,15 @@ function hydrateComponentDefaults(rawItem: unknown): ComponentProps | null {
         delete embed.parentId;
         return embed;
       });
+  }
+  if (type === ComponentType.QuadrantBubbleChart) {
+    return normalizeQuadrantBubblePropsLossless(merged as QuadrantBubbleChartProps);
+  }
+  if (type === ComponentType.GanttChart) {
+    return normalizeGanttPropsLossless(merged as GanttChartProps);
+  }
+  if (type === ComponentType.SankeyChart) {
+    return normalizeSankeyPropsLossless(merged as SankeyChartProps);
   }
   return merged;
 }
@@ -1931,6 +1960,45 @@ export function parseAndValidateImport(input: string | unknown): ImportValidatio
       }));
       if (items.length > 0) {
         (merged as Record<string, unknown>).items = items;
+      }
+    }
+
+    if (type === ComponentType.QuadrantBubbleChart) {
+      const result = normalizeQuadrantBubblePropsForImport(
+        rawComp,
+        defaults as QuadrantBubbleChartProps,
+      );
+      for (const key of QUADRANT_BUBBLE_PROP_KEYS) {
+        merged[key] = (result.value as unknown as Record<string, unknown>)[key];
+      }
+      for (const issue of result.issues) {
+        const path = `components[${finalId}].${issue.field}`;
+        if (issue.severity === 'error') addError(path, issue.message);
+        else addWarning(path, issue.message);
+      }
+    }
+
+    if (type === ComponentType.GanttChart) {
+      const result = normalizeGanttPropsForImport(rawComp, defaults as GanttChartProps);
+      for (const key of GANTT_PROP_KEYS) {
+        merged[key] = (result.value as unknown as Record<string, unknown>)[key];
+      }
+      for (const issue of result.issues) {
+        const path = `components[${finalId}].${issue.field}`;
+        if (issue.severity === 'error') addError(path, issue.message);
+        else addWarning(path, issue.message);
+      }
+    }
+
+    if (type === ComponentType.SankeyChart) {
+      const result = normalizeSankeyPropsForImport(rawComp, defaults as SankeyChartProps);
+      for (const key of SANKEY_PROP_KEYS) {
+        merged[key] = (result.value as unknown as Record<string, unknown>)[key];
+      }
+      for (const issue of result.issues) {
+        const path = `components[${finalId}].${issue.field}`;
+        if (issue.severity === 'error') addError(path, issue.message);
+        else addWarning(path, issue.message);
       }
     }
 

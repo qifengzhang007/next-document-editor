@@ -91,6 +91,9 @@ import {
   createDefaultSourceListProps,
   createDefaultStatGridProps,
   createDefaultQuoteCardProps,
+  createDefaultQuadrantBubbleChartProps,
+  createDefaultGanttChartProps,
+  createDefaultSankeyChartProps,
   createDefaultTableProps,
   createDefaultTextProps,
   createDefaultTimelineProps,
@@ -304,7 +307,7 @@ const componentLibrary: ComponentLibraryItem[] = [
   { type: ComponentType.Cover, label: '封面头图', icon: Postcard },
 ];
 
-/** 图表库（10 种常用 ECharts 图表） */
+/** 图表库（13 种 ECharts 图表） */
 const chartLibrary: ComponentLibraryItem[] = [
   { type: ComponentType.LineChart, label: '折线图', icon: TrendCharts },
   { type: ComponentType.BarChart, label: '柱状图', icon: Histogram },
@@ -316,6 +319,9 @@ const chartLibrary: ComponentLibraryItem[] = [
   { type: ComponentType.GaugeChart, label: '仪表盘', icon: Odometer },
   { type: ComponentType.MatrixChart, label: '矩阵坐标图', icon: DataBoard },
   { type: ComponentType.PictorialBarChart, label: '象形柱图', icon: Histogram },
+  { type: ComponentType.QuadrantBubbleChart, label: '象限气泡图', icon: DataBoard },
+  { type: ComponentType.GanttChart, label: '甘特路线图', icon: Timer },
+  { type: ComponentType.SankeyChart, label: '桑基流向图', icon: Share },
 ];
 
 /** 关系图组件库 */
@@ -409,6 +415,9 @@ const componentFactories: Record<ComponentType, (id: string) => ComponentProps> 
   [ComponentType.GaugeChart]: createDefaultGaugeChartProps,
   [ComponentType.MatrixChart]: createDefaultMatrixChartProps,
   [ComponentType.PictorialBarChart]: createDefaultPictorialBarChartProps,
+  [ComponentType.QuadrantBubbleChart]: createDefaultQuadrantBubbleChartProps,
+  [ComponentType.GanttChart]: createDefaultGanttChartProps,
+  [ComponentType.SankeyChart]: createDefaultSankeyChartProps,
   [ComponentType.CodeBlock]: createDefaultCodeBlockProps,
   [ComponentType.Callout]: createDefaultCalloutProps,
   [ComponentType.Accordion]: createDefaultAccordionProps,
