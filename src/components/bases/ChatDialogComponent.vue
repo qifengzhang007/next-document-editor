@@ -1114,6 +1114,16 @@ onBeforeUnmount(() => {
   box-sizing: border-box;
 }
 
+.cd-code-block code {
+  display: block;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  padding: 0;
+  border-radius: 0;
+  white-space: pre;
+}
+
 .cd-message-meta {
   display: flex;
   flex-wrap: wrap;

@@ -24,7 +24,10 @@ const VARIANTS: Record<
 };
 
 const rootRef = ref<HTMLElement | null>(null);
+const isDarkSurface = ref(false);
 let resizeObserver: ResizeObserver | null = null;
+let themeObserver: MutationObserver | null = null;
+const observedAncestors: HTMLElement[] = [];
 let lastHeight = -1;
 let disposed = false;
 
@@ -38,13 +41,55 @@ const titleText = computed(() => (props.component.title ?? '').trim());
 const contentText = computed(() => props.component.content ?? '');
 const showIcon = computed(() => props.component.showIcon !== false);
 
-const rootStyle = computed<CSSProperties>(() => ({
-  '--callout-accent': accentColor.value,
-  '--callout-bg': variant.value.bg,
-  '--callout-border': variant.value.border,
-  backgroundColor: variant.value.bg,
-  borderColor: variant.value.border,
-}));
+function colorLuminance(color: string): number | null {
+  const text = color.trim();
+  const hex = text.replace(/^#/, '');
+  if (/^[0-9a-f]{3}$/i.test(hex)) {
+    const r = parseInt(hex[0] + hex[0], 16);
+    const g = parseInt(hex[1] + hex[1], 16);
+    const b = parseInt(hex[2] + hex[2], 16);
+    return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  }
+  if (/^[0-9a-f]{6}$/i.test(hex)) {
+    const r = parseInt(hex.slice(0, 2), 16);
+    const g = parseInt(hex.slice(2, 4), 16);
+    const b = parseInt(hex.slice(4, 6), 16);
+    return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  }
+  const match = /^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i.exec(text);
+  if (match) {
+    return (0.299 * Number(match[1]) + 0.587 * Number(match[2]) + 0.114 * Number(match[3])) / 255;
+  }
+  return null;
+}
+
+function alphaColor(color: string, alpha: number): string {
+  const hex = color.trim().replace(/^#/, '');
+  if (/^[0-9a-f]{6}$/i.test(hex)) {
+    return `rgba(${parseInt(hex.slice(0, 2), 16)}, ${parseInt(hex.slice(2, 4), 16)}, ${parseInt(hex.slice(4, 6), 16)}, ${alpha})`;
+  }
+  return variant.value.bg;
+}
+
+function refreshSurfaceTone(): void {
+  const el = rootRef.value;
+  if (!el) return;
+  const paper = getComputedStyle(el).getPropertyValue('--article-paper').trim();
+  const luminance = colorLuminance(paper);
+  isDarkSurface.value = luminance !== null && luminance < 0.45;
+}
+
+const rootStyle = computed<CSSProperties>(() => {
+  const bg = isDarkSurface.value ? alphaColor(accentColor.value, 0.16) : variant.value.bg;
+  const border = isDarkSurface.value ? alphaColor(accentColor.value, 0.42) : variant.value.border;
+  return {
+    '--callout-accent': accentColor.value,
+    '--callout-bg': bg,
+    '--callout-border': border,
+    backgroundColor: bg,
+    borderColor: border,
+  };
+});
 
 function measure(): void {
   if (disposed) return;
@@ -66,9 +111,23 @@ function setupResizeObserver(): void {
 }
 
 onMounted(() => {
+  refreshSurfaceTone();
   nextTick(() => {
+    refreshSurfaceTone();
     measure();
     setupResizeObserver();
+    if (typeof MutationObserver !== 'undefined' && rootRef.value) {
+      themeObserver = new MutationObserver(() => {
+        refreshSurfaceTone();
+        nextTick(measure);
+      });
+      let current: HTMLElement | null = rootRef.value.parentElement;
+      while (current && current !== document.body) {
+        observedAncestors.push(current);
+        themeObserver.observe(current, { attributes: true, attributeFilter: ['style'] });
+        current = current.parentElement;
+      }
+    }
   });
 });
 
@@ -84,6 +143,9 @@ onBeforeUnmount(() => {
   disposed = true;
   resizeObserver?.disconnect();
   resizeObserver = null;
+  themeObserver?.disconnect();
+  themeObserver = null;
+  observedAncestors.length = 0;
 });
 </script>
 

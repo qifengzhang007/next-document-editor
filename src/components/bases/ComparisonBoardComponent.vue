@@ -190,8 +190,8 @@ onBeforeUnmount(() => {
 
 <template>
   <div ref="rootRef" class="comparison-board-component">
-    <header class="cb-header">
-      <h2 class="cb-title" :style="{ color: component.titleColor || undefined }">{{ component.title || '对照板' }}</h2>
+    <header v-if="component.title || component.subtitle" class="cb-header">
+      <h2 v-if="component.title" class="cb-title" :style="{ color: component.titleColor || undefined }">{{ component.title }}</h2>
       <p v-if="component.subtitle" class="cb-subtitle">
         {{ component.subtitle }}
       </p>
@@ -223,7 +223,7 @@ onBeforeUnmount(() => {
           :key="section.id"
           class="cb-section"
         >
-          <div class="cb-section-head">
+          <div v-if="section.title" class="cb-section-head">
             <span class="cb-section-ribbon" :style="getSectionRibbonStyle(section)">
               <span class="cb-section-ribbon-text">{{ section.title }}</span>
             </span>

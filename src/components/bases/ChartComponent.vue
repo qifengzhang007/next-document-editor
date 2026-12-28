@@ -450,6 +450,9 @@ function buildMatrixOption(palette: string[]): Record<string, unknown> {
         itemStyle: {
           color: mixColor(lightRgb, accentRgb, ratio),
         },
+        label: {
+          color: ratio >= 0.48 ? '#ffffff' : '#1f2937',
+        },
       });
     }
   }

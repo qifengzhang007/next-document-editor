@@ -1476,6 +1476,7 @@ onBeforeUnmount(() => {
     class="rich-text-component"
     :class="{
       'is-fixed-height': !readonly && component.height > 0,
+      'is-readonly': readonly,
       'is-toolbar-open': !readonly && selectedId === component.id,
     }"
   >
@@ -2236,6 +2237,15 @@ onBeforeUnmount(() => {
   flex-direction: column;
   min-height: 0;
   overflow: hidden;
+}
+
+.rich-text-component.is-readonly .rich-text-body {
+  min-height: 0;
+}
+
+.rich-text-component.is-readonly .rich-text-editor {
+  min-height: 0;
+  padding: 4px 6px;
 }
 
 .rich-text-editor {

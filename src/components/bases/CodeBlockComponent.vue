@@ -304,9 +304,15 @@ onBeforeUnmount(() => {
 }
 
 .code-block-pre code {
+  display: block;
   font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  color: var(--cb-text);
   background: transparent;
   padding: 0;
+  border-radius: 0;
+  white-space: inherit;
 }
 
 .code-block :deep(.hljs-keyword),

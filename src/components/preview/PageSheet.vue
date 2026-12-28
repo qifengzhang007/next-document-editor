@@ -57,8 +57,41 @@ const paperMinHeight = computed(() =>
 
 const sheetBackgroundColor = computed(() => {
   const bg = rootContainer.value?.backgroundColor;
-  return bg && bg.trim() && bg !== 'transparent' ? bg : '#ffffff';
+  if (bg && bg.trim() && bg !== 'transparent') return bg;
+  return rootContainer.value?.theme?.paper || '#ffffff';
 });
+
+function isDarkBackground(color: string): boolean {
+  const hex = color.trim().replace(/^#/, '');
+  let r = 255;
+  let g = 255;
+  let b = 255;
+  if (/^[0-9a-f]{3}$/i.test(hex)) {
+    r = parseInt(hex[0] + hex[0], 16);
+    g = parseInt(hex[1] + hex[1], 16);
+    b = parseInt(hex[2] + hex[2], 16);
+  } else if (/^[0-9a-f]{6}$/i.test(hex)) {
+    r = parseInt(hex.slice(0, 2), 16);
+    g = parseInt(hex.slice(2, 4), 16);
+    b = parseInt(hex.slice(4, 6), 16);
+  } else {
+    const match = /^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i.exec(color.trim());
+    if (match) {
+      r = Number(match[1]);
+      g = Number(match[2]);
+      b = Number(match[3]);
+    }
+  }
+  return (0.299 * r + 0.587 * g + 0.114 * b) / 255 < 0.45;
+}
+
+const isDarkSheet = computed(() => isDarkBackground(sheetBackgroundColor.value));
+const chromeTextColor = computed(() =>
+  isDarkSheet.value ? 'rgba(226, 232, 240, 0.82)' : 'rgba(71, 85, 105, 0.85)',
+);
+const chromeBorderColor = computed(() =>
+  isDarkSheet.value ? 'rgba(148, 163, 184, 0.28)' : 'rgba(148, 163, 184, 0.18)',
+);
 
 const headerText = computed(() => props.chrome.headerText.trim() || props.documentTitle || '');
 
@@ -70,6 +103,8 @@ const sheetStyle = computed(() => ({
   padding: isFlowRoot.value ? '0px' : '20px',
   boxSizing: 'border-box' as const,
   backgroundColor: sheetBackgroundColor.value,
+  colorScheme: isDarkSheet.value ? ('dark' as const) : ('light' as const),
+  borderColor: isDarkSheet.value ? 'rgba(148, 163, 184, 0.22)' : undefined,
   overflow: 'visible',
 }));
 
@@ -108,7 +143,11 @@ onBeforeUnmount(() => {
     :data-page-id="page.id"
     :style="sheetStyle"
   >
-    <div v-if="chrome.showHeader" class="sheet-header export-print-keep">
+    <div
+      v-if="chrome.showHeader"
+      class="sheet-header export-print-keep"
+      :style="{ color: chromeTextColor, borderBottomColor: chromeBorderColor }"
+    >
       {{ headerText }}
     </div>
 
@@ -121,7 +160,11 @@ onBeforeUnmount(() => {
       readonly
     />
 
-    <div v-if="chrome.showFooter" class="sheet-footer export-print-keep">
+    <div
+      v-if="chrome.showFooter"
+      class="sheet-footer export-print-keep"
+      :style="{ color: chromeTextColor, borderTopColor: chromeBorderColor }"
+    >
       <span v-if="chrome.showPageNumber" class="sheet-page-number">
         第 {{ pageIndex + 1 }} / {{ totalPages }} 页
       </span>

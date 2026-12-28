@@ -475,6 +475,11 @@ onBeforeUnmount(() => {
 
 .acc-body-title {
   display: none;
+  margin-bottom: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--article-ink, #1f2937);
 }
 
 .acc-content {
